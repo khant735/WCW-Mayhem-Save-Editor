@@ -34,6 +34,10 @@ The supplied 24-entry Mayhem PS1 filelist has been indexed. See the [source file
 
 Mayhem includes wrestling rings and backstage areas. Both asset classes will be independently indexed, including geometry, textures, collision, venue IDs and potential cross-game compatibility. The first supplied memory-card image contains one active 8 KiB options save with three icon frames. See [arena scope and memory-card baseline](docs/ARENAS_AND_SAVE_BASELINE.md). Game-specific field meanings and arena mappings remain unverified.
 
+## PSXRecomp code research
+
+The USA executable and both overlays have been translated to research C and analyzed as MIPS with upstream PSXRecomp. The [results and PAL comparison](docs/PSXRECOMP_USA.md) and [reproduction helper](tools/prepare_recomp.py) are available. Generated game code is kept local; overlay coverage and runtime behavior are not yet verified.
+
 ## Cross-game compatibility
 
 Mayhem and Backstage Assault will maintain independent wrestler, costume, part, move, arena and save mappings. Numerical IDs and filenames are not evidence of equality. Atlas construction, mesh formats, skeletons and animation formats must be verified independently.
