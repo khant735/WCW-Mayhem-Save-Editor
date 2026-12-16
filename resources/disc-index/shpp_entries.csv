@@ -1,0 +1,1258 @@
+archive,member,entry,tag,offset
+HUD.BIG,bars.psh,0,1.bm,88
+HUD.BIG,bars.psh,1,2.bm,704
+HUD.BIG,bars.psh,2,3.bm,1368
+HUD.BIG,bars.psh,3,4.bm,2088
+HUD.BIG,bars.psh,4,5.bm,2856
+HUD.BIG,bars.psh,5,6.bm,3672
+HUD.BIG,bars.psh,6,7.bm,4536
+HUD.BIG,bars.psh,7,8.bm,5448
+HUD.BIG,bars.psh,8,9.bm,6408
+HUD.BIG,hudmsgs.psh,0,msg3,96
+HUD.BIG,hudmsgs.psh,1,msg2,1224
+HUD.BIG,hudmsgs.psh,2,msg1,2280
+HUD.BIG,hudmsgs.psh,3,MSG7,3160
+HUD.BIG,hudmsgs.psh,4,MSG8,4072
+HUD.BIG,hudmsgs.psh,5,MSG6,5008
+HUD.BIG,hudmsgs.psh,6,msg1,6200
+HUD.BIG,hudmsgs.psh,7,MSG1,7080
+HUD.BIG,hudmsgs.psh,8,MSG5,8352
+HUD.BIG,hudmsgs.psh,9,MSG9,9200
+DATA.BIG,fire.psh,0,Fire,96
+DATA.BIG,fire.psh,1,Fire,1376
+DATA.BIG,fire.psh,2,Fire,2672
+DATA.BIG,fire.psh,3,Fire,3976
+DATA.BIG,fire.psh,4,Fire,5248
+DATA.BIG,fire.psh,5,Fire,6552
+DATA.BIG,fire.psh,6,Fire,7880
+DATA.BIG,fire.psh,7,Fire,9176
+DATA.BIG,fire.psh,8,Fire,10496
+DATA.BIG,fire.psh,9,Fire,11784
+DATA.BIG,cb1.psh,0,4hor,48
+DATA.BIG,cb1.psh,1,ben0,3152
+DATA.BIG,cb1.psh,2,ben0,6936
+DATA.BIG,cb1.psh,3,ben0,10320
+DATA.BIG,nitrofx.psh,0,Ptfr,80
+DATA.BIG,nitrofx.psh,1,Ptfr,1936
+DATA.BIG,nitrofx.psh,2,Ptfr,3576
+DATA.BIG,nitrofx.psh,3,Ptfr,4936
+DATA.BIG,nitrofx.psh,4,Ptfr,6472
+DATA.BIG,nitrofx.psh,5,Ptfr,7896
+DATA.BIG,nitrofx.psh,6,Ptfr,9496
+DATA.BIG,nitrofx.psh,7,Ptfr,11064
+DATA.BIG,burst.psh,0,burs,80
+DATA.BIG,burst.psh,1,burs,648
+DATA.BIG,burst.psh,2,burs,1272
+DATA.BIG,burst.psh,3,burs,2016
+DATA.BIG,burst.psh,4,burs,3104
+DATA.BIG,burst.psh,5,burs,4600
+DATA.BIG,burst.psh,6,burs,6568
+DATA.BIG,burst.psh,7,burs,9024
+DATA.BIG,fexp.psh,0,Fexp,120
+DATA.BIG,fexp.psh,1,Fexp,688
+DATA.BIG,fexp.psh,2,Fexp,1296
+DATA.BIG,fexp.psh,3,Fexp,2272
+DATA.BIG,fexp.psh,4,Fexp,3688
+DATA.BIG,fexp.psh,5,Fexp,5352
+DATA.BIG,fexp.psh,6,Fexp,7240
+DATA.BIG,fexp.psh,7,Fexp,9320
+DATA.BIG,fexp.psh,8,Fexp,11296
+DATA.BIG,fexp.psh,9,Fexp,13160
+DATA.BIG,fexp.psh,10,Fexp,14768
+DATA.BIG,fexp.psh,11,Fexp,16184
+DATA.BIG,fexp.psh,12,Fexp,17160
+DATA.BIG,firwrk.psh,0,firw,104
+DATA.BIG,firwrk.psh,1,firw,672
+DATA.BIG,firwrk.psh,2,firw,1536
+DATA.BIG,firwrk.psh,3,firw,2872
+DATA.BIG,firwrk.psh,4,firw,4560
+DATA.BIG,firwrk.psh,5,firw,6376
+DATA.BIG,firwrk.psh,6,firw,8288
+DATA.BIG,firwrk.psh,7,firw,10144
+DATA.BIG,firwrk.psh,8,firw,11840
+DATA.BIG,firwrk.psh,9,firw,13072
+DATA.BIG,firwrk.psh,10,firw,13952
+DATA.BIG,ptfr.psh,0,Ptfr,128
+DATA.BIG,ptfr.psh,1,Ptfr,696
+DATA.BIG,ptfr.psh,2,Ptfr,1352
+DATA.BIG,ptfr.psh,3,Ptfr,2144
+DATA.BIG,ptfr.psh,4,Ptfr,2960
+DATA.BIG,ptfr.psh,5,Ptfr,3776
+DATA.BIG,ptfr.psh,6,Ptfr,4528
+DATA.BIG,ptfr.psh,7,Ptfr,5280
+DATA.BIG,ptfr.psh,8,Ptfr,5968
+DATA.BIG,ptfr.psh,9,Ptfr,7096
+DATA.BIG,ptfr.psh,10,Ptfr,8224
+DATA.BIG,ptfr.psh,11,Ptfr,9296
+DATA.BIG,ptfr.psh,12,Ptfr,10296
+DATA.BIG,ptfr.psh,13,Ptfr,11168
+DATA.BIG,pwhl.psh,0,pwhl,160
+DATA.BIG,pwhl.psh,1,pwhl,728
+DATA.BIG,pwhl.psh,2,pwhl,1344
+DATA.BIG,pwhl.psh,3,pwhl,1992
+DATA.BIG,pwhl.psh,4,pwhl,2792
+DATA.BIG,pwhl.psh,5,pwhl,3688
+DATA.BIG,pwhl.psh,6,pwhl,4568
+DATA.BIG,pwhl.psh,7,pwhl,5488
+DATA.BIG,pwhl.psh,8,pwhl,6456
+DATA.BIG,pwhl.psh,9,pwhl,7416
+DATA.BIG,pwhl.psh,10,pwhl,8400
+DATA.BIG,pwhl.psh,11,pwhl,9384
+DATA.BIG,pwhl.psh,12,pwhl,10368
+DATA.BIG,pwhl.psh,13,pwhl,11360
+DATA.BIG,pwhl.psh,14,pwhl,12336
+DATA.BIG,pwhl.psh,15,pwhl,13320
+DATA.BIG,pwhl.psh,16,pwhl,14288
+DATA.BIG,pwhl.psh,17,pwhl,15176
+DATA.BIG,smkcol.psh,0,smkc,120
+DATA.BIG,smkcol.psh,1,smkc,688
+DATA.BIG,smkcol.psh,2,smkc,2184
+DATA.BIG,smkcol.psh,3,smkc,3680
+DATA.BIG,smkcol.psh,4,smkc,5152
+DATA.BIG,smkcol.psh,5,smkc,6688
+DATA.BIG,smkcol.psh,6,smkc,8264
+DATA.BIG,smkcol.psh,7,smkc,9872
+DATA.BIG,smkcol.psh,8,smkc,11456
+DATA.BIG,smkcol.psh,9,smkc,13016
+DATA.BIG,smkcol.psh,10,smkc,14496
+DATA.BIG,smkcol.psh,11,smkc,16048
+DATA.BIG,smkcol.psh,12,smkc,17576
+DATA.BIG,smkpuf.psh,0,smkp,112
+DATA.BIG,smkpuf.psh,1,smkp,2224
+DATA.BIG,smkpuf.psh,2,smkp,4328
+DATA.BIG,smkpuf.psh,3,smkp,6464
+DATA.BIG,smkpuf.psh,4,smkp,8600
+DATA.BIG,smkpuf.psh,5,smkp,10808
+DATA.BIG,smkpuf.psh,6,smkp,12992
+DATA.BIG,smkpuf.psh,7,smkp,15080
+DATA.BIG,smkpuf.psh,8,smkp,17120
+DATA.BIG,smkpuf.psh,9,smkp,19040
+DATA.BIG,smkpuf.psh,10,smkp,21016
+DATA.BIG,smkpuf.psh,11,smkp,23024
+DATA.BIG,sstrm.psh,0,sstr,128
+DATA.BIG,sstrm.psh,1,sstr,696
+DATA.BIG,sstrm.psh,2,sstr,1480
+DATA.BIG,sstrm.psh,3,sstr,2544
+DATA.BIG,sstrm.psh,4,sstr,3752
+DATA.BIG,sstrm.psh,5,sstr,5560
+DATA.BIG,sstrm.psh,6,sstr,7872
+DATA.BIG,sstrm.psh,7,sstr,10320
+DATA.BIG,sstrm.psh,8,sstr,12792
+DATA.BIG,sstrm.psh,9,sstr,15128
+DATA.BIG,sstrm.psh,10,sstr,17368
+DATA.BIG,sstrm.psh,11,sstr,19536
+DATA.BIG,sstrm.psh,12,sstr,21072
+DATA.BIG,sstrm.psh,13,sstr,22096
+DATA.BIG,stream.psh,0,stre,136
+DATA.BIG,stream.psh,1,stre,704
+DATA.BIG,stream.psh,2,stre,2712
+DATA.BIG,stream.psh,3,stre,4712
+DATA.BIG,stream.psh,4,stre,6744
+DATA.BIG,stream.psh,5,stre,8760
+DATA.BIG,stream.psh,6,stre,10768
+DATA.BIG,stream.psh,7,stre,12792
+DATA.BIG,stream.psh,8,stre,14808
+DATA.BIG,stream.psh,9,stre,16824
+DATA.BIG,stream.psh,10,stre,18832
+DATA.BIG,stream.psh,11,stre,20848
+DATA.BIG,stream.psh,12,stre,22824
+DATA.BIG,stream.psh,13,stre,24816
+DATA.BIG,stream.psh,14,stre,26832
+DATA.BIG,upbrst.psh,0,upbr,112
+DATA.BIG,upbrst.psh,1,upbr,680
+DATA.BIG,upbrst.psh,2,upbr,1312
+DATA.BIG,upbrst.psh,3,upbr,1968
+DATA.BIG,upbrst.psh,4,upbr,2688
+DATA.BIG,upbrst.psh,5,upbr,3432
+DATA.BIG,upbrst.psh,6,upbr,4192
+DATA.BIG,upbrst.psh,7,upbr,5088
+DATA.BIG,upbrst.psh,8,upbr,6104
+DATA.BIG,upbrst.psh,9,upbr,7224
+DATA.BIG,upbrst.psh,10,upbr,8160
+DATA.BIG,upbrst.psh,11,upbr,8840
+DATA.BIG,ambash.psh,0,1.bm,96
+DATA.BIG,ambash.psh,1,2.bm,3448
+DATA.BIG,ambash.psh,2,3.bm,6792
+DATA.BIG,ambash.psh,3,4.bm,10144
+DATA.BIG,ambash.psh,4,5.bm,13536
+DATA.BIG,ambash.psh,5,6.bm,16984
+DATA.BIG,ambash.psh,6,7.bm,20392
+DATA.BIG,ambash.psh,7,8.bm,23752
+DATA.BIG,ambash.psh,8,9.bm,27104
+DATA.BIG,ambash.psh,9,10  ,30464
+DATA.BIG,bshbeach.psh,0,1.bm,96
+DATA.BIG,bshbeach.psh,1,2.bm,2448
+DATA.BIG,bshbeach.psh,2,3.bm,5424
+DATA.BIG,bshbeach.psh,3,4.bm,8520
+DATA.BIG,bshbeach.psh,4,5.bm,11328
+DATA.BIG,bshbeach.psh,5,6.bm,14352
+DATA.BIG,bshbeach.psh,6,7.bm,17656
+DATA.BIG,bshbeach.psh,7,8.bm,20960
+DATA.BIG,bshbeach.psh,8,9.bm,24208
+DATA.BIG,bshbeach.psh,9,10  ,27112
+DATA.BIG,fallbrwl.psh,0,1.bm,96
+DATA.BIG,fallbrwl.psh,1,2.bm,2808
+DATA.BIG,fallbrwl.psh,2,3.bm,5832
+DATA.BIG,fallbrwl.psh,3,4.bm,8880
+DATA.BIG,fallbrwl.psh,4,5.bm,11952
+DATA.BIG,fallbrwl.psh,5,6.bm,14968
+DATA.BIG,fallbrwl.psh,6,7.bm,18096
+DATA.BIG,fallbrwl.psh,7,8.bm,21208
+DATA.BIG,fallbrwl.psh,8,9.bm,24488
+DATA.BIG,fallbrwl.psh,9,10  ,27736
+DATA.BIG,haloween.psh,0,1.bm,96
+DATA.BIG,haloween.psh,1,2.bm,3248
+DATA.BIG,haloween.psh,2,3.bm,6568
+DATA.BIG,haloween.psh,3,4.bm,9896
+DATA.BIG,haloween.psh,4,5.bm,13104
+DATA.BIG,haloween.psh,5,6.bm,16312
+DATA.BIG,haloween.psh,6,7.bm,19600
+DATA.BIG,haloween.psh,7,8.bm,22784
+DATA.BIG,haloween.psh,8,9.bm,26000
+DATA.BIG,haloween.psh,9,10  ,29232
+DATA.BIG,mayhem.psh,0,1.bm,96
+DATA.BIG,mayhem.psh,1,2.bm,3808
+DATA.BIG,mayhem.psh,2,3.bm,7688
+DATA.BIG,mayhem.psh,3,4.bm,11744
+DATA.BIG,mayhem.psh,4,5.bm,15568
+DATA.BIG,mayhem.psh,5,6.bm,19640
+DATA.BIG,mayhem.psh,6,7.bm,23544
+DATA.BIG,mayhem.psh,7,8.bm,27504
+DATA.BIG,mayhem.psh,8,9.bm,31560
+DATA.BIG,mayhem.psh,9,10  ,35440
+DATA.BIG,nitro.psh,0,1.bm,96
+DATA.BIG,nitro.psh,1,2.bm,1664
+DATA.BIG,nitro.psh,2,3.bm,3544
+DATA.BIG,nitro.psh,3,4.bm,5808
+DATA.BIG,nitro.psh,4,5.bm,8208
+DATA.BIG,nitro.psh,5,6.bm,10632
+DATA.BIG,nitro.psh,6,7.bm,13144
+DATA.BIG,nitro.psh,7,8.bm,15520
+DATA.BIG,nitro.psh,8,9.bm,17672
+DATA.BIG,nitro.psh,9,10  ,19384
+DATA.BIG,roadwild.psh,0,1.bm,96
+DATA.BIG,roadwild.psh,1,2.bm,3040
+DATA.BIG,roadwild.psh,2,3.bm,5880
+DATA.BIG,roadwild.psh,3,4.bm,8832
+DATA.BIG,roadwild.psh,4,5.bm,11640
+DATA.BIG,roadwild.psh,5,6.bm,14432
+DATA.BIG,roadwild.psh,6,7.bm,17248
+DATA.BIG,roadwild.psh,7,8.bm,20072
+DATA.BIG,roadwild.psh,8,9.bm,22952
+DATA.BIG,roadwild.psh,9,10  ,25856
+DATA.BIG,saturday.psh,0,1.bm,96
+DATA.BIG,saturday.psh,1,2.bm,2984
+DATA.BIG,saturday.psh,2,3.bm,6200
+DATA.BIG,saturday.psh,3,4.bm,9304
+DATA.BIG,saturday.psh,4,5.bm,12144
+DATA.BIG,saturday.psh,5,6.bm,14984
+DATA.BIG,saturday.psh,6,7.bm,17824
+DATA.BIG,saturday.psh,7,8.bm,20432
+DATA.BIG,saturday.psh,8,9.bm,22880
+DATA.BIG,saturday.psh,9,10  ,25232
+DATA.BIG,slambore.psh,0,1.bm,96
+DATA.BIG,slambore.psh,1,2.bm,2768
+DATA.BIG,slambore.psh,2,3.bm,5880
+DATA.BIG,slambore.psh,3,4.bm,9192
+DATA.BIG,slambore.psh,4,5.bm,12576
+DATA.BIG,slambore.psh,5,6.bm,16000
+DATA.BIG,slambore.psh,6,7.bm,19448
+DATA.BIG,slambore.psh,7,8.bm,22840
+DATA.BIG,slambore.psh,8,9.bm,26112
+DATA.BIG,slambore.psh,9,10  ,29352
+DATA.BIG,souledot.psh,0,1.bm,96
+DATA.BIG,souledot.psh,1,2.bm,3680
+DATA.BIG,souledot.psh,2,3.bm,7264
+DATA.BIG,souledot.psh,3,4.bm,10864
+DATA.BIG,souledot.psh,4,5.bm,14408
+DATA.BIG,souledot.psh,5,6.bm,17896
+DATA.BIG,souledot.psh,6,7.bm,21392
+DATA.BIG,souledot.psh,7,8.bm,24880
+DATA.BIG,souledot.psh,8,9.bm,28312
+DATA.BIG,souledot.psh,9,10  ,31840
+DATA.BIG,stampede.psh,0,1.bm,96
+DATA.BIG,stampede.psh,1,2.bm,3616
+DATA.BIG,stampede.psh,2,3.bm,7272
+DATA.BIG,stampede.psh,3,4.bm,11216
+DATA.BIG,stampede.psh,4,5.bm,15176
+DATA.BIG,stampede.psh,5,6.bm,18960
+DATA.BIG,stampede.psh,6,7.bm,22712
+DATA.BIG,stampede.psh,7,8.bm,26512
+DATA.BIG,stampede.psh,8,9.bm,30488
+DATA.BIG,stampede.psh,9,10  ,33984
+DATA.BIG,starcade.psh,0,1.bm,96
+DATA.BIG,starcade.psh,1,2.bm,2872
+DATA.BIG,starcade.psh,2,3.bm,5680
+DATA.BIG,starcade.psh,3,4.bm,8496
+DATA.BIG,starcade.psh,4,5.bm,11368
+DATA.BIG,starcade.psh,5,6.bm,14440
+DATA.BIG,starcade.psh,6,7.bm,17312
+DATA.BIG,starcade.psh,7,8.bm,20176
+DATA.BIG,starcade.psh,8,9.bm,23360
+DATA.BIG,starcade.psh,9,10  ,26224
+DATA.BIG,suprbrwl.psh,0,1.bm,96
+DATA.BIG,suprbrwl.psh,1,2.bm,3480
+DATA.BIG,suprbrwl.psh,2,3.bm,7032
+DATA.BIG,suprbrwl.psh,3,4.bm,10552
+DATA.BIG,suprbrwl.psh,4,5.bm,14000
+DATA.BIG,suprbrwl.psh,5,6.bm,17592
+DATA.BIG,suprbrwl.psh,6,7.bm,21160
+DATA.BIG,suprbrwl.psh,7,8.bm,24552
+DATA.BIG,suprbrwl.psh,8,9.bm,27768
+DATA.BIG,suprbrwl.psh,9,10  ,31088
+DATA.BIG,thunder.psh,0,1.bm,96
+DATA.BIG,thunder.psh,1,2.bm,3408
+DATA.BIG,thunder.psh,2,3.bm,6808
+DATA.BIG,thunder.psh,3,4.bm,10384
+DATA.BIG,thunder.psh,4,5.bm,13760
+DATA.BIG,thunder.psh,5,6.bm,17184
+DATA.BIG,thunder.psh,6,7.bm,20656
+DATA.BIG,thunder.psh,7,8.bm,24248
+DATA.BIG,thunder.psh,8,9.bm,27848
+DATA.BIG,thunder.psh,9,10  ,31512
+DATA.BIG,uncensrd.psh,0,1.bm,96
+DATA.BIG,uncensrd.psh,1,2.bm,3216
+DATA.BIG,uncensrd.psh,2,3.bm,6352
+DATA.BIG,uncensrd.psh,3,4.bm,9368
+DATA.BIG,uncensrd.psh,4,5.bm,12216
+DATA.BIG,uncensrd.psh,5,6.bm,15104
+DATA.BIG,uncensrd.psh,6,7.bm,17992
+DATA.BIG,uncensrd.psh,7,8.bm,20880
+DATA.BIG,uncensrd.psh,8,9.bm,23600
+DATA.BIG,uncensrd.psh,9,10  ,26096
+DATA.BIG,wwiii.psh,0,1.bm,96
+DATA.BIG,wwiii.psh,1,2.bm,2320
+DATA.BIG,wwiii.psh,2,3.bm,4616
+DATA.BIG,wwiii.psh,3,4.bm,6840
+DATA.BIG,wwiii.psh,4,5.bm,9536
+DATA.BIG,wwiii.psh,5,6.bm,12304
+DATA.BIG,wwiii.psh,6,7.bm,15072
+DATA.BIG,wwiii.psh,7,8.bm,17848
+DATA.BIG,wwiii.psh,8,9.bm,20592
+DATA.BIG,wwiii.psh,9,10  ,22920
+DATA.BIG,nnitro.psh,0,1.bm,96
+DATA.BIG,nnitro.psh,1,2.bm,2824
+DATA.BIG,nnitro.psh,2,3.bm,5640
+DATA.BIG,nnitro.psh,3,4.bm,8984
+DATA.BIG,nnitro.psh,4,5.bm,12344
+DATA.BIG,nnitro.psh,5,6.bm,15728
+DATA.BIG,nnitro.psh,6,7.bm,19128
+DATA.BIG,nnitro.psh,7,8.bm,22464
+DATA.BIG,nnitro.psh,8,9.bm,25696
+DATA.BIG,nnitro.psh,9,10  ,28696
+DATA.BIG,wcwicons.psh,0,0000,40
+DATA.BIG,wcwicons.psh,1,0001,232
+DATA.BIG,wcwicons.psh,2,0002,424
+FE_MISC.BIG,mmlogo.psh,0,01  ,136
+FE_MISC.BIG,mmlogo.psh,1,03  ,896
+FE_MISC.BIG,mmlogo.psh,2,05  ,1944
+FE_MISC.BIG,mmlogo.psh,3,07  ,3104
+FE_MISC.BIG,mmlogo.psh,4,09  ,4384
+FE_MISC.BIG,mmlogo.psh,5,11  ,5704
+FE_MISC.BIG,mmlogo.psh,6,13  ,7064
+FE_MISC.BIG,mmlogo.psh,7,15  ,8416
+FE_MISC.BIG,mmlogo.psh,8,17  ,9840
+FE_MISC.BIG,mmlogo.psh,9,19  ,11336
+FE_MISC.BIG,mmlogo.psh,10,21  ,12832
+FE_MISC.BIG,mmlogo.psh,11,23  ,14224
+FE_MISC.BIG,mmlogo.psh,12,25  ,15520
+FE_MISC.BIG,mmlogo.psh,13,27  ,16728
+FE_MISC.BIG,mmlogo.psh,14,29  ,17824
+FE_MISC.BIG,sides.psh,0,ques,80
+FE_MISC.BIG,sides.psh,1,payp,3824
+FE_MISC.BIG,sides.psh,2,glob,7536
+FE_MISC.BIG,sides.psh,3,mayh,11280
+FE_MISC.BIG,sides.psh,4,attr,14912
+FE_MISC.BIG,sides.psh,5,pers,18616
+FE_MISC.BIG,sides.psh,6,abil,22400
+FE_MISC.BIG,sides.psh,7,appe,26112
+CAW_PSX.BIG,heads.psh,0,hd24,1304
+CAW_PSX.BIG,heads.psh,1,hd10,4304
+CAW_PSX.BIG,heads.psh,2,hd11,6848
+CAW_PSX.BIG,heads.psh,3,hd12,10120
+CAW_PSX.BIG,heads.psh,4,hd13,13344
+CAW_PSX.BIG,heads.psh,5,hd14,13920
+CAW_PSX.BIG,heads.psh,6,hd15,16216
+CAW_PSX.BIG,heads.psh,7,hd16,18824
+CAW_PSX.BIG,heads.psh,8,hd17,21160
+CAW_PSX.BIG,heads.psh,9,hd18,23592
+CAW_PSX.BIG,heads.psh,10,hd19,26040
+CAW_PSX.BIG,heads.psh,11,hd2 ,28336
+CAW_PSX.BIG,heads.psh,12,hd20,30536
+CAW_PSX.BIG,heads.psh,13,hd21,32968
+CAW_PSX.BIG,heads.psh,14,hd22,35400
+CAW_PSX.BIG,heads.psh,15,hd23,37688
+CAW_PSX.BIG,heads.psh,16,hd1 ,40080
+CAW_PSX.BIG,heads.psh,17,hd25,42576
+CAW_PSX.BIG,heads.psh,18,hd26,45632
+CAW_PSX.BIG,heads.psh,19,hd27,48656
+CAW_PSX.BIG,heads.psh,20,hd28,51592
+CAW_PSX.BIG,heads.psh,21,hd29,54776
+CAW_PSX.BIG,heads.psh,22,hd3 ,57552
+CAW_PSX.BIG,heads.psh,23,hd30,60232
+CAW_PSX.BIG,heads.psh,24,hd31,63160
+CAW_PSX.BIG,heads.psh,25,hd32,66024
+CAW_PSX.BIG,heads.psh,26,hd33,68784
+CAW_PSX.BIG,heads.psh,27,hd34,71512
+CAW_PSX.BIG,heads.psh,28,hd35,74784
+CAW_PSX.BIG,heads.psh,29,hd36,77880
+CAW_PSX.BIG,heads.psh,30,hd37,80120
+CAW_PSX.BIG,heads.psh,31,hd38,82376
+CAW_PSX.BIG,heads.psh,32,hd4 ,84272
+CAW_PSX.BIG,heads.psh,33,hd5 ,87080
+CAW_PSX.BIG,heads.psh,34,hd6 ,89528
+CAW_PSX.BIG,heads.psh,35,hd7 ,92264
+CAW_PSX.BIG,heads.psh,36,hd8 ,95008
+CAW_PSX.BIG,heads.psh,37,hd9 ,98544
+CAW_PSX.BIG,heads.psh,38,hda1,100704
+CAW_PSX.BIG,heads.psh,39,hda2,101800
+CAW_PSX.BIG,heads.psh,40,hda3,102896
+CAW_PSX.BIG,heads.psh,41,hda4,103672
+CAW_PSX.BIG,heads.psh,42,hda5,104416
+CAW_PSX.BIG,heads.psh,43,hda6,105304
+CAW_PSX.BIG,heads.psh,44,hda7,106376
+CAW_PSX.BIG,heads.psh,45,hda8,107200
+CAW_PSX.BIG,heads.psh,46,hda9,107896
+CAW_PSX.BIG,heads.psh,47,hdaA,108648
+CAW_PSX.BIG,heads.psh,48,hdaB,109320
+CAW_PSX.BIG,heads.psh,49,hdaC,109992
+CAW_PSX.BIG,heads.psh,50,hdaD,110696
+CAW_PSX.BIG,heads.psh,51,hdb1,111424
+CAW_PSX.BIG,heads.psh,52,hdb2,113112
+CAW_PSX.BIG,heads.psh,53,hdb3,114680
+CAW_PSX.BIG,heads.psh,54,hdb4,116040
+CAW_PSX.BIG,heads.psh,55,hdb5,117432
+CAW_PSX.BIG,heads.psh,56,hdb6,119024
+CAW_PSX.BIG,heads.psh,57,hdb7,120560
+CAW_PSX.BIG,heads.psh,58,hdb8,122152
+CAW_PSX.BIG,heads.psh,59,hdb9,124040
+CAW_PSX.BIG,heads.psh,60,hdbA,125592
+CAW_PSX.BIG,heads.psh,61,hdbB,127360
+CAW_PSX.BIG,heads.psh,62,hdbC,128464
+CAW_PSX.BIG,heads.psh,63,hdbD,129592
+CAW_PSX.BIG,heads.psh,64,hdbE,130800
+CAW_PSX.BIG,heads.psh,65,hdbF,132256
+CAW_PSX.BIG,heads.psh,66,hdh1,133832
+CAW_PSX.BIG,heads.psh,67,hdh2,136624
+CAW_PSX.BIG,heads.psh,68,hdh3,139152
+CAW_PSX.BIG,heads.psh,69,hdh4,141888
+CAW_PSX.BIG,heads.psh,70,hdh5,143792
+CAW_PSX.BIG,heads.psh,71,hdh6,145648
+CAW_PSX.BIG,heads.psh,72,hdh7,147640
+CAW_PSX.BIG,heads.psh,73,hdh8,149464
+CAW_PSX.BIG,heads.psh,74,hdh9,151768
+CAW_PSX.BIG,heads.psh,75,hdha,153784
+CAW_PSX.BIG,heads.psh,76,hdhB,155432
+CAW_PSX.BIG,heads.psh,77,hdhc,157184
+CAW_PSX.BIG,heads.psh,78,hdhD,160048
+CAW_PSX.BIG,heads.psh,79,hdhE,161760
+CAW_PSX.BIG,heads.psh,80,hdhF,163712
+CAW_PSX.BIG,heads.psh,81,hdhG,165728
+CAW_PSX.BIG,heads.psh,82,hdhH,168160
+CAW_PSX.BIG,heads.psh,83,hdhi,169880
+CAW_PSX.BIG,heads.psh,84,hdhj,170936
+CAW_PSX.BIG,heads.psh,85,hdhk,172200
+CAW_PSX.BIG,heads.psh,86,hdhl,173568
+CAW_PSX.BIG,heads.psh,87,hdm1,174912
+CAW_PSX.BIG,heads.psh,88,hdm2,177016
+CAW_PSX.BIG,heads.psh,89,hdm3,179528
+CAW_PSX.BIG,heads.psh,90,hdm4,180776
+CAW_PSX.BIG,heads.psh,91,hdm5,184064
+CAW_PSX.BIG,heads.psh,92,hdm6,186712
+CAW_PSX.BIG,heads.psh,93,hdm7,189784
+CAW_PSX.BIG,heads.psh,94,hdm8,192128
+CAW_PSX.BIG,heads.psh,95,hdm9,194632
+CAW_PSX.BIG,heads.psh,96,hdmA,197352
+CAW_PSX.BIG,heads.psh,97,hdmB,199560
+CAW_PSX.BIG,heads.psh,98,hdmC,202392
+CAW_PSX.BIG,heads.psh,99,hdmD,204400
+CAW_PSX.BIG,heads.psh,100,hdmE,206144
+CAW_PSX.BIG,heads.psh,101,hdmF,209096
+CAW_PSX.BIG,heads.psh,102,hdmG,214184
+CAW_PSX.BIG,heads.psh,103,hdmH,219472
+CAW_PSX.BIG,heads.psh,104,hdmI,221872
+CAW_PSX.BIG,heads.psh,105,hdmJ,225568
+CAW_PSX.BIG,heads.psh,106,hdmK,229544
+CAW_PSX.BIG,heads.psh,107,hdmL,233096
+CAW_PSX.BIG,heads.psh,108,hdmM,234928
+CAW_PSX.BIG,heads.psh,109,hdmN,238024
+CAW_PSX.BIG,heads.psh,110,hdmO,239304
+CAW_PSX.BIG,heads.psh,111,hdmP,243800
+CAW_PSX.BIG,heads.psh,112,hdmQ,247680
+CAW_PSX.BIG,heads.psh,113,hdmR,250208
+CAW_PSX.BIG,heads.psh,114,hdmS,253536
+CAW_PSX.BIG,heads.psh,115,hdmT,257824
+CAW_PSX.BIG,heads.psh,116,hdmU,262920
+CAW_PSX.BIG,heads.psh,117,hdmV,266456
+CAW_PSX.BIG,heads.psh,118,hdp1,269408
+CAW_PSX.BIG,heads.psh,119,hdp2,270024
+CAW_PSX.BIG,heads.psh,120,hdp3,270656
+CAW_PSX.BIG,heads.psh,121,hdp4,271272
+CAW_PSX.BIG,heads.psh,122,hdp5,271896
+CAW_PSX.BIG,heads.psh,123,hds1,272696
+CAW_PSX.BIG,heads.psh,124,hds2,273648
+CAW_PSX.BIG,heads.psh,125,hds3,274616
+CAW_PSX.BIG,heads.psh,126,hds4,275512
+CAW_PSX.BIG,heads.psh,127,hds5,276528
+CAW_PSX.BIG,heads.psh,128,hds6,277480
+CAW_PSX.BIG,heads.psh,129,hg1 ,278528
+CAW_PSX.BIG,heads.psh,130,hg10,279496
+CAW_PSX.BIG,heads.psh,131,hg11,281232
+CAW_PSX.BIG,heads.psh,132,hg12,282992
+CAW_PSX.BIG,heads.psh,133,hg13,284704
+CAW_PSX.BIG,heads.psh,134,hg14,285968
+CAW_PSX.BIG,heads.psh,135,hg15,287280
+CAW_PSX.BIG,heads.psh,136,hg16,288880
+CAW_PSX.BIG,heads.psh,137,hg17,290360
+CAW_PSX.BIG,heads.psh,138,hg18,292200
+CAW_PSX.BIG,heads.psh,139,hg19,294288
+CAW_PSX.BIG,heads.psh,140,hg2 ,295992
+CAW_PSX.BIG,heads.psh,141,hg20,297016
+CAW_PSX.BIG,heads.psh,142,hg21,298424
+CAW_PSX.BIG,heads.psh,143,hg22,300424
+CAW_PSX.BIG,heads.psh,144,hg23,302560
+CAW_PSX.BIG,heads.psh,145,hg24,304208
+CAW_PSX.BIG,heads.psh,146,hg25,306208
+CAW_PSX.BIG,heads.psh,147,hg26,307448
+CAW_PSX.BIG,heads.psh,148,hg27,308856
+CAW_PSX.BIG,heads.psh,149,hg3 ,310256
+CAW_PSX.BIG,heads.psh,150,hg4 ,311368
+CAW_PSX.BIG,heads.psh,151,hg5 ,312368
+CAW_PSX.BIG,heads.psh,152,hg6 ,313472
+CAW_PSX.BIG,heads.psh,153,hg7 ,314656
+CAW_PSX.BIG,heads.psh,154,hg8 ,316040
+CAW_PSX.BIG,heads.psh,155,hg9 ,317336
+CAW_PSX.BIG,heads.psh,156,ht1 ,318872
+CAW_PSX.BIG,heads.psh,157,ht2 ,319504
+CAW_PSX.BIG,heads.psh,158,ht3 ,320136
+CAW_PSX.BIG,heads.psh,159,ht4 ,320792
+CAW_PSX.BIG,heads.psh,160,ht5 ,321432
+CAW_PSX.BIG,chests.psh,0,ct11,856
+CAW_PSX.BIG,chests.psh,1,ct5 ,1528
+CAW_PSX.BIG,chests.psh,2,chl4,2304
+CAW_PSX.BIG,chests.psh,3,chc1,3336
+CAW_PSX.BIG,chests.psh,4,chc7,4768
+CAW_PSX.BIG,chests.psh,5,ct7 ,5544
+CAW_PSX.BIG,chests.psh,6,ct9 ,6336
+CAW_PSX.BIG,chests.psh,7,ct8 ,7256
+CAW_PSX.BIG,chests.psh,8,ct2 ,8112
+CAW_PSX.BIG,chests.psh,9,ct4 ,8880
+CAW_PSX.BIG,chests.psh,10,ct17,9784
+CAW_PSX.BIG,chests.psh,11,ct13,10720
+CAW_PSX.BIG,chests.psh,12,chcI,11456
+CAW_PSX.BIG,chests.psh,13,ct12,12360
+CAW_PSX.BIG,chests.psh,14,ct1 ,13072
+CAW_PSX.BIG,chests.psh,15,ct14,14016
+CAW_PSX.BIG,chests.psh,16,ct15,14872
+CAW_PSX.BIG,chests.psh,17,ct16,15816
+CAW_PSX.BIG,chests.psh,18,ct18,16696
+CAW_PSX.BIG,chests.psh,19,ct19,17392
+CAW_PSX.BIG,chests.psh,20,ct20,18464
+CAW_PSX.BIG,chests.psh,21,ct21,19392
+CAW_PSX.BIG,chests.psh,22,ct23,20152
+CAW_PSX.BIG,chests.psh,23,ct24,20880
+CAW_PSX.BIG,chests.psh,24,ct3 ,21840
+CAW_PSX.BIG,chests.psh,25,chaB,22800
+CAW_PSX.BIG,chests.psh,26,chn6,23528
+CAW_PSX.BIG,chests.psh,27,chcY,24176
+CAW_PSX.BIG,chests.psh,28,chnC,26384
+CAW_PSX.BIG,chests.psh,29,ch1 ,27072
+CAW_PSX.BIG,chests.psh,30,chcP,29072
+CAW_PSX.BIG,chests.psh,31,chcQ,30976
+CAW_PSX.BIG,chests.psh,32,chcR,33392
+CAW_PSX.BIG,chests.psh,33,chcS,37040
+CAW_PSX.BIG,chests.psh,34,chcT,38952
+CAW_PSX.BIG,chests.psh,35,chcU,41760
+CAW_PSX.BIG,chests.psh,36,chcW,44920
+CAW_PSX.BIG,chests.psh,37,chcX,47432
+CAW_PSX.BIG,chests.psh,38,chcZ,49664
+CAW_PSX.BIG,chests.psh,39,chl1,52280
+CAW_PSX.BIG,chests.psh,40,chl2,53752
+CAW_PSX.BIG,chests.psh,41,chl3,54784
+CAW_PSX.BIG,chests.psh,42,chl5,55672
+CAW_PSX.BIG,chests.psh,43,chl6,56472
+CAW_PSX.BIG,chests.psh,44,chl7,57496
+CAW_PSX.BIG,chests.psh,45,chn1,58344
+CAW_PSX.BIG,chests.psh,46,chn2,59416
+CAW_PSX.BIG,chests.psh,47,chn3,60256
+CAW_PSX.BIG,chests.psh,48,chn4,61296
+CAW_PSX.BIG,chests.psh,49,chn5,62328
+CAW_PSX.BIG,chests.psh,50,ckcG,63128
+CAW_PSX.BIG,chests.psh,51,cp1 ,65552
+CAW_PSX.BIG,chests.psh,52,cp2 ,66296
+CAW_PSX.BIG,chests.psh,53,cp3 ,67048
+CAW_PSX.BIG,chests.psh,54,ct10,67792
+CAW_PSX.BIG,chests.psh,55,ct22,68448
+CAW_PSX.BIG,chests.psh,56,ct25,69408
+CAW_PSX.BIG,chests.psh,57,ct6 ,70296
+CAW_PSX.BIG,chests.psh,58,ch10,71064
+CAW_PSX.BIG,chests.psh,59,ch11,71632
+CAW_PSX.BIG,chests.psh,60,ch2 ,73208
+CAW_PSX.BIG,chests.psh,61,ch3 ,75368
+CAW_PSX.BIG,chests.psh,62,ch4 ,77448
+CAW_PSX.BIG,chests.psh,63,ch5 ,80280
+CAW_PSX.BIG,chests.psh,64,ch6 ,82752
+CAW_PSX.BIG,chests.psh,65,ch7 ,84960
+CAW_PSX.BIG,chests.psh,66,ch8 ,87112
+CAW_PSX.BIG,chests.psh,67,ch9 ,90448
+CAW_PSX.BIG,chests.psh,68,cha1,93792
+CAW_PSX.BIG,chests.psh,69,cha2,94504
+CAW_PSX.BIG,chests.psh,70,cha3,95272
+CAW_PSX.BIG,chests.psh,71,cha4,96080
+CAW_PSX.BIG,chests.psh,72,cha5,96856
+CAW_PSX.BIG,chests.psh,73,cha6,97744
+CAW_PSX.BIG,chests.psh,74,cha7,98840
+CAW_PSX.BIG,chests.psh,75,cha8,99440
+CAW_PSX.BIG,chests.psh,76,cha9,100064
+CAW_PSX.BIG,chests.psh,77,chaA,100736
+CAW_PSX.BIG,chests.psh,78,chc2,101400
+CAW_PSX.BIG,chests.psh,79,chc3,102984
+CAW_PSX.BIG,chests.psh,80,chc4,104400
+CAW_PSX.BIG,chests.psh,81,chc5,106944
+CAW_PSX.BIG,chests.psh,82,chc6,108216
+CAW_PSX.BIG,chests.psh,83,chc8,110328
+CAW_PSX.BIG,chests.psh,84,chc9,112440
+CAW_PSX.BIG,chests.psh,85,chcA,114808
+CAW_PSX.BIG,chests.psh,86,chcB,117024
+CAW_PSX.BIG,chests.psh,87,chcC,118792
+CAW_PSX.BIG,chests.psh,88,chcD,121336
+CAW_PSX.BIG,chests.psh,89,chcE,123808
+CAW_PSX.BIG,chests.psh,90,chcF,125216
+CAW_PSX.BIG,chests.psh,91,chcG,127200
+CAW_PSX.BIG,chests.psh,92,chcH,129112
+CAW_PSX.BIG,chests.psh,93,chcJ,130960
+CAW_PSX.BIG,chests.psh,94,chck,132736
+CAW_PSX.BIG,chests.psh,95,chcL,134216
+CAW_PSX.BIG,chests.psh,96,chcM,135864
+CAW_PSX.BIG,chests.psh,97,chcn,138736
+CAW_PSX.BIG,chests.psh,98,chcO,140888
+CAW_PSX.BIG,chests.psh,99,chcV,142752
+CAW_PSX.BIG,chests.psh,100,chn7,145208
+CAW_PSX.BIG,chests.psh,101,chn8,146424
+CAW_PSX.BIG,chests.psh,102,chn9,147376
+CAW_PSX.BIG,chests.psh,103,chnA,148536
+CAW_PSX.BIG,chests.psh,104,chnB,149696
+CAW_PSX.BIG,backs.psh,0,bkcW,792
+CAW_PSX.BIG,backs.psh,1,bkc1,3472
+CAW_PSX.BIG,backs.psh,2,bt7 ,4704
+CAW_PSX.BIG,backs.psh,3,bkh4,5560
+CAW_PSX.BIG,backs.psh,4,bkh3,6704
+CAW_PSX.BIG,backs.psh,5,bkh2,7768
+CAW_PSX.BIG,backs.psh,6,bkh1,9072
+CAW_PSX.BIG,backs.psh,7,bt3 ,10216
+CAW_PSX.BIG,backs.psh,8,bt6 ,11232
+CAW_PSX.BIG,backs.psh,9,bt8 ,12024
+CAW_PSX.BIG,backs.psh,10,bt5 ,12944
+CAW_PSX.BIG,backs.psh,11,bt18,13848
+CAW_PSX.BIG,backs.psh,12,bt17,14696
+CAW_PSX.BIG,backs.psh,13,bt16,15600
+CAW_PSX.BIG,backs.psh,14,bt23,16560
+CAW_PSX.BIG,backs.psh,15,bt2 ,17288
+CAW_PSX.BIG,backs.psh,16,bt13,18168
+CAW_PSX.BIG,backs.psh,17,bt24,19024
+CAW_PSX.BIG,backs.psh,18,bt15,19984
+CAW_PSX.BIG,backs.psh,19,bt19,20752
+CAW_PSX.BIG,backs.psh,20,bt14,21824
+CAW_PSX.BIG,backs.psh,21,bt12,22760
+CAW_PSX.BIG,backs.psh,22,bt4 ,23496
+CAW_PSX.BIG,backs.psh,23,bt11,24192
+CAW_PSX.BIG,backs.psh,24,bt10,24904
+CAW_PSX.BIG,backs.psh,25,bt1 ,25576
+CAW_PSX.BIG,backs.psh,26,bt21,26752
+CAW_PSX.BIG,backs.psh,27,bt20,27512
+CAW_PSX.BIG,backs.psh,28,bkcB,28440
+CAW_PSX.BIG,backs.psh,29,bkc4,30352
+CAW_PSX.BIG,backs.psh,30,bkc9,32192
+CAW_PSX.BIG,backs.psh,31,bkcA,34664
+CAW_PSX.BIG,backs.psh,32,bkn6,37224
+CAW_PSX.BIG,backs.psh,33,bt25,37864
+CAW_PSX.BIG,backs.psh,34,bt9 ,38752
+CAW_PSX.BIG,backs.psh,35,bk1 ,39408
+CAW_PSX.BIG,backs.psh,36,bk10,41264
+CAW_PSX.BIG,backs.psh,37,bk11,41832
+CAW_PSX.BIG,backs.psh,38,bk2 ,43232
+CAW_PSX.BIG,backs.psh,39,bk3 ,45088
+CAW_PSX.BIG,backs.psh,40,bk4 ,46976
+CAW_PSX.BIG,backs.psh,41,bk5 ,49544
+CAW_PSX.BIG,backs.psh,42,bk6 ,51760
+CAW_PSX.BIG,backs.psh,43,bk7 ,54128
+CAW_PSX.BIG,backs.psh,44,bk8 ,56400
+CAW_PSX.BIG,backs.psh,45,bk9 ,59256
+CAW_PSX.BIG,backs.psh,46,bka1,62280
+CAW_PSX.BIG,backs.psh,47,bka2,62928
+CAW_PSX.BIG,backs.psh,48,bka3,63616
+CAW_PSX.BIG,backs.psh,49,bka4,64264
+CAW_PSX.BIG,backs.psh,50,bka5,64968
+CAW_PSX.BIG,backs.psh,51,bka6,65776
+CAW_PSX.BIG,backs.psh,52,bkc2,66880
+CAW_PSX.BIG,backs.psh,53,bkc3,68232
+CAW_PSX.BIG,backs.psh,54,bkc5,69440
+CAW_PSX.BIG,backs.psh,55,bkc6,70736
+CAW_PSX.BIG,backs.psh,56,bkc7,73352
+CAW_PSX.BIG,backs.psh,57,bkc8,74632
+CAW_PSX.BIG,backs.psh,58,bkcC,76456
+CAW_PSX.BIG,backs.psh,59,bkcD,78832
+CAW_PSX.BIG,backs.psh,60,bkcE,81688
+CAW_PSX.BIG,backs.psh,61,bkcf,82888
+CAW_PSX.BIG,backs.psh,62,bkcG,83488
+CAW_PSX.BIG,backs.psh,63,bkcH,85256
+CAW_PSX.BIG,backs.psh,64,bkcJ,86992
+CAW_PSX.BIG,backs.psh,65,bkcK,88384
+CAW_PSX.BIG,backs.psh,66,bkcL,89840
+CAW_PSX.BIG,backs.psh,67,bkcM,91488
+CAW_PSX.BIG,backs.psh,68,bkcN,94112
+CAW_PSX.BIG,backs.psh,69,bkcO,96104
+CAW_PSX.BIG,backs.psh,70,bkcP,97840
+CAW_PSX.BIG,backs.psh,71,bkcQ,99808
+CAW_PSX.BIG,backs.psh,72,bkcR,102296
+CAW_PSX.BIG,backs.psh,73,bkcS,105912
+CAW_PSX.BIG,backs.psh,74,bkcT,107576
+CAW_PSX.BIG,backs.psh,75,bkcU,110048
+CAW_PSX.BIG,backs.psh,76,bkcV,112776
+CAW_PSX.BIG,backs.psh,77,bkcI,115016
+CAW_PSX.BIG,backs.psh,78,bkcX,116096
+CAW_PSX.BIG,backs.psh,79,bkcY,118208
+CAW_PSX.BIG,backs.psh,80,bkcZ,119792
+CAW_PSX.BIG,backs.psh,81,bkl1,121464
+CAW_PSX.BIG,backs.psh,82,bkl2,122512
+CAW_PSX.BIG,backs.psh,83,bkl3,123680
+CAW_PSX.BIG,backs.psh,84,bkl4,124568
+CAW_PSX.BIG,backs.psh,85,bkl5,125616
+CAW_PSX.BIG,backs.psh,86,bkl6,126416
+CAW_PSX.BIG,backs.psh,87,bkl7,127456
+CAW_PSX.BIG,backs.psh,88,bkn1,128288
+CAW_PSX.BIG,backs.psh,89,bkn2,128928
+CAW_PSX.BIG,backs.psh,90,bkn3,129568
+CAW_PSX.BIG,backs.psh,91,bkn4,130200
+CAW_PSX.BIG,backs.psh,92,bkn5,130848
+CAW_PSX.BIG,backs.psh,93,bp1 ,131488
+CAW_PSX.BIG,backs.psh,94,bp2 ,132200
+CAW_PSX.BIG,backs.psh,95,bp3 ,132928
+CAW_PSX.BIG,backs.psh,96,bt22,133672
+CAW_PSX.BIG,arms.psh,0,abu1,1432
+CAW_PSX.BIG,arms.psh,1,abd2,2240
+CAW_PSX.BIG,arms.psh,2,abd3,2984
+CAW_PSX.BIG,arms.psh,3,abd4,3736
+CAW_PSX.BIG,arms.psh,4,abd5,4504
+CAW_PSX.BIG,arms.psh,5,abd6,5248
+CAW_PSX.BIG,arms.psh,6,abd7,5992
+CAW_PSX.BIG,arms.psh,7,abd8,6696
+CAW_PSX.BIG,arms.psh,8,abd9,7416
+CAW_PSX.BIG,arms.psh,9,abda,8136
+CAW_PSX.BIG,arms.psh,10,abd1,9040
+CAW_PSX.BIG,arms.psh,11,abu2,9832
+CAW_PSX.BIG,arms.psh,12,abu3,10584
+CAW_PSX.BIG,arms.psh,13,abu4,11344
+CAW_PSX.BIG,arms.psh,14,abu5,12120
+CAW_PSX.BIG,arms.psh,15,abu6,12864
+CAW_PSX.BIG,arms.psh,16,abu7,13624
+CAW_PSX.BIG,arms.psh,17,abu8,14328
+CAW_PSX.BIG,arms.psh,18,abu9,15064
+CAW_PSX.BIG,arms.psh,19,abua,15784
+CAW_PSX.BIG,arms.psh,20,acd1,16688
+CAW_PSX.BIG,arms.psh,21,acd2,18088
+CAW_PSX.BIG,arms.psh,22,acd3,19648
+CAW_PSX.BIG,arms.psh,23,acd4,20592
+CAW_PSX.BIG,arms.psh,24,acd5,22288
+CAW_PSX.BIG,arms.psh,25,acd6,23384
+CAW_PSX.BIG,arms.psh,26,acd7,24760
+CAW_PSX.BIG,arms.psh,27,acd8,25608
+CAW_PSX.BIG,arms.psh,28,acd9,26560
+CAW_PSX.BIG,arms.psh,29,acdA,27736
+CAW_PSX.BIG,arms.psh,30,acdB,29064
+CAW_PSX.BIG,arms.psh,31,acdC,30840
+CAW_PSX.BIG,arms.psh,32,acdD,32480
+CAW_PSX.BIG,arms.psh,33,acdE,34432
+CAW_PSX.BIG,arms.psh,34,acdF,36192
+CAW_PSX.BIG,arms.psh,35,acdG,38576
+CAW_PSX.BIG,arms.psh,36,acdH,40208
+CAW_PSX.BIG,arms.psh,37,acu1,42048
+CAW_PSX.BIG,arms.psh,38,acu2,43440
+CAW_PSX.BIG,arms.psh,39,acu3,45024
+CAW_PSX.BIG,arms.psh,40,acu4,45888
+CAW_PSX.BIG,arms.psh,41,acu5,47512
+CAW_PSX.BIG,arms.psh,42,acu6,48664
+CAW_PSX.BIG,arms.psh,43,acu7,50792
+CAW_PSX.BIG,arms.psh,44,acu8,51640
+CAW_PSX.BIG,arms.psh,45,acu9,52600
+CAW_PSX.BIG,arms.psh,46,acuA,53776
+CAW_PSX.BIG,arms.psh,47,acuB,55104
+CAW_PSX.BIG,arms.psh,48,acuC,56904
+CAW_PSX.BIG,arms.psh,49,acuD,58704
+CAW_PSX.BIG,arms.psh,50,acuE,60584
+CAW_PSX.BIG,arms.psh,51,acuF,62496
+CAW_PSX.BIG,arms.psh,52,acuG,64824
+CAW_PSX.BIG,arms.psh,53,acuH,66488
+CAW_PSX.BIG,arms.psh,54,amd1,68320
+CAW_PSX.BIG,arms.psh,55,amd2,70440
+CAW_PSX.BIG,arms.psh,56,amd3,73064
+CAW_PSX.BIG,arms.psh,57,amd4,75248
+CAW_PSX.BIG,arms.psh,58,amd5,78296
+CAW_PSX.BIG,arms.psh,59,amd6,81008
+CAW_PSX.BIG,arms.psh,60,amd7,83144
+CAW_PSX.BIG,arms.psh,61,amd8,85512
+CAW_PSX.BIG,arms.psh,62,amd9,87208
+CAW_PSX.BIG,arms.psh,63,amdA,87776
+CAW_PSX.BIG,arms.psh,64,amu1,89136
+CAW_PSX.BIG,arms.psh,65,amu2,91456
+CAW_PSX.BIG,arms.psh,66,amu3,94184
+CAW_PSX.BIG,arms.psh,67,amu4,96320
+CAW_PSX.BIG,arms.psh,68,amu5,99248
+CAW_PSX.BIG,arms.psh,69,amu6,102032
+CAW_PSX.BIG,arms.psh,70,amu7,104224
+CAW_PSX.BIG,arms.psh,71,amu8,106576
+CAW_PSX.BIG,arms.psh,72,amu9,108400
+CAW_PSX.BIG,arms.psh,73,amuA,108968
+CAW_PSX.BIG,arms.psh,74,apd1,110440
+CAW_PSX.BIG,arms.psh,75,apu1,111056
+CAW_PSX.BIG,arms.psh,76,at1 ,111672
+CAW_PSX.BIG,arms.psh,77,at10,112376
+CAW_PSX.BIG,arms.psh,78,at11,113208
+CAW_PSX.BIG,arms.psh,79,at12,113960
+CAW_PSX.BIG,arms.psh,80,at13,114856
+CAW_PSX.BIG,arms.psh,81,at14,115512
+CAW_PSX.BIG,arms.psh,82,at15,116176
+CAW_PSX.BIG,arms.psh,83,at16,116872
+CAW_PSX.BIG,arms.psh,84,at17,117600
+CAW_PSX.BIG,arms.psh,85,at18,118464
+CAW_PSX.BIG,arms.psh,86,at19,119472
+CAW_PSX.BIG,arms.psh,87,at2 ,120272
+CAW_PSX.BIG,arms.psh,88,at20,120984
+CAW_PSX.BIG,arms.psh,89,at21,121920
+CAW_PSX.BIG,arms.psh,90,at22,122584
+CAW_PSX.BIG,arms.psh,91,at23,123432
+CAW_PSX.BIG,arms.psh,92,at24,124184
+CAW_PSX.BIG,arms.psh,93,at25,125104
+CAW_PSX.BIG,arms.psh,94,at26,126256
+CAW_PSX.BIG,arms.psh,95,at27,127048
+CAW_PSX.BIG,arms.psh,96,at28,127960
+CAW_PSX.BIG,arms.psh,97,at29,128680
+CAW_PSX.BIG,arms.psh,98,at3 ,129520
+CAW_PSX.BIG,arms.psh,99,at4 ,130168
+CAW_PSX.BIG,arms.psh,100,at5 ,130816
+CAW_PSX.BIG,arms.psh,101,at6 ,131488
+CAW_PSX.BIG,arms.psh,102,at7 ,132176
+CAW_PSX.BIG,arms.psh,103,at8 ,132840
+CAW_PSX.BIG,arms.psh,104,at9 ,133640
+CAW_PSX.BIG,arms.psh,105,atbA,134288
+CAW_PSX.BIG,arms.psh,106,atbB,135392
+CAW_PSX.BIG,arms.psh,107,atfA,136600
+CAW_PSX.BIG,arms.psh,108,atfB,137704
+CAW_PSX.BIG,arms.psh,109,epd1,138912
+CAW_PSX.BIG,arms.psh,110,epd2,139976
+CAW_PSX.BIG,arms.psh,111,epd3,141000
+CAW_PSX.BIG,arms.psh,112,epd4,142064
+CAW_PSX.BIG,arms.psh,113,epd5,142992
+CAW_PSX.BIG,arms.psh,114,epd6,143968
+CAW_PSX.BIG,arms.psh,115,epd7,145016
+CAW_PSX.BIG,arms.psh,116,epd8,145960
+CAW_PSX.BIG,arms.psh,117,epd9,146920
+CAW_PSX.BIG,arms.psh,118,epdA,147952
+CAW_PSX.BIG,arms.psh,119,epdB,148968
+CAW_PSX.BIG,arms.psh,120,epu1,149808
+CAW_PSX.BIG,arms.psh,121,epu2,150872
+CAW_PSX.BIG,arms.psh,122,epu3,151896
+CAW_PSX.BIG,arms.psh,123,epu4,152960
+CAW_PSX.BIG,arms.psh,124,epu5,153896
+CAW_PSX.BIG,arms.psh,125,epu6,154888
+CAW_PSX.BIG,arms.psh,126,epu7,155920
+CAW_PSX.BIG,arms.psh,127,epu8,156864
+CAW_PSX.BIG,arms.psh,128,epu9,157824
+CAW_PSX.BIG,arms.psh,129,epuA,158840
+CAW_PSX.BIG,arms.psh,130,epuB,159856
+CAW_PSX.BIG,arms.psh,131,hgd1,160680
+CAW_PSX.BIG,arms.psh,132,hgd2,161792
+CAW_PSX.BIG,arms.psh,133,hgd3,162928
+CAW_PSX.BIG,arms.psh,134,hgd4,164088
+CAW_PSX.BIG,arms.psh,135,hgd5,165160
+CAW_PSX.BIG,arms.psh,136,hgd6,166288
+CAW_PSX.BIG,arms.psh,137,hgd7,167424
+CAW_PSX.BIG,arms.psh,138,hgd8,168536
+CAW_PSX.BIG,arms.psh,139,hgd9,169496
+CAW_PSX.BIG,arms.psh,140,hgdA,170400
+CAW_PSX.BIG,arms.psh,141,hgdB,171464
+CAW_PSX.BIG,arms.psh,142,hgdC,172592
+CAW_PSX.BIG,arms.psh,143,hgdD,173496
+CAW_PSX.BIG,arms.psh,144,hgdE,174064
+CAW_PSX.BIG,arms.psh,145,hgdF,174856
+CAW_PSX.BIG,arms.psh,146,hgdG,175704
+CAW_PSX.BIG,arms.psh,147,hgu1,176744
+CAW_PSX.BIG,arms.psh,148,hgu2,177800
+CAW_PSX.BIG,arms.psh,149,hgu3,178928
+CAW_PSX.BIG,arms.psh,150,hgu4,180056
+CAW_PSX.BIG,arms.psh,151,hgu5,181096
+CAW_PSX.BIG,arms.psh,152,hgu6,182104
+CAW_PSX.BIG,arms.psh,153,hgu7,183128
+CAW_PSX.BIG,arms.psh,154,hgu8,184216
+CAW_PSX.BIG,arms.psh,155,hgu9,185152
+CAW_PSX.BIG,arms.psh,156,hguA,186064
+CAW_PSX.BIG,arms.psh,157,hguB,187152
+CAW_PSX.BIG,arms.psh,158,hguC,188280
+CAW_PSX.BIG,arms.psh,159,hguD,189232
+CAW_PSX.BIG,arms.psh,160,hguE,189800
+CAW_PSX.BIG,arms.psh,161,hguF,190608
+CAW_PSX.BIG,arms.psh,162,hguG,191568
+CAW_PSX.BIG,arms.psh,163,htd1,192712
+CAW_PSX.BIG,arms.psh,164,htd2,193688
+CAW_PSX.BIG,arms.psh,165,htd3,194704
+CAW_PSX.BIG,arms.psh,166,htd4,195728
+CAW_PSX.BIG,arms.psh,167,htd5,196664
+CAW_PSX.BIG,arms.psh,168,htd6,197568
+CAW_PSX.BIG,arms.psh,169,htd7,198440
+CAW_PSX.BIG,arms.psh,170,htu1,199264
+CAW_PSX.BIG,arms.psh,171,htu2,200336
+CAW_PSX.BIG,arms.psh,172,htu3,201432
+CAW_PSX.BIG,arms.psh,173,htu4,202504
+CAW_PSX.BIG,arms.psh,174,htu5,203488
+CAW_PSX.BIG,arms.psh,175,htu6,204464
+CAW_PSX.BIG,arms.psh,176,htu7,205360
+CAW_PSX.BIG,legs.psh,0,lb45,1872
+CAW_PSX.BIG,legs.psh,1,lf45,3056
+CAW_PSX.BIG,legs.psh,2,lf35,4136
+CAW_PSX.BIG,legs.psh,3,lf50,5488
+CAW_PSX.BIG,legs.psh,4,lf38,6576
+CAW_PSX.BIG,legs.psh,5,lf44,7728
+CAW_PSX.BIG,legs.psh,6,lb44,9184
+CAW_PSX.BIG,legs.psh,7,lb38,10920
+CAW_PSX.BIG,legs.psh,8,lf39,12360
+CAW_PSX.BIG,legs.psh,9,lf36,14088
+CAW_PSX.BIG,legs.psh,10,lb39,16976
+CAW_PSX.BIG,legs.psh,11,lb36,18968
+CAW_PSX.BIG,legs.psh,12,lb40,21344
+CAW_PSX.BIG,legs.psh,13,lb50,23800
+CAW_PSX.BIG,legs.psh,14,lb35,24960
+CAW_PSX.BIG,legs.psh,15,lf40,26456
+CAW_PSX.BIG,legs.psh,16,lt28,28480
+CAW_PSX.BIG,legs.psh,17,lt7 ,29336
+CAW_PSX.BIG,legs.psh,18,ltb9,30312
+CAW_PSX.BIG,legs.psh,19,ltf9,31440
+CAW_PSX.BIG,legs.psh,20,lt2 ,32568
+CAW_PSX.BIG,legs.psh,21,lt1 ,33736
+CAW_PSX.BIG,legs.psh,22,lt16,34672
+CAW_PSX.BIG,legs.psh,23,lt6 ,35480
+CAW_PSX.BIG,legs.psh,24,lt3 ,36216
+CAW_PSX.BIG,legs.psh,25,lt29,36880
+CAW_PSX.BIG,legs.psh,26,lt27,37640
+CAW_PSX.BIG,legs.psh,27,lt26,38336
+CAW_PSX.BIG,legs.psh,28,lt25,39288
+CAW_PSX.BIG,legs.psh,29,lt24,40320
+CAW_PSX.BIG,legs.psh,30,lt23,41216
+CAW_PSX.BIG,legs.psh,31,lt22,41960
+CAW_PSX.BIG,legs.psh,32,lt21,42688
+CAW_PSX.BIG,legs.psh,33,lt19,43376
+CAW_PSX.BIG,legs.psh,34,lt18,44288
+CAW_PSX.BIG,legs.psh,35,lt17,45056
+CAW_PSX.BIG,legs.psh,36,lcrh,45920
+CAW_PSX.BIG,legs.psh,37,lf34,46912
+CAW_PSX.BIG,legs.psh,38,lb34,49104
+CAW_PSX.BIG,legs.psh,39,lbf2,51152
+CAW_PSX.BIG,legs.psh,40,lbf3,52344
+CAW_PSX.BIG,legs.psh,41,lbf5,53416
+CAW_PSX.BIG,legs.psh,42,lbb2,54584
+CAW_PSX.BIG,legs.psh,43,lbb3,55656
+CAW_PSX.BIG,legs.psh,44,lbb1,56728
+CAW_PSX.BIG,legs.psh,45,lgf1,57864
+CAW_PSX.BIG,legs.psh,46,lt9 ,60808
+CAW_PSX.BIG,legs.psh,47,lt15,61520
+CAW_PSX.BIG,legs.psh,48,lt10,62192
+CAW_PSX.BIG,legs.psh,49,lt11,62896
+CAW_PSX.BIG,legs.psh,50,lt12,63560
+CAW_PSX.BIG,legs.psh,51,lt13,64232
+CAW_PSX.BIG,legs.psh,52,lt14,64928
+CAW_PSX.BIG,legs.psh,53,lt20,65640
+CAW_PSX.BIG,legs.psh,54,lf2 ,66312
+CAW_PSX.BIG,legs.psh,55,lb2 ,68976
+CAW_PSX.BIG,legs.psh,56,lgb1,71416
+CAW_PSX.BIG,legs.psh,57,lgb2,74192
+CAW_PSX.BIG,legs.psh,58,lgf2,77032
+CAW_PSX.BIG,legs.psh,59,lbf6,79672
+CAW_PSX.BIG,legs.psh,60,lbb6,80648
+CAW_PSX.BIG,legs.psh,61,lf32,81600
+CAW_PSX.BIG,legs.psh,62,lb32,84560
+CAW_PSX.BIG,legs.psh,63,lb22,87416
+CAW_PSX.BIG,legs.psh,64,lf22,90800
+CAW_PSX.BIG,legs.psh,65,lb1 ,94000
+CAW_PSX.BIG,legs.psh,66,lkb2,98432
+CAW_PSX.BIG,legs.psh,67,lkb3,99224
+CAW_PSX.BIG,legs.psh,68,lkb4,99968
+CAW_PSX.BIG,legs.psh,69,lkb5,100728
+CAW_PSX.BIG,legs.psh,70,lkf1,101768
+CAW_PSX.BIG,legs.psh,71,lkf2,103008
+CAW_PSX.BIG,legs.psh,72,lkf3,104144
+CAW_PSX.BIG,legs.psh,73,lkf4,105144
+CAW_PSX.BIG,legs.psh,74,lkf5,106232
+CAW_PSX.BIG,legs.psh,75,lm1 ,107448
+CAW_PSX.BIG,legs.psh,76,lm2 ,108160
+CAW_PSX.BIG,legs.psh,77,lmb1,108832
+CAW_PSX.BIG,legs.psh,78,lmf1,109552
+CAW_PSX.BIG,legs.psh,79,lpb1,110272
+CAW_PSX.BIG,legs.psh,80,lpb2,115616
+CAW_PSX.BIG,legs.psh,81,lpb3,119568
+CAW_PSX.BIG,legs.psh,82,lpb4,121800
+CAW_PSX.BIG,legs.psh,83,lpb5,123680
+CAW_PSX.BIG,legs.psh,84,lpb6,126496
+CAW_PSX.BIG,legs.psh,85,lpb7,128680
+CAW_PSX.BIG,legs.psh,86,lpb8,131272
+CAW_PSX.BIG,legs.psh,87,lpb9,132784
+CAW_PSX.BIG,legs.psh,88,lpba,134104
+CAW_PSX.BIG,legs.psh,89,lpbb,136960
+CAW_PSX.BIG,legs.psh,90,lpbc,138608
+CAW_PSX.BIG,legs.psh,91,lpbD,140904
+CAW_PSX.BIG,legs.psh,92,lpbe,144560
+CAW_PSX.BIG,legs.psh,93,lpbf,148184
+CAW_PSX.BIG,legs.psh,94,lpf1,152672
+CAW_PSX.BIG,legs.psh,95,lpf2,157968
+CAW_PSX.BIG,legs.psh,96,lpf3,161872
+CAW_PSX.BIG,legs.psh,97,lpf4,164104
+CAW_PSX.BIG,legs.psh,98,lpf5,165984
+CAW_PSX.BIG,legs.psh,99,lpf6,168800
+CAW_PSX.BIG,legs.psh,100,lpf7,171320
+CAW_PSX.BIG,legs.psh,101,lpf8,173840
+CAW_PSX.BIG,legs.psh,102,lpf9,175112
+CAW_PSX.BIG,legs.psh,103,lpfa,177952
+CAW_PSX.BIG,legs.psh,104,lpfb,180720
+CAW_PSX.BIG,legs.psh,105,lpfc,182184
+CAW_PSX.BIG,legs.psh,106,lpfD,184704
+CAW_PSX.BIG,legs.psh,107,lpfe,188424
+CAW_PSX.BIG,legs.psh,108,lpff,192048
+CAW_PSX.BIG,legs.psh,109,ltbA,195832
+CAW_PSX.BIG,legs.psh,110,ltfA,196832
+CAW_PSX.BIG,legs.psh,111,lbf4,197832
+CAW_PSX.BIG,legs.psh,112,lbf7,198944
+CAW_PSX.BIG,legs.psh,113,lcr1,200048
+CAW_PSX.BIG,legs.psh,114,lcr2,201040
+CAW_PSX.BIG,legs.psh,115,lcr3,202072
+CAW_PSX.BIG,legs.psh,116,lcr4,202960
+CAW_PSX.BIG,legs.psh,117,lcr5,203832
+CAW_PSX.BIG,legs.psh,118,lcr6,204728
+CAW_PSX.BIG,legs.psh,119,lcr7,205576
+CAW_PSX.BIG,legs.psh,120,lcr8,206296
+CAW_PSX.BIG,legs.psh,121,lcr9,207184
+CAW_PSX.BIG,legs.psh,122,lcra,208104
+CAW_PSX.BIG,legs.psh,123,lcrb,209136
+CAW_PSX.BIG,legs.psh,124,lcrc,210072
+CAW_PSX.BIG,legs.psh,125,lcrd,210880
+CAW_PSX.BIG,legs.psh,126,lcre,211768
+CAW_PSX.BIG,legs.psh,127,lf1 ,212656
+CAW_PSX.BIG,legs.psh,128,lf10,216760
+CAW_PSX.BIG,legs.psh,129,lf11,220336
+CAW_PSX.BIG,legs.psh,130,lf12,223712
+CAW_PSX.BIG,legs.psh,131,lf13,227072
+CAW_PSX.BIG,legs.psh,132,lf14,230368
+CAW_PSX.BIG,legs.psh,133,lf15,234968
+CAW_PSX.BIG,legs.psh,134,lf16,238592
+CAW_PSX.BIG,legs.psh,135,lf17,241872
+CAW_PSX.BIG,legs.psh,136,lf18,244680
+CAW_PSX.BIG,legs.psh,137,lf19,246704
+CAW_PSX.BIG,legs.psh,138,lf20,253664
+CAW_PSX.BIG,legs.psh,139,lf21,257960
+CAW_PSX.BIG,legs.psh,140,lf23,261968
+CAW_PSX.BIG,legs.psh,141,lf24,265312
+CAW_PSX.BIG,legs.psh,142,lf25,268112
+CAW_PSX.BIG,legs.psh,143,lf26,272544
+CAW_PSX.BIG,legs.psh,144,lf27,279016
+CAW_PSX.BIG,legs.psh,145,lf28,284176
+CAW_PSX.BIG,legs.psh,146,lf29,287656
+CAW_PSX.BIG,legs.psh,147,lf3 ,290928
+CAW_PSX.BIG,legs.psh,148,lf30,293712
+CAW_PSX.BIG,legs.psh,149,lf31,297736
+CAW_PSX.BIG,legs.psh,150,lf33,302064
+CAW_PSX.BIG,legs.psh,151,lf37,305568
+CAW_PSX.BIG,legs.psh,152,lf4 ,308792
+CAW_PSX.BIG,legs.psh,153,lf41,312352
+CAW_PSX.BIG,legs.psh,154,lf42,314240
+CAW_PSX.BIG,legs.psh,155,lf43,317880
+CAW_PSX.BIG,legs.psh,156,lf46,319720
+CAW_PSX.BIG,legs.psh,157,lf47,326760
+CAW_PSX.BIG,legs.psh,158,lf48,330352
+CAW_PSX.BIG,legs.psh,159,lf49,334624
+CAW_PSX.BIG,legs.psh,160,lf5 ,337848
+CAW_PSX.BIG,legs.psh,161,lf51,341112
+CAW_PSX.BIG,legs.psh,162,lf6 ,349680
+CAW_PSX.BIG,legs.psh,163,lf7 ,352344
+CAW_PSX.BIG,legs.psh,164,lf8 ,359072
+CAW_PSX.BIG,legs.psh,165,lf9 ,361864
+CAW_PSX.BIG,legs.psh,166,lgb3,366184
+CAW_PSX.BIG,legs.psh,167,lgb4,368864
+CAW_PSX.BIG,legs.psh,168,lgb5,371432
+CAW_PSX.BIG,legs.psh,169,lgb6,373816
+CAW_PSX.BIG,legs.psh,170,lgb7,376568
+CAW_PSX.BIG,legs.psh,171,lgb8,381960
+CAW_PSX.BIG,legs.psh,172,lgb9,382544
+CAW_PSX.BIG,legs.psh,173,lgbA,384872
+CAW_PSX.BIG,legs.psh,174,lgf3,391232
+CAW_PSX.BIG,legs.psh,175,lgf4,394208
+CAW_PSX.BIG,legs.psh,176,lgf5,396864
+CAW_PSX.BIG,legs.psh,177,lgf6,399040
+CAW_PSX.BIG,legs.psh,178,lgf7,401824
+CAW_PSX.BIG,legs.psh,179,lgf8,408408
+CAW_PSX.BIG,legs.psh,180,lgf9,408992
+CAW_PSX.BIG,legs.psh,181,lgfA,411240
+CAW_PSX.BIG,legs.psh,182,lkb1,418104
+CAW_PSX.BIG,legs.psh,183,lb10,418936
+CAW_PSX.BIG,legs.psh,184,lb11,422520
+CAW_PSX.BIG,legs.psh,185,lb12,425912
+CAW_PSX.BIG,legs.psh,186,lb13,429224
+CAW_PSX.BIG,legs.psh,187,lb14,432024
+CAW_PSX.BIG,legs.psh,188,lb15,436920
+CAW_PSX.BIG,legs.psh,189,lb16,440232
+CAW_PSX.BIG,legs.psh,190,lb17,442808
+CAW_PSX.BIG,legs.psh,191,lb18,444840
+CAW_PSX.BIG,legs.psh,192,lb19,446480
+CAW_PSX.BIG,legs.psh,193,lb20,453440
+CAW_PSX.BIG,legs.psh,194,lb21,457808
+CAW_PSX.BIG,legs.psh,195,lb23,462032
+CAW_PSX.BIG,legs.psh,196,lb24,465408
+CAW_PSX.BIG,legs.psh,197,lb25,468648
+CAW_PSX.BIG,legs.psh,198,lb26,473392
+CAW_PSX.BIG,legs.psh,199,lb27,479624
+CAW_PSX.BIG,legs.psh,200,lb28,484664
+CAW_PSX.BIG,legs.psh,201,lb29,488136
+CAW_PSX.BIG,legs.psh,202,lb3 ,491312
+CAW_PSX.BIG,legs.psh,203,lb30,494032
+CAW_PSX.BIG,legs.psh,204,lb31,498144
+CAW_PSX.BIG,legs.psh,205,lb33,502488
+CAW_PSX.BIG,legs.psh,206,lb37,505952
+CAW_PSX.BIG,legs.psh,207,lb4 ,509152
+CAW_PSX.BIG,legs.psh,208,lb41,512656
+CAW_PSX.BIG,legs.psh,209,lb42,514848
+CAW_PSX.BIG,legs.psh,210,lb43,518392
+CAW_PSX.BIG,legs.psh,211,lb46,520264
+CAW_PSX.BIG,legs.psh,212,lb47,527120
+CAW_PSX.BIG,legs.psh,213,lb48,530256
+CAW_PSX.BIG,legs.psh,214,lb49,534136
+CAW_PSX.BIG,legs.psh,215,lb5 ,536616
+CAW_PSX.BIG,legs.psh,216,lb51,539432
+CAW_PSX.BIG,legs.psh,217,lb6 ,548024
+CAW_PSX.BIG,legs.psh,218,lb7 ,550480
+CAW_PSX.BIG,legs.psh,219,lb8 ,556264
+CAW_PSX.BIG,legs.psh,220,lb9 ,558768
+CAW_PSX.BIG,legs.psh,221,lbb4,563064
+CAW_PSX.BIG,legs.psh,222,lbb5,564272
+CAW_PSX.BIG,legs.psh,223,lbb7,565368
+CAW_PSX.BIG,legs.psh,224,lbf1,566456
+CAW_PSX.BIG,legs.psh,225,lcrf,567744
+CAW_PSX.BIG,legs.psh,226,lcrg,568552
+CAW_PSX.BIG,legs.psh,227,lcri,569544
+CAW_PSX.BIG,legs.psh,228,lpbH,570360
+CAW_PSX.BIG,legs.psh,229,lt4 ,573720
+CAW_PSX.BIG,legs.psh,230,lt5 ,574536
+CAW_PSX.BIG,legs.psh,231,lt8 ,575472
+CAW_PSX.BIG,boots.psh,0,bot5,272
+CAW_PSX.BIG,boots.psh,1,bc12,1296
+CAW_PSX.BIG,boots.psh,2,bc15,3512
+CAW_PSX.BIG,boots.psh,3,bc17,5312
+CAW_PSX.BIG,boots.psh,4,bc7 ,6880
+CAW_PSX.BIG,boots.psh,5,bc1 ,8360
+CAW_PSX.BIG,boots.psh,6,bc10,9808
+CAW_PSX.BIG,boots.psh,7,bc11,12120
+CAW_PSX.BIG,boots.psh,8,bc13,14640
+CAW_PSX.BIG,boots.psh,9,bc14,17192
+CAW_PSX.BIG,boots.psh,10,bc16,19232
+CAW_PSX.BIG,boots.psh,11,bc18,20672
+CAW_PSX.BIG,boots.psh,12,bc19,22112
+CAW_PSX.BIG,boots.psh,13,bc2 ,24264
+CAW_PSX.BIG,boots.psh,14,bc20,26080
+CAW_PSX.BIG,boots.psh,15,bc21,27736
+CAW_PSX.BIG,boots.psh,16,bc22,29472
+CAW_PSX.BIG,boots.psh,17,bc3 ,31520
+CAW_PSX.BIG,boots.psh,18,bc4 ,33616
+CAW_PSX.BIG,boots.psh,19,bc5 ,35600
+CAW_PSX.BIG,boots.psh,20,bc6 ,37400
+CAW_PSX.BIG,boots.psh,21,bc8 ,39464
+CAW_PSX.BIG,boots.psh,22,bc9 ,41080
+CAW_PSX.BIG,boots.psh,23,bot1,42904
+CAW_PSX.BIG,boots.psh,24,bot2,44872
+CAW_PSX.BIG,boots.psh,25,bot3,46200
+CAW_PSX.BIG,boots.psh,26,bot4,48056
+CAW_PSX.BIG,boots.psh,27,bot6,49536
+CAW_PSX.BIG,boots.psh,28,bot7,51144
+CAW_PSX.BIG,boots.psh,29,bot8,53632
+CAW_PSX.BIG,boots.psh,30,bot9,54200
+CAW_PSX.BIG,boots.psh,31,botA,55392
+CAW_PSX.BIG,skin1.psh,0,hd1 ,80
+CAW_PSX.BIG,skin1.psh,1,ch1 ,2576
+CAW_PSX.BIG,skin1.psh,2,bk1 ,4576
+CAW_PSX.BIG,skin1.psh,3,amu1,6432
+CAW_PSX.BIG,skin1.psh,4,amd1,8752
+CAW_PSX.BIG,skin1.psh,5,lgf1,10872
+CAW_PSX.BIG,skin1.psh,6,lgb1,13816
+CAW_PSX.BIG,skin1.psh,7,bot1,16592
+CAW_PSX.BIG,skin2.psh,0,hd24,80
+CAW_PSX.BIG,skin2.psh,1,ch3 ,3080
+CAW_PSX.BIG,skin2.psh,2,bk3 ,5160
+CAW_PSX.BIG,skin2.psh,3,amu2,7048
+CAW_PSX.BIG,skin2.psh,4,amd2,9776
+CAW_PSX.BIG,skin2.psh,5,lgf2,12400
+CAW_PSX.BIG,skin2.psh,6,lgb2,15040
+CAW_PSX.BIG,skin2.psh,7,bot2,17880
+CAW_PSX.BIG,skin3.psh,0,hd32,80
+CAW_PSX.BIG,skin3.psh,1,ch4 ,2840
+CAW_PSX.BIG,skin3.psh,2,bk4 ,5672
+CAW_PSX.BIG,skin3.psh,3,amu3,8240
+CAW_PSX.BIG,skin3.psh,4,amd3,10376
+CAW_PSX.BIG,skin3.psh,5,lgf3,12560
+CAW_PSX.BIG,skin3.psh,6,lgb3,15536
+CAW_PSX.BIG,skin3.psh,7,bot3,18216
+CAW_PSX.BIG,skin4.psh,0,hd30,80
+CAW_PSX.BIG,skin4.psh,1,ch5 ,3008
+CAW_PSX.BIG,skin4.psh,2,bk5 ,5480
+CAW_PSX.BIG,skin4.psh,3,amu4,7696
+CAW_PSX.BIG,skin4.psh,4,amd4,10624
+CAW_PSX.BIG,skin4.psh,5,lgf4,13672
+CAW_PSX.BIG,skin4.psh,6,lgb4,16328
+CAW_PSX.BIG,skin4.psh,7,bot4,18896
+CAW_PSX.BIG,skin5.psh,0,hd34,80
+CAW_PSX.BIG,skin5.psh,1,ch6 ,3352
+CAW_PSX.BIG,skin5.psh,2,bk6 ,5560
+CAW_PSX.BIG,skin5.psh,3,amu5,7928
+CAW_PSX.BIG,skin5.psh,4,amd5,10712
+CAW_PSX.BIG,skin5.psh,5,lgf5,13424
+CAW_PSX.BIG,skin5.psh,6,lgb5,15600
+CAW_PSX.BIG,skin5.psh,7,bot5,17984
+CAW_PSX.BIG,skin6.psh,0,hd26,80
+CAW_PSX.BIG,skin6.psh,1,ch7 ,3104
+CAW_PSX.BIG,skin6.psh,2,bk7 ,5256
+CAW_PSX.BIG,skin6.psh,3,amu6,7528
+CAW_PSX.BIG,skin6.psh,4,amd6,9720
+CAW_PSX.BIG,skin6.psh,5,lgf6,11856
+CAW_PSX.BIG,skin6.psh,6,lgb6,14640
+CAW_PSX.BIG,skin6.psh,7,bot6,17392
+CAW_PSX.BIG,skin7.psh,0,hd1 ,80
+CAW_PSX.BIG,skin7.psh,1,ch2 ,2576
+CAW_PSX.BIG,skin7.psh,2,bk2 ,4736
+CAW_PSX.BIG,skin7.psh,3,amu1,6592
+CAW_PSX.BIG,skin7.psh,4,amd1,8912
+CAW_PSX.BIG,skin7.psh,5,lgf1,11032
+CAW_PSX.BIG,skin7.psh,6,lgb1,13976
+CAW_PSX.BIG,skin7.psh,7,bot1,16752
+CAW_PSX.BIG,skin8.psh,0,hdmT,96
+CAW_PSX.BIG,skin8.psh,1,ch8 ,5192
+CAW_PSX.BIG,skin8.psh,2,bk8 ,8528
+CAW_PSX.BIG,skin8.psh,3,amu8,11384
+CAW_PSX.BIG,skin8.psh,4,hguG,13208
+CAW_PSX.BIG,skin8.psh,5,amd8,14352
+CAW_PSX.BIG,skin8.psh,6,hgdG,16048
+CAW_PSX.BIG,skin8.psh,7,lgfA,17088
+CAW_PSX.BIG,skin8.psh,8,lgbA,23952
+CAW_PSX.BIG,skin8.psh,9,botA,30312
+CAW_PSX.BIG,skin9.psh,0,hdmS,24
+CAW_PSX.BIG,skin10.psh,0,hd13,88
+CAW_PSX.BIG,skin10.psh,1,ch10,664
+CAW_PSX.BIG,skin10.psh,2,bk10,1232
+CAW_PSX.BIG,skin10.psh,3,amu9,1800
+CAW_PSX.BIG,skin10.psh,4,hguD,2368
+CAW_PSX.BIG,skin10.psh,5,amd9,2936
+CAW_PSX.BIG,skin10.psh,6,hgdD,3504
+CAW_PSX.BIG,skin10.psh,7,lgf8,4072
+CAW_PSX.BIG,skin10.psh,8,lgb8,4656
+CAW_PSX.BIG,skin11.psh,0,hd38,96
+CAW_PSX.BIG,skin11.psh,1,ch11,1992
+CAW_PSX.BIG,skin11.psh,2,bk11,3568
+CAW_PSX.BIG,skin11.psh,3,amuA,4968
+CAW_PSX.BIG,skin11.psh,4,hguE,6440
+CAW_PSX.BIG,skin11.psh,5,amdA,7248
+CAW_PSX.BIG,skin11.psh,6,hgdE,8608
+CAW_PSX.BIG,skin11.psh,7,lgf9,9400
+CAW_PSX.BIG,skin11.psh,8,lgb9,11648
+CAW_PSX.BIG,skin11.psh,9,bot9,13976
