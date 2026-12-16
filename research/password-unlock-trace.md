@@ -33,3 +33,76 @@ The word immediately preceding the password array at 0x37660 is 10; its role is 
 ## Next trace
 
 Locate generated C/MIPS references to 0x800E7F44 and 0x800E7F6C, identify comparison and dispatch routines, trace each state write, distinguish persistent unlocks from session-only cheats, and separately investigate encoded PPV event passwords. The ten plaintext codes do not establish the full PPV password algorithm. No generated C archive was inspected in this pass; evidence is direct binary extraction. No save offsets or runtime effects are claimed yet.
+
+## Gameplay observations and password meanings (2026-12-16)
+
+The mapping in the first table is taken from the original binary string/pointer tables. The *behaviours below* are user-reported observations of the game and should not be confused with independently verified execution traces. The companion [static MIPS password dispatch trace](password-dispatch-mips.md) records the candidate handlers and memory writes.
+
+| Password | User-facing description / observation | Original on-screen message | Evidence status |
+|---|---|---|---|
+| `CBCKRMS` | Enables backstage-area selection (often described as unlocking all backstage rooms); `Match Setup → Match Options` is the expected place to inspect it. | `SPECIAL AREA SELECT ENABLED` | Original string + user gameplay discussion; full room availability and persistence not verified |
+| `PLYHDNGYS` | Unlock hidden wrestlers. | `HIDDEN WRESTLERS UNLOCKED` | Original string; exact roster list and saved flags pending |
+| `CHT4DBST` | **Quest for the Best cheat** (not a general button-sequence cheat). | `QUEST CHEAT ENABLED` | Original string + user clarification; effect on progression remains to be traced |
+| `DPLGNGRS` | Enable doppelganger wrestler selection. | `DOPPLEGANGER SELECT ENABLED` | Original string; exact limits pending |
+| `PLYNTRCLSC` | With cheat active, **MONDAY NITRO** apparently automatically changes to **CLASSIC NITRO** in the Event selection. | `CLASSIC NITRO SETTING` | Original string + user observation; whether event ID or assets change pending |
+| `PRNTMMNTM` | Enable momentum debug output. | `MOMENTUM PRINT ENABLED` | Original string |
+| `PRNTSTMN` | Enable stamina debug output. | `STAMINA PRINT ENABLED` | Original string |
+| `MKSPRCWS` | Enable bionic created wrestlers (CAWs). | `BIONIC CREATED WRESTLERS` | Original string; gameplay modifiers pending |
+| `NGGDYNLN` | **Unlock Jobbers & Developer Characters**; menu screenshots show unusual replacement bodies in existing wrestler slots. | `TESTCASE1 UNLOCKED` | Original string + user screenshots/clarification; internal character/model IDs pending |
+| `MSKDLTLRY` | Automatically changes **Rey Mysterio Jr.** from his default unmasked appearance to a masked appearance. | `MASKED LITTLE REY ENABLED` | Original string + user observation; model/texture selector pending |
+
+### Developer-character screenshot observations
+
+Screenshots shared in the research conversation showed unusual character appearances under existing biographies. The visible selection-screen statistics continued to belong to the regular roster slots, which suggests (but does not establish) a model/appearance override rather than independent biography records:
+
+- **Wrath** slot: child in a grey jumper and jeans; selection-screen biography still displayed Wrath's name/finisher.
+- **Alex Wright** slot: man wearing glasses and a cap with a collared shirt.
+- **Kidman** slot: man wearing glasses and a skull-print shirt.
+- **Stevie Ray** slot: child wearing a red shirt and denim overalls.
+
+The screenshots were not uploaded to the repository as part of this documentation update. Verify the replacement model IDs, mesh/texture resources, whether the slots share movesets, and whether there are further hidden developer/test models. Avoid labeling these images as confirmed developer identities.
+
+### Main Event, Event selections, and backstage areas
+
+The user observed that **Main Event → Arena → Event** offers event branding and that individual Mayhem arenas appear to lead to a backstage area through the main-ring entrance, **not through an interconnected series of backstage-room doors**. A working hypothesis is that the selected Event or arena preset determines a default backstage map and `CBCKRMS` enables a manual override. The event-to-room relationship has **not been proven** from event/room tables.
+
+The current **15 reported Event names** (preserving on-screen spelling, not claiming these are internal IDs or their actual order) are:
+
+```text
+STARRCADE
+THURSDAY THUNDER
+SOULED OUT
+SUPERBRAWL
+UNCENSORED
+SPRING STAMPEDE
+SLAMBOREE
+GRT AMERICAN BASH
+BASH AT THE BEACH
+ROAD WILD
+FALL BRAWL
+HALLOWEEN HAVOC
+WORLD WAR III
+MONDAY NITRO
+SATURDAY NIGHT
+```
+
+`CLASSIC NITRO` is an observed **cheat-driven replacement/variant of MONDAY NITRO**, not established as an additional independent event slot. The reported 13 backstage environments and 15 event selections do **not** establish a one-to-one mapping. Determine exact default backstage assignments, arena/event IDs, and which flags record visits towards the Chris Jericho backstage-area unlock.
+
+### Cross-game CAW attire leads: Mayhem ↔ Backstage Assault
+
+User observations regarding potentially shared or recreated attire in **WCW Backstage Assault**'s Create-A-Wrestler clothing resources:
+
+- **Stevie Ray:** CAW parts resembling a possible alternative **black-and-white nWo costume**, with **`SLAP JACK` on the pants** and **`nWo` lettering down a trouser leg**. Compare directly with Stevie Ray's WCW Mayhem appearance and period attire. This is a visual/asset-identification lead, **not confirmation** of a complete unused Stevie Ray costume, nor evidence that Mayhem and Backstage Assault share identical model files.
+- **Juventud Guerrera:** user identifies **`THE JUICE` pants** among the Backstage Assault CAW options. Check corresponding pants texture/mesh, wording, and palette against Mayhem's Juventud attire. Do not assume that a standalone finished wrestler slot or full costume exists.
+
+Next cross-game work: locate the relevant CAW part entries in Backstage Assault's `CAW_DATA.BIG`, `CAW_PSX.BIG`, and `COSTUMES.BIG`; extract the actual texture pages/palettes and part IDs; compare UV/atlas layouts and model geometry with Mayhem's resources; and record screenshot/asset evidence before declaring shared provenance. A code search for `SLAP JACK`, `JUICE`, and `Stevie Ray` in the Backstage Assault Save Editor repository returned no matches at the time of this update; that does not rule out strings embedded in binary textures.
+
+### Follow-up reverse-engineering targets
+
+1. Trace the readers of shared cheat word `0x8009CFB4` and the special `CBCKRMS` state field offset `0xF8` from the compiled MIPS/decompiled C.
+2. Check whether `MSKDLTLRY`'s byte write at `0x8009ED02` is used as a head/costume/model selection.
+3. Trace `NGGDYNLN`'s jobber/developer wrestler appearance overrides, identity slots, textures, and move data.
+4. Trace `PLYNTRCLSC`'s impact on event label, arena ID, geometry, and texture loading.
+5. Recover event-to-backstage mapping and the memory-card serialization of backstage visits and wrestler unlocks.
+
+_Keep binary-backed findings, static hypotheses, and gameplay observations distinguished until cross-checked._
