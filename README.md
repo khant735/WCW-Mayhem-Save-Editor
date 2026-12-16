@@ -2,7 +2,7 @@
 
 Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW Mayhem (1999).
 
-**Status: pre-decoding research / work in progress.** The editor is not yet implemented. No Mayhem-specific save offsets, asset formats, texture atlas layouts, or compatibility claims have been verified against a disc image in this repository.
+**Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
 ## Objectives
 
@@ -18,17 +18,17 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 | Stage | Status |
 | --- | --- |
 | Create repository and research baseline | Complete |
-| Obtain user-supplied disc image and LBA filelist | Filelist received; disc image pending |
-| Verify disc identity, file boundaries and format inventory | Pending |
-| Decode archives and compression, validate round trips | Pending |
-| Investigate texture, palette, model and animation formats | Pending |
+| Obtain user-supplied disc image and LBA filelist | Complete |
+| Verify disc identity, file boundaries and format inventory | 24/24 root entries matched |
+| Decode archives and compression, validate round trips | 11/11 BIGF container rebuilds; payload decoding pending |
+| Investigate texture, palette, model and animation formats | SHPP directories indexed; payload decoding pending |
 | Build asset cross-reference database | Pending |
 | Reverse-engineer Mayhem memory-card save layout and checksums | First options card inspected; field mapping pending |
 | Implement Windows GUI and regression-tested editor | Pending |
 
 ## Disc inventory
 
-The supplied 24-entry Mayhem PS1 filelist has been indexed. See the [source filelist](resources/disc-index/Mayhem_FileList.txt), [LBA-sorted CSV](resources/disc-index/disc_root.csv) and [initial comparison with Backstage Assault](docs/DISC_INVENTORY.md). Exact file sizes, disc identity and archive contents still require the disc image.
+The supplied 24-entry Mayhem PS1 filelist has been indexed. See the [source filelist](resources/disc-index/Mayhem_FileList.txt), [LBA-sorted CSV](resources/disc-index/disc_root.csv) and [initial comparison with Backstage Assault](docs/DISC_INVENTORY.md). The supplied BIN confirms all 24 root entries. See the [verified disc research](docs/DISC_VERIFICATION.md), [exact root inventory](resources/disc-index/root_verified.csv), [893 BIGF members](resources/disc-index/bigf_members.csv) and [1257 SHPP directory entries](resources/disc-index/shpp_entries.csv). A [read-only Python research tool](tools/inspect_disc.py) verifies the archive round trips; five synthetic tests passed. The older inventory is preserved as the pre-disc baseline.
 
 ## Rings, backstage areas and save research
 
