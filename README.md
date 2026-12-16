@@ -18,13 +18,17 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 | Stage | Status |
 | --- | --- |
 | Create repository and research baseline | Complete |
-| Obtain user-supplied disc image and LBA filelist | Awaiting inputs |
+| Obtain user-supplied disc image and LBA filelist | Filelist received; disc image pending |
 | Verify disc identity, file boundaries and format inventory | Pending |
 | Decode archives and compression, validate round trips | Pending |
 | Investigate texture, palette, model and animation formats | Pending |
 | Build asset cross-reference database | Pending |
 | Reverse-engineer Mayhem memory-card save layout and checksums | Pending |
 | Implement Windows GUI and regression-tested editor | Pending |
+
+## Disc inventory
+
+The supplied 24-entry Mayhem PS1 filelist has been indexed. See the [source filelist](resources/disc-index/Mayhem_FileList.txt), [LBA-sorted CSV](resources/disc-index/disc_root.csv) and [initial comparison with Backstage Assault](docs/DISC_INVENTORY.md). Exact file sizes, disc identity and archive contents still require the disc image.
 
 ## Cross-game compatibility
 
