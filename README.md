@@ -23,12 +23,16 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 | Decode archives and compression, validate round trips | Pending |
 | Investigate texture, palette, model and animation formats | Pending |
 | Build asset cross-reference database | Pending |
-| Reverse-engineer Mayhem memory-card save layout and checksums | Pending |
+| Reverse-engineer Mayhem memory-card save layout and checksums | First options card inspected; field mapping pending |
 | Implement Windows GUI and regression-tested editor | Pending |
 
 ## Disc inventory
 
 The supplied 24-entry Mayhem PS1 filelist has been indexed. See the [source filelist](resources/disc-index/Mayhem_FileList.txt), [LBA-sorted CSV](resources/disc-index/disc_root.csv) and [initial comparison with Backstage Assault](docs/DISC_INVENTORY.md). Exact file sizes, disc identity and archive contents still require the disc image.
+
+## Rings, backstage areas and save research
+
+Mayhem includes wrestling rings and backstage areas. Both asset classes will be independently indexed, including geometry, textures, collision, venue IDs and potential cross-game compatibility. The first supplied memory-card image contains one active 8 KiB options save with three icon frames. See [arena scope and memory-card baseline](docs/ARENAS_AND_SAVE_BASELINE.md). Game-specific field meanings and arena mappings remain unverified.
 
 ## Cross-game compatibility
 
