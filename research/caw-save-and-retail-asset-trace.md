@@ -1,5 +1,7 @@
 # USA retail TESTCAW / hidden assets trace — 2026-12-17
 
+> **In-game test correction (2026-12-17):** The supplied template probes changed the displayed Options username only, according to the user's retail game test. They did not demonstrate a created wrestler appearing or changing. Treat the probe archive as failed gameplay validation, not as working CAW edits. The static record-layout evidence below remains useful, but the association between the fixture and a successfully saved/loaded CAW must be verified independently. Do not distribute these probes as unlocks.
+
 Evidence: supplied 128 KiB TESTCAW memory card (SHA-256
 `63c042d84a78db29350a0ad2b0c5f1f40be52ee34658fcb59bf5110dc67134a9`),
 earlier blank-name baseline, original USA SLUS_009.63 and FLUFF.OVR, GAME.OVR,
@@ -14,8 +16,8 @@ No game binaries, game textures or user memory-card images committed.
 | Full-card offset | Size | Purpose |
 |---|---:|---|
 | 0x2200 | 0x80 | settings section, including checksum and format tag |
-| 0x2280 | 0x1580 | CAW section, including checksum and format tag |
-| 0x2284 | 0xD8 | first CAW record; starts with TESTCAW |
+| 0x2280 | 0x1580 | WCWOPT secondary section; static CAW-table association, runtime effect unresolved |
+| 0x2284 | 0xD8 | first candidate record; starts with TESTCAW (observed as Options username) |
 | 0x22C0 | 2 | record +0x3C: signed 16-bit retail KCHR template reference (0x002E in fixture) |
 
 The two 16-bit section headers are CRC, then format tag 0x0138.
@@ -34,13 +36,40 @@ and bit-at-a-time algorithm.
 | TESTCAW | 0x9BB8 | 0x3C64 |
 
 Four matches out of four. Only 49 bytes differ between baseline and TESTCAW.
-First CAW begins at 0x2284. Main 0x80022D74 decodes low byte as bank and bits
-8–11 as record index; for local bank 15 uses 0x8009AE54 + index * 216.
+First candidate record begins at 0x2284. Main 0x80022D60 extracts bits
+8–11 as bank, and 0x80022D6C extracts the low byte as record index.
+0x80022D74 uses 0x8009AE54 + index * 216 for local bank 15.
+FLUFF 0x800C8650 and 0x800C88FC construct local IDs as 0x1F00 + index.
 FLUFF 0x800C8794–0x800C87B4 scans nonempty names in steps of 216,
 and 0x800C8800–0x800C889C copies a full 216-byte record.
 Do not infer slot count from section length alone; the remainder is unresolved.
 
-## CAW appearance and template fields
+### Directory and save-path recheck after failed gameplay test
+
+The supplied card has two separate allocated single-block directory entries:
+
+| Name | Data block | Payload start |
+|---|---:|---:|
+| BASLUS-00963WCWOPT | 0x2000 | 0x2200 |
+| BASLUS-00963WCWGAM.A | 0x4000 | 0x4200 |
+
+The executable pointer table at 0x8008B13C names WCW MAYHEM OPTIONS,
+0x8008B144 names WCWOPT, and 0x8008B148 names WCWGAM. The combined
+5632-byte write at 0x800285B0–0x800285E8 targets WCWOPT. A separate
+128-byte path at 0x80027C20–0x80027C44 targets offset zero of that file;
+0x80028024–0x8002804C targets the secondary 5504 bytes at offset 128.
+The WCWGAM.A header has version 0x0138 and CRC 0x4710, matching the
+384-byte section at 0x4200. It was not changed by any probe.
+
+FLUFF contains distinct Save Wrestler / SAVE WRESTLER MENU / LOADING
+CREATED WRESTLER strings. The correct validation is a memory card made
+by explicitly saving a created wrestler with a unique name and confirming
+that the wrestler survives a cold boot and can be selected. Compare that
+card against the original while leaving the Options username unchanged.
+No new offsets should be promoted to verified writable CAW fields until
+that comparison and load-path validation succeed.
+
+## CAW appearance and template fields — static candidate mapping
 
 0x80022E50 reads record +0x3C and calls 0x800242E0 / 0x8003B5E8.
 The latter searches loaded KCHR rows for a signed halfword at row +0x1F2;
@@ -124,7 +153,7 @@ before enabling index 15. No arena save patch generated.
 
 ## Test probes and validation
 
-The companion script is deliberately fixture-specific. Generated four
+The companion script is deliberately fixture-specific and withdrawn from normal use following the failed in-game test. Generated four
 separate 128 KiB cards: Meng shared template 0x16, Tokyo shared template
 0x1C, Sting control 0x27, and rename-only control retaining 0x2E.
 These are **template probes**, not original-model unlocks. Costume bytes
