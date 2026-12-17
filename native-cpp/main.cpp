@@ -21,7 +21,8 @@ static unsigned frame=0,frameCount=0;static bool playing=false;static HWND playS
 static std::vector<unsigned char> bgra;
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
-static void clear_preview(){selected=nullptr;image={};bgra.clear();InvalidateRect(win,nullptr,TRUE);}
+static void redraw_preview(){RECT r{};GetClientRect(win,&r);r.left=564;r.top=108;r.bottom=std::max(r.top,r.bottom-36);InvalidateRect(win,&r,FALSE);}
+static void clear_preview(){selected=nullptr;image={};bgra.clear();redraw_preview();}
 static void insert(ResourceNode& n,HTREEITEM parent){
  std::string label=n.name+"  "+n.method;
  TVINSERTSTRUCTA t{};t.hParent=parent;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT|TVIF_PARAM;t.item.pszText=label.data();t.item.lParam=reinterpret_cast<LPARAM>(&n);
@@ -49,8 +50,8 @@ static void load_file(){
 }
 static void preview(ResourceNode* n){
  if(n!=selected){KillTimer(win,1);playing=false;frame=0;SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
- clear_preview();selected=n;if(!n)return;
- info(n->name+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
+ image={};bgra.clear();selected=n;if(!n){redraw_preview();return;}
+ if(!playing)info(n->name+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
  try{
  if(movie_name(n->name)){
  auto v=probe_str(n->original);std::ostringstream report;
@@ -84,7 +85,7 @@ static void preview(ResourceNode* n){
  auto blend=[&](unsigned c){return static_cast<unsigned char>((c*p[3]+base*(255-p[3])+127)/255);};
  bgra.push_back(blend(p[2]));bgra.push_back(blend(p[1]));bgra.push_back(blend(p[0]));bgra.push_back(255);
  }
- InvalidateRect(win,nullptr,TRUE);
+ redraw_preview();
  }catch(const std::exception& e){info(n->name+" | Preview unavailable: "+e.what());}
 }
 static void save(bool png){
@@ -152,17 +153,17 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  status=CreateWindowA("STATIC","Open a Mayhem US disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
  case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);MoveWindow(tree,236,44,320,body,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
  case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}return 0;
- case WM_COMMAND: switch(LOWORD(w)){case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const unsigned rates[]={5,10,15,30,60};SetTimer(h,1,1000/rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,4)],nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(playing&&HIWORD(w)==CBN_SELCHANGE){const unsigned rates[]={5,10,15,30,60};SetTimer(h,1,1000/rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,4)],nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE)InvalidateRect(win,nullptr,TRUE);break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
+ case WM_COMMAND: switch(LOWORD(w)){case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const unsigned rates[]={5,10,15,30,60};SetTimer(h,1,1000/rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,4)],nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(playing&&HIWORD(w)==CBN_SELCHANGE){const unsigned rates[]={5,10,15,30,60};SetTimer(h,1,1000/rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,4)],nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE)redraw_preview();break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
  case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA)preview(reinterpret_cast<ResourceNode*>(reinterpret_cast<NMTREEVIEWA*>(l)->itemNew.lParam));return 0;}
- case WM_PAINT:{PAINTSTRUCT p;auto dc=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);
+ case WM_PAINT:{PAINTSTRUCT p;auto target=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);int pw=std::max(1,int(r.right)),ph=std::max(1,int(r.bottom));auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,pw,ph);if(!dc||!bitmap){if(dc)DeleteDC(dc);if(bitmap)DeleteObject(bitmap);EndPaint(h,&p);return 0;}auto old=SelectObject(dc,bitmap);FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
  if(!bgra.empty()&&r.right>572&&r.bottom>154){double scale=std::min(double(r.right-572)/image.width,double(r.bottom-154)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=int(SendMessageA(filter,CB_GETCURSEL,0,0));
  if(mode>0){auto pixels=scaled_preview(dw,dh,mode);bi.bmiHeader.biWidth=dw;bi.bmiHeader.biHeight=-dh;StretchDIBits(dc,564,108,dw,dh,0,0,dw,dh,pixels.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}
- else StretchDIBits(dc,564,108,dw,dh,0,0,image.width,image.height,bgra.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}EndPaint(h,&p);return 0;}
+ else StretchDIBits(dc,564,108,dw,dh,0,0,image.width,image.height,bgra.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}BitBlt(target,p.rcPaint.left,p.rcPaint.top,p.rcPaint.right-p.rcPaint.left,p.rcPaint.bottom-p.rcPaint.top,dc,p.rcPaint.left,p.rcPaint.top,SRCCOPY);SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);EndPaint(h,&p);return 0;}
  case WM_DESTROY:PostQuitMessage(0);return 0;
  }}catch(const std::exception& e){error(e);return 0;}return DefWindowProcA(h,m,w,l);
 }
 int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int show){
  INITCOMMONCONTROLSEX c{sizeof(c),ICC_TREEVIEW_CLASSES};InitCommonControlsEx(&c);
  WNDCLASSA wc{};wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
- auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW,CW_USEDEFAULT,CW_USEDEFAULT,1100,720,nullptr,nullptr,instance,nullptr);if(!h)return 1;ShowWindow(h,show);MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
+ auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,1100,720,nullptr,nullptr,instance,nullptr);if(!h)return 1;ShowWindow(h,show);MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
