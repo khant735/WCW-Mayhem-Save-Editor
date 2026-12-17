@@ -7,6 +7,9 @@
 #include "psx_disc.hpp"
 #include "resource_export.hpp"
 #include "video_core.hpp"
+#include "str_probe.hpp"
+#include <sstream>
+#include <iomanip>
 using namespace wcw;
 static HWND files,tree,status,win;
 static std::unique_ptr<PSXDisc> disc;
@@ -33,18 +36,24 @@ static void open_disc(){
  for(auto& e:disc->entries)SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));
  info("Disc opened. Select a file to browse.");
 }
+static void preview(ResourceNode* n);
 static void load_file(){
  if(!disc)return;
  auto i=SendMessageA(files,LB_GETCURSEL,0,0);if(i==LB_ERR)return;
  auto it=disc->entries.begin();std::advance(it,i);
  auto b=disc->read(it->first);TraversalBudget budget;
  auto next=std::make_unique<ResourceNode>();if(movie_name(it->first)){next->name=it->first;next->method="PS1 XA movie";next->original=std::move(b);}else *next=resource_tree(it->first,b,budget);
- TreeView_DeleteAllItems(tree);clear_preview();root=std::move(next);insert(*root,TVI_ROOT);info(root->name+" "+root->error);
+ TreeView_DeleteAllItems(tree);clear_preview();root=std::move(next);insert(*root,TVI_ROOT);preview(root.get());
 }
 static void preview(ResourceNode* n){
  clear_preview();selected=n;if(!n)return;
  info(n->name+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
  try{
+ if(movie_name(n->name)){
+ auto v=probe_str(n->original);std::ostringstream report;
+ report<<n->name<<" | "<<v.width<<" x "<<v.height<<" | "<<v.complete<<" complete frames | "<<v.incomplete<<" incomplete | "<<v.audio<<" audio sectors | "<<v.invalid<<" invalid | "<<std::fixed<<std::setprecision(2)<<v.fps_at_2x<<" estimated FPS (2x CD)";
+ info(report.str());return;
+ }
  if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
  else if(n->method=="SHPP")image=decode_shpp(n->original);
  else if(n->original.size()>=4&&tex_le(n->original,0,4)==16)image=decode_tim(n->original);
