@@ -59,7 +59,12 @@ static void preview(ResourceNode* n){
  else if(n->original.size()>=4&&tex_le(n->original,0,4)==16)image=decode_tim(n->original);
  else return;
  bgra.reserve(image.pixels.size()*4);
- for(auto p:image.pixels){bgra.push_back(p[2]);bgra.push_back(p[1]);bgra.push_back(p[0]);bgra.push_back(255);}
+ for(std::size_t i=0;i<image.pixels.size();++i){
+ auto p=image.pixels[i];unsigned x=unsigned(i%image.width),y=unsigned(i/image.width);
+ unsigned base=((x/8+y/8)&1)?192:240;
+ auto blend=[&](unsigned c){return static_cast<unsigned char>((c*p[3]+base*(255-p[3])+127)/255);};
+ bgra.push_back(blend(p[2]));bgra.push_back(blend(p[1]));bgra.push_back(blend(p[0]));bgra.push_back(255);
+ }
  InvalidateRect(win,nullptr,TRUE);
  }catch(const std::exception& e){info(n->name+" | Preview unavailable: "+e.what());}
 }
