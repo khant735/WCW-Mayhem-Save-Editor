@@ -1,5 +1,6 @@
 #pragma once
 #include <cstdint>
+#include <cstddef>
 #include <vector>
 #include <map>
 #include <set>
@@ -8,7 +9,7 @@ struct StrProbe { unsigned sectors=0, video=0,audio=0,invalid=0,complete=0,incom
 inline StrProbe probe_str(const std::vector<std::uint8_t>& b){
  StrProbe r; struct Frame{unsigned expected=0,first=0;std::set<unsigned> chunks;bool bad=false;};
  std::map<unsigned,Frame> frames;
- for(size_t p=0;p+2352<=b.size();p+=2352){
+ for(std::size_t p=0;p+2352<=b.size();p+=2352){
  const auto* s=b.data()+p;unsigned i=r.sectors++;
  if(s[0]!=0||s[11]!=0||s[15]!=2||s[16]!=s[20]||s[17]!=s[21]||s[18]!=s[22]||s[19]!=s[23]){++r.invalid;continue;}
  if(s[18]&4)++r.audio;
