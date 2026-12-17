@@ -38,6 +38,22 @@ Mayhem includes wrestling rings and backstage areas. Both asset classes will be 
 
 The USA executable and both overlays have been translated to research C and analyzed as MIPS with upstream PSXRecomp. The [results and PAL comparison](docs/PSXRECOMP_USA.md) and [reproduction helper](tools/prepare_recomp.py) are available. Generated game code is kept local; overlay coverage and runtime behavior are not yet verified.
 
+## Retail PS1 texture research — 17 December 2026
+
+The USA retail disc texture audit recovered 2,997 decoded texture images, arranged into 43 labelled PNG contact sheets by source BIG archive. The sheets cover CAW parts, wrestler materials, arena assets, portraits, menus, loading screens and HUD graphics.
+
+[Download all 43 PNG texture sheets and CSV index (Google Drive)](https://drive.google.com/file/d/1Cu45DvXzgtNW-BXCsGK0Fm5YltE-FA_4/view?usp=drivesdk).
+
+### Findings
+
+- SHPP/SHPS indexed textures use palette data and, for compressed entries, EA RefPack (0x10FB). The audit also decodes TIM and PTL texture resources.
+- Meng and Tokyo Magnum have retail MOTEX model and texture resources (ME_psx and tm_psx). Their presence does not establish that either wrestler is selectable.
+- The ST and WS retail Sting texture sets correspond to Wolfpac and Crow appearances. These are not evidence of a blond Surfer Sting or the early prototype jeans costume.
+- Mayhem arena resources include mayhem.psh, mayhemh.ptl, mayheml.ptl and associated P3O models. Playability is not yet verified.
+- Decoded sheets are research previews, not proof of correct runtime UV mapping, transparency, costume assembly or cross-game compatibility.
+
+The PNG archive is currently hosted externally; the repository's existing asset-preservation policy is retained until the binary sheets can be committed directly.
+
 ## Cross-game compatibility
 
 Mayhem and Backstage Assault will maintain independent wrestler, costume, part, move, arena and save mappings. Numerical IDs and filenames are not evidence of equality. Atlas construction, mesh formats, skeletons and animation formats must be verified independently.
