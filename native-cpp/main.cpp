@@ -10,8 +10,9 @@
 #include "str_probe.hpp"
 #include <sstream>
 #include <iomanip>
+#include <cmath>
 using namespace wcw;
-static HWND files,tree,status,win;
+static HWND files,tree,status,win,filter,keyToggle;
 static std::unique_ptr<PSXDisc> disc;
 static std::unique_ptr<ResourceNode> root;
 static ResourceNode* selected=nullptr;
@@ -58,6 +59,21 @@ static void preview(ResourceNode* n){
  else if(n->method=="SHPP")image=decode_shpp(n->original);
  else if(n->original.size()>=4&&tex_le(n->original,0,4)==16)image=decode_tim(n->original);
  else return;
+ if(root && root->name=="CAW_PSX.BIG" && SendMessageA(keyToggle,BM_GETCHECK,0,0)==BST_CHECKED){
+ // Restrict the provisional key to indexed SHPP palette entry 1.
+ try{
+ auto bytes=std::span<const std::uint8_t>(n->original);
+ if(!n->shpp_offset && n->method=="SHPP"){auto offsets=shpp_offsets(bytes);bytes=bytes.subspan(offsets[0],offsets[1]-offsets[0]);}
+ if(n->shpp_offset || n->method=="SHPP"){
+ auto t=shpp_texture(bytes);
+ if(t.colors && tex_le(bytes,t.extent+18,2)==0x03e0)
+ for(unsigned y=0;y<t.height;++y)for(unsigned x=0;x<t.width;++x){
+ auto q=t.pixels[y*t.stride+(t.bpp==4?x/2:x)];
+ if((t.bpp==4?((q>>((x&1)*4))&15):q)==1)image.pixels[y*t.width+x][3]=0;
+ }
+ }
+ }catch(const std::exception&){}
+ }
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
  auto p=image.pixels[i];unsigned x=unsigned(i%image.width),y=unsigned(i/image.width);
@@ -99,6 +115,23 @@ static void extract(){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrTitle=L"Enter a NEW extraction folder name";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){export_resource_tree(*selected,path);info("Recursive extraction complete");}
 }
+static std::vector<unsigned char> scaled_preview(int w,int h,int mode){
+ std::vector<unsigned char> out(std::size_t(w)*h*4);
+ auto kernel=[](double x){x=std::abs(x);return x<=1?(1.5*x-2.5)*x*x+1:x<2?((-0.5*x+2.5)*x-4)*x+2:0.;};
+ for(int y=0;y<h;++y)for(int x=0;x<w;++x){
+ double sx=(x+.5)*image.width/w-.5,sy=(y+.5)*image.height/h-.5;
+ int ix=int(std::floor(sx)),iy=int(std::floor(sy));double sum[4]{};
+ int lo=mode==2?-1:0,hi=mode==2?2:1;
+ for(int j=lo;j<=hi;++j)for(int i=lo;i<=hi;++i){
+ double wx=mode==2?kernel(sx-ix-i):std::max(0.,1-std::abs(sx-ix-i));
+ double wy=mode==2?kernel(sy-iy-j):std::max(0.,1-std::abs(sy-iy-j));
+ auto p=image.pixels[std::size_t(std::clamp(iy+j,0,int(image.height)-1))*image.width+std::clamp(ix+i,0,int(image.width)-1)];
+ double a=p[3]/255.;for(int c=0;c<3;++c)sum[c]+=p[c]*a*wx*wy;sum[3]+=a*wx*wy;
+ }
+ double a=std::clamp(sum[3],0.,1.);unsigned base=((x/8+y/8)&1)?192:240;
+ auto pos=(std::size_t(y)*w+x)*4;for(int c=0;c<3;++c)out[pos+2-c]=static_cast<unsigned char>(std::clamp(sum[c]+base*(1-a),0.,255.)+.5);out[pos+3]=255;
+ }return out;
+}
 static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  try{switch(m){
  case WM_CREATE:{
@@ -106,12 +139,17 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  button("Open disc",1,8);button("Export raw",2,146);button("Export PNG",3,284);button("Extract tree",4,422);button("Play video",7,560);button("Export MP4",8,698);
  files=CreateWindowA("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|LBS_NOTIFY,8,44,220,400,h,(HMENU)5,nullptr,nullptr);
  tree=CreateWindowA(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,44,320,400,h,(HMENU)6,nullptr,nullptr);
+ filter=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,564,44,160,160,h,(HMENU)9,nullptr,nullptr);
+ for(auto s:{"Nearest neighbour","Bilinear","Bicubic"})SendMessageA(filter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(filter,CB_SETCURSEL,0,0);
+ keyToggle=CreateWindowA("BUTTON","CAW green key",WS_CHILD|WS_VISIBLE|BS_AUTOCHECKBOX,730,44,150,24,h,(HMENU)10,nullptr,nullptr);SendMessageA(keyToggle,BM_SETCHECK,BST_CHECKED,0);
  status=CreateWindowA("STATIC","Open a Mayhem US disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
  case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);MoveWindow(tree,236,44,320,body,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
- case WM_COMMAND: switch(LOWORD(w)){case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
+ case WM_COMMAND: switch(LOWORD(w)){case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 9:if(HIWORD(w)==CBN_SELCHANGE)InvalidateRect(win,nullptr,TRUE);break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
  case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA)preview(reinterpret_cast<ResourceNode*>(reinterpret_cast<NMTREEVIEWA*>(l)->itemNew.lParam));return 0;}
  case WM_PAINT:{PAINTSTRUCT p;auto dc=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);
- if(!bgra.empty()&&r.right>572&&r.bottom>90){double scale=std::min(double(r.right-572)/image.width,double(r.bottom-90)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);StretchDIBits(dc,564,44,int(image.width*scale),int(image.height*scale),0,0,image.width,image.height,bgra.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}EndPaint(h,&p);return 0;}
+ if(!bgra.empty()&&r.right>572&&r.bottom>122){double scale=std::min(double(r.right-572)/image.width,double(r.bottom-122)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=int(SendMessageA(filter,CB_GETCURSEL,0,0));
+ if(mode>0){auto pixels=scaled_preview(dw,dh,mode);bi.bmiHeader.biWidth=dw;bi.bmiHeader.biHeight=-dh;StretchDIBits(dc,564,76,dw,dh,0,0,dw,dh,pixels.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}
+ else StretchDIBits(dc,564,76,dw,dh,0,0,image.width,image.height,bgra.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}EndPaint(h,&p);return 0;}
  case WM_DESTROY:PostQuitMessage(0);return 0;
  }}catch(const std::exception& e){error(e);return 0;}return DefWindowProcA(h,m,w,l);
 }
