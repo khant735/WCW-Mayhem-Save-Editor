@@ -1,4 +1,6 @@
-"""USA retail TESTCAW research probes; no original hidden character unlock claim."""
+"""Withdrawn USA retail research probes: in-game testing changed the Options username only.
+These are not validated CAW edits or original hidden character unlocks.
+"""
 import argparse
 import hashlib
 import struct
@@ -58,7 +60,11 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("source", type=Path)
     ap.add_argument("output", type=Path)
+    ap.add_argument("--experimental-unverified", action="store_true",
+                    help="Reproduce failed historical probes for research only")
     args = ap.parse_args()
+    if not args.experimental_unverified:
+        ap.error("Probes failed in-game CAW validation; use --experimental-unverified only for research")
     source = args.source.read_bytes()
     args.output.mkdir(parents=True, exist_ok=True)
     for filename, name, template in PROBES:
