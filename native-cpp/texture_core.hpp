@@ -11,7 +11,7 @@ inline unsigned tex_le(std::span<const std::uint8_t> b,std::size_t p,unsigned n)
     unsigned v=0;for(unsigned i=0;i<n;++i)v|=unsigned(b[p+i])<<(8*i);return v;
 }
 inline Pixel psx_color(unsigned v){
-    return {static_cast<std::uint8_t>((v&31)*255/31),static_cast<std::uint8_t>(((v>>5)&31)*255/31),static_cast<std::uint8_t>(((v>>10)&31)*255/31),static_cast<std::uint8_t>(v?255:0)};
+    return {static_cast<std::uint8_t>((v&31)*255/31),static_cast<std::uint8_t>(((v>>5)&31)*255/31),static_cast<std::uint8_t>(((v>>10)&31)*255/31),static_cast<std::uint8_t>(v==0?0:(v==0x8000?255:((v&0x8000)?128:255)))};
 }
 inline Image raw_texture(std::span<const std::uint8_t> b,unsigned w,unsigned h,unsigned stride,std::size_t offset,unsigned mode,std::size_t palette=0){
     if(!w||!h||w>2048||h>2048||(mode!=4&&mode!=8&&mode!=16))throw std::runtime_error("Invalid texture dimensions or mode");
