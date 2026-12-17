@@ -68,7 +68,7 @@ static void movie(bool play){
  std::filesystem::path input(unique),output;
  try{
  std::filesystem::remove(input);
- if(play){output=input;output+=L".mp4";}
+ if(play){write_payload(input,selected->original);play_raw_movie(input);info("Playing original PS1 stream (FFplay)");return;}
  else{
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"MP4 video\0*.mp4\0";f.lpstrDefExt=L"mp4";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetSaveFileNameW(&f))return;output=path;
@@ -76,7 +76,7 @@ static void movie(bool play){
  write_payload(input,selected->original);
  info("Converting PS1 movie...");UpdateWindow(status);
  convert_movie(input,output);std::filesystem::remove(input);
- if(play)play_movie(output,win);
+ 
  info("MP4 conversion complete");
  }catch(...){std::error_code ec;std::filesystem::remove(input,ec);throw;}
 }
