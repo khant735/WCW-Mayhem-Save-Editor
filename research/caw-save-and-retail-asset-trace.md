@@ -2,6 +2,8 @@
 
 > **In-game test correction (2026-12-17):** The supplied template probes changed the displayed Options username only, according to the user's retail game test. They did not demonstrate a created wrestler appearing or changing. Treat the probe archive as failed gameplay validation, not as working CAW edits. The static record-layout evidence below remains useful, but the association between the fixture and a successfully saved/loaded CAW must be verified independently. Do not distribute these probes as unlocks.
 
+**Update:** A subsequent genuine in-game CAWALPHA save confirms the 216-byte CAW records are persisted in WCWOPT; see the follow-up section below. External edits and cold-boot loading remain unverified.
+
 Evidence: supplied 128 KiB TESTCAW memory card (SHA-256
 `63c042d84a78db29350a0ad2b0c5f1f40be52ee34658fcb59bf5110dc67134a9`),
 earlier blank-name baseline, original USA SLUS_009.63 and FLUFF.OVR, GAME.OVR,
@@ -161,3 +163,19 @@ remain untouched. Changed bytes (including checksum): 9, 14, 10, 11.
 Checksum, file size, original hash and strict changed-byte whitelist
 all passed. Five preexisting archive tests passed. Original card unchanged.
 No emulator boot/load, actual moves, outfit rendering, or gameplay test performed.
+
+## Follow-up: CAWALPHA retail save confirms record persistence (2026-12-17)
+
+The user's new card (SHA-256 `36b776acd306a0a949fda4df909c748ba2b63cd1a5464679e1c7530040f2f40f`) and three in-game screenshots establish that CAW data is written to WCWOPT, despite the earlier failed edited-card gameplay test. The Edit Name screen explicitly displays CAWALPHA, Bobby Blaze move set, and Belly/Belly Suplex finisher. The appearance screen displays Bald and Sunglasses Style 6. The card contains two new records and retains TESTCAW unchanged:
+
+| Zero-based record | Card offset | Name | +0x3C | +0x4C | +0x77 |
+|---|---:|---|---:|---:|---:|
+| 0 | 0x2284 | TESTCAW | 0x002E | 0 | 0 |
+| 1 | 0x235C | CAWALPHA | 0x002E | 6 | 6 |
+| 2 | 0x2434 | CAWALPHA | 0x002E | 0 | 0 |
+
+The new records differ from one another at precisely two bytes, +0x4C and +0x77. The Style 6 screenshot and matching values make these strong sunglasses selector / related part parameter candidates. MIPS 0x80023D18–0x80023D20 loads +0x4C into editor state +0x28; 0x8003D634–0x8003D644 copies successive bytes from +0x70 into part parameter tables, covering +0x77. The exact dependency and permitted values beyond 0 and 6 require controlled reload testing. Preserve both bytes together in any future experiment.
+
+The two new records account for all 82 changed payload bytes; only two additional bytes are the secondary checksum. CRC at 0x2280 changes from 0x3C64 to 0xA040 and independently recomputes correctly. The 128-byte settings section (CRC 0x9BB8), original TESTCAW record, separate WCWGAM.A section (CRC 0x4710), card directory and all unrelated bytes are identical. This is positive evidence of actual CAW persistence on disk, not proof of cold-boot selection or external edits. The earlier user's username-only gameplay observation remains unresolved; previous probe generation remains gated.
+
+The screenshot labels +0x3C's matching 0x002E as the Bobby Blaze **move set**, not original appearance. Do not use this field alone with the shared Meng/Tokyo template keys to request their original models.
