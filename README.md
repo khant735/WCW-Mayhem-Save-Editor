@@ -73,4 +73,10 @@ The Mayhem project is separate from Backstage Assault development to avoid regre
 
 The WCW Mayhem Save Editor Asset Browser now extracts, decodes, previews and exports the original low-resolution animated sprites and textures used for stages, entrances and TitanTron screens, including APNG and GIF export. Extracted examples include Halloween Havoc, Mayhem, Monday Nitro, Nitro Classic and the spinning WCW main menu logo.
 
+| Halloween Havoc | Mayhem | Monday Nitro | Nitro Classic | Main menu WCW logo |
+| --- | --- | --- | --- | --- |
+| ![Halloween Havoc](HH.png) | ![Mayhem](Mayhem.png) | ![Monday Nitro](Nitro.png) | ![Nitro Classic](Nitro2.png) | ![Spinning WCW logo](Main%20Menu%20WCW%20logo.png) |
+
+Original animated PNG exports at native resolution. Open an image directly if the README preview does not animate.
+
 WCW Mayhem used animated sprites rather than wrestler entrance video footage. WCW Backstage Assault featured video footage but lacked conventional ringed arenas. A future enhanced Mayhem could potentially display actual wrestler entrance footage on arena screens instead of sprites, or use higher-resolution AI-upscaled sprite sequences (up to 16× native resolution), preserving transparency and animation consistency. These are proposed enhancements, not implemented features.
