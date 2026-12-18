@@ -181,3 +181,8 @@ The WCW Mayhem Save Editor Asset Browser now extracts, decodes, previews and exp
 Original animated PNG exports at native resolution. Open an image directly if the README preview does not animate.
 
 WCW Mayhem used animated sprites rather than wrestler entrance video footage. WCW Backstage Assault featured video footage but lacked conventional ringed arenas. A future enhanced Mayhem could potentially display actual wrestler entrance footage on arena screens instead of sprites, or use higher-resolution AI-upscaled sprite sequences (up to 16× native resolution), preserving transparency and animation consistency. These are proposed enhancements, not implemented features.
+
+
+### 2026-12-18 — July 23, 1999 prototype asset browser
+
+The native asset browser recognizes the prototype via `PSX.EXE`, `CAW.BIG`, `FE_SHAPE.BIG` and `FE_TITLE.BIG`. Both disc editions exclude `SYSTEM.CNF`, `LICENSEA.DAT` and `.PAD` files. The prototype list additionally excludes the seven root files previously reported as identical to retail: `FE_MAIN.BIG`, `FE_PORT.BIG`, `FILESYS.BIG`, `VCRUISE.XA`, `VEADOLBY.XA`, `VHEAVY.XA`, `VMAYHEM.XA`. These remain available in retail mode. The prototype list targets 17 changed or exclusive root resources. This is a filename-based exclusion for the identified prototype, not live checksum verification. Recursive duplicate detection and prototype decoder/build validation remain pending.
