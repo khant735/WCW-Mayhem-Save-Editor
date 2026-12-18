@@ -64,6 +64,17 @@ public:
         return leaf!="SYSTEM.CNF" && leaf!="LICENSEA.DAT" && !leaf.ends_with(".PAD");
     }
     explicit PSXDisc(std::filesystem::path path){
+        if(upper(path.extension().string())==".CCD"){
+            // CloneCD stores raw 2352-byte sectors in the companion IMG.
+            // SUB contains separate subchannel data, not ISO asset payloads.
+            std::ifstream ccd(path);if(!ccd)throw std::runtime_error("Cannot open CloneCD descriptor");
+            std::string line;bool descriptor=false;
+            while(std::getline(ccd,line)){if(line.starts_with("\xef\xbb\xbf"))line.erase(0,3);if(upper(line).starts_with("[CLONECD]")){descriptor=true;break;}}
+            if(!descriptor)throw std::runtime_error("Invalid CloneCD descriptor");
+            path.replace_extension(".img");
+            if(!std::filesystem::is_regular_file(path)){path.replace_extension(".IMG");}
+            if(!std::filesystem::is_regular_file(path))throw std::runtime_error("CloneCD companion IMG not found");
+        }
         bool from_cue=upper(path.extension().string())==".CUE";
         if(from_cue){
             std::ifstream cue(path);if(!cue)throw std::runtime_error("Cannot open CUE sheet");std::string line,mode;std::filesystem::path current;bool found=false;
@@ -81,7 +92,7 @@ public:
                 }
             }if(!found)throw std::runtime_error("No supported CUE data track: expected FILE BINARY, TRACK MODE1/2048, MODE1/2352, MODE2/2352 or MODE2/2336, and INDEX 01");
         }
-        auto ext=upper(path.extension().string());if(!from_cue&&ext!=".BIN"&&ext!=".ISO"&&ext!=".IMG")throw std::runtime_error("Select BIN, IMG, ISO or CUE");
+        auto ext=upper(path.extension().string());if(!from_cue&&ext!=".BIN"&&ext!=".ISO"&&ext!=".IMG")throw std::runtime_error("Select BIN, IMG, ISO, CCD or CUE");
         path_=path;std::ifstream f(path_,std::ios::binary);
         if(!f)throw std::runtime_error("Cannot open disc");
         const Bytes sig{1,'C','D','0','0','1',1};
