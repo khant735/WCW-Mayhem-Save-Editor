@@ -75,7 +75,7 @@ The WCW Mayhem Save Editor Asset Browser now extracts, decodes, previews and exp
 
 | Halloween Havoc | Mayhem | Monday Nitro | Nitro Classic | Main menu WCW logo |
 | --- | --- | --- | --- | --- |
-| ![Halloween Havoc](HH.png) | ![Mayhem](Mayhem.png) | ![Monday Nitro](Nitro.png) | ![Nitro Classic](Nitro2.png) | ![Spinning WCW logo](Main%20Menu%20WCW%20logo.png) |
+| ![Halloween Havoc](HH.png) | ![Mayhem](Mayhem.png) | ![Monday Nitro](Nitro2.png) | ![Nitro Classic](Nitro.png) | ![Spinning WCW logo](Main%20Menu%20WCW%20logo.png) |
 
 Original animated PNG exports at native resolution. Open an image directly if the README preview does not animate.
 
