@@ -59,6 +59,8 @@ The in-game test screenshots confirm both restored names appear in the wrestler 
 
 ![Meng restored roster selection](Screenshot%202026-12-17%20053013.png)
 
+![Tokyo Magnum restored roster selection](Screenshot%202026-12-17%20053228.png)
+
 - The ST and WS retail Sting texture sets correspond to Wolfpac and Crow appearances. These are not evidence of a blond Surfer Sting or the early prototype jeans costume.
 - Mayhem arena resources include mayhem.psh, mayhemh.ptl, mayheml.ptl and associated P3O models. Playability is not yet verified.
 - Decoded sheets are research previews, not proof of correct runtime UV mapping, transparency, costume assembly or cross-game compatibility.
