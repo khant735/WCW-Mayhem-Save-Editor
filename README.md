@@ -72,7 +72,6 @@ The in-game test screenshots confirm both restored names appear in the wrestler 
 EA Sports and WCW promoted Mayhem at E3 in Los Angeles in May 1999. A promotional segment broadcast on WCW Monday Nitro on 24 May 1999 shows an early build marked 50% complete. Sting appears in a black sleeveless scorpion-logo top and dark trousers rather than his retail singlet. The footage also shows a different logo and momentum-meter design.
 
 - [WCW Mayhem Prototype Footage / Loose in Los Angeles '99 — Blast Master](https://www.youtube.com/watch?v=uhl4MHlWgMo) — original promotional segment followed by a slowed-down replay of the brief gameplay footage at 0:42.
-- [WCW Mayhem promo 1999 — Steven Walsh](https://www.youtube.com/watch?v=QcW82sZ4zaA) — additional promotional video reference; the prototype attire has not been independently verified in this upload.
 
 The early footage is visual evidence of an alternative Sting costume during development, not proof that its original model or textures survive on the retail PlayStation disc. The precise trouser material (jeans or slacks) remains unconfirmed.
 - Mayhem arena resources include mayhem.psh, mayhemh.ptl, mayheml.ptl and associated P3O models. Playability is not yet verified.
