@@ -153,6 +153,31 @@ The original Mayhem arena was used as the animated main-menu environment rather 
 
 The ring geometry and collision resources were retained. The original menu animation was compared with Thunder gameplay (`thunder.psh`) and New Nitro gameplay using RAM/VRAM dumps. Before V6, the restored screens incorrectly displayed Chris Benoit's four-frame `cb1.psh` animation, apparently stopping on its final frame. The fix targeted arena animation initialisation rather than globally replacing Benoit's entrance textures.
 
+#### Downloadable Mayhem Arena V6 PPF patches — 18 December 2026
+
+[Download the Mayhem Arena V6 PPF patch pack](Mayhem_Arena_V6_PPF.zip) for the retail USA PlayStation release (SLUS-00963).
+
+| File | Purpose |
+| --- | --- |
+| `Mayhem_Arena_V6.ppf` | Restore the playable Mayhem arena using the New Monday Nitro slot. |
+| `Mayhem_Arena_V6_UNDO.ppf` | Reverse the V6 modifications and restore the original arena references. |
+| `README.txt` | Patch instructions and verification details. |
+
+The patch reproduces the known working V6 restoration: Mayhem entrance geometry and textures, original WCW canvas and apron, purple/blue ropes with corrected dark shading, and the original ten-frame animated Mayhem TitanTron.
+
+**How to apply the patch**
+
+1. Download [PPF-O-Matic 3.0 from Romhacking.net](https://www.romhacking.net/utilities/356/) and extract it.
+2. Download and extract the V6 patch ZIP above.
+3. Back up the original retail USA disc image (`.bin`). Do not use the July 1999 prototype.
+4. Launch `ppf-o-matic3.exe` and select the copied BIN image in **ISO File**, not the CUE file.
+5. Select `Mayhem_Arena_V6.ppf` in **Patch** and click **Apply**.
+6. Load the patched disc using its matching CUE file in your emulator, then select New Monday Nitro to play in the restored Mayhem arena.
+
+To undo the restoration, apply `Mayhem_Arena_V6_UNDO.ppf` to the V6-patched BIN using the same procedure. Keep an untouched backup.
+
+**Compatibility and limitations:** V6 redirects both Classic and New Nitro arena asset references; it is not an additional independent arena slot. The original V6 hack was confirmed working in gameplay, as shown above. The packaged PPF conversion has not been independently emulator-tested. The entrance-sign texture-mapping defects described below remain unchanged. Compatibility with other disc patches has not been established.
+
 #### Entrance WCW sign texture-mapping defects — 18 December 2026
 
 Further gameplay testing of the restored Mayhem arena (Goldberg vs Sting, screenshots captured at 06:52:53 and 06:53:11) revealed asymmetric texture-mapping defects on the two large three-dimensional WCW entrance signs. The left sign has severely distorted, partly inverted-looking lettering; the right sign retains substantially more legible WORLD CHAMPIONSHIP WRESTLING lettering but is not perfect.
@@ -243,7 +268,7 @@ EA Sports and WCW promoted Mayhem at E3 in Los Angeles in May 1999. A promotiona
 - [Additional WCW Mayhem prototype footage](https://www.youtube.com/watch?v=Esi7PIqQ1cY) — further early footage supplied as a development reference.
 
 The early footage is visual evidence of an alternative Sting costume during development, not proof that its original model or textures survive on the retail PlayStation disc. The precise trouser material (jeans or slacks) remains unconfirmed.
-- Mayhem arena resources include mayhem.psh, mayhemh.ptl, mayheml.ptl and associated P3O models. Playability is not yet verified.
+- Mayhem arena resources include mayhem.psh, mayhemh.ptl, mayheml.ptl and associated P3O models. Playability was subsequently confirmed using the V6 restoration described above.
 - Decoded sheets are research previews, not proof of correct runtime UV mapping, transparency, costume assembly or cross-game compatibility.
 
 The PNG archive is currently hosted externally; the repository's existing asset-preservation policy is retained until the binary sheets can be committed directly.
