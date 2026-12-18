@@ -67,3 +67,10 @@ First investigation targets: Rick Steiner, Chris Jericho, Juventud Guerrera and 
 Keep original disc images, game binaries, copyrighted assets and personal save files out of the repository. Use locally supplied copies for research. Publish original tooling, metadata, documented findings and synthetic test fixtures. The disc inspector must be read-only. Save editing remains disabled until the game-specific layout is independently verified; preserve unrelated data and work on copies.
 
 The Mayhem project is separate from Backstage Assault development to avoid regressions in the existing editor. Shared code will be considered only after its compatibility has been established.
+
+
+## Animated stage, entrance and main menu textures
+
+The WCW Mayhem Save Editor Asset Browser now extracts, decodes, previews and exports the original low-resolution animated sprites and textures used for stages, entrances and TitanTron screens, including APNG and GIF export. Extracted examples include Halloween Havoc, Mayhem, Monday Nitro, Nitro Classic and the spinning WCW main menu logo.
+
+WCW Mayhem used animated sprites rather than wrestler entrance video footage. WCW Backstage Assault featured video footage but lacked conventional ringed arenas. A future enhanced Mayhem could potentially display actual wrestler entrance footage on arena screens instead of sprites, or use higher-resolution AI-upscaled sprite sequences (up to 16× native resolution), preserving transparency and animation consistency. These are proposed enhancements, not implemented features.
