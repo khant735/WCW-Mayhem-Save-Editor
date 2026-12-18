@@ -54,6 +54,8 @@ The USA retail disc texture audit recovered 2,997 decoded texture images, arrang
 Assets for Meng and Tokyo Magnum were left in WCW Mayhem before its retail release. Roster hacks now allow their retained appearances to be used in playable matches, restoring characters otherwise unavailable through normal selection. The appearance patches use Lex Luger for Meng and Psychosis for Tokyo Magnum as donor slots; this does not by itself establish restoration of their original movesets, entrance music or portraits.
 
 Tokyo Magnum was primarily an enhancement wrestler (jobber) in WCW. Meng later won the WCW Hardcore Championship at Sin in January 2001 and departed for the WWF after his WCW contract expired, returning as Haku. These events occurred after Mayhem's 1999 release and are historical context, not evidence for why his character was omitted.
+
+The in-game test screenshots confirm both restored names appear in the wrestler selection menu and both models can compete in a Monday Nitro match. The donor slot metadata still needs correction: Meng displays the Torture Rack and Tokyo Magnum displays the Guillotine Legdrop. Their original movesets and biographical statistics are not yet verified.
 - The ST and WS retail Sting texture sets correspond to Wolfpac and Crow appearances. These are not evidence of a blond Surfer Sting or the early prototype jeans costume.
 - Mayhem arena resources include mayhem.psh, mayhemh.ptl, mayheml.ptl and associated P3O models. Playability is not yet verified.
 - Decoded sheets are research previews, not proof of correct runtime UV mapping, transparency, costume assembly or cross-game compatibility.
