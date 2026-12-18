@@ -93,6 +93,34 @@ static void save(bool png){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=png?L"PNG image\0*.png\0":L"Binary file\0*.bin\0";f.lpstrDefExt=png?L"png":L"bin";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){write_payload(path,png?encode_png(image):selected->original);info("Export complete");}
 }
+static void export_animation(){
+ if(!selected||frameCount<2||selected->method!="SHPP"){info("Select a multi-frame PSH resource.");return;}
+ KillTimer(win,1);playing=false;SetWindowTextA(playSprite,"Play sprites");
+ wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"Animated PNG\\0*.png;*.apng\\0Animated GIF\\0*.gif\\0";f.nFilterIndex=1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
+ if(!GetSaveFileNameW(&f))return;
+ bool gif=f.nFilterIndex==2;std::filesystem::path output(path);if(!output.has_extension())output.replace_extension(gif?L".gif":L".png");
+ if(std::filesystem::exists(output))throw std::runtime_error("Destination exists");
+ auto offsets=shpp_offsets(selected->original);std::vector<Image> frames;unsigned width=0,height=0;
+ for(unsigned i=0;i<frameCount;++i){
+ auto b=std::span<const std::uint8_t>(selected->original).subspan(offsets[i],offsets[i+1]-offsets[i]);auto t=shpp_texture(b);auto im=t.preview(b);
+ if(root&&root->name=="CAW_PSX.BIG"&&SendMessageA(keyToggle,BM_GETCHECK,0,0)==BST_CHECKED&&t.colors&&tex_le(b,t.extent+18,2)==0x03e0)
+ for(unsigned y=0;y<t.height;++y)for(unsigned x=0;x<t.width;++x){auto q=t.pixels[y*t.stride+(t.bpp==4?x/2:x)];if((t.bpp==4?((q>>((x&1)*4))&15):q)==1)im.pixels[y*t.width+x][3]=0;}
+ width=std::max(width,im.width);height=std::max(height,im.height);frames.push_back(std::move(im));
+ }
+ unsigned speed=2+std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2);
+ wchar_t temp[32768]{},unique[32768]{};if(!GetTempPathW(32768,temp)||!GetTempFileNameW(temp,L"wca",0,unique))throw std::runtime_error("Cannot allocate temporary directory");
+ std::filesystem::path dir(unique);std::filesystem::remove(dir);if(!std::filesystem::create_directory(dir))throw std::runtime_error("Cannot create temporary directory");
+ try{
+ for(unsigned i=0;i<frames.size();++i){auto& im=frames[i];Image canvas{width,height,std::vector<Pixel>(std::size_t(width)*height,Pixel{0,0,0,0})};for(unsigned y=0;y<im.height;++y)std::copy_n(im.pixels.begin()+std::size_t(y)*im.width,im.width,canvas.pixels.begin()+std::size_t(y+(height-im.height)/2)*width+(width-im.width)/2);auto name=std::to_wstring(i);name=std::wstring(8-name.size(),L'0')+name+L".png";write_payload(dir/name,encode_png(canvas));}
+ auto exe=media_tool_path(L"ffmpeg.exe");auto rate=std::to_wstring(frameCount*speed)+L"/2";
+ std::wstring cmd=L"\""+exe.wstring()+L"\" -nostdin -n -framerate "+rate+L" -i \""+(dir/L"%08d.png").wstring()+L"\" ";
+ cmd+=gif?L"-filter_complex \"split[a][b];[a]palettegen=reserve_transparent=1[p];[b][p]paletteuse=alpha_threshold=128\" -loop 0 -f gif ":L"-c:v apng -plays 0 -f apng ";
+ cmd+=L"\""+output.wstring()+L"\"";STARTUPINFOW si{};si.cb=sizeof(si);PROCESS_INFORMATION pi{};
+ if(!CreateProcessW(exe.c_str(),cmd.data(),nullptr,nullptr,FALSE,CREATE_NO_WINDOW,nullptr,nullptr,&si,&pi))throw std::runtime_error("Cannot launch FFmpeg");
+ CloseHandle(pi.hThread);WaitForSingleObject(pi.hProcess,INFINITE);DWORD result=1;GetExitCodeProcess(pi.hProcess,&result);CloseHandle(pi.hProcess);if(result||!std::filesystem::is_regular_file(output))throw std::runtime_error("Animation export failed");
+ std::filesystem::remove_all(dir);info("Animation export complete");
+ }catch(...){std::error_code ec;std::filesystem::remove_all(dir,ec);throw;}
+}
 static void movie(bool play){
  if(!selected||!movie_name(selected->name)) {info("Select one of the four Mayhem XA movies.");return;}
  wchar_t temp[32768]{};
@@ -140,7 +168,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  try{switch(m){
  case WM_CREATE:{
  win=h;auto button=[&](const char* s,int id,int x){CreateWindowA("BUTTON",s,WS_CHILD|WS_VISIBLE,x,8,130,28,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr);};
- button("Open disc",1,8);button("Export raw",2,146);button("Export PNG",3,284);button("Extract tree",4,422);button("Play video",7,560);button("Export MP4",8,698);
+ button("Open disc",1,8);button("Export raw",2,146);button("Export PNG",3,284);button("Extract tree",4,422);button("Play video",7,560);button("Export MP4",8,698);button("Export animation",15,836);
  files=CreateWindowA("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|LBS_NOTIFY,8,44,220,400,h,(HMENU)5,nullptr,nullptr);
  tree=CreateWindowA(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,44,320,400,h,(HMENU)6,nullptr,nullptr);
  filter=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,564,44,160,160,h,(HMENU)9,nullptr,nullptr);
@@ -153,7 +181,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  status=CreateWindowA("STATIC","Open a Mayhem US disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
  case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);MoveWindow(tree,236,44,320,body,TRUE);MoveWindow(frameLabel,564,104,std::max(0,width-572),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
  case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}return 0;
- case WM_COMMAND: switch(LOWORD(w)){case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE)redraw_preview();break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
+ case WM_COMMAND: switch(LOWORD(w)){case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE)redraw_preview();break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
  case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA)preview(reinterpret_cast<ResourceNode*>(reinterpret_cast<NMTREEVIEWA*>(l)->itemNew.lParam));return 0;}
  case WM_PAINT:{PAINTSTRUCT p;auto target=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);int pw=std::max(1,int(r.right)),ph=std::max(1,int(r.bottom));auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,pw,ph);if(!dc||!bitmap){if(dc)DeleteDC(dc);if(bitmap)DeleteObject(bitmap);EndPaint(h,&p);return 0;}auto old=SelectObject(dc,bitmap);FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
  if(!bgra.empty()&&r.right>572&&r.bottom>178){double scale=std::min(double(r.right-572)/image.width,double(r.bottom-178)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=int(SendMessageA(filter,CB_GETCURSEL,0,0));
