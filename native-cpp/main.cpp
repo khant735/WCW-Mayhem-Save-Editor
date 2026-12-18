@@ -14,6 +14,7 @@
 using namespace wcw;
 static HWND files,tree,status,win,filter,keyToggle;
 static std::unique_ptr<PSXDisc> disc;
+static std::vector<std::string> visible_files;
 static std::unique_ptr<ResourceNode> root;
 static ResourceNode* selected=nullptr;
 static Image image{};
@@ -36,14 +37,16 @@ static void open_disc(){
  auto next=std::make_unique<PSXDisc>(path);
  TreeView_DeleteAllItems(tree);clear_preview();root.reset();disc=std::move(next);
  SendMessageA(files,LB_RESETCONTENT,0,0);
- for(auto& e:disc->entries)SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));
- info("Disc opened. Select a file to browse.");
+ visible_files.clear();
+ for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first)){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
+ info(disc->prototype?"Mayhem prototype (July 1999) opened. Select an asset.":"Mayhem US retail opened. Select an asset.");
 }
 static void preview(ResourceNode* n);
 static void load_file(){
  if(!disc)return;
  auto i=SendMessageA(files,LB_GETCURSEL,0,0);if(i==LB_ERR)return;
- auto it=disc->entries.begin();std::advance(it,i);
+ if(static_cast<std::size_t>(i)>=visible_files.size())return;
+ auto it=disc->entries.find(visible_files[static_cast<std::size_t>(i)]);
  auto b=disc->read(it->first);TraversalBudget budget;
  auto next=std::make_unique<ResourceNode>();if(movie_name(it->first)){next->name=it->first;next->method="PS1 XA movie";next->original=std::move(b);}else *next=resource_tree(it->first,b,budget);
  TreeView_DeleteAllItems(tree);clear_preview();root=std::move(next);insert(*root,TVI_ROOT);preview(root.get());
@@ -178,7 +181,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  CreateWindowA("BUTTON","<",WS_CHILD|WS_VISIBLE,668,76,30,24,h,(HMENU)12,nullptr,nullptr);CreateWindowA("BUTTON",">",WS_CHILD|WS_VISIBLE,702,76,30,24,h,(HMENU)13,nullptr,nullptr);
  fpsBox=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,736,76,80,140,h,(HMENU)14,nullptr,nullptr);for(auto s:{"1x","1.5x","2x"})SendMessageA(fpsBox,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(fpsBox,CB_SETCURSEL,0,0);
  frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,564,104,350,22,h,nullptr,nullptr,nullptr);
- status=CreateWindowA("STATIC","Open a Mayhem US disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
+ status=CreateWindowA("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
  case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);MoveWindow(tree,236,44,320,body,TRUE);MoveWindow(frameLabel,564,104,std::max(0,width-572),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
  case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}return 0;
  case WM_COMMAND: switch(LOWORD(w)){case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE)redraw_preview();break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
