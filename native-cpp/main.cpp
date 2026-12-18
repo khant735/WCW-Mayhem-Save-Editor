@@ -38,8 +38,8 @@ static void open_disc(){
  TreeView_DeleteAllItems(tree);clear_preview();root.reset();disc=std::move(next);
  SendMessageA(files,LB_RESETCONTENT,0,0);
  visible_files.clear();
- for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first)){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
- info(disc->prototype?"Mayhem prototype (July 1999) opened. Select an asset.":"Mayhem US retail opened. Select an asset.");
+ for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FE_PORT.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
+ info(disc->prototype?"Mayhem prototype opened. Showing changed and exclusive assets.":"Mayhem US retail opened. Select an asset.");
 }
 static void preview(ResourceNode* n);
 static void load_file(){
