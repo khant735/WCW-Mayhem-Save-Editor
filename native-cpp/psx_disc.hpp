@@ -57,6 +57,11 @@ class PSXDisc {
 public:
     struct Entry{std::uint32_t lba,size;};
     std::map<std::string,Entry> entries;
+    bool prototype=false;
+    static bool asset_allowed(const std::string& name){
+        auto p=name.find_last_of('/');auto leaf=upper(name.substr(p==std::string::npos?0:p+1));
+        return leaf!="SYSTEM.CNF" && leaf!="LICENSEA.DAT" && !leaf.ends_with(".PAD");
+    }
     explicit PSXDisc(std::filesystem::path path){
         if(upper(path.extension().string())==".CUE"){
             std::ifstream cue(path);std::string line,mode;std::filesystem::path current;bool found=false;
@@ -84,7 +89,11 @@ public:
         sectors_=size/stride_-start_;
         auto p=sector(f,16);if(!std::equal(sig.begin(),sig.end(),p.begin()))throw std::runtime_error("ISO primary descriptor not found");
         std::set<std::uint32_t> seen;walk(f,std::span<const std::uint8_t>(p).subspan(156,34),"",seen,0);
-        if(std::none_of(entries.begin(),entries.end(),[](const auto& e){auto p=e.first.find_last_of('/');return e.first.substr(p==std::string::npos?0:p+1)=="SLUS_009.63";}))throw std::runtime_error("WCW US executable not found");
+        if(!entries.contains("SLUS_009.63")){
+            prototype=entries.contains("PSX.EXE") && entries.contains("CAW.BIG") && entries.contains("FE_SHAPE.BIG") && entries.contains("FE_TITLE.BIG");
+            if(!prototype)throw std::runtime_error("Supported WCW Mayhem executable and disc layout not found");
+        }
+
     }
     Bytes read(const std::string& name) const {
         auto e=entries.at(name);std::ifstream f(path_,std::ios::binary);
