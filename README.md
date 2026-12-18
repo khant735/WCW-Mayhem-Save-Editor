@@ -54,6 +54,14 @@ The Mayhem project is separate from Backstage Assault development to avoid regre
 
 ## Development updates (newest first)
 
+### Original ring canvas textures (PS1 USA) — 18 December 2026
+
+Extracted ring canvas texture artwork from WCW Mayhem, preserved as a visual reference for arena restoration, event-specific ring branding and future texture enhancements.
+
+[![Original WCW Mayhem ring canvas textures](ring_canvas.png)](ring_canvas.png)
+
+Open the image to inspect the texture artwork at its uploaded resolution.
+
 ### Restoring Mayhem as a playable arena (PS1 USA) — 18 December 2026
 
 The original Mayhem arena was used as the animated main-menu environment rather than offered as a normal playable event. A series of experimental disc-image hacks restored it to gameplay by repurposing the New Monday Nitro arena slot. V6 was confirmed working by in-game testing.
