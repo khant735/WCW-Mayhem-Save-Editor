@@ -54,6 +54,46 @@ The Mayhem project is separate from Backstage Assault development to avoid regre
 
 ## Development updates (newest first)
 
+### Prototype CAW texture differences — 18 December 2026
+
+**Build provenance:** These extracted and decoded assets are from a different WCW Mayhem prototype build, dated 22 days (approximately three weeks) before the final retail build, as identified by the project owner. They are **not** from the prototype shown at the Los Angeles (LA) promotional event. The findings should not be attributed to that promotional build.
+
+#### Extraction and comparison
+
+1. Extracted the EA BIGF directories of `CAW.BIG` and `CAW_PSX.BIG`, preserving original filenames and archive order.
+2. Unpacked the six nested SHPP texture containers in each archive and decompressed EA RefPack (0x10FB) payloads. All 1,592 indexed entries were recovered without reported decompression failures.
+3. Decoded indexed pixels using the seven external TIM palette candidates and generated labelled PNG contact sheets using nearest-neighbour scaling.
+4. Recorded CRC32 and MD5 checksums of decompressed indexed texture data and compared dimensions and pixel patterns independently of filenames.
+5. Reconstructed individual retail textures from the previously extracted retail contact sheets (890 CAW entries), comparing exact RGB pixels and palette-independent patterns.
+6. Removed duplicate unmatched indexed textures across the two prototype archives to produce the difference sheets below.
+
+| Comparison | CAW.BIG | CAW_PSX.BIG |
+|---|---:|---:|
+| Prototype entries | 788 | 804 |
+| Exact RGB matches | 121 | 142 |
+| Additional palette-independent matches | 622 | 629 |
+| Unmatched entries | 45 | 33 |
+
+The 78 unmatched entries reduce to **50 distinct candidates**: 22 heads, 1 chest, 1 back, 6 arms, 18 legs and 2 boots.
+
+#### Difference texture maps
+
+[![Prototype difference textures — palette 0](different_textures_pal0.png)](different_textures_pal0.png)
+
+[![Prototype difference textures — palette 1](different_textures_pal1.png)](different_textures_pal1.png)
+
+[![Prototype difference textures — palette 2](different_textures_pal2.png)](different_textures_pal2.png)
+
+[![Prototype difference textures — palette 3](different_textures_pal3.png)](different_textures_pal3.png)
+
+[![Prototype difference textures — palette 4](different_textures_pal4.png)](different_textures_pal4.png)
+
+[![Prototype difference textures — palette 5](different_textures_pal5.png)](different_textures_pal5.png)
+
+[![Prototype difference textures — palette 6](different_textures_pal6.png)](different_textures_pal6.png)
+
+**Limitations:** The palette variations are candidate previews, not verified in-game assignments. The comparison used retail CAW contact-sheet pixels, not raw retail resource hashes, and did not cover the other 2,107 retail textures. Unmatched candidates may represent modified artwork or decoding differences rather than confirmed prototype-exclusive assets. The 22-day build interval is project-supplied provenance, not independently verified here.
+
 ### Original ring canvas textures (PS1 USA) — 18 December 2026
 
 Extracted ring canvas texture artwork from WCW Mayhem, preserved as a visual reference for arena restoration, event-specific ring branding and future texture enhancements.
