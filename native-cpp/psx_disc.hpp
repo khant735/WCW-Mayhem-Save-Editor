@@ -24,6 +24,7 @@ class PSXDisc {
         if(lba>=sectors_)throw std::runtime_error("Sector outside image");
         auto b=raw(f,(start_+lba)*stride_,stride_);
         if(stride_==2048)return b;
+        if(stride_==2336){if(std::equal(b.begin(),b.begin()+4,b.begin()+4)&&!(b[2]&32))return Bytes(b.begin()+8,b.begin()+2056);throw std::runtime_error("Unsupported MODE2/2336 data sector");}
         if(b[0]||b[11]||!std::all_of(b.begin()+1,b.begin()+11,[](auto v){return v==255;}))throw std::runtime_error("Invalid raw sector");
         if(b[15]==1)return Bytes(b.begin()+16,b.begin()+2064);
         if(b[15]==2&&std::equal(b.begin()+16,b.begin()+20,b.begin()+20)&&!(b[18]&32))return Bytes(b.begin()+24,b.begin()+2072);
@@ -63,23 +64,24 @@ public:
         return leaf!="SYSTEM.CNF" && leaf!="LICENSEA.DAT" && !leaf.ends_with(".PAD");
     }
     explicit PSXDisc(std::filesystem::path path){
-        if(upper(path.extension().string())==".CUE"){
-            std::ifstream cue(path);std::string line,mode;std::filesystem::path current;bool found=false;
+        bool from_cue=upper(path.extension().string())==".CUE";
+        if(from_cue){
+            std::ifstream cue(path);if(!cue)throw std::runtime_error("Cannot open CUE sheet");std::string line,mode;std::filesystem::path current;bool found=false;
             const std::regex file(R"cue(^\s*FILE\s+(?:"([^"]+)"|(\S+))\s+BINARY)cue",std::regex::icase),
                 track(R"(^\s*TRACK\s+\d+\s+(\S+))",std::regex::icase),
                 index(R"(^\s*INDEX\s+01\s+(\d+):(\d+):(\d+))",std::regex::icase);
             while(std::getline(cue,line)){
                 if(line.starts_with("\xef\xbb\xbf"))line.erase(0,3);
                 std::smatch m;
-                if(std::regex_search(line,m,file))current=path.parent_path()/std::filesystem::u8path(m[1].matched?m[1].str():m[2].str());
+                if(std::regex_search(line,m,file)){current=path.parent_path()/std::filesystem::u8path(m[1].matched?m[1].str():m[2].str());mode.clear();}
                 if(std::regex_search(line,m,track))mode=upper(m[1].str());
-                if(std::regex_search(line,m,index)&&!current.empty()&&(mode=="MODE1/2352"||mode=="MODE2/2352"||mode=="MODE1/2048")){
+                if(std::regex_search(line,m,index)&&!current.empty()&&(mode=="MODE1/2352"||mode=="MODE2/2352"||mode=="MODE1/2048"||mode=="MODE2/2336")){
                     start_=(std::stoull(m[1].str())*60+std::stoull(m[2].str()))*75+std::stoull(m[3].str());
-                    stride_=mode=="MODE1/2048"?2048:2352;path=current;found=true;break;
+                    stride_=mode=="MODE1/2048"?2048:mode=="MODE2/2336"?2336:2352;path=current;found=true;break;
                 }
-            }if(!found)throw std::runtime_error("No supported CUE data track");
+            }if(!found)throw std::runtime_error("No supported CUE data track: expected FILE BINARY, TRACK MODE1/2048, MODE1/2352, MODE2/2352 or MODE2/2336, and INDEX 01");
         }
-        auto ext=upper(path.extension().string());if(ext!=".BIN"&&ext!=".ISO")throw std::runtime_error("Select BIN ISO or CUE");
+        auto ext=upper(path.extension().string());if(!from_cue&&ext!=".BIN"&&ext!=".ISO"&&ext!=".IMG")throw std::runtime_error("Select BIN, IMG, ISO or CUE");
         path_=path;std::ifstream f(path_,std::ios::binary);
         if(!f)throw std::runtime_error("Cannot open disc");
         const Bytes sig{1,'C','D','0','0','1',1};
