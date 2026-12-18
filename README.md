@@ -76,6 +76,26 @@ The Mayhem project is separate from Backstage Assault development to avoid regre
 
 The 78 unmatched entries reduce to **50 distinct candidates**: 22 heads, 1 chest, 1 back, 6 arms, 18 legs and 2 boots.
 
+#### Identical prototype and retail root files
+
+The 23 July 1999 prototype disc contains 25 root files, compared with 24 on the final USA retail disc. The earlier root-file audit checked all 600 prototype-to-retail file pairings, independently of filenames, using file sizes, CRC32 and MD5 checksums.
+
+Seven root files were reported as byte-identical, retaining the same filenames, sizes and both checksums:
+
+| Root file | CRC32 / MD5 comparison |
+|---|---|
+| `FE_MAIN.BIG` | Both match |
+| `FE_PORT.BIG` | Both match |
+| `FILESYS.BIG` | Both match |
+| `VCRUISE.XA` | Both match |
+| `VEADOLBY.XA` | Both match |
+| `VHEAVY.XA` | Both match |
+| `VMAYHEM.XA` | Both match |
+
+No unchanged files under different filenames were identified. The earlier audit also identified 14 modified file counterparts, including the prototype executable `PSX.EXE` and retail `SLUS_009.63`.
+
+These results indicate that several complete front-end archives and XA resources were already unchanged relative to retail approximately three weeks before the final build. This is a root-file comparison, separate from the decoded CAW texture comparison below. The results are carried forward from the earlier checksum audit; individual hexadecimal digest values are not reproduced here.
+
 #### Difference texture maps
 
 [![Prototype difference textures — palette 0](different_textures_pal0.png)](different_textures_pal0.png)
