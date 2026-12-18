@@ -103,6 +103,22 @@ The WCW Mayhem Save Editor Asset Browser now extracts, decodes, previews and exp
 | --- | --- | --- | --- | --- |
 | ![Halloween Havoc](HH.png) | ![Mayhem](Mayhem.png) | ![Monday Nitro](Nitro2.png) | ![Nitro Classic](Nitro.png) | ![Spinning WCW logo](Main%20Menu%20WCW%20logo.png) |
 
+| Bash at the Beach | Fall Brawl | Road Wild | Saturday Night |
+| --- | --- | --- | --- |
+| ![Bash at the Beach](Bash%20at%20the%20Beach.png) | ![Fall Brawl](Fall%20Brawl.png) | ![Road Wild](Road%20Wild.png) | ![Saturday Night](Saturday%20Night.png) |
+
+| Slamboree | Souled Out | Spring Stampede | Starrcade |
+| --- | --- | --- | --- |
+| ![Slamboree](Slamboree.png) | ![Souled Out](Souled%20Out.png) | ![Spring Stampede](Stampede.png) | ![Starrcade](Starrcade.png) |
+
+| SuperBrawl | The Great American Bash | Thunder | Uncensored |
+| --- | --- | --- | --- |
+| ![SuperBrawl](SuperBrawl.png) | ![The Great American Bash](The%20Great%20American%20Bash.png) | ![Thunder](Thunder.png) | ![Uncensored](Uncensored.png) |
+
+| World War III |
+| --- |
+| ![World War III](World%20War%20III.png) |
+
 Original animated PNG exports at native resolution. Open an image directly if the README preview does not animate.
 
 WCW Mayhem used animated sprites rather than wrestler entrance video footage. WCW Backstage Assault featured video footage but lacked conventional ringed arenas. A future enhanced Mayhem could potentially display actual wrestler entrance footage on arena screens instead of sprites, or use higher-resolution AI-upscaled sprite sequences (up to 16× native resolution), preserving transparency and animation consistency. These are proposed enhancements, not implemented features.
