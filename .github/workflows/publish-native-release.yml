@@ -1,0 +1,53 @@
+name: Publish native Windows build
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful source Actions run ID
+        required: true
+        default: '50280224880'
+      tag:
+        description: Release tag
+        required: true
+        default: v0.1.0-alpha.20261218
+  push:
+    paths:
+      - '.github/workflows/publish-native-release.yml'
+permissions:
+  actions: read
+  contents: write
+concurrency:
+  group: native-release-publishing
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_ID: ${{ inputs.run_id || '50280224880' }}
+      TAG: ${{ inputs.tag || 'v0.1.0-alpha.20261218' }}
+    steps:
+      - name: Verify and publish exact build
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          run=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID")
+          test "$(jq -r .conclusion <<< "$run")" = success
+          sha=$(jq -r .head_sha <<< "$run")
+          date=$(jq -r .created_at <<< "$run" | cut -c1-10)
+          artifact=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == "WCW-Mayhem-Native-Windows" and .expired == false)] | if length == 1 then .[0] else error("Expected exactly one artifact") end')
+          id=$(jq -r .id <<< "$artifact")
+          zip=WCW-Mayhem-Native-Windows.zip
+          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$zip"
+          unzip -t "$zip"
+          digest=$(jq -r '.digest // empty' <<< "$artifact")
+          if [[ "$digest" == sha256:* ]]; then
+            echo "${digest#sha256:}  $zip" | sha256sum -c -
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite."
+            exit 1
+          fi
+          gh release create "$TAG" "$zip" --target "$sha" --prerelease --title "WCW Mayhem Save Editor – Native Windows Build ($date)" --notes "Development build from Actions run https://github.com/$GH_REPO/actions/runs/$RUN_ID. Source commit: $sha. Native Windows build; work in progress."
