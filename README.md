@@ -122,3 +122,44 @@ The WCW Mayhem Save Editor Asset Browser now extracts, decodes, previews and exp
 Original animated PNG exports at native resolution. Open an image directly if the README preview does not animate.
 
 WCW Mayhem used animated sprites rather than wrestler entrance video footage. WCW Backstage Assault featured video footage but lacked conventional ringed arenas. A future enhanced Mayhem could potentially display actual wrestler entrance footage on arena screens instead of sprites, or use higher-resolution AI-upscaled sprite sequences (up to 16× native resolution), preserving transparency and animation consistency. These are proposed enhancements, not implemented features.
+
+## Restoring Mayhem as a playable arena (PS1 USA) — 18 December 2026
+
+The original Mayhem arena was used as the animated main-menu environment rather than offered as a normal playable event. A series of experimental disc-image hacks restored it to gameplay by repurposing the New Monday Nitro arena slot. V6 was confirmed working by in-game testing.
+
+### Restored arena screenshots
+
+![Restored playable Mayhem arena — screenshot 1](Screenshot%202026-12-18%20052447.png)
+
+![Restored playable Mayhem arena — screenshot 2](Screenshot%202026-12-18%20052454.png)
+
+![Restored playable Mayhem arena — screenshot 3](Screenshot%202026-12-18%20052502.png)
+
+![Restored playable Mayhem arena — screenshot 4](Screenshot%202026-12-18%20052605.png)
+
+### Reverse-engineering and patching stages
+
+| Revision | Hack | In-game result |
+| --- | --- | --- |
+| V1 | Redirected the `nitro` stage texture, high/low-detail models, additional geometry and PTL entries to Mayhem equivalents in DATA.BIG and MOTEX.BIG. | No visible change in New Nitro. |
+| V2 | Extended the archive directory redirections to the `nnitro` family (12 total). | Mayhem entrance stage and ramp became playable; Nitro ring remained. |
+| V3 | Redirected `mat1.ptl` to the original generic WCW `mat16.ptl` package (both 30,980 bytes), including the canvas and apron. | Original WCW ring branding restored. |
+| V4 | Changed the primary rope colour from RGB (200, 50, 25) to (71, 71, 123), using the Mayhem menu and Thunder as references. | Purple appeared, but residual red shading remained. |
+| V5 | Also changed the secondary rope colour from RGB (75, 0, 0) to (32, 32, 48). | Purple/blue ropes and dark shading restored. |
+| V6 | Enabled animated texture initialisation for arena index 0, redirected its animation filename to `mayhem.psh`, and reused the original Mayhem animation configuration. | Original ten-frame Mayhem TitanTron animation restored; user confirmed the result. |
+
+The ring geometry and collision resources were retained. The original menu animation was compared with Thunder gameplay (`thunder.psh`) and New Nitro gameplay using RAM/VRAM dumps. Before V6, the restored screens incorrectly displayed Chris Benoit's four-frame `cb1.psh` animation, apparently stopping on its final frame. The fix targeted arena animation initialisation rather than globally replacing Benoit's entrance textures.
+
+### Reverse-engineering reference points
+
+The following PS1 RAM addresses were identified during the patch investigation (USA build; not raw disc offsets):
+
+- `0x80089A18` and `0x80089A5C`: primary and secondary arena colour tables.
+- `0x8008D824`: arena animation filename table; index 0 is New Nitro, index 15 Mayhem, index 16 Classic Nitro.
+- `0x8001D5B8`: branch skipping animation initialisation for index 0.
+- `0x8008D728`: Mayhem animation configuration reference.
+
+The experimental Python patches operated on a copy of the original USA BIN, redirected BIG archive directory entries, and recalculated affected Mode 2 Form 1 sector EDC/ECC data. V6 combines the 13 resource redirections, two rope colour changes and three animation changes. No newly drawn textures were required.
+
+**Current limitations:** this is a working disc-image hack, not yet an independent arena selection or a native PC implementation. V6 still repurposes the New Nitro slot and includes earlier Classic Nitro resource redirections. Restoring both Nitro variants independently, adding a Mayhem selection entry, and regression-testing entrances, collision and backstage transitions remain future work.
+
