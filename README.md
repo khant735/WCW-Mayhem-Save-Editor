@@ -38,18 +38,74 @@ Mayhem includes wrestling rings and backstage areas. Both asset classes will be 
 
 The USA executable and both overlays have been translated to research C and analyzed as MIPS with upstream PSXRecomp. The [results and PAL comparison](docs/PSXRECOMP_USA.md) and [reproduction helper](tools/prepare_recomp.py) are available. Generated game code is kept local; overlay coverage and runtime behavior are not yet verified.
 
-## Retail PS1 texture research — 17 December 2026
+## Cross-game compatibility
+
+Mayhem and Backstage Assault will maintain independent wrestler, costume, part, move, arena and save mappings. Numerical IDs and filenames are not evidence of equality. Atlas construction, mesh formats, skeletons and animation formats must be verified independently.
+
+Compare individual decoded texture layers before atlas assembly. Record exact hashes, palette-normalized or pixel comparisons, model topology and UV differences, and animation structure. Classify assets as exact matches, compatible after verification, requiring conversion, exclusive, incompatible, or unverified. Each mapping should include its source path, LBA, ID, hash, evidence and test status.
+
+First investigation targets: Rick Steiner, Chris Jericho, Juventud Guerrera and Curt Hennig, based on the Backstage Assault experimental CAW research. Similarity alone is not proof of shared assets.
+
+## Data and preservation
+
+Keep original disc images, game binaries, copyrighted assets and personal save files out of the repository. Use locally supplied copies for research. Publish original tooling, metadata, documented findings and synthetic test fixtures. The disc inspector must be read-only. Save editing remains disabled until the game-specific layout is independently verified; preserve unrelated data and work on copies.
+
+The Mayhem project is separate from Backstage Assault development to avoid regressions in the existing editor. Shared code will be considered only after its compatibility has been established.
+
+## Development updates (newest first)
+
+### Restoring Mayhem as a playable arena (PS1 USA) — 18 December 2026
+
+The original Mayhem arena was used as the animated main-menu environment rather than offered as a normal playable event. A series of experimental disc-image hacks restored it to gameplay by repurposing the New Monday Nitro arena slot. V6 was confirmed working by in-game testing.
+
+#### Restored arena screenshots
+
+![Restored playable Mayhem arena — screenshot 1](Screenshot%202026-12-18%20052447.png)
+
+![Restored playable Mayhem arena — screenshot 2](Screenshot%202026-12-18%20052454.png)
+
+![Restored playable Mayhem arena — screenshot 3](Screenshot%202026-12-18%20052502.png)
+
+![Restored playable Mayhem arena — screenshot 4](Screenshot%202026-12-18%20052605.png)
+
+#### Reverse-engineering and patching stages
+
+| Revision | Hack | In-game result |
+| --- | --- | --- |
+| V1 | Redirected the `nitro` stage texture, high/low-detail models, additional geometry and PTL entries to Mayhem equivalents in DATA.BIG and MOTEX.BIG. | No visible change in New Nitro. |
+| V2 | Extended the archive directory redirections to the `nnitro` family (12 total). | Mayhem entrance stage and ramp became playable; Nitro ring remained. |
+| V3 | Redirected `mat1.ptl` to the original generic WCW `mat16.ptl` package (both 30,980 bytes), including the canvas and apron. | Original WCW ring branding restored. |
+| V4 | Changed the primary rope colour from RGB (200, 50, 25) to (71, 71, 123), using the Mayhem menu and Thunder as references. | Purple appeared, but residual red shading remained. |
+| V5 | Also changed the secondary rope colour from RGB (75, 0, 0) to (32, 32, 48). | Purple/blue ropes and dark shading restored. |
+| V6 | Enabled animated texture initialisation for arena index 0, redirected its animation filename to `mayhem.psh`, and reused the original Mayhem animation configuration. | Original ten-frame Mayhem TitanTron animation restored; user confirmed the result. |
+
+The ring geometry and collision resources were retained. The original menu animation was compared with Thunder gameplay (`thunder.psh`) and New Nitro gameplay using RAM/VRAM dumps. Before V6, the restored screens incorrectly displayed Chris Benoit's four-frame `cb1.psh` animation, apparently stopping on its final frame. The fix targeted arena animation initialisation rather than globally replacing Benoit's entrance textures.
+
+#### Reverse-engineering reference points
+
+The following PS1 RAM addresses were identified during the patch investigation (USA build; not raw disc offsets):
+
+- `0x80089A18` and `0x80089A5C`: primary and secondary arena colour tables.
+- `0x8008D824`: arena animation filename table; index 0 is New Nitro, index 15 Mayhem, index 16 Classic Nitro.
+- `0x8001D5B8`: branch skipping animation initialisation for index 0.
+- `0x8008D728`: Mayhem animation configuration reference.
+
+The experimental Python patches operated on a copy of the original USA BIN, redirected BIG archive directory entries, and recalculated affected Mode 2 Form 1 sector EDC/ECC data. V6 combines the 13 resource redirections, two rope colour changes and three animation changes. No newly drawn textures were required.
+
+**Current limitations:** this is a working disc-image hack, not yet an independent arena selection or a native PC implementation. V6 still repurposes the New Nitro slot and includes earlier Classic Nitro resource redirections. Restoring both Nitro variants independently, adding a Mayhem selection entry, and regression-testing entrances, collision and backstage transitions remain future work.
+
+### Retail PS1 texture research — 17 December 2026
 
 The USA retail disc texture audit recovered 2,997 decoded texture images, arranged into 43 labelled PNG contact sheets by source BIG archive. The sheets cover CAW parts, wrestler materials, arena assets, portraits, menus, loading screens and HUD graphics.
 
 [Download all 43 PNG texture sheets and CSV index (Google Drive)](https://drive.google.com/file/d/1Cu45DvXzgtNW-BXCsGK0Fm5YltE-FA_4/view?usp=drivesdk).
 
-### Findings
+#### Findings
 
 - SHPP/SHPS indexed textures use palette data and, for compressed entries, EA RefPack (0x10FB). The audit also decodes TIM and PTL texture resources.
 - Meng and Tokyo Magnum have retained retail MOTEX model and texture resources (`ME_psx` and `tm_psx`). Both can now be made playable through roster hacks; neither is normally selectable in the unmodified retail game.
 
-### Restoring unused wrestlers: Meng and Tokyo Magnum
+#### Restoring unused wrestlers: Meng and Tokyo Magnum
 
 Assets for Meng and Tokyo Magnum were left in WCW Mayhem before its retail release. Roster hacks now allow their retained appearances to be used in playable matches, restoring characters otherwise unavailable through normal selection. The appearance patches use Lex Luger for Meng and Psychosis for Tokyo Magnum as donor slots; this does not by itself establish restoration of their original movesets, entrance music or portraits.
 
@@ -67,7 +123,7 @@ The in-game test screenshots confirm both restored names appear in the wrestler 
 
 - The ST and WS retail Sting texture sets correspond to Wolfpac and Crow appearances. These are not evidence of a blond Surfer Sting or the early prototype jeans costume.
 
-### Early Sting prototype attire — Loose in Los Angeles (1999)
+#### Early Sting prototype attire — Loose in Los Angeles (1999)
 
 EA Sports and WCW promoted Mayhem at E3 in Los Angeles in May 1999. A promotional segment broadcast on WCW Monday Nitro on 24 May 1999 shows an early build marked 50% complete. Sting appears in a black sleeveless scorpion-logo top and dark trousers rather than his retail singlet. The footage also shows a different logo and momentum-meter design.
 
@@ -79,21 +135,6 @@ The early footage is visual evidence of an alternative Sting costume during deve
 - Decoded sheets are research previews, not proof of correct runtime UV mapping, transparency, costume assembly or cross-game compatibility.
 
 The PNG archive is currently hosted externally; the repository's existing asset-preservation policy is retained until the binary sheets can be committed directly.
-
-## Cross-game compatibility
-
-Mayhem and Backstage Assault will maintain independent wrestler, costume, part, move, arena and save mappings. Numerical IDs and filenames are not evidence of equality. Atlas construction, mesh formats, skeletons and animation formats must be verified independently.
-
-Compare individual decoded texture layers before atlas assembly. Record exact hashes, palette-normalized or pixel comparisons, model topology and UV differences, and animation structure. Classify assets as exact matches, compatible after verification, requiring conversion, exclusive, incompatible, or unverified. Each mapping should include its source path, LBA, ID, hash, evidence and test status.
-
-First investigation targets: Rick Steiner, Chris Jericho, Juventud Guerrera and Curt Hennig, based on the Backstage Assault experimental CAW research. Similarity alone is not proof of shared assets.
-
-## Data and preservation
-
-Keep original disc images, game binaries, copyrighted assets and personal save files out of the repository. Use locally supplied copies for research. Publish original tooling, metadata, documented findings and synthetic test fixtures. The disc inspector must be read-only. Save editing remains disabled until the game-specific layout is independently verified; preserve unrelated data and work on copies.
-
-The Mayhem project is separate from Backstage Assault development to avoid regressions in the existing editor. Shared code will be considered only after its compatibility has been established.
-
 
 ## Animated stage, entrance and main menu textures
 
@@ -122,44 +163,3 @@ The WCW Mayhem Save Editor Asset Browser now extracts, decodes, previews and exp
 Original animated PNG exports at native resolution. Open an image directly if the README preview does not animate.
 
 WCW Mayhem used animated sprites rather than wrestler entrance video footage. WCW Backstage Assault featured video footage but lacked conventional ringed arenas. A future enhanced Mayhem could potentially display actual wrestler entrance footage on arena screens instead of sprites, or use higher-resolution AI-upscaled sprite sequences (up to 16× native resolution), preserving transparency and animation consistency. These are proposed enhancements, not implemented features.
-
-## Restoring Mayhem as a playable arena (PS1 USA) — 18 December 2026
-
-The original Mayhem arena was used as the animated main-menu environment rather than offered as a normal playable event. A series of experimental disc-image hacks restored it to gameplay by repurposing the New Monday Nitro arena slot. V6 was confirmed working by in-game testing.
-
-### Restored arena screenshots
-
-![Restored playable Mayhem arena — screenshot 1](Screenshot%202026-12-18%20052447.png)
-
-![Restored playable Mayhem arena — screenshot 2](Screenshot%202026-12-18%20052454.png)
-
-![Restored playable Mayhem arena — screenshot 3](Screenshot%202026-12-18%20052502.png)
-
-![Restored playable Mayhem arena — screenshot 4](Screenshot%202026-12-18%20052605.png)
-
-### Reverse-engineering and patching stages
-
-| Revision | Hack | In-game result |
-| --- | --- | --- |
-| V1 | Redirected the `nitro` stage texture, high/low-detail models, additional geometry and PTL entries to Mayhem equivalents in DATA.BIG and MOTEX.BIG. | No visible change in New Nitro. |
-| V2 | Extended the archive directory redirections to the `nnitro` family (12 total). | Mayhem entrance stage and ramp became playable; Nitro ring remained. |
-| V3 | Redirected `mat1.ptl` to the original generic WCW `mat16.ptl` package (both 30,980 bytes), including the canvas and apron. | Original WCW ring branding restored. |
-| V4 | Changed the primary rope colour from RGB (200, 50, 25) to (71, 71, 123), using the Mayhem menu and Thunder as references. | Purple appeared, but residual red shading remained. |
-| V5 | Also changed the secondary rope colour from RGB (75, 0, 0) to (32, 32, 48). | Purple/blue ropes and dark shading restored. |
-| V6 | Enabled animated texture initialisation for arena index 0, redirected its animation filename to `mayhem.psh`, and reused the original Mayhem animation configuration. | Original ten-frame Mayhem TitanTron animation restored; user confirmed the result. |
-
-The ring geometry and collision resources were retained. The original menu animation was compared with Thunder gameplay (`thunder.psh`) and New Nitro gameplay using RAM/VRAM dumps. Before V6, the restored screens incorrectly displayed Chris Benoit's four-frame `cb1.psh` animation, apparently stopping on its final frame. The fix targeted arena animation initialisation rather than globally replacing Benoit's entrance textures.
-
-### Reverse-engineering reference points
-
-The following PS1 RAM addresses were identified during the patch investigation (USA build; not raw disc offsets):
-
-- `0x80089A18` and `0x80089A5C`: primary and secondary arena colour tables.
-- `0x8008D824`: arena animation filename table; index 0 is New Nitro, index 15 Mayhem, index 16 Classic Nitro.
-- `0x8001D5B8`: branch skipping animation initialisation for index 0.
-- `0x8008D728`: Mayhem animation configuration reference.
-
-The experimental Python patches operated on a copy of the original USA BIN, redirected BIG archive directory entries, and recalculated affected Mode 2 Form 1 sector EDC/ECC data. V6 combines the 13 resource redirections, two rope colour changes and three animation changes. No newly drawn textures were required.
-
-**Current limitations:** this is a working disc-image hack, not yet an independent arena selection or a native PC implementation. V6 still repurposes the New Nitro slot and includes earlier Classic Nitro resource redirections. Restoring both Nitro variants independently, adding a Mayhem selection entry, and regression-testing entrances, collision and backstage transitions remain future work.
-
