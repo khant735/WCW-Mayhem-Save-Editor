@@ -203,6 +203,36 @@ The in-game test screenshots confirm both restored names appear in the wrestler 
 
 ![Meng vs Tokyo Magnum in-game screenshot](Screenshot%202026-12-17%20053317.png)
 
+
+##### Downloadable PPF patches — 18 December 2026
+
+[Download the Meng & Tokyo Magnum PPF patch pack](Mayhem_Meng_Tokyo_Magnum_PPF.zip) for the retail USA PlayStation release of WCW Mayhem (SLUS-00963).
+
+The patches make the retained Meng and Tokyo Magnum appearances playable by replacing existing roster slots, without requiring a password. The undo patches reverse the corresponding modifications.
+
+| Patch | Purpose |
+| --- | --- |
+| `Mayhem_Meng.ppf` | Replace Lex Luger's appearance with Meng |
+| `Mayhem_Meng_UNDO.ppf` | Restore Lex Luger |
+| `Mayhem_Tokyo_Magnum.ppf` | Replace Psychosis's appearance with Tokyo Magnum |
+| `Mayhem_Tokyo_Magnum_UNDO.ppf` | Restore Psychosis |
+| `Mayhem_Meng_and_Tokyo_Magnum.ppf` | Enable both restored appearances |
+| `Mayhem_Meng_and_Tokyo_Magnum_UNDO.ppf` | Restore both donor slots |
+
+**How to apply the patches**
+
+1. Download [PPF-O-Matic 3.0 from Romhacking.net](https://www.romhacking.net/utilities/356/) and extract the utility.
+2. Download and extract the patch ZIP above.
+3. Make a backup of your original retail USA disc image (`.bin`). Do not use the July 1999 prototype or select the `.cue` file for patching.
+4. Launch `ppf-o-matic3.exe`. In **ISO File**, select the copied retail `.bin` image.
+5. In **Patch**, select the desired `.ppf` file and click **Apply**.
+6. Load the patched disc using its matching CUE file in your emulator and select the corresponding donor roster slot.
+
+Use the combined patch for both wrestlers rather than stacking the individual patches, as they modify the same disc sector. To reverse a modification, repeat the procedure on the patched image using its matching `_UNDO.ppf` file. Keep an untouched backup.
+
+**Scope and testing:** This patch pack restores appearances only; original names, movesets, entrance music, portraits and biographical data are not guaranteed to be restored. Earlier roster hacks were demonstrated in-game in the screenshots above, but these newly packaged PPF files still require emulator testing.
+
+
 - The ST and WS retail Sting texture sets correspond to Wolfpac and Crow appearances. These are not evidence of a blond Surfer Sting or the early prototype jeans costume.
 
 #### Early Sting prototype attire — Loose in Los Angeles (1999)
