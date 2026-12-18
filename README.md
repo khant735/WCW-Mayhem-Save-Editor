@@ -89,6 +89,16 @@ The original Mayhem arena was used as the animated main-menu environment rather 
 
 The ring geometry and collision resources were retained. The original menu animation was compared with Thunder gameplay (`thunder.psh`) and New Nitro gameplay using RAM/VRAM dumps. Before V6, the restored screens incorrectly displayed Chris Benoit's four-frame `cb1.psh` animation, apparently stopping on its final frame. The fix targeted arena animation initialisation rather than globally replacing Benoit's entrance textures.
 
+#### Entrance WCW sign texture-mapping defects — 18 December 2026
+
+Further gameplay testing of the restored Mayhem arena (Goldberg vs Sting, screenshots captured at 06:52:53 and 06:53:11) revealed asymmetric texture-mapping defects on the two large three-dimensional WCW entrance signs. The left sign has severely distorted, partly inverted-looking lettering; the right sign retains substantially more legible WORLD CHAMPIONSHIP WRESTLING lettering but is not perfect.
+
+This raises the possibility that the arena was rushed or left unfinished and considered adequate for the controlled main-menu camera rather than unrestricted gameplay. This is a development-history hypothesis, not a confirmed explanation for its exclusion. The earlier incorrect TitanTron animation was observed in the restoration hack and is not independent proof of an original retail defect.
+
+**Investigation and proposed correction:** compare the unmodified retail main-menu signs against V6 at equivalent viewing angles; isolate the sign polygons in the Mayhem high/low-detail P3O models and associated PTL materials; compare texture-page assignments, UV coordinates, vertex order and mirrored geometry. If the signs share artwork, use the better-mapped right sign as a reference to reconstruct the left sign's UVs while retaining the original texture. Verify both signs from multiple gameplay angles and in the main menu, including native-resolution rendering to rule out enhancement-related artifacts.
+
+**Status:** visual defect confirmed in restored gameplay; original menu comparison, polygon-level diagnosis and corrective patch remain unverified.
+
 #### Reverse-engineering reference points
 
 The following PS1 RAM addresses were identified during the patch investigation (USA build; not raw disc offsets):
