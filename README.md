@@ -96,6 +96,10 @@ No unchanged files under different filenames were identified. The earlier audit 
 
 These results indicate that several complete front-end archives and XA resources were already unchanged relative to retail approximately three weeks before the final build. This is a root-file comparison, separate from the decoded CAW texture comparison below. The results are carried forward from the earlier checksum audit; individual hexadecimal digest values are not reproduced here.
 
+#### Prototype password and masked Rey Mysterio texture issue
+
+The retail masked Rey Mysterio Jr. password `MSKDLTLRY` is missing from the recovered plaintext password table in the 23 July 1999 prototype's `FLUFF.OVR`. The jobbers/hidden-character password `NGGDYNLN` is present. In prototype gameplay testing reported by the project owner, using `NGGDYNLN` exposes a corrupt or missing texture for Rey Mysterio Jr. This may indicate an unfinished or incorrectly referenced texture resource in this build, but the underlying cause has not yet been verified. The absence of the plaintext masked-Rey password does not by itself prove that every related code path is absent.
+
 #### Difference texture maps
 
 [![Prototype difference textures — palette 0](different_textures_pal0.png)](different_textures_pal0.png)
