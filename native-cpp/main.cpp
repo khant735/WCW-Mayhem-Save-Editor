@@ -387,6 +387,10 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={}){
  auto package=packages.find(key);
  if(package!=packages.end())identity=package->second;
  for(unsigned i=1;i<=11;++i)if(key=="skin"+std::to_string(i)+".psh")identity="CAW skin package "+std::to_string(i);
+ if(identity.empty()&&inherited.rfind("CAW skin package ",0)==0){
+ static const std::pair<const char*,const char*> prefixes[]={{"amu","Upper arm"},{"amd","Lower arm"},{"hgu","Upper arm overlay"},{"hgd","Lower arm overlay"},{"lgf","Front leg"},{"lgb","Back leg"},{"bot","Boot"},{"hd","Head"},{"ch","Chest"},{"bk","Back"}};
+ for(const auto& [prefix,part]:prefixes)if(key.rfind(prefix,0)==0){identity=inherited+" / "+part+" ("+n.name+")";break;}
+ }
  if(identity.empty()&&inherited.rfind("CAW ",0)==0)identity=inherited+" / "+n.name;
  }
  if(identity.empty())identity=inherited;
