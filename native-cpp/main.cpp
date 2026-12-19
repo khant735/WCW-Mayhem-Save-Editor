@@ -109,6 +109,70 @@ static std::string roster_display(const std::string& key,const std::string& labe
 }
 // Confirmed Mayhem resource identities; shared assets retain their original names.
 static std::string asset_identity(const std::string& name,bool caw_context=false){
+ // Shared retail/prototype portrait mapping from supplied Mayhem-portrait-mapping.csv.
+ static const std::map<std::string,std::string> portraits={
+ {"port0000.tim","Alex Wright"},
+ {"port0002.tim","Bret Hart"},
+ {"port0003.tim","Billy Kidman"},
+ {"port0005.tim","Booker T"},
+ {"port0006.tim","Chris Benoit"},
+ {"port0007.tim","Chavo Guerrero Jr."},
+ {"port0008.tim","Curt Hennig"},
+ {"port0009.tim","Chris Jericho"},
+ {"port0010.tim","Disco Inferno"},
+ {"port0011.tim","Dean Malenko"},
+ {"port0012.tim","Diamond Dallas Page"},
+ {"port0013.tim","Eddy Guerrero (Eddie Guerrero)"},
+ {"port0015.tim","Goldberg"},
+ {"port0016.tim","Hollywood Hogan (Hulk Hogan)"},
+ {"port0017.tim","Juventud Guerrera"},
+ {"port0018.tim","Chris Kanyon"},
+ {"port0019.tim","Kevin Nash"},
+ {"port0020.tim","Konnan"},
+ {"port0021.tim","Kaz Hayashi"},
+ {"port0022.tim","Lex Luger"},
+ {"port0023.tim","Lizmark Jr."},
+ {"port0024.tim","La Parka"},
+ {"port0025.tim","Buff Bagwell"},
+ {"port0027.tim","Randy Savage"},
+ {"port0028.tim","Psychosis"},
+ {"port0029.tim","Raven"},
+ {"port0030.tim","Rey Mysterio Jr. (Unmasked)"},
+ {"port0031.tim","Rick Steiner"},
+ {"port0032.tim","Perry Saturn"},
+ {"port0034.tim","Scott Hall"},
+ {"port0035.tim","Steve McMichael"},
+ {"port0036.tim","Scott Norton"},
+ {"port0037.tim","Stevie Ray"},
+ {"port0038.tim","Scott Steiner"},
+ {"port0039.tim","Sting (Crow)"},
+ {"port0042.tim","Arn Anderson"},
+ {"port0043.tim","Bam Bam Bigelow"},
+ {"port0044.tim","Bobby Eaton"},
+ {"port0046.tim","Bobby Blaze"},
+ {"port0047.tim","Doug Dellinger"},
+ {"port0048.tim","Jimmy Hart"},
+ {"port0049.tim","Lash LeRoux"},
+ {"port0050.tim","Mean Gene Okerlund"},
+ {"port0052.tim","Ric Flair"},
+ {"port0053.tim","Sgt. Buddy Lee Parker"},
+ {"port0054.tim","Sonny Onoo"},
+ {"port0056.tim","Wrath"},
+ {"port0057.tim","Ernest Miller"},
+ {"port0059.tim","Prince Iaukea"},
+ {"port0064.tim","Eric Bischoff"},
+ {"port0067.tim","Bobby Duncum Jr."},
+ {"port0069.tim","Barry Windham"},
+ {"port0070.tim","Horace Hogan"},
+ {"port0071.tim","Norman Smiley"},
+ {"port0073.tim","Kenny Kaos"},
+ {"port0079.tim","Sting (Wolfpac - duplicate portrait)"},
+ {"port0094.tim","Sting (Wolfpac)"},
+ {"portffff.tim","Wireframe placeholder"}
+ };
+ auto portrait=portraits.find(lower_asset(std::filesystem::path(name).filename().string()));
+ if(portrait!=portraits.end())return portrait->second;
+
  auto exact=verified_asset_identities.find(lower_asset(name));if(exact!=verified_asset_identities.end())return exact->second;
  auto stem=std::filesystem::path(name).stem().string();
  for(auto& c:stem)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
