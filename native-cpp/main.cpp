@@ -227,6 +227,16 @@ static void open_disc(){
  }catch(const std::exception&){roster_diagnostic="Prototype selector unavailable";}
  }
  load_linked_identities();
+ // Export resolved relationships for auditing against the actual disc and portraits.
+ {
+ std::ofstream out(std::filesystem::temp_directory_path()/"wcw-mayhem-identity-map.tsv");
+ out<<"Model slot\tModel\tTexture\tModel identity\tTexture identity\r\n";
+ for(const auto& [slot,model]:model_slot_names){
+ auto t=model_textures.find(model);
+ auto texture=t==model_textures.end()?std::string{}:t->second;
+ out<<slot<<"\t"<<model<<"\t"<<texture<<"\t"<<resolved_identity(model)<<"\t"<<resolved_identity(texture)<<"\r\n";
+ }
+ }
  SendMessageA(files,LB_RESETCONTENT,0,0);
  visible_files.clear();
  for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FE_PORT.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
