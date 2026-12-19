@@ -347,7 +347,7 @@ static std::string asset_identity(const std::string& name,bool caw_context=false
  return "CAW model component";
  }
  // Explicit name matches only; do not infer applied preset membership.
- if(caw_context)for(const auto* preset:{"wasp","bionic","invisible","grid","mayhem","samurai","samuari","death","diablo","hillbilly","nuke","ciclope","ref"}){
+ if(caw_context)for(const auto* preset:{"none","wasp","bionic","invisible","grid","mayhem","samurai","samuari","death","diablo","hillbilly","nuke","ciclope","ref"}){
  std::string key=preset;
  if(stem==key||stem.rfind(key+"_",0)==0){
  if(key=="samuari")key="samurai";
@@ -381,6 +381,14 @@ static std::string asset_label(const std::string& name){
 }
 static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={}){
  auto identity=resolved_identity(n.name,root&&(root->name=="CAW_DATA.BIG"||root->name=="CAW_PSX.BIG"));
+ if(root&&lower_asset(root->name)=="caw_psx.big"){
+ auto key=lower_asset(n.name);
+ static const std::map<std::string,std::string> packages={{"heads.psh","CAW head textures"},{"chests.psh","CAW chest textures"},{"backs.psh","CAW back textures"},{"arms.psh","CAW arm textures"},{"legs.psh","CAW leg textures"},{"boots.psh","CAW boot textures"},{"all.pal","CAW shared palette"}};
+ auto package=packages.find(key);
+ if(package!=packages.end())identity=package->second;
+ for(unsigned i=1;i<=11;++i)if(key=="skin"+std::to_string(i)+".psh")identity="CAW skin package "+std::to_string(i);
+ if(identity.empty()&&inherited.rfind("CAW ",0)==0)identity=inherited+" / "+n.name;
+ }
  if(identity.empty())identity=inherited;
  std::string label=n.name+(identity.empty()?"":" ["+identity+"]")+"  "+n.method;
  auto link=model_textures.find(lower_asset(n.name));if(link!=model_textures.end())label+=" [Texture: "+link->second+"]";
