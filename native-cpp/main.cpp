@@ -41,7 +41,9 @@ static void load_model_links(){
  }
  }catch(const std::exception&){}
 }
+static std::string roster_diagnostic;
 static void load_roster_names(){
+ roster_diagnostic="wrestler.pch not found";
  roster_names.clear();
  try{
  auto data=disc->read("DATA.BIG");
@@ -51,9 +53,12 @@ static void load_roster_names(){
  auto name=e.name;for(auto& c:name)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
  if(name!="wrestler.pch")continue;
  auto p=b.subspan(e.offset,e.size);
- if(p.size()<16||tex_le(p,0,4)!=0x5248434b||tex_le(p,12,4)!=508)continue;
+ if(p.size()<16)throw std::runtime_error("Short PCH header");
+ if(tex_le(p,0,4)!=0x5248434b)throw std::runtime_error("PCH signature mismatch");
+ if(tex_le(p,12,4)!=508)throw std::runtime_error("PCH stride: "+std::to_string(tex_le(p,12,4)));
+ roster_diagnostic="PCH count "+std::to_string(tex_le(p,4,4));
  auto count=tex_le(p,4,4);
- if(count>(p.size()-16)/508)continue;
+ if(count>(p.size()-16)/508)throw std::runtime_error("PCH count exceeds file");
  auto base=16+std::size_t(count)*508;
  for(unsigned i=0;i<count;++i){
  auto row=16+std::size_t(i)*508;
@@ -70,7 +75,7 @@ static void load_roster_names(){
  if(value.empty())value=label;else if(value!=label)value+=" / "+label;
  }
  }
- }catch(const std::exception&){}
+ }catch(const std::exception& e){roster_diagnostic=e.what();}
 }
 // Confirmed Mayhem resource identities; shared assets retain their original names.
 static std::string asset_identity(const std::string& name,bool caw_context=false){
@@ -133,7 +138,7 @@ static void open_disc(){
  SendMessageA(files,LB_RESETCONTENT,0,0);
  visible_files.clear();
  for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FE_PORT.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
- info(disc->prototype?"Mayhem prototype opened. Showing changed and exclusive assets.":"Mayhem US retail opened. Select an asset.");
+ info(std::string(disc->prototype?"Prototype":"US retail")+" | Roster names: "+std::to_string(roster_names.size())+" | Model links: "+std::to_string(model_textures.size())+" | "+roster_diagnostic);
 }
 static void preview(ResourceNode* n);
 static void load_file(){
