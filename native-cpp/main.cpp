@@ -98,6 +98,8 @@ static void load_roster_names(){
 }
 // Confirmed ring-name expansions, keyed by PCH identity, not model ordinal.
 static std::string roster_display(const std::string& key,const std::string& label){
+ // Both Eddy and Eddie are authentic ring-name spellings; preserve the disc spelling first.
+ if(key=="eg"){auto original=lower_asset(label);if(original=="eddy guerrero")return label+" (Eddie Guerrero)";if(original=="eddie guerrero")return label+" (Eddy Guerrero)";}
  static const std::map<std::string,std::string> full={
  {"be","Bobby Eaton"},{"bd","Bobby Duncum Jr."},{"lx","Lash LeRoux"},{"ho","Horace Hogan"},{"em","Ernest Miller"},{"ka","Chris Kanyon"},{"mg","Gene Okerlund"},{"wr","Wrath"},{"aa","Arn Anderson"},{"bb","Bam Bam Bigelow"},{"bt","Booker T"},{"bh","Bret Hart"},{"mb","Buff Bagwell"},{"cg","Chavo Guerrero Jr."},{"cb","Chris Benoit"},{"cj","Chris Jericho"},{"ch","Curt Hennig"},{"dm","Dean Malenko"},{"dp","Diamond Dallas Page"},{"di","Disco Inferno"},{"eg","Eddie Guerrero"},{"go","Goldberg"},{"hh","Hulk Hogan"},{"jg","Juventud Guerrera"},{"kn","Kevin Nash"},{"bk","Billy Kidman"},{"ko","Konnan"},{"ll","Lex Luger"},{"ps","Psychosis"},{"mm","Randy Savage"},{"ra","Raven"},{"rm","Rey Mysterio Jr."},{"rf","Ric Flair"},{"sa","Perry Saturn"},{"sh","Scott Hall"},{"ss","Scott Steiner"},{"sm","Steve McMichael"}};
  auto it=full.find(key);if(it==full.end())return label;
