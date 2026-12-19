@@ -305,3 +305,8 @@ WCW Mayhem used animated sprites rather than wrestler entrance video footage. WC
 ### 2026-12-18 — July 23, 1999 prototype asset browser
 
 The native asset browser recognizes the prototype via `PSX.EXE`, `CAW.BIG`, `FE_SHAPE.BIG` and `FE_TITLE.BIG`. Both disc editions exclude `SYSTEM.CNF`, `LICENSEA.DAT` and `.PAD` files. The prototype list additionally excludes the seven root files previously reported as identical to retail: `FE_MAIN.BIG`, `FE_PORT.BIG`, `FILESYS.BIG`, `VCRUISE.XA`, `VEADOLBY.XA`, `VHEAVY.XA`, `VMAYHEM.XA`. These remain available in retail mode. The prototype list targets 17 changed or exclusive root resources. This is a filename-based exclusion for the identified prototype, not live checksum verification. Recursive duplicate detection and prototype decoder/build validation remain pending.
+
+
+### 2026-12-19 — PTL and PFN Asset Browser previews
+
+User-confirmed working in the Windows Asset Browser: PTL packages expand into named embedded TIM textures, and PFN (`FNTP`) font resources display packed 4-bit grayscale atlases. Both `Bern7.pfn` and `bern8s.pfn` are available in `FONTS.BIG`. PTL integration: `9d08f2b`; PFN integration: `278b6e2`. Original font colour, individual glyph previews, and exhaustive texture-by-texture visual validation remain outstanding.
