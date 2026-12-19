@@ -248,6 +248,37 @@ static void open_disc(){
  }catch(const std::exception&){}
  }
  }catch(const std::exception&){}
+ // Trace MIPS address construction for portrait archive/name strings.
+ try{
+ auto exe=disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63");
+ auto p=std::span<const std::uint8_t>(exe);
+ if(p.size()>=2048){
+ auto base=tex_le(p,0x18,4);
+ std::ofstream out(std::filesystem::temp_directory_path()/(disc->prototype?"wcw-mayhem-prototype-portrait-xrefs.tsv":"wcw-mayhem-retail-portrait-xrefs.tsv"));
+ out<<"String offset\tRAM address\tString\tLUI offset\tConsumer offset\tInstruction\r\n";
+ for(std::size_t pos=2048;pos<p.size();++pos){
+ if(pos>2048&&p[pos-1]!=0)continue;
+ auto end=pos;while(end<p.size()&&p[end]>=32&&p[end]<127&&end-pos<128)++end;
+ if(end==p.size()||p[end]!=0||end-pos<4)continue;
+ std::string name(p.begin()+pos,p.begin()+end);auto low=lower_asset(name);
+ if(low.find("port")==std::string::npos&&low.find("pinup")==std::string::npos)continue;
+ auto addr=static_cast<std::uint32_t>(base+pos-2048);
+ for(std::size_t i=2048;i+4<=p.size();i+=4){
+ auto w=tex_le(p,i,4);if((w>>26)!=15)continue;
+ auto reg=(w>>16)&31,hi=w&65535;
+ if(hi!=(addr>>16)&&hi!=((addr+0x8000u)>>16))continue;
+ for(std::size_t j=i+4;j+4<=p.size()&&j<=i+64;j+=4){
+ auto q=tex_le(p,j,4),op=q>>26;
+ if(((q>>21)&31)!=reg)continue;
+ if(op!=9&&op!=8&&op!=13)continue;
+ auto lo=q&65535;
+ auto target=op==13?((hi<<16)|lo):static_cast<std::uint32_t>((hi<<16)+static_cast<std::int16_t>(lo));
+ if(target==addr)out<<"0x"<<std::hex<<pos<<"\t0x"<<addr<<"\t"<<name<<"\t0x"<<i<<"\t0x"<<j<<"\t0x"<<q<<std::dec<<"\r\n";
+ }
+ }
+ }
+ }
+ }catch(const std::exception&){}
  // Portrait selectors are independent of the model selectors. Export plausible
  // roster-indexed permutations without applying unverified identities.
  try{
