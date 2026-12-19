@@ -494,6 +494,22 @@ static void open_disc(){
  }
  }
  }catch(const std::exception&){}
+ // Export printable executable strings with original addresses for CAW menu analysis.
+ try{
+ auto exe=disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63");
+ auto p=std::span<const std::uint8_t>(exe);
+ if(p.size()>=2048){
+ auto base=tex_le(p,0x18,4);
+ std::ofstream out(std::filesystem::temp_directory_path()/(disc->prototype?"wcw-mayhem-prototype-menu-strings.tsv":"wcw-mayhem-retail-menu-strings.tsv"));
+ out<<"File offset\tRAM address\tText\r\n";
+ for(std::size_t i=2048;i<p.size();){
+ auto start=i;while(i<p.size()&&p[i]>=32&&p[i]<127)++i;
+ if(i<p.size()&&p[i]==0&&i-start>=3&&i-start<=256)
+ out<<"0x"<<std::hex<<start<<"\t0x"<<(base+start-2048)<<std::dec<<"\t"<<std::string(p.begin()+start,p.begin()+i)<<"\r\n";
+ ++i;
+ }
+ }
+ }catch(const std::exception&){}
  // Trace MIPS address construction for portrait archive/name strings.
  try{
  auto exe=disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63");
