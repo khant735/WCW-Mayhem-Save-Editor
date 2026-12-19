@@ -56,7 +56,8 @@ static void load_roster_names(){
  if(p.size()<16)throw std::runtime_error("Short PCH header");
  if(tex_le(p,0,4)!=0x5248434b)throw std::runtime_error("PCH signature mismatch");
  // Both retail and prototype report zero at +0x0C; use the documented record layout.
- constexpr std::size_t stride=508;
+ const std::size_t stride=tex_le(p,8,4);
+ if(stride!=508)throw std::runtime_error("Unsupported PCH stride");
  roster_diagnostic="PCH count "+std::to_string(tex_le(p,4,4));
  auto count=tex_le(p,4,4);
  if(count>(p.size()-16)/stride)throw std::runtime_error("PCH count exceeds file");
@@ -71,12 +72,17 @@ static void load_roster_names(){
  if(end==start||end==p.size()||p[end]!=0){++bad_name;continue;}
  std::string key;
  for(unsigned j=0;j<2;++j){auto c=char(p[row+0x1f8+j]);if(c>='A'&&c<='Z')c=char(c-'A'+'a');if(c<'a'||c>'z')break;key+=c;}
+ if(key.size()!=2){
+ // Codes may be stored as two little-endian 16-bit characters.
+ key.clear();
+ for(unsigned j=0;j<2;++j){auto v=tex_le(p,row+0x1f8+j*2,2);if(v>=65&&v<=90)v+=32;if(v<97||v>122)break;key+=char(v);}
  if(key.size()!=2){++bad_code;continue;}
+ }
  std::string label(p.begin()+start,p.begin()+end);
  auto& value=roster_names[key];
  if(value.empty())value=label;else if(value!=label)value+=" / "+label;
  }
- roster_diagnostic+=" | Offset/name/code rejects: "+std::to_string(bad_offset)+"/"+std::to_string(bad_name)+"/"+std::to_string(bad_code)+" | First offset: "+std::to_string(tex_le(p,16,4))+" | Header +8: "+std::to_string(tex_le(p,8,4));
+ roster_diagnostic+=" | Offset/name/code rejects: "+std::to_string(bad_offset)+"/"+std::to_string(bad_name)+"/"+std::to_string(bad_code)+" | First offset: "+std::to_string(tex_le(p,16,4))+" | Header +8: "+std::to_string(tex_le(p,8,4))+" | Code bytes: "+std::to_string(tex_le(p,16+0x1f8,1))+","+std::to_string(tex_le(p,16+0x1f9,1))+","+std::to_string(tex_le(p,16+0x1fa,1))+","+std::to_string(tex_le(p,16+0x1fb,1));
  }
  }catch(const std::exception& e){roster_diagnostic=e.what();}
 }
