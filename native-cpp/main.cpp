@@ -6,6 +6,7 @@
 #include <memory>
 #include <map>
 #include "psx_disc.hpp"
+#include "../native/mayhem/p3o_layout.hpp"
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
@@ -154,7 +155,18 @@ static void preview(ResourceNode* n){
  report<<n->name<<" | "<<v.width<<" x "<<v.height<<" | "<<v.complete<<" complete frames | "<<v.incomplete<<" incomplete | "<<v.audio<<" audio sectors | "<<v.invalid<<" invalid | "<<std::fixed<<std::setprecision(2)<<v.fps_at_2x<<" estimated FPS (2x CD)";
  info(report.str());return;
  }
- if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
+ if(n->original.size()>=36&&tex_le(n->original,0,2)==0x0163&&lower_asset(std::filesystem::path(n->name).extension().string())==".p3o"){
+ auto model=mayhem::decodeP3OLayout(n->original);
+ if(model.vertices.empty())throw std::runtime_error("Empty P3O vertex section");
+ image={512,512,std::vector<Pixel>(512*512,Pixel{24,24,24,255})};
+ double extent=1;for(const auto& v:model.vertices)for(auto c:v)extent=std::max(extent,std::abs(double(c)));
+ for(const auto& v:model.vertices){
+ int x=int(256+220*(double(v[0])+0.35*v[2])/extent/1.35),y=int(256-220*double(v[1])/extent);
+ for(int dy=-1;dy<=1;++dy)for(int dx=-1;dx<=1;++dx)if(x+dx>=0&&x+dx<512&&y+dy>=0&&y+dy<512)image.pixels[(y+dy)*512+x+dx]={220,220,220,255};
+ }
+ info(asset_label(n->name)+" | P3O vertex preview (local coordinates) | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.groupCount)+" groups");
+ }
+ else if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
  else if(n->method=="SHPP"){frameCount=unsigned(shpp_offsets(n->original).size()-1);frame%=frameCount;image=decode_shpp(n->original,frame);}
  else if(n->original.size()>=4&&tex_le(n->original,0,4)==16)image=decode_tim(n->original);
  else if(n->original.size()>=32&&tex_le(n->original,0,4)==0x50544e46){
