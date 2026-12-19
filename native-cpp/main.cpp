@@ -80,6 +80,7 @@ static void preview(ResourceNode* n){
  }
  }catch(const std::exception&){}
  }
+ if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
  std::ostringstream label;label<<image.width<<" x "<<image.height<<" px";if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
@@ -91,23 +92,34 @@ static void preview(ResourceNode* n){
  redraw_preview();
  }catch(const std::exception& e){info(n->name+" | Preview unavailable: "+e.what());}
 }
+static void export_name(wchar_t (&path)[32768],const wchar_t* ext=nullptr){
+ auto name=std::filesystem::path(selected->name).filename();
+ if(ext)name.replace_extension(ext);
+ auto value=name.wstring();
+ if(value.size()>=32768)throw std::runtime_error("Export filename too long");
+ std::copy(value.begin(),value.end(),path);
+}
 static void save(bool png){
  if(!selected||(png&&bgra.empty()))return;
- wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=png?L"PNG image\0*.png\0":L"Binary file\0*.bin\0";f.lpstrDefExt=png?L"png":L"bin";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
+ wchar_t path[32768]{};export_name(path,png?L".png":nullptr);
+ auto ext=std::filesystem::path(path).extension().wstring();
+ std::wstring types=L"Original asset";types.push_back(0);types+=ext.empty()?L"*.*":L"*"+ext;types.push_back(0);types.push_back(0);
+ OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=png?L"PNG image\0*.png\0":types.c_str();f.lpstrDefExt=ext.empty()?nullptr:ext.c_str()+1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){write_payload(path,png?encode_png(image):selected->original);info("Export complete");}
 }
 static void export_animation(){
  if(!selected||frameCount<2||selected->method!="SHPP"){info("Select a multi-frame PSH resource.");return;}
  KillTimer(win,1);playing=false;SetWindowTextA(playSprite,"Play sprites");
- wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"Animated PNG\\0*.png;*.apng\\0Animated GIF\\0*.gif\\0";f.nFilterIndex=1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
+ wchar_t path[32768]{};export_name(path,L"");OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"Animated PNG\0*.png;*.apng\0Animated GIF\0*.gif\0";f.nFilterIndex=1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetSaveFileNameW(&f))return;
- bool gif=f.nFilterIndex==2;std::filesystem::path output(path);if(!output.has_extension())output.replace_extension(gif?L".gif":L".png");
+ bool gif=f.nFilterIndex==2;std::filesystem::path output(path);if(gif)output.replace_extension(L".gif");else if(output.extension()!=L".apng")output.replace_extension(L".png");
  if(std::filesystem::exists(output))throw std::runtime_error("Destination exists");
  auto offsets=shpp_offsets(selected->original);std::vector<Image> frames;unsigned width=0,height=0;
  for(unsigned i=0;i<frameCount;++i){
  auto b=std::span<const std::uint8_t>(selected->original).subspan(offsets[i],offsets[i+1]-offsets[i]);auto t=shpp_texture(b);auto im=t.preview(b);
  if(root&&root->name=="CAW_PSX.BIG"&&SendMessageA(keyToggle,BM_GETCHECK,0,0)==BST_CHECKED&&t.colors&&tex_le(b,t.extent+18,2)==0x03e0)
  for(unsigned y=0;y<t.height;++y)for(unsigned x=0;x<t.width;++x){auto q=t.pixels[y*t.stride+(t.bpp==4?x/2:x)];if((t.bpp==4?((q>>((x&1)*4))&15):q)==1)im.pixels[y*t.width+x][3]=0;}
+ if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:im.pixels)p[3]=255;
  width=std::max(width,im.width);height=std::max(height,im.height);frames.push_back(std::move(im));
  }
  unsigned speed=2+std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2);
@@ -135,7 +147,7 @@ static void movie(bool play){
  std::filesystem::remove(input);
  if(play){write_payload(input,selected->original);play_raw_movie(input);info("Playing original PS1 stream (FFplay)");return;}
  else{
- wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"MP4 video\0*.mp4\0";f.lpstrDefExt=L"mp4";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
+ wchar_t path[32768]{};export_name(path,L".mp4");OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"MP4 video\0*.mp4\0";f.lpstrDefExt=L"mp4";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetSaveFileNameW(&f))return;output=path;
  }
  write_payload(input,selected->original);
@@ -174,12 +186,14 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  button("Open disc",1,8);button("Export raw",2,146);button("Export PNG",3,284);button("Extract tree",4,422);button("Play video",7,560);button("Export MP4",8,698);button("Export animation",15,836);
  files=CreateWindowA("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|LBS_NOTIFY,8,44,220,400,h,(HMENU)5,nullptr,nullptr);
  tree=CreateWindowA(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,44,320,400,h,(HMENU)6,nullptr,nullptr);
- filter=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,564,44,160,160,h,(HMENU)9,nullptr,nullptr);
+ CreateWindowA("STATIC","Filtering type.",WS_CHILD|WS_VISIBLE,564,48,100,22,h,nullptr,nullptr,nullptr);
+ filter=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,666,44,145,160,h,(HMENU)9,nullptr,nullptr);
  for(auto s:{"Nearest neighbour","Bilinear","Bicubic"})SendMessageA(filter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(filter,CB_SETCURSEL,0,0);
- keyToggle=CreateWindowA("BUTTON","CAW green key",WS_CHILD|WS_VISIBLE|BS_AUTOCHECKBOX,730,44,150,24,h,(HMENU)10,nullptr,nullptr);SendMessageA(keyToggle,BM_SETCHECK,BST_CHECKED,0);
+ keyToggle=CreateWindowA("BUTTON","Alpha Transparencies On/Off",WS_CHILD|WS_VISIBLE|BS_AUTOCHECKBOX,815,44,250,24,h,(HMENU)10,nullptr,nullptr);SendMessageA(keyToggle,BM_SETCHECK,BST_CHECKED,0);
  playSprite=CreateWindowA("BUTTON","Play sprites",WS_CHILD|WS_VISIBLE,564,76,100,24,h,(HMENU)11,nullptr,nullptr);
  CreateWindowA("BUTTON","<",WS_CHILD|WS_VISIBLE,668,76,30,24,h,(HMENU)12,nullptr,nullptr);CreateWindowA("BUTTON",">",WS_CHILD|WS_VISIBLE,702,76,30,24,h,(HMENU)13,nullptr,nullptr);
- fpsBox=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,736,76,80,140,h,(HMENU)14,nullptr,nullptr);for(auto s:{"1x","1.5x","2x"})SendMessageA(fpsBox,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(fpsBox,CB_SETCURSEL,0,0);
+ CreateWindowA("STATIC","Playback Speed.",WS_CHILD|WS_VISIBLE,736,80,120,22,h,nullptr,nullptr,nullptr);
+ fpsBox=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,860,76,80,140,h,(HMENU)14,nullptr,nullptr);for(auto s:{"1x","1.5x","2x"})SendMessageA(fpsBox,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(fpsBox,CB_SETCURSEL,0,0);
  frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,564,104,350,22,h,nullptr,nullptr,nullptr);
  status=CreateWindowA("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
  case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);MoveWindow(tree,236,44,320,body,TRUE);MoveWindow(frameLabel,564,104,std::max(0,width-572),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
