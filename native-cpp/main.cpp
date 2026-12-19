@@ -61,20 +61,22 @@ static void load_roster_names(){
  auto count=tex_le(p,4,4);
  if(count>(p.size()-16)/stride)throw std::runtime_error("PCH count exceeds file");
  auto base=16+std::size_t(count)*stride;
+ unsigned bad_offset=0,bad_name=0,bad_code=0;
  for(unsigned i=0;i<count;++i){
  auto row=16+std::size_t(i)*stride;
  auto off=tex_le(p,row,4);
- if(off>=p.size()-base)continue;
+ if(off>=p.size()-base){++bad_offset;continue;}
  auto start=base+off,end=start;
  while(end<p.size()&&p[end]>=32&&p[end]<127&&end-start<128)++end;
- if(end==start||end==p.size()||p[end]!=0)continue;
+ if(end==start||end==p.size()||p[end]!=0){++bad_name;continue;}
  std::string key;
  for(unsigned j=0;j<2;++j){auto c=char(p[row+0x1f8+j]);if(c>='A'&&c<='Z')c=char(c-'A'+'a');if(c<'a'||c>'z')break;key+=c;}
- if(key.size()!=2)continue;
+ if(key.size()!=2){++bad_code;continue;}
  std::string label(p.begin()+start,p.begin()+end);
  auto& value=roster_names[key];
  if(value.empty())value=label;else if(value!=label)value+=" / "+label;
  }
+ roster_diagnostic+=" | Offset/name/code rejects: "+std::to_string(bad_offset)+"/"+std::to_string(bad_name)+"/"+std::to_string(bad_code)+" | First offset: "+std::to_string(tex_le(p,16,4))+" | Header +8: "+std::to_string(tex_le(p,8,4));
  }
  }catch(const std::exception& e){roster_diagnostic=e.what();}
 }
