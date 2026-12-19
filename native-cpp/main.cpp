@@ -29,6 +29,9 @@ static std::string asset_identity(const std::string& name){
  auto stem=std::filesystem::path(name).stem().string();
  for(auto& c:stem)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
  if(stem=="sr_psx")return "Stevie Ray";
+ if(stem=="mg_psx")return "Mean Gene";
+ if(stem=="kn_psx")return "Kevin Nash";
+ if(stem=="bg_psx")return "Goldberg";
  if(stem=="me_psx")return "Meng";
  if(stem=="tm_psx")return "Tokyo Magnum";
  if(stem=="fu_psx")return "Shared texture link: Tokyo Magnum";
