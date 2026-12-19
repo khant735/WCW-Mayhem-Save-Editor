@@ -77,6 +77,8 @@ static void load_roster_names(){
  for(unsigned j=0;j<2;++j){auto c=char(p[row+0x1f4+j]);if(c>='A'&&c<='Z')c=char(c-'A'+'a');if(c<'a'||c>'z')break;key+=c;}
  if(key.size()!=2){++bad_code;continue;}
  std::string label(p.begin()+start,p.begin()+end);
+ // Preserve the disc's display name while expanding confirmed ring-name aliases.
+ if(key=="aa"&&lower_asset(label)=="double a")label="Arn Anderson ("+label+")";
  auto& value=roster_names[key];
  if(value.empty())value=label;else if(value!=label)value+=" / "+label;
  }
