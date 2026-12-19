@@ -24,8 +24,25 @@ static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);r.left=564;r.top=132;r.bottom=std::max(r.top,r.bottom-36);InvalidateRect(win,&r,FALSE);}
 static void clear_preview(){selected=nullptr;image={};bgra.clear();redraw_preview();}
+// Confirmed Mayhem resource identities; shared assets retain their original names.
+static std::string asset_identity(const std::string& name){
+ auto stem=std::filesystem::path(name).stem().string();
+ for(auto& c:stem)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
+ if(stem=="sr_psx")return "Stevie Ray";
+ if(stem=="me_psx")return "Meng";
+ if(stem=="tm_psx")return "Tokyo Magnum";
+ if(stem=="fu_psx")return "Shared texture link: Tokyo Magnum";
+ if(stem=="st_psx")return "Wolfpac Sting";
+ if(stem=="ws_psx")return "Crow Sting";
+ if(stem=="wf_psx")return "Wireframe CAW";
+ return {};
+}
+static std::string asset_label(const std::string& name){
+ auto identity=asset_identity(name);
+ return identity.empty()?name:name+" ["+identity+"]";
+}
 static void insert(ResourceNode& n,HTREEITEM parent){
- std::string label=n.name+"  "+n.method;
+ std::string label=asset_label(n.name)+"  "+n.method;
  TVINSERTSTRUCTA t{};t.hParent=parent;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT|TVIF_PARAM;t.item.pszText=label.data();t.item.lParam=reinterpret_cast<LPARAM>(&n);
  auto item=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
  for(auto& c:n.children)insert(c,item);
@@ -54,7 +71,7 @@ static void load_file(){
 static void preview(ResourceNode* n){
  if(n!=selected){KillTimer(win,1);playing=false;frame=0;SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
  image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;if(!n){redraw_preview();return;}
- if(!playing)info(n->name+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
+ if(!playing)info(asset_label(n->name)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
  try{
  if(movie_name(n->name)){
  auto v=probe_str(n->original);std::ostringstream report;
