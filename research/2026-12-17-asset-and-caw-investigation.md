@@ -44,3 +44,11 @@ Audio: 26 music, 4611 speech streams,566 speech bank samples,535 ZSOUND distinct
 Prior extracted texture archive (2997 images) https://drive.google.com/file/d/1JUGeElOHFZh2B0KPX6fN0iImDAI7_xfI/view ; sheets https://drive.google.com/file/d/1Cu45DvXzgtNW-BXCsGK0Fm5YltE-FA_4/view ; PSXRecomp code https://drive.google.com/file/d/1L3B29-LqefA0CUdq8aw9E5IbGhupAu19/view .
 ## Preservation scope
 This checkpoint is a textual research record, not a fresh independent validation of every previous result. Generated CSVs and raw evidence should be archived separately; do not commit original disc binaries or copyrighted artwork/audio. Preserve uncertainty and original spellings. No game assets modified by this documentation.
+
+## 2026-12-19 — Retail and prototype model identity tables
+
+Retail SLUS_009.63 file offset 0x7F4D8: 56/56 selectors resolved in the user's native Windows build. Prototype PSX.EXE file offset 0x838D8: unique scan candidate, 56/56 valid model references and 56/56 roster-code matches in the supplied diagnostic. Difference 0x4400 bytes. Both tables index the 192 records of FILESYS.BIG/linkinfo.pln. Primary wrestler.pch record stride is 508 (header +8), character code at row +0x1F4 (not +0x1F8); tom.pch supplements missing identities. Retail user screenshot reports 59 roster names, 191 model links and 65 linked texture identities. Prototype before direct integration reports 59, 191 and 64 respectively.
+
+Prototype selectors: `61,179,49,50,22,6,12,8,71,180,47,183,48,188,187,46,190,72,11,59,10,64,58,184,51,68,181,65,18,54,57,53,182,14,15,186,70,21,56,52,23,189,16,17,13,178,60,7,69,19,62,185,67,9,20,55`.
+
+Prototype row 42 selects RM_psx.p3o (16), not masked model 0. Prototype masked appearance is not established by this table. Direct prototype integration commit d2a79ca requires runtime confirmation. Portrait and costume mapping remain incomplete; resolving a selector is not visual verification of its identity.
