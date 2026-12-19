@@ -66,6 +66,8 @@ One of the original low-resolution floor crowd/fan textures from **WCW Mayhem** 
 
 *Original texture enlarged for comparison; the uploaded WebP remains unchanged at its native 64 × 64 resolution.*
 
+**Identified artwork correction — left spectator's shirt:** The left-hand fan should wear a **blue WCW Thunder logo T-shirt**, using the period-correct [WCW Thunder (1998–2001) emblem](https://upload.wikimedia.org/wikipedia/commons/e/ed/WCW_Thunder_%281998-2001%29_Logo.svg) as the reference. The current AI-remastered animation has reconstructed this shirt incorrectly. In the next visual revision, replace only the incorrect shirt artwork, preserving the fan's pose, surrounding crowd, original 64 × 64 UV layout and intended independent animation. Ensure the Thunder lettering remains consistent across every animated frame. **This is a documented correction target, not a change already applied to the MP4.**
+
 #### AI-remastered crowd animation (1024 × 1024, 30 FPS — WIP)
 
 https://github.com/user-attachments/assets/6a09e3b5-033f-4cc6-83d6-1cd4f400ec4b
