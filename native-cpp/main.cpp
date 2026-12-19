@@ -40,7 +40,7 @@ static void load_model_links(){
  if(lower_asset(e.name)!="linkinfo.pln")continue;
  auto p=b.subspan(e.offset,e.size);if(p.size()<2304||tex_le(p,0,4)!=2304)continue;
  auto name=[&](std::size_t off){std::string v;if(off<2304||off>=p.size())return v;while(off<p.size()&&p[off]>=32&&p[off]<127&&v.size()<128)v+=char(p[off++]);if(off>=p.size()||p[off]!=0)return std::string{};return v;};
- for(std::size_t i=0;i<192;++i){auto m=name(tex_le(p,i*12,4)),t=name(tex_le(p,i*12+8,4));if(!m.empty())model_slot_names[static_cast<unsigned>(i)]=lower_asset(m);if(!m.empty()&&!t.empty())model_textures[lower_asset(m)]=t;}
+ for(std::size_t i=0;i<192;++i){auto m=name(tex_le(p,i*12,4)),t=name(tex_le(p,i*12+8,4));if(!m.empty())model_slot_names[static_cast<unsigned>(i)]=lower_asset(m);if(!m.empty()&&tex_le(p,i*12+4,4)!=0&&lower_asset(t).ends_with(".ptl"))model_textures[lower_asset(m)]=t;}
  }
  }catch(const std::exception&){}
 }
@@ -99,7 +99,7 @@ static void load_roster_names(){
 // Confirmed ring-name expansions, keyed by PCH identity, not model ordinal.
 static std::string roster_display(const std::string& key,const std::string& label){
  static const std::map<std::string,std::string> full={
- {"aa","Arn Anderson"},{"bb","Bam Bam Bigelow"},{"bt","Booker T"},{"bh","Bret Hart"},{"mb","Buff Bagwell"},{"cg","Chavo Guerrero Jr."},{"cb","Chris Benoit"},{"cj","Chris Jericho"},{"ch","Curt Hennig"},{"dm","Dean Malenko"},{"dp","Diamond Dallas Page"},{"di","Disco Inferno"},{"eg","Eddie Guerrero"},{"go","Goldberg"},{"hh","Hulk Hogan"},{"jg","Juventud Guerrera"},{"kn","Kevin Nash"},{"bk","Billy Kidman"},{"ko","Konnan"},{"ll","Lex Luger"},{"ps","Psychosis"},{"mm","Randy Savage"},{"ra","Raven"},{"rm","Rey Mysterio Jr."},{"rf","Ric Flair"},{"sa","Perry Saturn"},{"sh","Scott Hall"},{"ss","Scott Steiner"},{"sm","Steve McMichael"}};
+ {"be","Bobby Eaton"},{"bd","Bobby Duncum Jr."},{"lx","Lash LeRoux"},{"ho","Horace Hogan"},{"em","Ernest Miller"},{"ka","Chris Kanyon"},{"mg","Gene Okerlund"},{"wr","Wrath"},{"aa","Arn Anderson"},{"bb","Bam Bam Bigelow"},{"bt","Booker T"},{"bh","Bret Hart"},{"mb","Buff Bagwell"},{"cg","Chavo Guerrero Jr."},{"cb","Chris Benoit"},{"cj","Chris Jericho"},{"ch","Curt Hennig"},{"dm","Dean Malenko"},{"dp","Diamond Dallas Page"},{"di","Disco Inferno"},{"eg","Eddie Guerrero"},{"go","Goldberg"},{"hh","Hulk Hogan"},{"jg","Juventud Guerrera"},{"kn","Kevin Nash"},{"bk","Billy Kidman"},{"ko","Konnan"},{"ll","Lex Luger"},{"ps","Psychosis"},{"mm","Randy Savage"},{"ra","Raven"},{"rm","Rey Mysterio Jr."},{"rf","Ric Flair"},{"sa","Perry Saturn"},{"sh","Scott Hall"},{"ss","Scott Steiner"},{"sm","Steve McMichael"}};
  auto it=full.find(key);if(it==full.end())return label;
  if(label.empty()||lower_asset(label)=="default"||lower_asset(label)==lower_asset(it->second))return it->second;
  if(label.rfind(it->second+" (",0)==0)return label;
@@ -123,6 +123,7 @@ static std::string asset_identity(const std::string& name,bool caw_context=false
  if(stem=="ws_psx")return "Crow Sting";
  if(stem=="wf_psx")return "Wireframe CAW";
  if(stem=="sj_psx"||stem=="tf_psx"||stem=="ta_psx"||stem=="nn_psx")return "Unidentified character model ("+stem.substr(0,2)+")";
+ if(stem=="lu_psx"||stem=="po_psx"||stem=="at_psx")return "CAW "+stem.substr(0,2)+" family, base model";
  if(stem.size()>=3&&(stem.substr(0,2)=="lu"||stem.substr(0,2)=="po"||stem.substr(0,2)=="at")){
  auto end=stem.find('_',2);auto variant=stem.substr(2,end==std::string::npos?std::string::npos:end-2);
  if(!variant.empty()&&std::all_of(variant.begin(),variant.end(),[](char c){return c>='0'&&c<='9';}))return "CAW "+stem.substr(0,2)+" family, variant "+variant;
