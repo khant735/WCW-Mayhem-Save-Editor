@@ -85,6 +85,12 @@ static std::string asset_identity(const std::string& name){
  if(stem=="st_psx")return "Wolfpac Sting";
  if(stem=="ws_psx")return "Crow Sting";
  if(stem=="wf_psx")return "Wireframe CAW";
+ if(stem=="sj_psx"||stem=="tf_psx"||stem=="ta_psx"||stem=="nn_psx")return "Unidentified character model ("+stem.substr(0,2)+")";
+ if(stem.size()>=3&&(stem.substr(0,2)=="lu"||stem.substr(0,2)=="po"||stem.substr(0,2)=="at")){
+ auto end=stem.find('_',2);auto variant=stem.substr(2,end==std::string::npos?std::string::npos:end-2);
+ if(!variant.empty()&&std::all_of(variant.begin(),variant.end(),[](char c){return c>='0'&&c<='9';}))return "CAW "+stem.substr(0,2)+" family, variant "+variant;
+ }
+ if(stem.rfind("cw_",0)==0)return "CAW model component";
  if(stem.size()==6&&stem.substr(2)=="_psx"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return it->second;}
  if(stem.size()==5&&stem.substr(2)=="_pw"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return it->second;}
  return {};
