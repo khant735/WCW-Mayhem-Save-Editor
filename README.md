@@ -58,6 +58,8 @@ The Mayhem project is separate from Backstage Assault development to avoid regre
 
 One of the original low-resolution floor crowd/fan textures from **WCW Mayhem** was AI-restored and upscaled from 64 × 64 to 1024 × 1024 pixels (16× per axis, 256× the pixel count). The experimental remaster aims to retain the original spectator arrangement, clothing colours and lighting while reconstructing finer details, including fan signs and logos. The crowd was then animated as a 60-frame, 30 FPS, two-second demonstration.
 
+**Work in progress (WIP):** This is a preliminary animation test, not the finished crowd remaster. Further refinement is required to give individual spectators more natural, independent movements, improve cheering, booing, clapping and sign-waving, reduce unwanted texture warping or wobbling, and achieve a smoother seamless loop while keeping the surrounding arena geometry stationary.
+
 https://github.com/user-attachments/assets/6a09e3b5-033f-4cc6-83d6-1cd4f400ec4b
 
 [Download the MP4](001_flrcrowd_16x.mp4)
