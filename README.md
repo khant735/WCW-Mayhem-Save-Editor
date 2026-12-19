@@ -54,6 +54,26 @@ The Mayhem project is separate from Backstage Assault development to avoid regre
 
 ## Development updates (newest first)
 
+### 2026-12-19 — AI-remastered spinning WCW main-menu logo (16×)
+
+The original low-resolution spinning WCW emblem was extracted from **WCW Mayhem** as a 15-frame animated PNG, then reconstructed as a higher-resolution experimental texture replacement. The original animation is retained for direct comparison: [original spinning WCW logo](Main%20Menu%20WCW%20logo.png).
+
+[![AI-remastered spinning WCW logo — 16×](WCW-Spin-16x.png)](WCW-Spin-16x.apng)
+
+**[Download the 16× remastered APNG](WCW-Spin-16x.apng)** · [PNG-named animated preview](WCW-Spin-16x.png)
+
+#### Reconstruction process
+
+1. Used the extracted 15-frame PS1 animation as the reference for the order and positions of the rotating emblem rather than designing an unrelated rotation.
+2. Used a high-resolution SVG shape reference and an AI-generated, front-facing texture master to reconstruct the WCW lettering, star-wing silhouette and faceted metallic surfaces.
+3. Retained the original dark blue/black colour scheme while refining the blue chrome bevels, polished edges, highlights and contrast. The added fine surface detail is **interpretative restoration**, not detail proven to exist in the PlayStation source.
+4. Reconstructed the spinning frames around the restored artwork, keeping the lettering and emblem consistent from frame to frame and preserving transparent surroundings for use as a replacement menu overlay.
+5. Exported a looping **15-frame, 30 FPS APNG**, at **1504 × 608 pixels**: **16× the original width and height** (94 × 38), or 256× the pixel area. The individual replacement textures were also exported separately in the `WCW-Textures-16x.zip` pack held on [Google Drive](https://drive.google.com/file/d/1NKXHK7rUo30T3lObT5l7Yju6V-sbidL4/view?usp=drivesdk).
+
+The remaster is a **new high-resolution enhancement asset**, not a byte-identical reproduction or evidence that the original PS1 textures contained that level of detail. The original game files and animation are preserved. Replacing the in-game texture and testing the result inside the Mayhem engine remain separate steps.
+
+**GitHub preview compatibility:** APNG files are valid PNG-format images, but some GitHub Markdown previews do not animate a file named `.apng`. The `WCW-Spin-16x.png` copy contains the same animated PNG data for inline README rendering; the original `.apng` download remains available.
+
 ### Prototype CAW texture differences — 18 December 2026
 
 **Build provenance:** These extracted and decoded assets are from a different WCW Mayhem prototype build, dated 22 days (approximately three weeks) before the final retail build, as identified by the project owner. They are **not** from the prototype shown at the Los Angeles (LA) promotional event. The findings should not be attributed to that promotional build.
@@ -299,7 +319,7 @@ The WCW Mayhem Save Editor Asset Browser now extracts, decodes, previews and exp
 
 Original animated PNG exports at native resolution. Open an image directly if the README preview does not animate.
 
-WCW Mayhem used animated sprites rather than wrestler entrance video footage. WCW Backstage Assault featured video footage but lacked conventional ringed arenas. A future enhanced Mayhem could potentially display actual wrestler entrance footage on arena screens instead of sprites, or use higher-resolution AI-upscaled sprite sequences (up to 16× native resolution), preserving transparency and animation consistency. These are proposed enhancements, not implemented features.
+WCW Mayhem used animated sprites rather than wrestler entrance video footage. WCW Backstage Assault featured video footage but lacked conventional ringed arenas. A future enhanced Mayhem could potentially display actual wrestler entrance footage on arena screens instead of sprites, or use higher-resolution AI-upscaled sprite sequences. A 16× remaster of the spinning WCW main-menu logo is now available above as an experimental enhancement; other entrance and stage animation remasters remain proposals.
 
 
 ### 2026-12-18 — July 23, 1999 prototype asset browser
