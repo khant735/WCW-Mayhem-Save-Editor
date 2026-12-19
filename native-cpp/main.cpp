@@ -72,7 +72,7 @@ static void load_roster_names(){
  }catch(const std::exception&){}
 }
 // Confirmed Mayhem resource identities; shared assets retain their original names.
-static std::string asset_identity(const std::string& name){
+static std::string asset_identity(const std::string& name,bool caw_context=false){
  auto stem=std::filesystem::path(name).stem().string();
  for(auto& c:stem)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
  if(stem=="sr_psx")return "Stevie Ray";
@@ -90,7 +90,22 @@ static std::string asset_identity(const std::string& name){
  auto end=stem.find('_',2);auto variant=stem.substr(2,end==std::string::npos?std::string::npos:end-2);
  if(!variant.empty()&&std::all_of(variant.begin(),variant.end(),[](char c){return c>='0'&&c<='9';}))return "CAW "+stem.substr(0,2)+" family, variant "+variant;
  }
- if(stem.rfind("cw_",0)==0)return "CAW model component";
+ if(stem.rfind("cw_",0)==0){
+ auto part=stem.substr(3);
+ if(part.rfind("head",0)==0)return "CAW head component";
+ if(part.rfind("chest",0)==0)return "CAW chest component";
+ if(part.rfind("boot",0)==0)return "CAW boot component";
+ if(part.rfind("arm",0)==0)return "CAW arm component";
+ return "CAW model component";
+ }
+ // Explicit name matches only; do not infer applied preset membership.
+ if(caw_context)for(const auto* preset:{"wasp","bionic","invisible","grid","mayhem","samurai","samuari","death","diablo","hillbilly","nuke","ciclope","ref"}){
+ std::string key=preset;
+ if(stem==key||stem.rfind(key+"_",0)==0){
+ if(key=="samuari")key="samurai";
+ return "CAW template name match: "+key;
+ }
+ }
  if(stem.size()==6&&stem.substr(2)=="_psx"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return it->second;}
  if(stem.size()==5&&stem.substr(2)=="_pw"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return it->second;}
  return {};
@@ -100,7 +115,7 @@ static std::string asset_label(const std::string& name){
  return identity.empty()?name:name+" ["+identity+"]";
 }
 static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={}){
- auto identity=asset_identity(n.name);
+ auto identity=asset_identity(n.name,root&&(root->name=="CAW_DATA.BIG"||root->name=="CAW_PSX.BIG"));
  if(identity.empty())identity=inherited;
  std::string label=n.name+(identity.empty()?"":" ["+identity+"]")+"  "+n.method;
  auto link=model_textures.find(lower_asset(n.name));if(link!=model_textures.end())label+=" [Texture: "+link->second+"]";
