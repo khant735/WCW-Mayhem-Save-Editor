@@ -58,7 +58,9 @@ The Mayhem project is separate from Backstage Assault development to avoid regre
 
 One of the original low-resolution floor crowd/fan textures from **WCW Mayhem** was AI-restored and upscaled from 64 × 64 to 1024 × 1024 pixels (16× per axis, 256× the pixel count). The experimental remaster aims to retain the original spectator arrangement, clothing colours and lighting while reconstructing finer details, including fan signs and logos. The crowd was then animated as a 60-frame, 30 FPS, two-second demonstration.
 
-**[Watch the 16× animated crowd demonstration (MP4)](001_flrcrowd_16x.mp4)**
+https://github.com/user-attachments/assets/6a09e3b5-033f-4cc6-83d6-1cd4f400ec4b
+
+[Download the MP4](001_flrcrowd_16x.mp4)
 
 The same animation was encoded in three formats for a file-size comparison:
 
@@ -68,7 +70,7 @@ The same animation was encoded in three formats for a file-size comparison:
 | GIF (palette-quantized comparison encode) | 14,829,399 | 14.14 | 65.3% |
 | MP4 (H.264) | 741,925 | 0.71 | 98.3% |
 
-The MP4 is approximately 57.6× smaller than the APNG and 20.0× smaller than the GIF. H.264 video compression exploits similarities between successive frames, making it particularly efficient for high-resolution animated sprite demonstrations with largely stationary backgrounds. APNG retains lossless full-colour pixels and transparency; GIF is palette-limited, while this MP4 is lossy and does not retain transparency. MP4 is therefore useful for compact documentation previews, not as a byte-exact replacement for game texture assets. The repository video link opens the video file; inline README playback requires a supported GitHub video attachment URL. This is an experimental visual demonstration, not a verified in-game animated texture replacement.
+The MP4 is approximately 57.6× smaller than the APNG and 20.0× smaller than the GIF. H.264 video compression exploits similarities between successive frames, making it particularly efficient for high-resolution animated sprite demonstrations with largely stationary backgrounds. APNG retains lossless full-colour pixels and transparency; GIF is palette-limited, while this MP4 is lossy and does not retain transparency. MP4 is therefore useful for compact documentation previews, not as a byte-exact replacement for game texture assets. The inline video uses a GitHub-hosted attachment; the repository copy is also available to download. This is an experimental visual demonstration, not a verified in-game animated texture replacement.
 
 ### 2026-12-19 — AI-remastered spinning WCW main-menu logo (16×)
 
