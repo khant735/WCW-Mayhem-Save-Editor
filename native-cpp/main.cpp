@@ -63,8 +63,11 @@ static void load_roster_names(){
  if(count>(p.size()-16)/stride)throw std::runtime_error("PCH count exceeds file");
  auto base=16+std::size_t(count)*stride;
  unsigned bad_offset=0,bad_name=0,bad_code=0;
+ std::ostringstream dump;
+ dump<<"PCH roster diagnostic\r\n";
  for(unsigned i=0;i<count;++i){
  auto row=16+std::size_t(i)*stride;
+ dump<<"Row "<<i<<" ";for(std::size_t j=0;j<stride;++j)dump<<std::hex<<std::setw(2)<<std::setfill('0')<<unsigned(p[row+j]);dump<<std::dec<<"\r\n";
  auto off=tex_le(p,row,4);
  if(off>=p.size()-base){++bad_offset;continue;}
  auto start=base+off,end=start;
@@ -82,6 +85,7 @@ static void load_roster_names(){
  auto& value=roster_names[key];
  if(value.empty())value=label;else if(value!=label)value+=" / "+label;
  }
+ if(bad_code){auto path=std::filesystem::temp_directory_path()/"wcw-mayhem-roster-diagnostic.txt";std::ofstream out(path);out<<dump.str();}
  roster_diagnostic+=" | Offset/name/code rejects: "+std::to_string(bad_offset)+"/"+std::to_string(bad_name)+"/"+std::to_string(bad_code)+" | First offset: "+std::to_string(tex_le(p,16,4))+" | Header +8: "+std::to_string(tex_le(p,8,4))+" | Code bytes: "+std::to_string(tex_le(p,16+0x1f8,1))+","+std::to_string(tex_le(p,16+0x1f9,1))+","+std::to_string(tex_le(p,16+0x1fa,1))+","+std::to_string(tex_le(p,16+0x1fb,1));
  }
  }catch(const std::exception& e){roster_diagnostic=e.what();}
