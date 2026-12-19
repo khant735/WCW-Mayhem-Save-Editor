@@ -55,13 +55,14 @@ static void load_roster_names(){
  auto p=b.subspan(e.offset,e.size);
  if(p.size()<16)throw std::runtime_error("Short PCH header");
  if(tex_le(p,0,4)!=0x5248434b)throw std::runtime_error("PCH signature mismatch");
- if(tex_le(p,12,4)!=508)throw std::runtime_error("PCH stride: "+std::to_string(tex_le(p,12,4)));
+ // Both retail and prototype report zero at +0x0C; use the documented record layout.
+ constexpr std::size_t stride=508;
  roster_diagnostic="PCH count "+std::to_string(tex_le(p,4,4));
  auto count=tex_le(p,4,4);
- if(count>(p.size()-16)/508)throw std::runtime_error("PCH count exceeds file");
- auto base=16+std::size_t(count)*508;
+ if(count>(p.size()-16)/stride)throw std::runtime_error("PCH count exceeds file");
+ auto base=16+std::size_t(count)*stride;
  for(unsigned i=0;i<count;++i){
- auto row=16+std::size_t(i)*508;
+ auto row=16+std::size_t(i)*stride;
  auto off=tex_le(p,row,4);
  if(off>=p.size()-base)continue;
  auto start=base+off,end=start;
