@@ -49,22 +49,24 @@ static void load_roster_names(){
  auto data=disc->read("DATA.BIG");
  auto b=std::span<const std::uint8_t>(data);
  auto entries=big_entries(b,true);
- for(const auto& e:entries){
+ for(bool primary_pass:{true,false})for(const auto& e:entries){
  auto name=e.name;for(auto& c:name)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
- if(name!="wrestler.pch")continue;
+ if(name!="wrestler.pch"&&name!="tom.pch")continue;
+ const bool primary=name=="wrestler.pch";
+ if(primary!=primary_pass)continue;
  auto p=b.subspan(e.offset,e.size);
  if(p.size()<16)throw std::runtime_error("Short PCH header");
  if(tex_le(p,0,4)!=0x5248434b)throw std::runtime_error("PCH signature mismatch");
  // Both retail and prototype report zero at +0x0C; use the documented record layout.
  const std::size_t stride=tex_le(p,8,4);
  if(stride!=508)throw std::runtime_error("Unsupported PCH stride");
- roster_diagnostic="PCH count "+std::to_string(tex_le(p,4,4));
+ if(primary)roster_diagnostic="PCH count "+std::to_string(tex_le(p,4,4));
  auto count=tex_le(p,4,4);
  if(count>(p.size()-16)/stride)throw std::runtime_error("PCH count exceeds file");
  auto base=16+std::size_t(count)*stride;
  unsigned bad_offset=0,bad_name=0,bad_code=0;
  std::ostringstream dump;
- dump<<"PCH roster diagnostic\r\n";
+ dump<<"PCH roster diagnostic: "<<name<<"\r\n";
  for(unsigned i=0;i<count;++i){
  auto row=16+std::size_t(i)*stride;
  dump<<"Row "<<i<<" ";for(std::size_t j=0;j<stride;++j)dump<<std::hex<<std::setw(2)<<std::setfill('0')<<unsigned(p[row+j]);dump<<std::dec<<"\r\n";
@@ -79,11 +81,13 @@ static void load_roster_names(){
  std::string label(p.begin()+start,p.begin()+end);
  // Preserve the disc's display name while expanding confirmed ring-name aliases.
  if(key=="aa"&&lower_asset(label)=="double a")label="Arn Anderson ("+label+")";
+ dump<<"Code "<<key<<" | ";for(unsigned field:{0u,4u,8u}){auto o=tex_le(p,row+field,4);if(o<p.size()-base){auto x=base+o,y=x;while(y<p.size()&&p[y]>=32&&p[y]<127&&y-x<128)++y;if(y<p.size()&&p[y]==0)dump<<std::string(p.begin()+x,p.begin()+y);}dump<<" | ";}dump<<"\r\n";
+ if(!primary&&roster_names.count(key))continue;
  auto& value=roster_names[key];
  if(value.empty())value=label;else if(value!=label)value+=" / "+label;
  }
- if(bad_code){auto path=std::filesystem::temp_directory_path()/"wcw-mayhem-roster-diagnostic.txt";std::ofstream out(path);out<<dump.str();}
- roster_diagnostic+=" | Offset/name/code rejects: "+std::to_string(bad_offset)+"/"+std::to_string(bad_name)+"/"+std::to_string(bad_code)+" | First offset: "+std::to_string(tex_le(p,16,4))+" | Header +8: "+std::to_string(tex_le(p,8,4))+" | Code bytes: "+std::to_string(tex_le(p,16+0x1f4,1))+","+std::to_string(tex_le(p,16+0x1f5,1))+","+std::to_string(tex_le(p,16+0x1f6,1))+","+std::to_string(tex_le(p,16+0x1f7,1));
+ {auto path=std::filesystem::temp_directory_path()/(primary?"wcw-mayhem-roster-diagnostic.txt":"wcw-mayhem-tom-diagnostic.txt");std::ofstream out(path);out<<dump.str();}
+ if(primary)roster_diagnostic+=" | Offset/name/code rejects: "+std::to_string(bad_offset)+"/"+std::to_string(bad_name)+"/"+std::to_string(bad_code)+" | First offset: "+std::to_string(tex_le(p,16,4))+" | Header +8: "+std::to_string(tex_le(p,8,4))+" | Code bytes: "+std::to_string(tex_le(p,16+0x1f4,1))+","+std::to_string(tex_le(p,16+0x1f5,1))+","+std::to_string(tex_le(p,16+0x1f6,1))+","+std::to_string(tex_le(p,16+0x1f7,1));
  }
  }catch(const std::exception& e){roster_diagnostic=e.what();}
 }
