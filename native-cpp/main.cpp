@@ -255,10 +255,19 @@ static void open_disc(){
  auto p=std::span<const std::uint8_t>(exe);
  std::ofstream out(std::filesystem::temp_directory_path()/(disc->prototype?"wcw-mayhem-prototype-portrait-selectors.tsv":"wcw-mayhem-retail-portrait-selectors.tsv"));
  out<<"Offset\tWidth\tDistinct\tRow52\tRoster-order portrait indices\r\n";
+ bool portrait_ids[95]={};
+ auto archive=disc->read("FE_PORT.BIG");
+ for(const auto& e:big_entries(std::span<const std::uint8_t>(archive),true)){
+ auto n=lower_asset(e.name);
+ if(n.size()!=12||n.substr(0,4)!="port"||n.substr(8)!=".tim")continue;
+ unsigned v=0;bool numeric=true;
+ for(unsigned j=4;j<8;++j){if(n[j]<'0'||n[j]>'9'){numeric=false;break;}v=v*10+unsigned(n[j]-'0');}
+ if(numeric&&v<95)portrait_ids[v]=true;
+ }
  for(unsigned width:{1u,2u,4u})for(std::size_t off=0;off+56*width<=p.size();off+=width){
  if(!disc->prototype&&tex_le(p,off+52*width,width)!=37)continue;
- bool seen[64]={};unsigned distinct=0;bool valid=true;
- for(unsigned row=0;row<56;++row){auto v=tex_le(p,off+row*width,width);if(v>=64){valid=false;break;}if(!seen[v]){seen[v]=true;++distinct;}}
+ bool seen[96]={};unsigned distinct=0;bool valid=true;
+ for(unsigned row=0;row<56;++row){auto v=tex_le(p,off+row*width,width);if(v>=95||!portrait_ids[v]){valid=false;break;}if(!seen[v]){seen[v]=true;++distinct;}}
  if(!valid||distinct<54)continue;
  out<<"0x"<<std::hex<<off<<std::dec<<"\t"<<width<<"\t"<<distinct<<"\t"<<tex_le(p,off+52*width,width)<<"\t";
  for(unsigned row=0;row<56;++row){if(row)out<<",";out<<tex_le(p,off+row*width,width);}out<<"\r\n";
