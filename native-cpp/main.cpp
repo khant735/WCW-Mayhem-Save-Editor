@@ -44,11 +44,13 @@ static std::string asset_label(const std::string& name){
  auto identity=asset_identity(name);
  return identity.empty()?name:name+" ["+identity+"]";
 }
-static void insert(ResourceNode& n,HTREEITEM parent){
- std::string label=asset_label(n.name)+"  "+n.method;
+static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={}){
+ auto identity=asset_identity(n.name);
+ if(identity.empty())identity=inherited;
+ std::string label=n.name+(identity.empty()?"":" ["+identity+"]")+"  "+n.method;
  TVINSERTSTRUCTA t{};t.hParent=parent;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT|TVIF_PARAM;t.item.pszText=label.data();t.item.lParam=reinterpret_cast<LPARAM>(&n);
  auto item=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
- for(auto& c:n.children)insert(c,item);
+ for(auto& c:n.children)insert(c,item,identity);
  if(parent==TVI_ROOT)TreeView_Expand(tree,item,TVE_EXPAND);
 }
 static void open_disc(){
