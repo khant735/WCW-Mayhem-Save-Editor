@@ -82,6 +82,7 @@ static void load_roster_names(){
  // Preserve the disc's display name while expanding confirmed ring-name aliases.
  if(key=="aa"&&lower_asset(label)=="double a")label="Arn Anderson ("+label+")";
  dump<<"Code "<<key<<" | ";for(unsigned field:{0u,4u,8u}){auto o=tex_le(p,row+field,4);if(o<p.size()-base){auto x=base+o,y=x;while(y<p.size()&&p[y]>=32&&p[y]<127&&y-x<128)++y;if(y<p.size()&&p[y]==0)dump<<std::string(p.begin()+x,p.begin()+y);}dump<<" | ";}dump<<"\r\n";
+ if(lower_asset(label)=="default")continue;
  if(!primary&&roster_names.count(key))continue;
  auto& value=roster_names[key];
  if(value.empty())value=label;else if(value!=label)value+=" / "+label;
@@ -90,6 +91,15 @@ static void load_roster_names(){
  if(primary)roster_diagnostic+=" | Offset/name/code rejects: "+std::to_string(bad_offset)+"/"+std::to_string(bad_name)+"/"+std::to_string(bad_code)+" | First offset: "+std::to_string(tex_le(p,16,4))+" | Header +8: "+std::to_string(tex_le(p,8,4))+" | Code bytes: "+std::to_string(tex_le(p,16+0x1f4,1))+","+std::to_string(tex_le(p,16+0x1f5,1))+","+std::to_string(tex_le(p,16+0x1f6,1))+","+std::to_string(tex_le(p,16+0x1f7,1));
  }
  }catch(const std::exception& e){roster_diagnostic=e.what();}
+}
+// Confirmed ring-name expansions, keyed by PCH identity, not model ordinal.
+static std::string roster_display(const std::string& key,const std::string& label){
+ static const std::map<std::string,std::string> full={
+ {"aa","Arn Anderson"},{"bb","Bam Bam Bigelow"},{"bt","Booker T"},{"bh","Bret Hart"},{"mb","Buff Bagwell"},{"cg","Chavo Guerrero Jr."},{"cb","Chris Benoit"},{"cj","Chris Jericho"},{"ch","Curt Hennig"},{"dm","Dean Malenko"},{"dp","Diamond Dallas Page"},{"di","Disco Inferno"},{"eg","Eddie Guerrero"},{"go","Goldberg"},{"hh","Hulk Hogan"},{"jg","Juventud Guerrera"},{"kn","Kevin Nash"},{"bk","Billy Kidman"},{"ko","Konnan"},{"ll","Lex Luger"},{"ps","Psychosis"},{"mm","Randy Savage"},{"ra","Raven"},{"rm","Rey Mysterio Jr."},{"rf","Ric Flair"},{"sa","Perry Saturn"},{"sh","Scott Hall"},{"ss","Scott Steiner"},{"sm","Steve McMichael"}};
+ auto it=full.find(key);if(it==full.end())return label;
+ if(label.empty()||lower_asset(label)=="default"||lower_asset(label)==lower_asset(it->second))return it->second;
+ if(label.rfind(it->second+" (",0)==0)return label;
+ return it->second+" ("+label+")";
 }
 // Confirmed Mayhem resource identities; shared assets retain their original names.
 static std::string asset_identity(const std::string& name,bool caw_context=false){
@@ -126,8 +136,8 @@ static std::string asset_identity(const std::string& name,bool caw_context=false
  return "CAW template name match: "+key;
  }
  }
- if(stem.size()==6&&stem.substr(2)=="_psx"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return it->second;}
- if(stem.size()==5&&stem.substr(2)=="_pw"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return it->second;}
+ if(stem.size()==6&&stem.substr(2)=="_psx"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return roster_display(it->first,it->second);auto label=roster_display(stem.substr(0,2),"");if(!label.empty())return label;}
+ if(stem.size()==5&&stem.substr(2)=="_pw"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return roster_display(it->first,it->second);auto label=roster_display(stem.substr(0,2),"");if(!label.empty())return label;}
  return {};
 }
 static std::string asset_label(const std::string& name){
