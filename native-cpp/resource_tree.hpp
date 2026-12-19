@@ -28,6 +28,24 @@ inline ResourceNode resource_tree(std::string name,std::span<const std::uint8_t>
             node.method="PUP";child("pup_header.bin",b.first(16));
             for(unsigned i=0;i<b[0];++i)child("mask_"+std::to_string(i)+".bin",b.subspan(16+i*256,256));
             child("embedded.psh",b.subspan(0x310));
+        } else if(b.size()>=4&&le(2,2)==0x5029){
+            node.method="PTL";
+            auto count=le(0,2);
+            if(!count||count>(b.size()-4)/32)throw std::runtime_error("PTL directory");
+            for(std::size_t i=0;i<count;++i){
+                auto p=4+i*32,off=le(p+20,4);
+                if(off<4+count*32||off>b.size()||b.size()-off<8||le(off,4)!=16)throw std::runtime_error("PTL TIM offset");
+                auto end=off+8;
+                unsigned blocks=(le(off+4,4)&8)?2:1;
+                for(unsigned j=0;j<blocks;++j){
+                    auto size=le(end,4);
+                    if(size<12||size>b.size()-end)throw std::runtime_error("PTL TIM extent");
+                    end+=size;
+                }
+                std::string n;
+                for(unsigned j=0;j<16&&b[p+j];++j)n+=char(b[p+j]);
+                child(n+".tim",b.subspan(off,end-off));
+            }
         } else if(tag(0,"SHPP")){
             node.method="SHPP";
             auto offsets=shpp_offsets(b);
