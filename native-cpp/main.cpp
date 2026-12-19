@@ -229,6 +229,25 @@ static void open_disc(){
  roster_diagnostic="Prototype selectors: "+std::to_string(mapped)+"/56"+(mapped==56?"":" (not applied)");
  }catch(const std::exception&){roster_diagnostic="Prototype selector unavailable";}
  }
+ // Locate literal portrait names and format strings in executable and front-end archives.
+ try{
+ std::ofstream out(std::filesystem::temp_directory_path()/(disc->prototype?"wcw-mayhem-prototype-portrait-refs.tsv":"wcw-mayhem-retail-portrait-refs.tsv"));
+ out<<"Resource\tOffset\tString\r\n";
+ for(const auto& file: {std::string(disc->prototype?"PSX.EXE":"SLUS_009.63"),std::string("FE_MAIN.BIG"),std::string("FE_PORT.BIG"),std::string("DATA.BIG")}){
+ try{
+ auto bytes=disc->read(file);
+ for(std::size_t i=0;i<bytes.size();){
+ auto start=i;while(i<bytes.size()&&bytes[i]>=32&&bytes[i]<127)++i;
+ if(i-start>=4&&i-start<=256){
+ std::string v(reinterpret_cast<const char*>(bytes.data()+start),i-start);auto low=lower_asset(v);
+ if(low.find("port")!=std::string::npos||low.find("pinup")!=std::string::npos||low.find("portrait")!=std::string::npos)
+ out<<file<<"\t0x"<<std::hex<<start<<std::dec<<"\t"<<v<<"\r\n";
+ }
+ ++i;
+ }
+ }catch(const std::exception&){}
+ }
+ }catch(const std::exception&){}
  // Portrait selectors are independent of the model selectors. Export plausible
  // roster-indexed permutations without applying unverified identities.
  try{
