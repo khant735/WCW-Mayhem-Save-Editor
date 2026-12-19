@@ -204,6 +204,32 @@ static void open_disc(){
  }else roster_diagnostic+=" | Retail selector anchors unmatched";
  }catch(const std::exception&){roster_diagnostic+=" | Retail selector unavailable";}
  }
+ if(disc->prototype){
+ // Candidate discovery only: do not assign identities until the table is verified.
+ try{
+ auto exe=disc->read("PSX.EXE");
+ std::ostringstream report;unsigned candidates=0;
+ for(std::size_t off=2048;off+56<=exe.size();++off){
+ unsigned matches=0,valid=0,known=0;
+ for(const auto& [row,key]:roster_row_codes){
+ if(row>=56)continue;
+ auto slot=model_slot_names.find(exe[off+row]);if(slot==model_slot_names.end())continue;
+ ++valid;
+ auto stem=std::filesystem::path(slot->second).stem().string();
+ if(stem.size()==6&&stem.substr(2)=="_psx"){
+ ++known;
+ if(stem.substr(0,2)==key||(key=="go"&&stem=="bg_psx")||(key=="sy"&&stem=="sr_psx"))++matches;
+ }
+ }
+ if(valid>=45&&matches>=25){
+ ++candidates;report<<"Offset 0x"<<std::hex<<off<<std::dec<<" matches "<<matches<<" valid "<<valid<<" named "<<known<<"\r\n";
+ for(unsigned row=0;row<56;++row){auto slot=model_slot_names.find(exe[off+row]);report<<row<<" "<<unsigned(exe[off+row])<<" "<<(slot==model_slot_names.end()?"?":slot->second)<<"\r\n";}
+ }
+ }
+ std::ofstream out(std::filesystem::temp_directory_path()/"wcw-mayhem-prototype-selectors.txt");out<<report.str();
+ roster_diagnostic="Prototype selector candidates: "+std::to_string(candidates);
+ }catch(const std::exception&){roster_diagnostic="Prototype selector scan unavailable";}
+ }
  load_linked_identities();
  SendMessageA(files,LB_RESETCONTENT,0,0);
  visible_files.clear();
