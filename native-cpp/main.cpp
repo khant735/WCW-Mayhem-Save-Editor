@@ -4,6 +4,7 @@
 #include <commdlg.h>
 #include <commctrl.h>
 #include <memory>
+#include <map>
 #include "psx_disc.hpp"
 #include "resource_export.hpp"
 #include "video_core.hpp"
@@ -24,6 +25,38 @@ static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);r.left=564;r.top=132;r.bottom=std::max(r.top,r.bottom-36);InvalidateRect(win,&r,FALSE);}
 static void clear_preview(){selected=nullptr;image={};bgra.clear();redraw_preview();}
+static std::map<std::string,std::string> roster_names;
+static void load_roster_names(){
+ roster_names.clear();
+ try{
+ auto data=disc->read("DATA.BIG");
+ auto b=std::span<const std::uint8_t>(data);
+ auto entries=big_entries(b,true);
+ for(const auto& e:entries){
+ auto name=e.name;for(auto& c:name)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
+ if(name!="wrestler.pch")continue;
+ auto p=b.subspan(e.offset,e.size);
+ if(p.size()<16||tex_le(p,0,4)!=0x5248434b||tex_le(p,12,4)!=508)continue;
+ auto count=tex_le(p,4,4);
+ if(count>(p.size()-16)/508)continue;
+ auto base=16+std::size_t(count)*508;
+ for(unsigned i=0;i<count;++i){
+ auto row=16+std::size_t(i)*508;
+ auto off=tex_le(p,row,4);
+ if(off>=p.size()-base)continue;
+ auto start=base+off,end=start;
+ while(end<p.size()&&p[end]>=32&&p[end]<127&&end-start<128)++end;
+ if(end==start||end==p.size()||p[end]!=0)continue;
+ std::string key;
+ for(unsigned j=0;j<2;++j){auto c=char(p[row+0x1f8+j]);if(c>='A'&&c<='Z')c=char(c-'A'+'a');if(c<'a'||c>'z')break;key+=c;}
+ if(key.size()!=2)continue;
+ std::string label(p.begin()+start,p.begin()+end);
+ auto& value=roster_names[key];
+ if(value.empty())value=label;else if(value!=label)value+=" / "+label;
+ }
+ }
+ }catch(const std::exception&){}
+}
 // Confirmed Mayhem resource identities; shared assets retain their original names.
 static std::string asset_identity(const std::string& name){
  auto stem=std::filesystem::path(name).stem().string();
@@ -38,6 +71,8 @@ static std::string asset_identity(const std::string& name){
  if(stem=="st_psx")return "Wolfpac Sting";
  if(stem=="ws_psx")return "Crow Sting";
  if(stem=="wf_psx")return "Wireframe CAW";
+ if(stem.size()==6&&stem.substr(2)=="_psx"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return it->second;}
+ if(stem.size()==5&&stem.substr(2)=="_pw"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return it->second;}
  return {};
 }
 static std::string asset_label(const std::string& name){
@@ -57,7 +92,7 @@ static void open_disc(){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"PS1 disc images\0*.bin;*.cue;*.iso;*.ccd;*.img\0All files\0*.*\0";f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetOpenFileNameW(&f))return;
  auto next=std::make_unique<PSXDisc>(path);
- TreeView_DeleteAllItems(tree);clear_preview();root.reset();disc=std::move(next);
+ TreeView_DeleteAllItems(tree);clear_preview();root.reset();disc=std::move(next);load_roster_names();
  SendMessageA(files,LB_RESETCONTENT,0,0);
  visible_files.clear();
  for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FE_PORT.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
