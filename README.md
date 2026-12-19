@@ -60,6 +60,14 @@ One of the original low-resolution floor crowd/fan textures from **WCW Mayhem** 
 
 **Work in progress (WIP):** This is a preliminary animation test, not the finished crowd remaster. Further refinement is required to give individual spectators more natural, independent movements, improve cheering, booing, clapping and sign-waving, reduce unwanted texture warping or wobbling, and achieve a smoother seamless loop while keeping the surrounding arena geometry stationary.
 
+#### Original PS1 crowd texture (64 × 64, static)
+
+<img src="001_flrcrowd.webp" alt="Original 64 × 64 PS1 floor crowd texture" width="320" height="320">
+
+*Original texture enlarged for comparison; the uploaded WebP remains unchanged at its native 64 × 64 resolution.*
+
+#### AI-remastered crowd animation (1024 × 1024, 30 FPS — WIP)
+
 https://github.com/user-attachments/assets/6a09e3b5-033f-4cc6-83d6-1cd4f400ec4b
 
 [Download the MP4](001_flrcrowd_16x.mp4)
