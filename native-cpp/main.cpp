@@ -30,23 +30,24 @@ static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
 static std::map<std::string,std::string> verified_asset_identities;
+static std::map<unsigned,std::string> roster_row_codes, model_slot_names;
 static std::string lower_asset(std::string s){for(auto& c:s)if(c>='A'&&c<='Z')c=char(c-'A'+'a');return s;}
 static void load_model_links(){
- model_textures.clear();linked_identities.clear();
+ model_textures.clear();linked_identities.clear();model_slot_names.clear();
  try{
  auto data=disc->read("FILESYS.BIG");auto b=std::span<const std::uint8_t>(data);
  for(const auto& e:big_entries(b,true)){
  if(lower_asset(e.name)!="linkinfo.pln")continue;
  auto p=b.subspan(e.offset,e.size);if(p.size()<2304||tex_le(p,0,4)!=2304)continue;
  auto name=[&](std::size_t off){std::string v;if(off<2304||off>=p.size())return v;while(off<p.size()&&p[off]>=32&&p[off]<127&&v.size()<128)v+=char(p[off++]);if(off>=p.size()||p[off]!=0)return std::string{};return v;};
- for(std::size_t i=0;i<192;++i){auto m=name(tex_le(p,i*12,4)),t=name(tex_le(p,i*12+8,4));if(!m.empty()&&!t.empty())model_textures[lower_asset(m)]=t;}
+ for(std::size_t i=0;i<192;++i){auto m=name(tex_le(p,i*12,4)),t=name(tex_le(p,i*12+8,4));if(!m.empty())model_slot_names[static_cast<unsigned>(i)]=lower_asset(m);if(!m.empty()&&!t.empty())model_textures[lower_asset(m)]=t;}
  }
  }catch(const std::exception&){}
 }
 static std::string roster_diagnostic;
 static void load_roster_names(){
  roster_diagnostic="wrestler.pch not found";
- roster_names.clear();
+ roster_names.clear();roster_row_codes.clear();
  try{
  auto data=disc->read("DATA.BIG");
  auto b=std::span<const std::uint8_t>(data);
@@ -80,6 +81,7 @@ static void load_roster_names(){
  std::string key;
  for(unsigned j=0;j<2;++j){auto c=char(p[row+0x1f4+j]);if(c>='A'&&c<='Z')c=char(c-'A'+'a');if(c<'a'||c>'z')break;key+=c;}
  if(key.size()!=2){++bad_code;continue;}
+ if(primary)roster_row_codes[i]=key;
  std::string label(p.begin()+start,p.begin()+end);
  // Preserve the disc's display name while expanding confirmed ring-name aliases.
  if(key=="aa"&&lower_asset(label)=="double a")label="Arn Anderson ("+label+")";
@@ -185,7 +187,20 @@ static void open_disc(){
  verified_asset_identities["port0037.tim"]="Stevie Ray (retail portrait)";
  try{auto exe=disc->read("SLUS_009.63");constexpr std::size_t table=0x7f4d8;
  if(exe.size()>=table+56&&exe[table+42]==0x10&&exe[table+35]==0xba&&exe[table+39]==0x34){
- roster_diagnostic+=" | Retail selector anchors verified";
+ unsigned mapped=0;
+ for(const auto& [row,key]:roster_row_codes){
+ if(row>=56)continue;
+ auto model=model_slot_names.find(exe[table+row]);if(model==model_slot_names.end())continue;
+ auto label=roster_names.find(key);
+ auto identity=roster_display(key,label==roster_names.end()?std::string{}:label->second);
+ if(identity.empty())continue;
+ auto& owner=verified_asset_identities[model->second];
+ if(owner.empty())owner=identity;else if(owner!=identity)owner+=" / "+identity;
+ ++mapped;
+ }
+ auto rey=model_slot_names.find(0);if(rey!=model_slot_names.end())verified_asset_identities[rey->second]="Rey Mysterio Jr. (masked)";
+ auto unmasked=model_slot_names.find(16);if(unmasked!=model_slot_names.end())verified_asset_identities[unmasked->second]="Rey Mysterio Jr. (unmasked)";
+ roster_diagnostic="Retail selectors: "+std::to_string(mapped)+"/56";
  }else roster_diagnostic+=" | Retail selector anchors unmatched";
  }catch(const std::exception&){roster_diagnostic+=" | Retail selector unavailable";}
  }
