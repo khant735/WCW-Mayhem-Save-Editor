@@ -26,6 +26,20 @@ static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);r.left=564;r.top=132;r.bottom=std::max(r.top,r.bottom-36);InvalidateRect(win,&r,FALSE);}
 static void clear_preview(){selected=nullptr;image={};bgra.clear();redraw_preview();}
 static std::map<std::string,std::string> roster_names;
+static std::map<std::string,std::string> model_textures;
+static std::string lower_asset(std::string s){for(auto& c:s)if(c>='A'&&c<='Z')c=char(c-'A'+'a');return s;}
+static void load_model_links(){
+ model_textures.clear();
+ try{
+ auto data=disc->read("FILESYS.BIG");auto b=std::span<const std::uint8_t>(data);
+ for(const auto& e:big_entries(b,true)){
+ if(lower_asset(e.name)!="linkinfo.pln")continue;
+ auto p=b.subspan(e.offset,e.size);if(p.size()<2304||tex_le(p,0,4)!=2304)continue;
+ auto name=[&](std::size_t off){std::string v;if(off<2304||off>=p.size())return v;while(off<p.size()&&p[off]>=32&&p[off]<127&&v.size()<128)v+=char(p[off++]);if(off>=p.size()||p[off]!=0)return std::string{};return v;};
+ for(std::size_t i=0;i<192;++i){auto m=name(tex_le(p,i*12,4)),t=name(tex_le(p,i*12+8,4));if(!m.empty()&&!t.empty())model_textures[lower_asset(m)]=t;}
+ }
+ }catch(const std::exception&){}
+}
 static void load_roster_names(){
  roster_names.clear();
  try{
@@ -83,6 +97,7 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={}){
  auto identity=asset_identity(n.name);
  if(identity.empty())identity=inherited;
  std::string label=n.name+(identity.empty()?"":" ["+identity+"]")+"  "+n.method;
+ auto link=model_textures.find(lower_asset(n.name));if(link!=model_textures.end())label+=" [Texture: "+link->second+"]";
  TVINSERTSTRUCTA t{};t.hParent=parent;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT|TVIF_PARAM;t.item.pszText=label.data();t.item.lParam=reinterpret_cast<LPARAM>(&n);
  auto item=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
  for(auto& c:n.children)insert(c,item,identity);
@@ -92,7 +107,7 @@ static void open_disc(){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"PS1 disc images\0*.bin;*.cue;*.iso;*.ccd;*.img\0All files\0*.*\0";f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetOpenFileNameW(&f))return;
  auto next=std::make_unique<PSXDisc>(path);
- TreeView_DeleteAllItems(tree);clear_preview();root.reset();disc=std::move(next);load_roster_names();
+ TreeView_DeleteAllItems(tree);clear_preview();root.reset();disc=std::move(next);load_roster_names();load_model_links();
  SendMessageA(files,LB_RESETCONTENT,0,0);
  visible_files.clear();
  for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FE_PORT.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
