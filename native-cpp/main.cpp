@@ -248,6 +248,32 @@ static void open_disc(){
  }catch(const std::exception&){}
  }
  }catch(const std::exception&){}
+ // Export code around confirmed FE_PORT.BIG references and direct call targets.
+ try{
+ auto exe=disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63");
+ auto p=std::span<const std::uint8_t>(exe);
+ auto base=tex_le(p,0x18,4);
+ std::size_t anchor=disc->prototype?0x12dac:0x11aec;
+ std::ofstream out(std::filesystem::temp_directory_path()/(disc->prototype?"wcw-mayhem-prototype-portrait-code.tsv":"wcw-mayhem-retail-portrait-code.tsv"));
+ out<<"Region\tFile offset\tRAM address\tWord\tDirect call target\r\n";
+ auto dump=[&](const char* region,std::size_t start,std::size_t end){
+ for(auto i=start;i+4<=p.size()&&i<end;i+=4){
+ auto w=tex_le(p,i,4);auto pc=static_cast<std::uint32_t>(base+i-2048);
+ out<<region<<"\t0x"<<std::hex<<i<<"\t0x"<<pc<<"\t0x"<<w<<"\t";
+ if((w>>26)==3)out<<"0x"<<(((pc+4)&0xf0000000u)|((w&0x03ffffffu)<<2));
+ out<<std::dec<<"\r\n";
+ }
+ };
+ if(anchor+256<p.size()){
+ dump("archive caller",anchor-256,anchor+256);
+ for(auto i=anchor;i<anchor+128;i+=4){
+ auto w=tex_le(p,i,4);if((w>>26)!=3)continue;
+ auto pc=static_cast<std::uint32_t>(base+i-2048);
+ auto target=((pc+4)&0xf0000000u)|((w&0x03ffffffu)<<2);
+ if(target>=base&&target-base<p.size()-2048)dump("direct callee",2048+target-base,2048+target-base+512);
+ }
+ }
+ }catch(const std::exception&){}
  // Trace MIPS address construction for portrait archive/name strings.
  try{
  auto exe=disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63");
