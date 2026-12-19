@@ -109,6 +109,8 @@ static std::string asset_identity(const std::string& name,bool caw_context=false
  if(stem=="mg_psx")return "Mean Gene";
  if(stem=="kn_psx")return "Kevin Nash";
  if(stem=="bg_psx")return "Goldberg";
+ if(stem=="go_pw")return "Goldberg";
+ if(stem=="sy_pw")return "Stevie Ray";
  if(stem=="me_psx")return "Meng";
  if(stem=="tm_psx")return "Tokyo Magnum";
  if(stem=="fu_psx")return "Shared texture link: Tokyo Magnum";
