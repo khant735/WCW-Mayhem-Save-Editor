@@ -19,8 +19,8 @@ ARCHIVES = ('heads.psh', 'heads.psh', 'chests.psh', 'backs.psh',
 GROUP_TABLE = 0x8008CD34
 PRESET_TABLE = 0x8008CF6C
 PRESET_COUNT = 13  # boundary at 0x8008CFD4, corroborated by FLUFF menu count
-MENU_FILE_OFFSET = 0x34728
-MENU_COUNT = 42
+MENU_FILE_OFFSET = 0x34718
+MENU_COUNT = 60
 FLUFF_BASE = 0x800B08E0
 
 
@@ -104,7 +104,7 @@ def inspect_presets(main):
 
 def inspect_menus(fluff):
     # Establish descriptor field order from the independently known template row.
-    row = FLUFF_BASE + MENU_FILE_OFFSET + 8
+    row = FLUFF_BASE + MENU_FILE_OFFSET + 3 * 8
     a, b = struct.unpack('<II', fluff.read(row, 8))
     known = FLUFF_BASE + 0x33E90
     if (a, b) == (13, known):
@@ -128,21 +128,46 @@ def inspect_menus(fluff):
             labels.append(dict(index=n, address=hex(address),
                                name=fluff.cstring(address) if address else None))
         tables.append(dict(index=index, pointer=hex(ptr), labels=labels))
-    if sum(len(t['labels']) for t in tables) != 599:
+    if sum(len(t['labels']) for t in tables) != 599 or sum(bool(t['labels']) for t in tables) != 42:
         raise ValueError('CAW menu entry count differs from the recorded 599')
     return tables
+
+
+def inspect_head_choices(main):
+    """Read the seven base-dependent head-name tables (param 5)."""
+    out = []
+    for base in range(7):
+        ptr = main.u32(0x8008CEC8 + base * 4)
+        entries = []
+        for index in range(26):
+            p = main.u32(ptr + index * 8)
+            if not p:
+                break
+            name = main.cstring(p)
+            if not name:
+                break
+            entries.append(dict(index=index, name=name, selector=main.u32(ptr + index * 8 + 4)))
+        out.append(dict(base=base, pointer=hex(ptr), labels=entries))
+    return out
 
 
 def inspect(main, fluff):
     groups = inspect_groups(main)
     presets = inspect_presets(main)
     menus = inspect_menus(fluff)
-    # Match by candidate ordinal only; no claim that frontend-to-preset dispatch
-    # identity has been proven from a raw overlay call site.
-    for preset, label in zip(presets, menus[1]['labels']):
-        preset['candidate_menu_name'] = label['name']
-    return dict(status='static metadata; template ordinal association provisional',
-                groups=groups, presets=presets, menus=menus)
+    heads = inspect_head_choices(main)
+    # Parameter 3 is the preset dispatcher; FLUFF indexes descriptors by parameter ID.
+    for preset, label in zip(presets, menus[3]['labels']):
+        preset['menu_name'] = label['name']
+        for pair in preset['overrides']:
+            labels = menus[pair['parameter']]['labels']
+            if pair['parameter'] == 5:
+                base = preset['initial_base_selector']
+                labels = heads[base if 0 <= base < 6 else 0]['labels']
+            if 0 <= pair['signed_value'] < len(labels):
+                pair['menu_name'] = labels[pair['signed_value']]['name']
+    return dict(status='verified USA retail static menu and preset metadata',
+                groups=groups, presets=presets, menus=menus, dynamic_head_lists=heads)
 
 
 def main():

@@ -24,15 +24,21 @@ def fixture():
         put(main, base, pointer, '<BB B', 7, 0xFE, 0xFF)
     # 42 descriptors, selected template descriptor count 13. All other
     # counts are artificial, summing to the independently recorded total.
-    counts = [15] + [13] + [15]*11 + [14]*29
-    assert len(counts) == 42 and sum(counts) == 599
+    counts = [0, 0, 15, 13] + [15]*11 + [14]*29 + [0]*16
+    assert len(counts) == 60 and sum(counts) == 599
     for index, count in enumerate(counts):
-        ptr = FLUFF_BASE + (0x33E90 if index == 1 else 0x2000 + index * 0x100)
+        ptr = FLUFF_BASE + (0x33E90 if index == 3 else 0x2000 + index * 0x100)
         put(fluff, FLUFF_BASE, FLUFF_BASE + MENU_FILE_OFFSET + index * 8, '<II', count, ptr)
         for n in range(count):
             string = FLUFF_BASE + 0x8000 + index * 0x100 + n * 8
             put(fluff, FLUFF_BASE, ptr+n*4, '<I', string)
             put(fluff, FLUFF_BASE, string, '<8s', f'{index}:{n}'.encode())
+    for index in range(7):
+        ptr = base + 0x6000 + index * 32
+        string = base + 0x7000 + index * 16
+        put(main, base, 0x8008CEC8 + index * 4, '<I', ptr)
+        put(main, base, ptr, '<II', string, 1)
+        put(main, base, string, '<8s', b'TEST')
     return main, fluff, base
 
 
@@ -45,7 +51,7 @@ class Tests(unittest.TestCase):
         self.assertEqual(len(r['presets']), 13)
         self.assertEqual(r['presets'][0]['initial_base_selector'], -1)
         self.assertEqual(r['presets'][0]['overrides'], [{'parameter': 7, 'signed_value': -2, 'raw_value': 254}])
-        self.assertEqual(r['presets'][12]['candidate_menu_name'], '1:12')
+        self.assertEqual(r['presets'][12]['menu_name'], '3:12')
         self.assertEqual(sum(len(t['labels']) for t in r['menus']), 599)
 
     def test_outside_image_pointer(self):
@@ -62,7 +68,7 @@ class Tests(unittest.TestCase):
 
     def test_bad_menu_count(self):
         m, f, b = fixture()
-        struct.pack_into('<I', f, MENU_FILE_OFFSET+8, 14)
+        struct.pack_into('<I', f, MENU_FILE_OFFSET+3*8, 14)
         with self.assertRaises(ValueError):
             inspect(Image(m, b), Image(f, FLUFF_BASE))
 

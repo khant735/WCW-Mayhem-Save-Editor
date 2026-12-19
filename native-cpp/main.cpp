@@ -10,6 +10,7 @@
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
+#include "caw_texture_labels.hpp"
 #include <sstream>
 #include <iomanip>
 #include <cmath>
@@ -31,6 +32,7 @@ static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
 static std::map<std::string,std::string> verified_asset_identities;
 static std::map<unsigned,std::string> roster_row_codes, model_slot_names;
+static bool verified_caw_labels=false;
 static std::string lower_asset(std::string s){for(auto& c:s)if(c>='A'&&c<='Z')c=char(c-'A'+'a');return s;}
 static void load_model_links(){
  model_textures.clear();linked_identities.clear();model_slot_names.clear();
@@ -379,14 +381,21 @@ static std::string asset_label(const std::string& name){
  auto identity=resolved_identity(name);
  return identity.empty()?name:name+" ["+identity+"]";
 }
-static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={}){
+static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std::string caw_package={}){
  auto identity=resolved_identity(n.name,root&&(root->name=="CAW_DATA.BIG"||root->name=="CAW_PSX.BIG"));
  if(root&&lower_asset(root->name)=="caw_psx.big"){
  auto key=lower_asset(n.name);
  static const std::map<std::string,std::string> packages={{"heads.psh","CAW head textures"},{"chests.psh","CAW chest textures"},{"backs.psh","CAW back textures"},{"arms.psh","CAW arm textures"},{"legs.psh","CAW leg textures"},{"boots.psh","CAW boot textures"},{"all.pal","CAW shared palette"}};
  auto package=packages.find(key);
- if(package!=packages.end())identity=package->second;
- for(unsigned i=1;i<=11;++i)if(key=="skin"+std::to_string(i)+".psh")identity="CAW skin package "+std::to_string(i);
+ if(package!=packages.end()){identity=package->second;caw_package=key;}
+ for(unsigned i=1;i<=11;++i)if(key=="skin"+std::to_string(i)+".psh"){
+ caw_package=key;identity="CAW skin package "+std::to_string(i);
+ if(verified_caw_labels){auto menu=caw_skin_menu_label(key);if(!menu.empty())identity+=" / "+menu;}
+ }
+ // Apply only exact, package-scoped keys on the verified retail revision.
+ if(verified_caw_labels&&n.method.rfind("SHPP ",0)==0&&!caw_package.empty()){
+ auto menu=caw_texture_menu_label(caw_package,key);if(!menu.empty())identity="CAW menu: "+menu;
+ }
  if(identity.empty()&&inherited.rfind("CAW skin package ",0)==0){
  static const std::pair<const char*,const char*> prefixes[]={{"amu","Upper arm"},{"amd","Lower arm"},{"hgu","Upper arm overlay"},{"hgd","Lower arm overlay"},{"lgf","Front leg"},{"lgb","Back leg"},{"bot","Boot"},{"hd","Head"},{"ch","Chest"},{"bk","Back"}};
  for(const auto& [prefix,part]:prefixes)if(key.rfind(prefix,0)==0){identity=inherited+" / "+part+" ("+n.name+")";break;}
@@ -398,15 +407,16 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={}){
  auto link=model_textures.find(lower_asset(n.name));if(link!=model_textures.end())label+=" [Texture: "+link->second+"]";
  TVINSERTSTRUCTA t{};t.hParent=parent;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT|TVIF_PARAM;t.item.pszText=label.data();t.item.lParam=reinterpret_cast<LPARAM>(&n);
  auto item=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
- for(auto& c:n.children)insert(c,item,identity);
+ for(auto& c:n.children)insert(c,item,identity,caw_package);
  if(parent==TVI_ROOT)TreeView_Expand(tree,item,TVE_EXPAND);
 }
 static void open_disc(){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"PS1 disc images\0*.bin;*.cue;*.iso;*.ccd;*.img\0All files\0*.*\0";f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetOpenFileNameW(&f))return;
  auto next=std::make_unique<PSXDisc>(path);
- TreeView_DeleteAllItems(tree);clear_preview();root.reset();disc=std::move(next);load_roster_names();load_model_links();verified_asset_identities.clear();
+ TreeView_DeleteAllItems(tree);clear_preview();root.reset();disc=std::move(next);load_roster_names();load_model_links();verified_asset_identities.clear();verified_caw_labels=false;
  if(!disc->prototype){
+ try{auto exe=disc->read("SLUS_009.63");auto fluff=disc->read("FLUFF.OVR");verified_caw_labels=caw_retail_revision_matches(exe,fluff);}catch(const std::exception&){}
  verified_asset_identities["port0037.tim"]="Stevie Ray (retail portrait)";
  try{auto exe=disc->read("SLUS_009.63");constexpr std::size_t table=0x7f4d8;
  if(exe.size()>=table+56&&exe[table+42]==0x10&&exe[table+35]==0xba&&exe[table+39]==0x34){
@@ -449,6 +459,7 @@ static void open_disc(){
  roster_diagnostic="Prototype selectors: "+std::to_string(mapped)+"/56"+(mapped==56?"":" (not applied)");
  }catch(const std::exception&){roster_diagnostic="Prototype selector unavailable";}
  }
+ if(!disc->prototype)roster_diagnostic+=verified_caw_labels?" | CAW menu labels verified":" | CAW menu labels unavailable for this revision";
  // Locate literal portrait names and format strings in executable and front-end archives.
  try{
  std::ofstream out(std::filesystem::temp_directory_path()/(disc->prototype?"wcw-mayhem-prototype-portrait-refs.tsv":"wcw-mayhem-retail-portrait-refs.tsv"));

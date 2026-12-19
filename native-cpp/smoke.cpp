@@ -1,6 +1,7 @@
 #include "resource_export.hpp"
 #include "psx_disc.hpp"
 #include "str_probe.hpp"
+#include "caw_texture_labels.hpp"
 int main(){
  try{
  wcw::Bytes b{16,0,0,0,2,0,0,0,14,0,0,0,0,0,0,0,1,0,1,0,31,0};
@@ -20,6 +21,18 @@ int main(){
  if(v.complete!=2||v.audio!=9||v.width!=320||v.height!=240||v.fps_at_2x!=15||v.invalid)return 5;
  str[2352*10+30]=2;
  v=wcw::probe_str(str);if(v.complete!=1||v.incomplete!=1)return 6;
+ if(wcw::caw_texture_menu_label("CHESTS.PSH","chcL")!="STINGER"||
+    wcw::caw_texture_menu_label("heads.psh","chcL")!=""||
+    wcw::caw_texture_menu_label("legs.psh","lf37")!="CUT JEANS"||
+    wcw::caw_texture_menu_label("heads.psh","hg5")!="SHORT HAIR / BLONDE")return 7;
+ auto alias=wcw::caw_texture_menu_label("arms.psh","acuD");
+ if(alias.find("NINJA")==std::string::npos||alias.find("DARK LORD")==std::string::npos)return 8;
+ if(wcw::caw_skin_menu_label("SKIN8.PSH")!="WASP"||
+    wcw::caw_skin_menu_label("skin9.psh")!="BIONIC"||
+    wcw::caw_skin_menu_label("skin10.psh")!="INVISIBLE"||
+    wcw::caw_skin_menu_label("skin11.psh")!="GRID"||
+    !wcw::caw_skin_menu_label("skin12.psh").empty())return 9;
+ if(wcw::caw_retail_revision_matches(b,b)||wcw::caw_revision_crc(wcw::Bytes{'1','2','3','4','5','6','7','8','9'})!=0xcbf43926u)return 10;
  return 0;
  }catch(...){return 4;}
 }
