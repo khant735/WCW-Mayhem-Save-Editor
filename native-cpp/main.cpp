@@ -229,6 +229,22 @@ static void open_disc(){
  roster_diagnostic="Prototype selectors: "+std::to_string(mapped)+"/56"+(mapped==56?"":" (not applied)");
  }catch(const std::exception&){roster_diagnostic="Prototype selector unavailable";}
  }
+ // Portrait selectors are independent of the model selectors. Export plausible
+ // roster-indexed permutations without applying unverified identities.
+ try{
+ auto exe=disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63");
+ auto p=std::span<const std::uint8_t>(exe);
+ std::ofstream out(std::filesystem::temp_directory_path()/(disc->prototype?"wcw-mayhem-prototype-portrait-selectors.tsv":"wcw-mayhem-retail-portrait-selectors.tsv"));
+ out<<"Offset\tWidth\tDistinct\tRow52\tRoster-order portrait indices\r\n";
+ for(unsigned width:{1u,2u,4u})for(std::size_t off=0;off+56*width<=p.size();off+=width){
+ if(!disc->prototype&&tex_le(p,off+52*width,width)!=37)continue;
+ bool seen[64]={};unsigned distinct=0;bool valid=true;
+ for(unsigned row=0;row<56;++row){auto v=tex_le(p,off+row*width,width);if(v>=64){valid=false;break;}if(!seen[v]){seen[v]=true;++distinct;}}
+ if(!valid||distinct<54)continue;
+ out<<"0x"<<std::hex<<off<<std::dec<<"\t"<<width<<"\t"<<distinct<<"\t"<<tex_le(p,off+52*width,width)<<"\t";
+ for(unsigned row=0;row<56;++row){if(row)out<<",";out<<tex_le(p,off+row*width,width);}out<<"\r\n";
+ }
+ }catch(const std::exception&){}
  load_linked_identities();
  // Export resolved relationships for auditing against the actual disc and portraits.
  {
@@ -242,7 +258,7 @@ static void open_disc(){
  }
  SendMessageA(files,LB_RESETCONTENT,0,0);
  visible_files.clear();
- for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FE_PORT.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
+ for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
  info(std::string(disc->prototype?"Prototype":"US retail")+" | Roster names: "+std::to_string(roster_names.size())+" | Model links: "+std::to_string(model_textures.size())+" | Linked texture identities: "+std::to_string(linked_identities.size())+" | "+roster_diagnostic);
 }
 static void preview(ResourceNode* n);
