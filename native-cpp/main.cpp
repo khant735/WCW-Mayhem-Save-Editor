@@ -86,7 +86,19 @@ static void preview(ResourceNode* n){
  if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
  else if(n->method=="SHPP"){frameCount=unsigned(shpp_offsets(n->original).size()-1);frame%=frameCount;image=decode_shpp(n->original,frame);}
  else if(n->original.size()>=4&&tex_le(n->original,0,4)==16)image=decode_tim(n->original);
- else return;
+ else if(n->original.size()>=32&&tex_le(n->original,0,4)==0x50544e46){
+ auto b=std::span<const std::uint8_t>(n->original);
+ auto p=tex_le(b,28,4);
+ if(tex_le(b,4,4)!=b.size()||p>b.size()||b.size()-p<16||tex_le(b,p,4)!=0x40)throw std::runtime_error("Invalid PFN header");
+ auto w=tex_le(b,p+4,2),h=tex_le(b,p+6,2);
+ if(!w||!h||w>2048||h>2048||w%2||std::size_t(w/2)*h>b.size()-p-16)throw std::runtime_error("Invalid PFN bitmap");
+ image={w,h,{}};image.pixels.reserve(std::size_t(w)*h);
+ for(std::size_t i=0;i<std::size_t(w)*h;++i){
+ auto v=static_cast<std::uint8_t>(((b[p+16+i/2]>>((i&1)*4))&15)*17);
+ image.pixels.push_back({v,v,v,255});
+ }
+ }
+ else {redraw_preview();return;}
  if(root && root->name=="CAW_PSX.BIG" && SendMessageA(keyToggle,BM_GETCHECK,0,0)==BST_CHECKED){
  // Restrict the provisional key to indexed SHPP palette entry 1.
  try{
