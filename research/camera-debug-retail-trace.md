@@ -618,3 +618,65 @@ native draw call and state/hook/SELECT separately, and compare clean
 retail including its native momentum display. No full console
 emulator run was performed here. Full coordinate readout, preset
 lock and free-camera modes are still pending regression resolution.
+
+
+## Persistent CPU regression: V6/V7 isolation — 2026-12-20
+
+User clarified that hiding the camera HUD does not restore normal CPU
+behavior: only restarting the game does. This is consistent with a
+persistent state change rather than transient extra rendering cost
+alone, but does not prove corruption. It is not yet established
+whether the V5 reduced readout has the same effect.
+
+Existing unmodified Nitro RAM capture was rechecked. The scheduler
+current-task pointer is 0x800994C8, and task ID 5 (HUD) is at
+0x801BA768, suspended at 0x800B5CD8 with SP 0x801BAC38,
+stack base 0x801BA7D0, top 0x801BAFB0, and intact guard
+0x93458276. This is the clean baseline, not a faulty capture.
+
+V6 always-on control: same V4 full P/X/Y/Z formatter and draw site,
+but no controller reads or state writes; no SELECT needed. This
+separates the always-on rendering path from input/state handling.
+Four instruction harness tests pass. V6 data-only forward/undo
+are 298 bytes. Forward SHA-256
+4e41d816de2acb656d58f87be51fbc757f6cb84288a82cfb3dca10cccb4ba979;
+undo SHA-256 fc8b224c0b7d982aec845ee475e8899645082fab4d84946e4fd0b0c6b80465dd.
+
+V7 candidate: keep V4 full text and SELECT behavior, eliminate
+ALL writes to executable overlay RAM by extending the HUD task
+frame by eight bytes. Native prologue at 0x800B3308 changes from
+addiu sp,sp,-872 to -880. The original load-delay NOP at
+0x800B3424 initializes private stack local sp+872 to zero
+(sb zero,872(sp)), without disturbing the preceding LWR or
+following SWL/SWR. Native stack-local offsets are unchanged;
+static stack-reference scan found no original access at or above
+872 bytes. No return/epilogue exists on the native task loop.
+The pad state is read/stored at this local slot, preserving the
+V4 controller state machine. Renderer still uses its separate
+64-byte inner frame. On task recreation the state resets.
+No modified game AI instruction or persistent global is introduced.
+Eight extra stack bytes reduce available headroom by eight; the
+clean dump guard and stack bounds do not prove worst-case usage.
+
+V7 data-only records (raw offsets): 265698960 (4), 265699244 (4),
+265709144 (224), 265710808 (8). Each PPF is 316 bytes.
+Forward SHA-256 2e51e26ff3221d5d71f5be590aa2243d3d5e6bc8b5d97c9d6bd0b55cf13e2126;
+undo SHA-256 967a8785fc1e0d9c8bd4778f1f6a82244ed335fcbdd85aefc87cf315c7a7868a.
+Nine V7 tests pass, with writes limited to private task/formatter
+stack slots and stack pointer restoration, full readout and input
+sequence tests. Both V6 and V7 forward from clean, V4 or V5
+data-only match their expected overlay exactly; individual undo
+restores original GAME.OVR. Use a clean cold boot for each test.
+Only V7 undo covers the additional prologue words; never apply
+V6 on top of V7 without undoing V7 first. No actual emulator test.
+
+Try V7 first. If behavior persists, compare with V6 on a clean
+copy without touching SELECT. Also check unpatched retail
+with standalone SELECT. If neither resolves this, collect two new
+RAM dumps from the same V7 match: immediately before first
+SELECT, then after the failure while HUD has been hidden. A third
+capture with the HUD still enabled is helpful if feasible. Existing
+clean Mayhem/Nitro dumps cannot reveal newly introduced persistent
+differences. Compare scheduler task lists, stack guards, native
+controller masks, AI state, and code/data changes rather than
+assuming the rendering function is responsible.
