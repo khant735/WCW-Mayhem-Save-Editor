@@ -576,6 +576,36 @@ static MotexGroup motex_group(const std::string& name){
  if(stem.size()==6&&stem.ends_with("_psx"))return motex_character_group(stem+".p3o");
  return {"Shared / Unidentified","Other resources"};
 }
+// Filename sets are a display-only layer. Pair stems case-insensitively before
+// assigning groups, including when LINKINFO references a differently named texture.
+struct MotexFileSet {
+ std::string stem;
+ std::vector<ResourceNode*> textures,models,other;
+};
+using MotexFileGroups=std::map<std::string,std::map<std::string,std::vector<MotexFileSet>>>;
+static MotexFileGroups motex_file_groups(std::vector<ResourceNode>& children){
+ std::map<std::pair<std::string,bool>,MotexFileSet> sets;
+ for(auto& child:children){
+  const auto path=std::filesystem::path(child.name);
+  const auto ext=lower_asset(path.extension().string());
+  const bool pairable=ext==".ptl"||ext==".p3o";
+  auto& set=sets[{lower_asset(pairable?path.stem().string():child.name),pairable}];
+  if(set.stem.empty())set.stem=path.stem().string();
+  if(ext==".ptl")set.textures.push_back(&child);
+  else if(ext==".p3o")set.models.push_back(&child);
+  else set.other.push_back(&child);
+ }
+ MotexFileGroups grouped;
+ for(auto& [key,set]:sets){
+  // A same-named model determines the display folder. Actual texture links
+  // are still resolved separately and annotated on each original file node.
+  auto* representative=!set.models.empty()?set.models.front():
+                       !set.textures.empty()?set.textures.front():set.other.front();
+  auto g=motex_group(representative->name);
+  grouped[g.category][g.owner].push_back(std::move(set));
+ }
+ return grouped;
+}
 static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std::string caw_package={}){
  auto identity=resolved_identity(n.name,root&&(root->name=="CAW_DATA.BIG"||root->name=="CAW_PSX.BIG"));
  if(root&&lower_asset(root->name)=="caw_psx.big"){
@@ -608,15 +638,20 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  TVINSERTSTRUCTA g{};g.hParent=p;g.hInsertAfter=TVI_LAST;g.item.mask=TVIF_TEXT|TVIF_PARAM;g.item.pszText=label.data();g.item.lParam=0;
  return reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&g)));
  };
- // Classify archive children first, then render nonempty categories in a stable order.
- std::map<std::string,std::map<std::string,std::vector<ResourceNode*>>> grouped;
- for(auto& c:n.children){auto g=motex_group(c.name);grouped[g.category][g.owner].push_back(&c);}
+ // Build matching filename sets first, then render each nonempty category.
+ auto grouped=motex_file_groups(n.children);
  for(const auto* category:{"Arenas","Wrestlers","Create a Wrestler","Props / Weapons","Shared / Unidentified"}){
   auto cat=grouped.find(category);if(cat==grouped.end())continue;
   auto dest=group(item,category);
-  for(auto& [owner,children]:cat->second){
+  for(auto& [owner,sets]:cat->second){
    auto subgroup=group(dest,owner);
-   for(auto* child:children)insert(*child,subgroup,owner,caw_package);
+   for(auto& set:sets){
+    // The pair folder is virtual; unpaired files remain directly selectable.
+    auto folder=!set.textures.empty()&&!set.models.empty()?group(subgroup,set.stem):subgroup;
+    for(auto* child:set.textures)insert(*child,folder,owner,caw_package);
+    for(auto* child:set.models)insert(*child,folder,owner,caw_package);
+    for(auto* child:set.other)insert(*child,folder,owner,caw_package);
+   }
   }
  }
  }else for(auto& c:n.children)insert(c,item,identity,caw_package);
