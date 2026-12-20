@@ -407,7 +407,32 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  auto link=model_textures.find(lower_asset(n.name));if(link!=model_textures.end())label+=" [Texture: "+link->second+"]";
  TVINSERTSTRUCTA t{};t.hParent=parent;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT|TVIF_PARAM;t.item.pszText=label.data();t.item.lParam=reinterpret_cast<LPARAM>(&n);
  auto item=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
- for(auto& c:n.children)insert(c,item,identity,caw_package);
+ if(parent==TVI_ROOT&&lower_asset(n.name)=="motex.big"){
+ // Virtual display groups only: preserve ResourceNode ownership and extraction paths.
+ auto group=[&](HTREEITEM p,std::string label){
+ TVINSERTSTRUCTA g{};g.hParent=p;g.hInsertAfter=TVI_LAST;g.item.mask=TVIF_TEXT|TVIF_PARAM;g.item.pszText=label.data();g.item.lParam=0;
+ return reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&g)));
+ };
+ auto arenas=group(item,"Arenas"),wrestlers=group(item,"Wrestlers"),unknown=group(item,"Shared / Unidentified");
+ static const std::map<std::string,std::string> events={{"mayhem.psh","Mayhem"},{"thunder.psh","Thursday Thunder"},{"nitro.psh","Classic Nitro"},{"nnitro.psh","Monday Nitro"}};
+ std::map<std::string,HTREEITEM> arena_groups,wrestler_groups;
+ for(auto& c:n.children){
+ auto key=lower_asset(c.name);auto event=events.find(key);
+ if(event!=events.end()){
+ auto& dest=arena_groups[event->second];if(!dest)dest=group(arenas,event->second);insert(c,dest,event->second,caw_package);continue;
+ }
+ auto stem=std::filesystem::path(key).stem().string();
+ std::string owner;
+ if(key=="cb1.psh")owner="Chris Benoit";
+ else if(key.ends_with(".psh")&&stem.size()>2&&std::all_of(stem.begin()+2,stem.end(),[](char ch){return ch>='0'&&ch<='9';})){
+ auto id=stem.substr(0,2);auto found=roster_names.find(id);
+ if(found!=roster_names.end())owner=roster_display(id,found->second);
+ }
+ if(!owner.empty()){
+ auto& dest=wrestler_groups[owner];if(!dest)dest=group(wrestlers,owner);insert(c,dest,owner,caw_package);
+ }else insert(c,unknown,{},caw_package);
+ }
+ }else for(auto& c:n.children)insert(c,item,identity,caw_package);
  if(parent==TVI_ROOT)TreeView_Expand(tree,item,TVE_EXPAND);
 }
 static void open_disc(){
