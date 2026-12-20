@@ -98,8 +98,107 @@ static void load_roster_names(){
  }
  }catch(const std::exception& e){roster_diagnostic=e.what();}
 }
+// Central display-only identity aliases. Match confirmed names, not arbitrary filenames.
+// Keep variant qualifiers and shared ownership; never infer a wrestler from an unknown resource.
+// Public ring-name/real-name reference: smackdownzone.co.uk/info-real-names-wcw-past.php
+// WCW roster: wcwsite.com/video-games/wcw-mayhem
+static std::string expand_wrestler_identity(const std::string& label){
+ static const std::pair<const char*,const char*> identities[]={
+  {"Alex Wright|Das Wunderkind|Berlyn","Das Wunderkind|Berlyn|Alexander Wright"},
+  {"Bret Hart|Hitman|Bret Hitman Hart","Hitman|Bret Hart"},
+  {"Billy Kidman|Kidman","Billy Kidman|Peter Gruner"},
+  {"Booker T","Booker T|Booker Huffman"},
+  {"Chris Benoit","The Crippler|Chris Benoit"},
+  {"Chavo Guerrero Jr.|Chavo Guerrero, Jr.|Chavo Guerrero","Chavo Guerrero Jr.|Salvador Guerrero IV"},
+  {"Curt Hennig|Mr. Perfect","Mr. Perfect|Curt Hennig"},
+  {"Chris Jericho","Lionheart|Chris Irvine"},
+  {"Disco Inferno","Disco Inferno|Glenn Gilbertti"},
+  {"Dean Malenko","The Man of 1,000 Holds|Dean Simon"},
+  {"Diamond Dallas Page|DDP","Diamond Dallas Page|DDP|Page Joseph Falkinburg Jr."},
+  {"Eddy Guerrero|Eddie Guerrero","Eddy Guerrero|Eddie Guerrero|Eduardo Guerrero"},
+  {"Goldberg|Bill Goldberg","Bill Goldberg"},
+  {"Hollywood Hogan|Hulk Hogan","Hollywood Hogan|Hulk Hogan|Terry Bollea"},
+  {"Juventud Guerrera","The Juice|Eduardo Gonzalez"},
+  {"Chris Kanyon|Kanyon","Chris Kanyon|Christopher Klucsarits"},
+  {"Kevin Nash","Big Sexy|Kevin Nash"},
+  {"Konnan","Konnan|K-Dogg|Charles Ashenoff"},
+  {"Kaz Hayashi","Kaz Hayashi|Kazuhiro Hayashi"},
+  {"Lex Luger","The Total Package|Lawrence Pfohl"},
+  {"Lizmark Jr.|Lizmark, Jr.","Lizmark Jr."},
+  {"La Parka","La Parka|Adolfo Tapia"},
+  {"Buff Bagwell|Marcus Bagwell","Buff Bagwell|Marcus Bagwell"},
+  {"Randy Savage|Macho Man","Macho Man|Randy Poffo"},
+  {"Psychosis|Psicosis","Psychosis|Psicosis|Dionicio Castellanos"},
+  {"Raven","Raven|Scott Levy"},
+  {"Rey Mysterio Jr.|Rey Mysterio, Jr.|Rey Mysterio","Rey Mysterio Jr.|Oscar Gutierrez"},
+  {"Rick Steiner","The Dog-Faced Gremlin|Robert Rechsteiner"},
+  {"Perry Saturn|Saturn","Perry Saturn|Perry Satullo"},
+  {"Scott Hall","The Bad Guy|Scott Hall"},
+  {"Steve McMichael|Mongo","Steve McMichael|Mongo"},
+  {"Scott Norton","Flash|Scott Norton"},
+  {"Stevie Ray","Stevie Ray|Lash Huffman"},
+  {"Scott Steiner|Big Poppa Pump","Scott Steiner|Big Poppa Pump|Scott Rechsteiner"},
+  {"Sting|Crow Sting|Wolfpac Sting","Sting|The Stinger|Steve Borden"},
+  {"Arn Anderson|Double A","Arn Anderson|Double A|Martin Lunde"},
+  {"Bam Bam Bigelow","The Beast from the East|Scott Bigelow"},
+  {"Bobby Eaton|Beautiful Bobby","Beautiful Bobby|Bobby Eaton"},
+  {"Bobby Blaze","Bobby Blaze|Robert Smedley"},
+  {"Doug Dellinger","Doug Dellinger"},
+  {"Jimmy Hart","The Mouth of the South|Jimmy Hart"},
+  {"Lash LeRoux","Lash LeRoux|Mark LeRoux"},
+  {"Mean Gene Okerlund|Mean Gene|Gene Okerlund","Mean Gene Okerlund|Gene Okerlund"},
+  {"Ric Flair","The Nature Boy|Richard Fliehr"},
+  {"SARGE|Sgt. Buddy Lee Parker|Buddy Lee Parker|DeWayne Bruce","SARGE|Sgt. Buddy Lee Parker|DeWayne Bruce"},
+  {"Sonny Onoo","Sonny Onoo|Kazuo Onoo"},
+  {"Wrath","Wrath|Bryan Clark"},
+  {"Ernest Miller|The Cat|Cat","The Cat|Ernest Miller"},
+  {"Prince Iaukea","Prince Iaukea|Michael Hayner"},
+  {"Eric Bischoff","Easy E|Eric Bischoff"},
+  {"Bobby Duncum Jr.|Bobby Duncum, Jr.","Bobby Duncum Jr.|Robert Duncum Jr."},
+  {"Barry Windham","Barry Windham"},
+  {"Horace Hogan|Horace","Horace Hogan|Michael Bollea"},
+  {"Norman Smiley","Norman Smiley|Black Magic"},
+  {"Kenny Kaos|Kaos","Kenny Kaos|Kenneth Stasiowski"},
+  {"Meng","Meng|Haku|Tonga Fifita"},
+  {"Tokyo Magnum|Magnum Tokyo","Tokyo Magnum|Magnum Tokyo|Katsumasa Kuroki"},
+ };
+ auto split=[](const std::string& s,char delim){
+  std::vector<std::string> parts;std::size_t start=0;
+  for(;;){auto end=s.find(delim,start);parts.push_back(s.substr(start,end==std::string::npos?end:end-start));if(end==std::string::npos)break;start=end+1;}
+  return parts;
+ };
+ auto one=[&](const std::string& original){
+  const std::string prefix="Shared texture link: ";
+  auto name=original.rfind(prefix,0)==0?original.substr(prefix.size()):original;
+  auto normalize=[](std::string value){value=lower_asset(value);value.erase(std::remove_if(value.begin(),value.end(),[](char c){return c=='.'||c==','||c=='"';}),value.end());return value;};
+  auto base=normalize(name.substr(0,name.find(" (")));
+  for(const auto& [keys,aliases]:identities){
+   auto alternatives=split(keys,'|');
+   if(std::none_of(alternatives.begin(),alternatives.end(),[&](const auto& value){return normalize(value)==base;}))continue;
+   std::string extra,existing=lower_asset(name);
+   for(const auto& alias:split(aliases,'|')){
+    auto needle=lower_asset(alias);bool present=false;
+    auto word=[](char ch){return (ch>='a'&&ch<='z')||(ch>='0'&&ch<='9');};
+    for(auto pos=existing.find(needle);pos!=std::string::npos;pos=existing.find(needle,pos+1)){
+     if((pos==0||!word(existing[pos-1]))&&(pos+needle.size()==existing.size()||!word(existing[pos+needle.size()]))){present=true;break;}
+    }
+    if(!present){if(!extra.empty())extra+=" / ";extra+=alias;}
+   }
+   if(extra.empty())return original;
+   if(!original.empty()&&original.back()==')'&&original.find(" (")!=std::string::npos)return original.substr(0,original.size()-1)+" / "+extra+")";
+   return original+" ("+extra+")";
+  }
+  return original;
+ };
+ std::string result;std::size_t start=0;unsigned depth=0;
+ for(std::size_t i=0;i<label.size();++i){
+  if(label[i]=='(')++depth;else if(label[i]==')'&&depth)--depth;
+  if(!depth&&label.compare(i,3," / ")==0){result+=one(label.substr(start,i-start))+" / ";i+=2;start=i+1;}
+ }
+ return result+one(label.substr(start));
+}
 // Confirmed ring-name expansions, keyed by PCH identity, not model ordinal.
-static std::string roster_display(const std::string& key,const std::string& label){
+static std::string roster_display_raw(const std::string& key,const std::string& label){
  if(lower_asset(label)=="sarge"||lower_asset(label)=="sgt. buddy lee parker")return "SARGE (Sgt. Buddy Lee Parker)";
  // Both Eddy and Eddie are authentic ring-name spellings; preserve the disc spelling first.
  if(key=="eg"){auto original=lower_asset(label);if(original=="eddy guerrero")return label+" (Eddie Guerrero)";if(original=="eddie guerrero")return label+" (Eddy Guerrero)";}
@@ -110,10 +209,12 @@ static std::string roster_display(const std::string& key,const std::string& labe
  if(label.rfind(it->second+" (",0)==0)return label;
  return it->second+" ("+label+")";
 }
+static std::string roster_display(const std::string& key,const std::string& label){return expand_wrestler_identity(roster_display_raw(key,label));}
 // Confirmed Mayhem resource identities; shared assets retain their original names.
-static std::string asset_identity(const std::string& name,bool caw_context=false){
+static std::string asset_identity_raw(const std::string& name,bool caw_context){
  auto hud_stem=lower_asset(std::filesystem::path(name).stem().string());
  if(hud_stem=="hud"||hud_stem.rfind("hud_",0)==0)return "HUD (Heads-Up Display)";
+ if(lower_asset(std::filesystem::path(name).filename().string())=="cb1.psh")return "Chris Benoit";
  // Shared retail/prototype portrait mapping from supplied Mayhem-portrait-mapping.csv.
  static const std::map<std::string,std::string> portraits={
  {"port0000.tim","Alex Wright"},
@@ -363,6 +464,7 @@ static std::string asset_identity(const std::string& name,bool caw_context=false
  if(stem.size()==5&&stem.substr(2)=="_pw"){auto it=roster_names.find(stem.substr(0,2));if(it!=roster_names.end())return roster_display(it->first,it->second);auto label=roster_display(stem.substr(0,2),"");if(!label.empty())return label;}
  return {};
 }
+static std::string asset_identity(const std::string& name,bool caw_context=false){return expand_wrestler_identity(asset_identity_raw(name,caw_context));}
 // Resolve texture ownership from the actual disc link table, retaining shared owners.
 static void load_linked_identities(){
  linked_identities.clear();
@@ -426,7 +528,7 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  }
  auto stem=std::filesystem::path(key).stem().string();
  std::string owner;
- if(key=="cb1.psh")owner="Chris Benoit";
+ if(key=="cb1.psh")owner=expand_wrestler_identity("Chris Benoit");
  else if(key.ends_with(".psh")&&stem.size()>2&&std::all_of(stem.begin()+2,stem.end(),[](char ch){return ch>='0'&&ch<='9';})){
  auto id=stem.substr(0,2);auto found=roster_names.find(id);
  if(found!=roster_names.end())owner=roster_display(id,found->second);
