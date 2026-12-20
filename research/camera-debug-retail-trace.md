@@ -92,12 +92,92 @@ parameter, left/right decrease/increase; L1/R1 previous/next preset;
 Triangle reset; Square apply; Circle close. These are proposed, not
 implemented. Preserve normal wrestling controls when the editor is closed.
 
-## Verification and current limit
+## Verification and limits before RAM captures
 
 Both scripts passed their synthetic self-tests. The revised static scan
-was run against all three hash-matched uploads. No PPF has been generated;
+was run against all three hash-matched uploads. At that earlier stage no PPF had been generated;
 no runtime camera address, input hook, code cave or emulator behavior
 has been validated. A PPF builder should subsequently verify the original
 disc revision, sector mapping, original bytes and patch application before
 distribution. Static references and RAM signatures are research aids,
 not executable patch addresses.
+
+
+## Follow-up: actual Mayhem / Nitro RAM captures (2026-12-20)
+
+Both original 8 MiB captures have a populated 2 MiB main RAM region at
+the beginning and a zero-filled 6 MiB tail. The Mayhem capture has the
+FLUFF overlay resident (99.5% byte match to the original); the Nitro
+capture has GAME resident and the original momentum HUD instruction
+block matches byte for byte. This is not a like-for-like gameplay
+comparison, but both have the same shared camera structure and the
+same verified position/projection conversion.
+
+| Runtime field | Address | Mayhem | Nitro |
+| --- | --- | ---: | ---: |
+| View pointer | 0x800883C8 | 0x80088360 | 0x80088360 |
+| X position (s16) | 0x80088384 | 582 | 0 |
+| Y position (s16) | 0x80088386 | 1053 | 1766 |
+| Z position (s16) | 0x80088388 | -3599 | -3072 |
+| Look-at X (s16) | 0x8008838C | -575 | -926 |
+| Look-at Y (s16) | 0x8008838E | -1081 | -2643 |
+| Look-at Z (s16) | 0x80088390 | 8969 | 8908 |
+| GTE projection H (s32) | 0x80099F80 | 300 | 813 |
+
+The resident camera update at 0x8001B86C calls 0x80018D94 with
+a0=0x80099E9C. Internal position channels are signed words at
+0x80099E9C, 0x80099EB4, 0x80099ECC. The update shifts each right by
+9 at 0x80018E84–0x80018EB0 before storing the three renderer coordinates.
+All six position comparisons from both captures match exactly.
+Two orientation channels at state+0x48 and +0x60 generate the look-at
+vector; their relationship to the source file's xFacing/yFacing/zFacing
+is not a one-to-one raw integer mapping. The projection word at state+0x78
+has its signed high half plus 300 passed to 0x8005C760 (GTE H register)
+at 0x80018EE4; both captures verify that conversion.
+Do not label GTE H as the exact source-file Distance field without
+tracing the preset parser. The unconverted camera.dat records and
+transition-frame mapping are still unverified.
+
+### Experimental camera HUD V1
+
+The first proof-of-concept replaces only the existing momentum-print body
+0x800B5624–0x800B56EF in GAME.OVR. Its original 0x1000 toggle (PRNTMMNTM)
+remains; stamina and the main gameplay code are unchanged. The new body
+displays two lines once per HUD update, using the original text formatter
+and drawing routine. It does not write to camera state or consume
+controller input; the normal momentum display is temporarily repurposed.
+No assumed free code cave is used.
+
+For a local USA retail raw BIN (preferred, verifies all three module
+hashes and Mode 2 Form 1 parity, regenerates parity and emits PPF):
+```sh
+python tools/build_camera_hud_ppf.py --bin "WCW Mayhem (USA).bin" --out camera-hud-v1.ppf
+```
+
+For the hash-verified extracted GAME.OVR only (emulator test, no sector
+integrity bytes; indexed LBA 112962):
+```sh
+python tools/build_camera_hud_ppf.py --game GAME.OVR --out camera-hud-v1-emulator.ppf
+```
+The latter generates a 265-byte PPF1, with a single 204-byte record at
+raw BIN offset 265709164 (0x0FD6666C). SHA-256 of the data-only PPF:
+68174cadbbf7dc44ef5e57db664937d992679569d0a015d77eba67f7fce461aa.
+Use only on a copy of the exact USA retail disc; PPF1 itself does not
+verify revision.
+
+Enter PRNTMMNTM and start a match. Expected lines (example from Nitro
+capture; gameplay values vary):
+```
+CAM 0 1766 -3072
+AIM -926 -2643 8908 H813
+```
+
+Tests: four standalone instruction-level/PPF/parity self-tests passed
+(`python tools/test_camera_hud_ppf.py`), including both snapshots,
+suppression for secondary players and hidden HUD, branch continuation,
+serialized PPF, and synthetic EDC/ECC repair. The exact HUD patch bytes
+are verified against the original overlay and the Nitro RAM capture.
+The actual disc was not accessible, so neither the full-disc builder
+nor the in-emulator HUD has been tested on the original image. PPF V1
+is read-only and experimental: SELECT input, editable presets, transition
+frames, and mapping of pitch/yaw to the original file are still pending.
