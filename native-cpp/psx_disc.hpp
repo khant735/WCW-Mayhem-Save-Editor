@@ -59,9 +59,10 @@ public:
     struct Entry{std::uint32_t lba,size;};
     std::map<std::string,Entry> entries;
     bool prototype=false;
-    static bool asset_allowed(const std::string& name){
+    std::string boot_executable;
+    static bool asset_allowed(const std::string& name,const std::string& boot_executable={}){
         auto p=name.find_last_of('/');auto leaf=upper(name.substr(p==std::string::npos?0:p+1));
-        return leaf!="SYSTEM.CNF" && leaf!="LICENSEA.DAT" && leaf!="PSX.EXE" && leaf!="SLUS_009.63" && !leaf.ends_with(".OVR") && !leaf.ends_with(".PAD");
+        return leaf!="SYSTEM.CNF" && leaf!="LICENSEA.DAT" && leaf!="PSX.EXE" && upper(name)!=boot_executable && !leaf.ends_with(".OVR") && !leaf.ends_with(".PAD");
     }
     explicit PSXDisc(std::filesystem::path path){
         if(upper(path.extension().string())==".CCD"){
@@ -102,6 +103,22 @@ public:
         sectors_=size/stride_-start_;
         auto p=sector(f,16);if(!std::equal(sig.begin(),sig.end(),p.begin()))throw std::runtime_error("ISO primary descriptor not found");
         std::set<std::uint32_t> seen;walk(f,std::span<const std::uint8_t>(p).subspan(156,34),"",seen,0);
+        if(entries.contains("SYSTEM.CNF")){
+            auto config=read("SYSTEM.CNF");
+            std::string source(config.begin(),config.end());
+            const std::regex boot(R"boot((?:^|[\r\n])\s*BOOT\s*=\s*cdrom\d*:\s*"?([^"\r\n]+))boot",std::regex::icase);
+            std::smatch match;
+            if(std::regex_search(source,match,boot)){
+                boot_executable=upper(match[1].str());
+                std::replace(boot_executable.begin(),boot_executable.end(),'\\','/');
+                auto version=boot_executable.find(';');
+                if(version!=std::string::npos)boot_executable.resize(version);
+                auto last=boot_executable.find_last_not_of(" \t");
+                if(last!=std::string::npos)boot_executable.resize(last+1);
+                auto first=boot_executable.find_first_not_of("/ \t");
+                boot_executable=first==std::string::npos?std::string{}:boot_executable.substr(first);
+            }
+        }
         if(!entries.contains("SLUS_009.63")){
             prototype=entries.contains("PSX.EXE") && entries.contains("CAW.BIG") && entries.contains("FE_SHAPE.BIG") && entries.contains("FE_TITLE.BIG");
             if(!prototype)throw std::runtime_error("Supported WCW Mayhem executable and disc layout not found");
