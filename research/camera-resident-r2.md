@@ -1,7 +1,8 @@
 # Resident Camera R2 — persistent heap reservation and P2 test
 
-Status: **offline verified; actual PS1 emulator testing pending.**
+Status: **offline verified; user confirmed that R2 works in-game on 20 December 2026.**
 R1 has passed the user's eleven gameplay checks. R2 retains V8E unchanged.
+The user did not separately report each R2 regression step or send a new RAM dump; extended stability and memory-card functionality have not been independently confirmed.
 
 ## Reservation, rather than temporary allocation
 
