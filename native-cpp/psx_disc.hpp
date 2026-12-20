@@ -61,7 +61,7 @@ public:
     bool prototype=false;
     static bool asset_allowed(const std::string& name){
         auto p=name.find_last_of('/');auto leaf=upper(name.substr(p==std::string::npos?0:p+1));
-        return leaf!="SYSTEM.CNF" && leaf!="LICENSEA.DAT" && !leaf.ends_with(".PAD");
+        return leaf!="SYSTEM.CNF" && leaf!="LICENSEA.DAT" && leaf!="PSX.EXE" && leaf!="SLUS_009.63" && !leaf.ends_with(".OVR") && !leaf.ends_with(".PAD");
     }
     explicit PSXDisc(std::filesystem::path path){
         if(upper(path.extension().string())==".CCD"){
