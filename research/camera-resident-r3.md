@@ -1,6 +1,6 @@
 # R3 — DBGMNU interactive preset editor
 
-**Status:** candidate patch; instruction-level verified, live emulator testing pending.
+**Status:** instruction-level verified; user confirmed editing the currently loaded preset works. Selecting another ID in the editor does not force the game to switch its active preset (expected in R3); see R4 for experimental preset lock.
 R2's P2/Y=2200 test was confirmed working by the user. R3 replaces that hard-coded
 test value with editable RAM-only overrides.
 
