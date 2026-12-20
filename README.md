@@ -54,32 +54,33 @@ The Mayhem project is separate from Backstage Assault development to avoid regre
 
 ## Development updates (newest first)
 
-### 2026-12-20 — Secret Areas permanently enabled with GameShark (USA PS1)
+### 2026-12-20 — Secret Areas: corrected menu-only unlock (USA PS1)
 
-**User-confirmed working code — USA retail, SLUS-00963:**
+**Important correction: do NOT leave the previously published GameShark code enabled during gameplay.**
 
 ```text
 300E5990 0025
 ```
 
-Enable this GameShark / Action Replay code before entering **Main Event → Match Rules**. It unlocks the additional **Secret Areas** option (also referred to as Secret Arenas), allowing the player to select a backstage environment manually. Keep the cheat enabled to maintain the unlock across matches and menu reloads; no password is required.
+The code exposes Secret Areas under **Main Event → Match Rules**, but continuously writes to a fixed RAM address. The project owner reported that Bret Hart's entrance works normally when this cheat is disabled. A captured slowdown confirms that the low byte at 0x800E5990 is still 0x25 in GAME mode while the original menu settings pointer is zero. The address has been reused for unrelated gameplay data; it is not safe to freeze permanently.
 
-#### Why the original `CBCKRMS` password stops working
+#### Replacement: front-end default PPF (experimental)
 
-The original password displays `SPECIAL AREA SELECT ENABLED` and initially exposes Secret Areas. The project owner confirmed, however, that after completing a match and returning to the menu, the additional option disappeared. This is a temporary front-end settings change, not an established permanent memory-card unlock.
+- [Secret Areas FLUFF.OVR default patch](patches/WCW-Mayhem-USA-Secret-Areas-FLUFF-Default-Test.ppf)
+- [Undo patch](patches/WCW-Mayhem-USA-Secret-Areas-FLUFF-Default-UNDO.ppf)
 
-The original password handler in `FLUFF.OVR` sets bits 0 and 2 (mask `0x05`) in a 32-bit Match Rules settings word. Comparing the supplied working and disabled RAM dumps confirmed the same settings pointer in both states:
+The replacement changes exactly one byte in the verified USA retail SLUS-00963 front-end overlay, at file offset 0x350B0 (raw BIN offset 265573928), from 0x20 to 0x25. This sets the same two bits as the original CBCKRMS password in its static menu defaults. It makes **no continuous RAM writes** and does not modify GAME.OVR or the executable code. Preserve the other match restrictions. Use a clean retail image, disable the GameShark code and restart the emulator. Verify the option is visible without a cheat, remains visible after returning from a match, and entrances work normally. This replacement is byte-level verified but in-game persistence is not yet established. The supplied PPFs are data-only emulator tests; the builder can produce EDC/ECC-repaired forward and undo patches from a full pristine BIN.
 
-| RAM address | Working | Disabled |
-| --- | --- | --- |
-| `0x800E7CDC` — settings pointer | `0x800E5898` | `0x800E5898` |
-| `0x800E5990` — settings word at pointer + `0xF8` | `0x00040025` | `0x00040020` |
+The original password displays `SPECIAL AREA SELECT ENABLED`. The project owner observed that the option disappears after completing a match and returning to the menu. Its FLUFF.OVR handler sets bits 0 and 2 (mask 0x05) in a 32-bit Match Rules settings word:
 
-The Match Rules code tests these flags when building the menu. When the settings word returns to its disabled value after a match/menu transition, the extra option is no longer offered. The exact routine responsible for resetting or reloading the flags has not yet been isolated.
+| RAM address | Working menu | Disabled menu |
+|---|---|---|
+| 0x800E7CDC — settings pointer | 0x800E5898 | 0x800E5898 |
+| 0x800E5990 — settings word at pointer + 0xF8 | 0x00040025 | 0x00040020 |
 
-The GameShark code uses an 8-bit write (`30` code type) to keep the low byte at `0x25` instead of `0x20`, restoring the same two bits without replacing any executable instructions or overwriting the other three bytes of the settings word. Continuous application is what makes this a permanent **cheat-enabled** unlock, rather than the original one-time password effect. It does not permanently modify the disc or memory card; the unlock should not be assumed to persist with the cheat disabled. The code was confirmed working by the project owner; compatibility with every match type and disc revision has not been verified.
+The original disc's FLUFF.OVR contains exactly that default pointer and disabled word. The new patch edits the default on disc, not the memory address after the game swaps overlays. A complete reset of the settings by another front-end routine could still clear the bits; test before treating the unlock as permanent.
 
-Further technical research: [password and unlock trace](research/password-unlock-trace.md) · [MIPS password dispatch](research/password-dispatch-mips.md).
+Further technical research: [password and unlock trace](research/password-unlock-trace.md) · [MIPS password dispatch](research/password-dispatch-mips.md) · [camera regression investigation](research/camera-debug-retail-trace.md).
 
 ### 2026-12-19 — AI-remastered animated crowd texture (16×)
 

@@ -766,3 +766,7 @@ running, to distinguish progress vs persistent wait; if already
 restarted, a clean retail capture at the same entrance/match layout
 is the alternative. Do not patch the speech completion flag or
 skip audio waits without causal evidence. V7 remains withdrawn.
+
+## New evidence: continuously enabled Secret Areas GameShark code
+
+User reports Bret Hart entrance works normally when the old Secret Areas code 300E5990 0025 is disabled. Re-examination of slow.bin confirms old menu address 0x800E5990 contains 0x090E5425 while settings pointer at 0x800E7CDC is zero and GAME.OVR is loaded. The original disabled FLUFF.OVR menu word is 0x00040020; this location is reused during gameplay. The old clean Nitro gameplay capture has 0x34767468 at that address (different match phase). Continuous cheat writes therefore constitute a concrete confounder and risk, not a safe permanent unlock. This also offers a plausible explanation for the speech/entrance stall, but whether it accounts for earlier CPU movement/attack regressions is unverified. Before further camera development, cold boot with the GameShark cheat off, no stale savestate, and compare clean retail versus V4 full HUD in otherwise identical conditions. V7 remains withdrawn pending re-test. A separate one-byte FLUFF.OVR default PPF is provided for Secret Areas; it does not modify GAME.OVR or write gameplay RAM. See password-unlock-trace.md.

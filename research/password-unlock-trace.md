@@ -116,3 +116,12 @@ The existing [MIPS dispatch trace](password-dispatch-mips.md) identifies handler
 ### Corrected shared modifier mapping
 
 The ten plaintext passwords are already binary-backed. Eight set bits in the shared word at `0x8009CFB4`: `PLYHDNGYS` 0x100, `CHT4DBST` 0x200, `DPLGNGRS` 0x400, `PLYNTRCLSC` 0x800, `PRNTMMNTM` 0x1000, `PRNTSTMN` 0x2000, `MKSPRCWS` 0x4000, `NGGDYNLN` 0x20000 (also additional writes). Thus the combined two-byte known mask is `0x027F`, with 256 possible subsets of those eight bits. `CBCKRMS` and `MSKDLTLRY` use separate fields. The remaining two-byte mask `0xFD80` is not assigned to these plaintext password handlers; this does not establish that those bits are unused or hidden cheats. Full runtime compatibility is unverified.
+
+
+## 2026-12-20 correction: persistent GameShark write unsafe across overlays
+
+The earlier 300E5990 0025 code is **withdrawn as an always-on cheat**. User reports Bret Hart entrance returns to normal with it off. In the disabled menu RAM capture, the word at 0x800E5990 is 0x00040020, with the FLUFF settings pointer at 0x800E7CDC equal to 0x800E5898. The matching original FLUFF.OVR bytes are at 0x350B0 and pointer offset 0x374FC. In the slow gameplay dump, GAME.OVR is loaded, the pointer at 0x800E7CDC is zero, and the word at the old menu location is 0x090E5425. In older clean Nitro gameplay the same address contains 0x34767468, again with pointer zero. The snapshots use different match phases, so the exact expected byte for slow.bin is not established; however the constant 0x25 at a gameplay-reused address strongly supports an unintended continuous write. Do not claim that its exact gameplay data structure or all AI regression causes are established.
+
+Replacement test: change ONLY the original FLUFF.OVR static menu default at 0x350B0 from 0x20 to 0x25, equivalent to setting bits 0 and 2 of the existing word. FLUFF overlay LBA 112808, raw 2352 offset 265573928. The verified original and revised overlays differ at exactly one byte, and undo restores the whole original overlay. GAME.OVR is unmodified. PPF files are data-only emulator-test variants (62 bytes each); full BIN builder supports parity repair and matching undo. No guarantee of permanent unlock until tested in-game after a match. Disable fixed-address GameShark, use a clean image and restart. No camera patch needed to test this default.
+
+Forward SHA-256 8164519dc3b312fd908baaf448b13db541bcba8d872f2ef6b12c32484e946ec0; undo SHA-256 91f225f1b64013502780bb7e6e7e78be4cb16d821b2ae81817bfd300da68f228.
