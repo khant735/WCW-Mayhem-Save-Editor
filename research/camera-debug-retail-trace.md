@@ -445,3 +445,16 @@ The four V1 tests also pass. Original GAME.OVR SHA verified before
 building. Not tested on an actual full disc image or emulator.
 Writable camera state still requires a verified injection site and
 a restoration/input-arbitration strategy.
+
+
+### V2 undo patch
+
+`patches/WCW-Mayhem-USA-SELECT-Camera-HUD-V2-UNDO.ppf` reverses the
+285-byte data-only V2 emulator-test PPF. The original 224-byte range
+was obtained from the SHA-verified USA GAME.OVR and the resulting
+restored overlay compared byte-for-byte to the original (PASS).
+SHA-256: d1478a5b43614610669fe69b68d53f926bf3e16bd11e1a2209b4c0309d37e35b.
+Apply to a copy of the image with V2 data-only already applied. It does
+not revert EDC/ECC changes from the parity-repaired full-disc builder
+or an independently repairing PPF utility. For those cases use the
+clean original disc image or regenerate the original sector integrity.
