@@ -111,6 +111,8 @@ static std::string roster_display(const std::string& key,const std::string& labe
 }
 // Confirmed Mayhem resource identities; shared assets retain their original names.
 static std::string asset_identity(const std::string& name,bool caw_context=false){
+ auto hud_stem=lower_asset(std::filesystem::path(name).stem().string());
+ if(hud_stem=="hud"||hud_stem.rfind("hud_",0)==0)return "HUD (Heads-Up Display)";
  // Shared retail/prototype portrait mapping from supplied Mayhem-portrait-mapping.csv.
  static const std::map<std::string,std::string> portraits={
  {"port0000.tim","Alex Wright"},
