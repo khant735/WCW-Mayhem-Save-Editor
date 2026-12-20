@@ -572,3 +572,49 @@ while standing still for 30 seconds; assess CPU strikes, movement,
 grapples and running. Repeat in handicap 1 vs 2 and CPU-only modes
 with physical port 1 connected. Test both menu-back and SELECT+R2,
 ring/ringside/backstage changes and stamina debug branch.
+
+
+## V5 diagnostic: CPU regression persists — 2026-12-20
+
+User confirmed V4 now works in handicap CPU + CPU vs one human matches,
+but CPU movement/attacks still exhibit the earlier regression.
+Keep the physical port 1 path and post-HUD hook. The cause of the AI
+regression is not confirmed by V4 or the static instruction tests.
+
+The native HUD task entry 0x800B3308 is created by main code at
+0x800143E0–0x80014410, with a 500-word stack request (0x800157B8
+multiplies by four), nominally 2,000 bytes excluding process metadata.
+HUD function frame is 872 bytes; the native formatter at 0x8005D640
+takes 592 bytes before nested calls. V4 adds a 64-byte frame and draws
+a variable-length string with one primitive per supported character.
+This is not proof of stack overflow or render-budget exhaustion.
+
+V5 is a deliberately reduced diagnostic, not the final camera editor:
+displays P000–P255 in decimal at the same position, using integer
+division and direct stack-local ASCII construction. No sprintf call,
+no reads of XYZ, 32-byte private frame, four glyphs only, same pad
+state machine, same camera-pointer guard and native draw call.
+Does not patch any AI code. Native HUD/stamina path remains intact
+except the same momentum debug block replacement as V4.
+The physical port 1 toggle behavior is unchanged.
+
+Nine instruction-harness tests pass, including all 256 preset byte
+values and all prior toggle cases. Verified against original GAME.OVR:
+clean -> V5 equals V4 data-only -> V5; V5 undo restores original
+bytes exactly. Both raw BIN PPF files are 298 bytes; data-only,
+without EDC/ECC changes. Cold boot a clean USA retail copy.
+
+- patches/WCW-Mayhem-USA-SELECT-Camera-HUD-V5-Preset-Test.ppf:
+  SHA-256 2c227b22abcf67ad1f918d60aeda3afd510388afa454e86456233a1d1d4130de
+- patches/WCW-Mayhem-USA-SELECT-Camera-HUD-V5-UNDO.ppf:
+  SHA-256 299adfee66eeb67e69b7c97e8a13017d419945c4c62c43e157b37168fafd2faf
+
+In-game comparison: with the human stationary, test before SELECT,
+while P### is displayed, and after SELECT hides it. Compare strikes
+and locomotion in singles and handicap. If the regression disappears,
+the removed formatting/longer glyph path becomes a suspect (the two
+changes are not independently isolated). If it persists, isolate the
+native draw call and state/hook/SELECT separately, and compare clean
+retail including its native momentum display. No full console
+emulator run was performed here. Full coordinate readout, preset
+lock and free-camera modes are still pending regression resolution.
