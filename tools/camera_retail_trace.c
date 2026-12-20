@@ -77,6 +77,52 @@ static uint8_t *read_file(const char *path,size_t *size) {
 static const uint8_t *exe_at(const uint8_t *exe,unsigned a) {
     return exe+HDR+a-0x10000;
 }
+/* 80071084: quarter-wave 16.16 sine table, 1024 coarse steps.
+ * 80070960/800709E0 refine it using the lower six bits of a 16-bit turn.
+ * These equivalents avoid implementation-defined signed right shifts.
+ */
+static int64_t sar64(int64_t x,unsigned n) {
+    int64_t d=INT64_C(1)<<n;
+    return x>=0 ? x/d : -((-x+d-1)/d);
+}
+static int32_t sine_coarse(const uint8_t *exe,int32_t a) {
+    unsigned angle=(unsigned)a&1023, i=angle&255;
+    if(angle&256) i=256-i;
+    int32_t v=s32(exe_at(exe,0x97080+4*i));
+    return angle&512 ? -v : v;
+}
+static int32_t trig16(const uint8_t *exe,int32_t angle,int cosine) {
+    int32_t n=(int32_t)sar64(angle,6), r=(int32_t)((unsigned)angle&63);
+    int32_t k=((3*r*65*32-r)*33*2)/512;
+    int32_t v=sine_coarse(exe,n+(cosine?256:0));
+    int32_t derivative=sine_coarse(exe,n+(cosine?0:256));
+    if(cosine) derivative=-derivative;
+    return v+(int32_t)sar64(sar64(derivative,2)*k,21);
+}
+static int32_t mul16(int32_t a,int32_t b) {
+    return (int32_t)sar64((int64_t)a*b+32768,16);
+}
+/* 80018D94: generate an aim point at a nominal radius of 12800
+ * renderer units, using yaw/pitch from the high half of angle channels.
+ * The divide uses a fixed positive denominator, 100 in 16.16.
+ */
+static void calculate_aim(const uint8_t *exe,const uint8_t *state,int32_t aim[3]) {
+    int32_t yaw=s16(state+0x4a), pitch=s16(state+0x62);
+    const int32_t radius=100*65536;
+    int32_t y=mul16(radius,trig16(exe,pitch,0));
+    int32_t horizontal=mul16(radius,trig16(exe,pitch,1));
+    int32_t scale=(int32_t)((int64_t)horizontal*65536/radius);
+    int32_t x=mul16(mul16(radius,trig16(exe,yaw,0)),scale);
+    int32_t z=mul16(mul16(radius,trig16(exe,yaw,1)),scale);
+    const int32_t delta[3]={x,y,z};
+    for(unsigned j=0;j<3;j++) {
+        uint32_t sum=u32(state+j*24)+(uint32_t)delta[j];
+        int64_t signed_sum=sum<=INT32_MAX ? (int64_t)sum : (int64_t)sum-INT64_C(4294967296);
+        int64_t v=sar64(signed_sum,9);
+        unsigned half=(unsigned)v&65535;
+        aim[j]=half<32768 ? (int32_t)half : (int32_t)half-65536;
+    }
+}
 static int extract(const uint8_t *exe,uint8_t out[COUNT][RECORD]) {
     const uint8_t *index=exe_at(exe,TABLE),*data=exe_at(exe,DATA);
     for(unsigned i=0;i<COUNT;i++) {
@@ -124,12 +170,17 @@ static int report_ram(const char *path,const uint8_t *exe,const uint8_t *presets
         const uint8_t *descriptor=presets+current*RECORD+j*24;
         if(descriptor[4]!=0 || s32(descriptor)!=s32(channel)) descriptor_match=0;
     }
+    int32_t expected_aim[3];
+    calculate_aim(exe,b+CAMERA+0xac,expected_aim);
+    for(unsigned j=0;j<3;j++) if(aim[j]!=expected_aim[j]) matches=0;
+    printf("  yaw=%" PRId32 " pitch=%" PRId32 " (signed 16-bit turn units); reconstructed AIM %" PRId32 " %" PRId32 " %" PRId32 "\n",
+           s16(b+CAMERA+0xac+0x4a),s16(b+CAMERA+0xac+0x62),expected_aim[0],expected_aim[1],expected_aim[2]);
     int32_t h=s32(b+PROJECTION);
     if(sar16(s32(b+CAMERA+0xac+0x78))+300!=h) matches=0;
     printf("%s: current=%u destination=%u mode=%" PRId32 " transition_remaining=%" PRId32 " transition_total=%" PRId32 "\n",
            path,current,destination,s32(b+CAMERA+0x15c),s32(b+CAMERA+0x1b0),s32(b+CAMERA+0x1b4));
     printf("  CAM %" PRId32 " %" PRId32 " %" PRId32 " AIM %" PRId32 " %" PRId32 " %" PRId32 " H%" PRId32 "\n",p[0],p[1],p[2],aim[0],aim[1],aim[2],h);
-    printf("  position/projection conversion: %s; all 3 raw position channels equal static descriptor %u: %s\n",
+    printf("  position/aim/projection conversion: %s; all 3 raw position channels equal static descriptor %u: %s\n",
            matches?"PASS":"FAIL",current,descriptor_match?"YES":"NO");
     report_pad(b);
     free(b); return matches;
@@ -155,7 +206,7 @@ int main(int argc,char **argv) {
         fputs("unexpected executable identity/layout\n",stderr); free(exe); return 1;
     }
     uint8_t presets[COUNT][RECORD];
-    if(!extract(exe,presets)) { fputs("invalid descriptor boundaries\n",stderr); free(exe); return 1; }
+    if(trig16(exe,0,0)!=0 || trig16(exe,0,1)!=65536 || trig16(exe,16384,0)!=65536 || trig16(exe,-16384,0)!=-65536 || trig16(exe,32768,1)!=-65536 || !extract(exe,presets)) { fputs("invalid descriptor boundaries\n",stderr); free(exe); return 1; }
     printf("%d records x %d decoded bytes; contiguous source boundaries validated.\n",COUNT,RECORD);
     for(int i=2;i<argc;i++) if(!report_ram(argv[i],exe,&presets[0][0])) { free(exe); return 1; }
     free(exe); return 0;
