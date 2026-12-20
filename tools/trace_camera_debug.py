@@ -22,7 +22,7 @@ from prepare_recomp import EXPECTED, BASE
 CAMERA_SHA = "0e507234b033f6f5fcd4294a5ec95ffc2b0a3717e9e7b00fdef1ea3c016be191"
 DEBUG_FLAGS = 0x8009CFB4
 MASKS = {0x1000: "PRNTMMNTM", 0x2000: "PRNTSTMN"}
-NEEDLES = (b"camera.dat", b"PRNTMMNTM", b"PRNTSTMN", b"momentum print",
+NEEDLES = (b"LOADING CAMERA.DAT FROM", b"WCWCAM", b"WCW Camera Note", b"camera.dat", b"PRNTMMNTM", b"PRNTSTMN", b"momentum print",
            b"stamina print", b"#name", b"xFacing", b"TransisionFrames",
            b"Joys", b"Tur1", b"Tur2", b"Tur3", b"Tur4", b"stag",
            b"vict", b"PadInit", b"PadRead", b"PadGetState", b"PadStartCom")
@@ -188,7 +188,9 @@ def build_report(executables, camera, hashes):
     modules = {}
     for name, (base, data, offset) in images.items():
         # The overlays overlap in RAM: never merge GAME and FLUFF symbols.
-        targets = {DEBUG_FLAGS: ["shared cheat flags"]}
+        targets = {DEBUG_FLAGS: ["shared cheat flags"],
+                   0x80028858: ["memory-card load task entry"],
+                   0x8008AFB0: ["camera loading message pointer"]}
         sources = [name] if name == "SLUS_009.63" else ["SLUS_009.63", name]
         for source in sources:
             for addr, labels in local[source].items():
