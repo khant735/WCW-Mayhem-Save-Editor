@@ -54,6 +54,33 @@ The Mayhem project is separate from Backstage Assault development to avoid regre
 
 ## Development updates (newest first)
 
+### 2026-12-20 — Secret Areas permanently enabled with GameShark (USA PS1)
+
+**User-confirmed working code — USA retail, SLUS-00963:**
+
+```text
+300E5990 0025
+```
+
+Enable this GameShark / Action Replay code before entering **Main Event → Match Rules**. It unlocks the additional **Secret Areas** option (also referred to as Secret Arenas), allowing the player to select a backstage environment manually. Keep the cheat enabled to maintain the unlock across matches and menu reloads; no password is required.
+
+#### Why the original `CBCKRMS` password stops working
+
+The original password displays `SPECIAL AREA SELECT ENABLED` and initially exposes Secret Areas. The project owner confirmed, however, that after completing a match and returning to the menu, the additional option disappeared. This is a temporary front-end settings change, not an established permanent memory-card unlock.
+
+The original password handler in `FLUFF.OVR` sets bits 0 and 2 (mask `0x05`) in a 32-bit Match Rules settings word. Comparing the supplied working and disabled RAM dumps confirmed the same settings pointer in both states:
+
+| RAM address | Working | Disabled |
+| --- | --- | --- |
+| `0x800E7CDC` — settings pointer | `0x800E5898` | `0x800E5898` |
+| `0x800E5990` — settings word at pointer + `0xF8` | `0x00040025` | `0x00040020` |
+
+The Match Rules code tests these flags when building the menu. When the settings word returns to its disabled value after a match/menu transition, the extra option is no longer offered. The exact routine responsible for resetting or reloading the flags has not yet been isolated.
+
+The GameShark code uses an 8-bit write (`30` code type) to keep the low byte at `0x25` instead of `0x20`, restoring the same two bits without replacing any executable instructions or overwriting the other three bytes of the settings word. Continuous application is what makes this a permanent **cheat-enabled** unlock, rather than the original one-time password effect. It does not permanently modify the disc or memory card; the unlock should not be assumed to persist with the cheat disabled. The code was confirmed working by the project owner; compatibility with every match type and disc revision has not been verified.
+
+Further technical research: [password and unlock trace](research/password-unlock-trace.md) · [MIPS password dispatch](research/password-dispatch-mips.md).
+
 ### 2026-12-19 — AI-remastered animated crowd texture (16×)
 
 One of the original low-resolution floor crowd/fan textures from **WCW Mayhem** was AI-restored and upscaled from 64 × 64 to 1024 × 1024 pixels (16× per axis, 256× the pixel count). The experimental remaster aims to retain the original spectator arrangement, clothing colours and lighting while reconstructing finer details, including fan signs and logos. The crowd was then animated as a 60-frame, 30 FPS, two-second demonstration.
