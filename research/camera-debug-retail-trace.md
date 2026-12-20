@@ -458,3 +458,49 @@ Apply to a copy of the image with V2 data-only already applied. It does
 not revert EDC/ECC changes from the parity-repaired full-disc builder
 or an independently repairing PPF utility. For those cases use the
 clean original disc image or regenerate the original sector integrity.
+
+
+## V3: SELECT toggle correction — 2026-12-20
+
+User emulator test confirmed V2 opens the HUD and correctly shows
+`P2 X0 Y1766 Z-3072` during Goldberg vs Sting in Classic Nitro,
+but a second SELECT press did not reliably hide it. User also
+confirmed that SELECT and Triangle both go back one screen in the
+main menu. The front-end code is not patched.
+
+V2 required the HUD to observe the exact first pad poll (held-count
+== 1), which may be missed when controller polling and HUD drawing
+run at different cadences. That is a plausible cause, not a verified
+runtime diagnosis. V3 tracks the observed SELECT state instead:
+bit 0 = visible; bit 1 = pending clean tap; bit 2 = SELECT held.
+It arms a new observed SELECT-only hold regardless of held count,
+cancels if another button is observed during that hold, remembers
+blocked chords even if the other button is released first, and
+toggles once on all-buttons-released. It remains idempotent across
+multiple HUD draws in the same poll. Short taps/chords entirely
+between HUD samples remain a limitation; test with a short hold
+and release, no other buttons down. Native pad and camera state
+are unchanged. The writable camera editor is still pending.
+
+New scripts: `tools/build_camera_select_v3_ppf.py` and
+`tools/test_camera_select_v3_ppf.py`. Seven V3 harness tests passed
+(including 1024 five-poll combinations with held counts advancing
+by two, duplicate draws, repeated taps, long holds and chord
+preservation while visible). All five V2 and four V1 tests also
+passed. V3 fits the identical verified 224-byte overlay range;
+applying it over the data-only V2 gives precisely the V3 bytes
+from a clean original. The undo test restores the original
+GAME.OVR exactly. Neither V3 runtime behavior nor full-disc
+sector repair is emulator-tested.
+
+| Data-only patch | SHA-256 |
+| --- | --- |
+| WCW-Mayhem-USA-SELECT-Camera-HUD-V3-Emulator-Test.ppf | edcf4b44db9be0452cc3796242ce98b76f5100dcbdedca1545d0ee8017be7236 |
+| WCW-Mayhem-USA-SELECT-Camera-HUD-V3-UNDO.ppf | 0e140444e8ef6468e205127560ccb47a67395711719efb4cf260d67f2281e7d1 |
+
+Both are 285 bytes. The original V2 undo also restores the same
+224-byte original range. Use a clean USA image or data-only V2
+copy, restart the game rather than loading an old emulator save
+state with V2 code resident in RAM. If an external utility repaired
+EDC/ECC, prefer a clean original image for undo. The full-disc
+V3 builder can generate a parity-repaired patch from a clean image.
