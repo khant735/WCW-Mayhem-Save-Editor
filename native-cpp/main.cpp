@@ -100,6 +100,7 @@ static void load_roster_names(){
 }
 // Confirmed ring-name expansions, keyed by PCH identity, not model ordinal.
 static std::string roster_display(const std::string& key,const std::string& label){
+ if(lower_asset(label)=="sarge"||lower_asset(label)=="sgt. buddy lee parker")return "SARGE (Sgt. Buddy Lee Parker)";
  // Both Eddy and Eddie are authentic ring-name spellings; preserve the disc spelling first.
  if(key=="eg"){auto original=lower_asset(label);if(original=="eddy guerrero")return label+" (Eddie Guerrero)";if(original=="eddie guerrero")return label+" (Eddy Guerrero)";}
  static const std::map<std::string,std::string> full={
@@ -159,7 +160,7 @@ static std::string asset_identity(const std::string& name,bool caw_context=false
  {"port0049.tim","Lash LeRoux"},
  {"port0050.tim","Mean Gene Okerlund"},
  {"port0052.tim","Ric Flair"},
- {"port0053.tim","Sgt. Buddy Lee Parker"},
+ {"port0053.tim","SARGE (Sgt. Buddy Lee Parker)"},
  {"port0054.tim","Sonny Onoo"},
  {"port0056.tim","Wrath"},
  {"port0057.tim","Ernest Miller"},
