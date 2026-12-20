@@ -1,6 +1,6 @@
 # Camera debug editor — USA retail trace (2026-12-20)
 
-> **Regression warning:** V7 is withdrawn from testing after a user-reported 0 FPS freeze before entrances. Earlier camera HUD builds also have an unresolved CPU behavior regression. Restore the original retail image or use the V7 undo on a data-only patched copy. Do not consider any current camera HUD patch stable. See the final diagnostic section.
+> **Current baseline:** V4 passed the owner's retest after disabling the Secret Areas GameShark code. V5–V7 remain experimental and are not needed for the next development phase. V7 remains withdrawn; if switching from it, restore a clean retail image or use the V7 undo on its data-only patched copy. Never leave the fixed-address Secret Areas cheat running during gameplay. See the latest diagnostic section.
 
 ## Inputs and verified revision
 
@@ -770,3 +770,7 @@ skip audio waits without causal evidence. V7 remains withdrawn.
 ## New evidence: continuously enabled Secret Areas GameShark code
 
 User reports Bret Hart entrance works normally when the old Secret Areas code 300E5990 0025 is disabled. Re-examination of slow.bin confirms old menu address 0x800E5990 contains 0x090E5425 while settings pointer at 0x800E7CDC is zero and GAME.OVR is loaded. The original disabled FLUFF.OVR menu word is 0x00040020; this location is reused during gameplay. The old clean Nitro gameplay capture has 0x34767468 at that address (different match phase). Continuous cheat writes therefore constitute a concrete confounder and risk, not a safe permanent unlock. This also offers a plausible explanation for the speech/entrance stall, but whether it accounts for earlier CPU movement/attack regressions is unverified. Before further camera development, cold boot with the GameShark cheat off, no stale savestate, and compare clean retail versus V4 full HUD in otherwise identical conditions. V7 remains withdrawn pending re-test. A separate one-byte FLUFF.OVR default PPF is provided for Secret Areas; it does not modify GAME.OVR or write gameplay RAM. See password-unlock-trace.md.
+
+## User-confirmed V4 retest — 2026-12-20
+
+After the Secret Areas GameShark fixed-address overwrite was identified, the owner was asked to retest V4 on a clean USA retail image with the code disabled throughout the match. The owner reported that it seems to work without issues. This establishes V4 as the current user-tested read-only camera HUD baseline; the earlier CPU/entrance failures occurred in a confounded test environment and should not be attributed conclusively to the HUD. It is not an exhaustive verification of every match mode or proof that all variants are faultless. Retain V4's full P/X/Y/Z display, SELECT release toggle, controller port 1, post-HUD hook, and existing undo. Keep V5–V7 archived as diagnostics rather than integrating their experimental changes. Next: trace camera preset application and automatic transitions before implementing preset lock, freeze and free-camera modes. No new executable changes in this update.
