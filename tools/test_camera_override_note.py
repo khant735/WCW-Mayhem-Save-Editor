@@ -9,7 +9,7 @@ from camera_override_apply_mips import program, wrapper
 CODE, RECORD, PAYLOAD, RETURN = 0x80001000, 0x80100000, 0x80110000, 0x80002000
 
 
-def execute(preset, record, payload, enabled=True, executable=None):
+def execute(preset, record, payload, enabled=True, executable=None, resident=False):
     """Strict little-endian MIPS-I subset, including load and branch delays."""
     memory = {}
     for base, buf in ((CODE, program()), (RECORD, record), (PAYLOAD, payload)):
@@ -26,6 +26,11 @@ def execute(preset, record, payload, enabled=True, executable=None):
             for i,v in enumerate(executable[off:off+end-start]): memory[start+i]=v
         for i,v in enumerate(struct.pack("<I", PAYLOAD if enabled else 0)): memory[pointer_slot+i]=v
         for i in range(-32,0): memory[stack+i]=0xA5
+    if resident:
+        from build_camera_resident_decoder_ppf import START, ENTRY, END, POINTER, program as resident_program
+        assert executable is not None
+        memory.update({START+i:v for i,v in enumerate(resident_program())})
+        memory.update({POINTER+i:v for i,v in enumerate(struct.pack("<I",PAYLOAD if enabled else 0))})
     regs = [0] * 32
     regs[29] = stack
     regs[4], regs[5], regs[6], regs[31] = preset & 0xffffffff, RECORD, PAYLOAD if enabled else 0, RETURN
@@ -56,6 +61,7 @@ def execute(preset, record, payload, enabled=True, executable=None):
             elif fn == 2: write(rd, y >> sh)
             elif fn == 33: write(rd, x+y)
             elif fn == 42: write(rd, int((x if x<0x80000000 else x-2**32)<(y if y<0x80000000 else y-2**32)))
+            elif fn == 43: write(rd, int(x<y))
             elif fn == 8: return x
             else: raise AssertionError(hex(w))
         elif op == 9: write(rt, addr)
@@ -74,8 +80,8 @@ def execute(preset, record, payload, enabled=True, executable=None):
             size = 1 if op==40 else 4
             if executable is not None and stack-32<=addr<=stack-size:
                 assert op==43
-            elif executable is not None and 0x80016B00<=pc<0x80016B8C:
-                assert op==40 and RECORD<=addr<RECORD+len(record)
+            elif executable is not None and 0x80016B00<=pc<0x80016B8C and op==40:
+                assert RECORD<=addr<RECORD+len(record)
             else:
                 assert op==43 and RECORD <= addr <= RECORD+len(record)-4
                 assert (addr-RECORD)%24 == 0
@@ -84,7 +90,7 @@ def execute(preset, record, payload, enabled=True, executable=None):
         else: raise AssertionError(hex(w))
         return None
 
-    pc = CODE
+    pc = ENTRY if resident else CODE
     for _ in range(2500 if executable is not None else 160):
         if pc == RETURN:
             assert regs[29]==stack
@@ -96,7 +102,7 @@ def execute(preset, record, payload, enabled=True, executable=None):
                 _,end=decode_record(packed,entry)
                 assert regs[2]==0x800885C0+end
             return bytes(memory[RECORD+i] for i in range(len(record))), stores
-        assert CODE <= pc < CODE+len(code) or executable is not None and 0x80016B00<=pc<0x80016B8C
+        assert (START <= pc < POINTER if resident else CODE <= pc < CODE+len(code) or executable is not None and 0x80016B00<=pc<0x80016B8C)
         target = step(pc)
         if target is None:
             pc += 4
