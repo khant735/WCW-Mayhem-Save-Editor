@@ -5,6 +5,7 @@
 #include <commctrl.h>
 #include <memory>
 #include <map>
+#include <iterator>
 #include "psx_disc.hpp"
 #include "../native/mayhem/p3o_layout.hpp"
 #include "resource_export.hpp"
@@ -210,96 +211,7 @@ static std::string roster_display_raw(const std::string& key,const std::string& 
  return it->second+" ("+label+")";
 }
 static std::string roster_display(const std::string& key,const std::string& label){return expand_wrestler_identity(roster_display_raw(key,label));}
-// Confirmed Mayhem resource identities; shared assets retain their original names.
-static std::string asset_identity_raw(const std::string& name,bool caw_context){
- auto hud_stem=lower_asset(std::filesystem::path(name).stem().string());
- if(hud_stem=="hud"||hud_stem.rfind("hud_",0)==0)return "HUD (Heads-Up Display)";
- if(lower_asset(std::filesystem::path(name).filename().string())=="cb1.psh")return "Chris Benoit";
- // Shared retail/prototype portrait mapping from supplied Mayhem-portrait-mapping.csv.
- static const std::map<std::string,std::string> portraits={
- {"port0000.tim","Alex Wright"},
- {"port0002.tim","Bret Hart"},
- {"port0003.tim","Billy Kidman"},
- {"port0005.tim","Booker T"},
- {"port0006.tim","Chris Benoit"},
- {"port0007.tim","Chavo Guerrero Jr."},
- {"port0008.tim","Curt Hennig"},
- {"port0009.tim","Chris Jericho"},
- {"port0010.tim","Disco Inferno"},
- {"port0011.tim","Dean Malenko"},
- {"port0012.tim","Diamond Dallas Page"},
- {"port0013.tim","Eddy Guerrero (Eddie Guerrero)"},
- {"port0015.tim","Goldberg"},
- {"port0016.tim","Hollywood Hogan (Hulk Hogan)"},
- {"port0017.tim","Juventud Guerrera"},
- {"port0018.tim","Chris Kanyon"},
- {"port0019.tim","Kevin Nash"},
- {"port0020.tim","Konnan"},
- {"port0021.tim","Kaz Hayashi"},
- {"port0022.tim","Lex Luger"},
- {"port0023.tim","Lizmark Jr."},
- {"port0024.tim","La Parka"},
- {"port0025.tim","Buff Bagwell"},
- {"port0027.tim","Randy Savage"},
- {"port0028.tim","Psychosis"},
- {"port0029.tim","Raven"},
- {"port0030.tim","Rey Mysterio Jr. (Unmasked)"},
- {"port0031.tim","Rick Steiner"},
- {"port0032.tim","Perry Saturn"},
- {"port0034.tim","Scott Hall"},
- {"port0035.tim","Steve McMichael"},
- {"port0036.tim","Scott Norton"},
- {"port0037.tim","Stevie Ray"},
- {"port0038.tim","Scott Steiner"},
- {"port0039.tim","Sting (Crow)"},
- {"port0042.tim","Arn Anderson"},
- {"port0043.tim","Bam Bam Bigelow"},
- {"port0044.tim","Bobby Eaton"},
- {"port0046.tim","Bobby Blaze"},
- {"port0047.tim","Doug Dellinger"},
- {"port0048.tim","Jimmy Hart"},
- {"port0049.tim","Lash LeRoux"},
- {"port0050.tim","Mean Gene Okerlund"},
- {"port0052.tim","Ric Flair"},
- {"port0053.tim","SARGE (Sgt. Buddy Lee Parker)"},
- {"port0054.tim","Sonny Onoo"},
- {"port0056.tim","Wrath"},
- {"port0057.tim","Ernest Miller"},
- {"port0059.tim","Prince Iaukea"},
- {"port0064.tim","Eric Bischoff"},
- {"port0067.tim","Bobby Duncum Jr."},
- {"port0069.tim","Barry Windham"},
- {"port0070.tim","Horace Hogan"},
- {"port0071.tim","Norman Smiley"},
- {"port0073.tim","Kenny Kaos"},
- {"port0079.tim","Sting (Wolfpac - duplicate portrait)"},
- {"port0094.tim","Sting (Wolfpac)"},
- {"portffff.tim","Wireframe placeholder"}
- };
- auto portrait=portraits.find(lower_asset(std::filesystem::path(name).filename().string()));
- if(portrait!=portraits.end())return portrait->second;
-
- auto exact=verified_asset_identities.find(lower_asset(name));if(exact!=verified_asset_identities.end())return exact->second;
- auto stem=std::filesystem::path(name).stem().string();
- for(auto& c:stem)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
- if(stem=="sr_psx")return "Stevie Ray";
- if(stem=="mg_psx")return "Mean Gene";
- if(stem=="kn_psx")return "Kevin Nash";
- if(stem=="bg_psx")return "Goldberg";
- if(stem=="go_pw")return "Goldberg";
- if(stem=="sy_pw")return "Stevie Ray";
- if(stem=="me_psx")return "Meng";
- if(stem=="tm_psx")return "Tokyo Magnum";
- if(stem=="fu_psx")return "Shared texture link: Tokyo Magnum";
- if(stem=="st_psx")return "Wolfpac Sting";
- if(stem=="ws_psx")return "Crow Sting";
- if(stem=="wf_psx")return "Wireframe CAW";
- if(stem=="sj_psx"||stem=="tf_psx"||stem=="ta_psx"||stem=="nn_psx")return "Unidentified character model ("+stem.substr(0,2)+")";
- if(stem=="lu_psx"||stem=="po_psx"||stem=="at_psx")return "CAW "+stem.substr(0,2)+" family, base model";
- if(stem.size()>=3&&(stem.substr(0,2)=="lu"||stem.substr(0,2)=="po"||stem.substr(0,2)=="at")){
- auto end=stem.find('_',2);auto variant=stem.substr(2,end==std::string::npos?std::string::npos:end-2);
- if(!variant.empty()&&std::all_of(variant.begin(),variant.end(),[](char c){return c>='0'&&c<='9';}))return "CAW "+stem.substr(0,2)+" family, variant "+variant;
- }
+static std::string environment_identity(const std::string& stem){
  // Disc-indexed environment model names; suffix semantics remain unverified.
  static const std::map<std::string,std::string> environment={
  {"ambash","Great American Bash arena resource"},
@@ -320,6 +232,7 @@ static std::string asset_identity_raw(const std::string& name,bool caw_context){
  {"haloweel","Halloween Havoc arena resource"},
  {"haloween","Halloween Havoc arena resource"},
  {"haloweeb","Halloween Havoc arena resource"},
+ {"mayhem","Mayhem arena resource"},
  {"mayhemh","Mayhem arena resource"},
  {"mayheml","Mayhem arena resource"},
  {"mayhemb","Mayhem arena resource"},
@@ -328,6 +241,7 @@ static std::string asset_identity_raw(const std::string& name,bool caw_context){
  {"nitroh","Classic Nitro arena resource"},
  {"nitrol","Classic Nitro arena resource"},
  {"nitrob","Classic Nitro arena resource"},
+ {"nnitro","Monday Nitro arena resource"},
  {"nnitrofx","Monday Nitro arena resource"},
  {"nnitroh","Monday Nitro arena resource"},
  {"nnitrol","Monday Nitro arena resource"},
@@ -441,7 +355,99 @@ static std::string asset_identity_raw(const std::string& name,bool caw_context){
  {"fence5","Fence variant 5"},
  {"fence6","Fence variant 6"}
  };
- if(lower_asset(std::filesystem::path(name).extension().string())==".p3o"){auto env=environment.find(stem);if(env!=environment.end())return env->second;}
+ auto env=environment.find(stem);return env==environment.end()?std::string{}:env->second;
+}
+// Confirmed Mayhem resource identities; shared assets retain their original names.
+static std::string asset_identity_raw(const std::string& name,bool caw_context){
+ auto hud_stem=lower_asset(std::filesystem::path(name).stem().string());
+ if(hud_stem=="hud"||hud_stem.rfind("hud_",0)==0)return "HUD (Heads-Up Display)";
+ if(lower_asset(std::filesystem::path(name).filename().string())=="cb1.psh")return "Chris Benoit";
+ // Shared retail/prototype portrait mapping from supplied Mayhem-portrait-mapping.csv.
+ static const std::map<std::string,std::string> portraits={
+ {"port0000.tim","Alex Wright"},
+ {"port0002.tim","Bret Hart"},
+ {"port0003.tim","Billy Kidman"},
+ {"port0005.tim","Booker T"},
+ {"port0006.tim","Chris Benoit"},
+ {"port0007.tim","Chavo Guerrero Jr."},
+ {"port0008.tim","Curt Hennig"},
+ {"port0009.tim","Chris Jericho"},
+ {"port0010.tim","Disco Inferno"},
+ {"port0011.tim","Dean Malenko"},
+ {"port0012.tim","Diamond Dallas Page"},
+ {"port0013.tim","Eddy Guerrero (Eddie Guerrero)"},
+ {"port0015.tim","Goldberg"},
+ {"port0016.tim","Hollywood Hogan (Hulk Hogan)"},
+ {"port0017.tim","Juventud Guerrera"},
+ {"port0018.tim","Chris Kanyon"},
+ {"port0019.tim","Kevin Nash"},
+ {"port0020.tim","Konnan"},
+ {"port0021.tim","Kaz Hayashi"},
+ {"port0022.tim","Lex Luger"},
+ {"port0023.tim","Lizmark Jr."},
+ {"port0024.tim","La Parka"},
+ {"port0025.tim","Buff Bagwell"},
+ {"port0027.tim","Randy Savage"},
+ {"port0028.tim","Psychosis"},
+ {"port0029.tim","Raven"},
+ {"port0030.tim","Rey Mysterio Jr. (Unmasked)"},
+ {"port0031.tim","Rick Steiner"},
+ {"port0032.tim","Perry Saturn"},
+ {"port0034.tim","Scott Hall"},
+ {"port0035.tim","Steve McMichael"},
+ {"port0036.tim","Scott Norton"},
+ {"port0037.tim","Stevie Ray"},
+ {"port0038.tim","Scott Steiner"},
+ {"port0039.tim","Sting (Crow)"},
+ {"port0042.tim","Arn Anderson"},
+ {"port0043.tim","Bam Bam Bigelow"},
+ {"port0044.tim","Bobby Eaton"},
+ {"port0046.tim","Bobby Blaze"},
+ {"port0047.tim","Doug Dellinger"},
+ {"port0048.tim","Jimmy Hart"},
+ {"port0049.tim","Lash LeRoux"},
+ {"port0050.tim","Mean Gene Okerlund"},
+ {"port0052.tim","Ric Flair"},
+ {"port0053.tim","SARGE (Sgt. Buddy Lee Parker)"},
+ {"port0054.tim","Sonny Onoo"},
+ {"port0056.tim","Wrath"},
+ {"port0057.tim","Ernest Miller"},
+ {"port0059.tim","Prince Iaukea"},
+ {"port0064.tim","Eric Bischoff"},
+ {"port0067.tim","Bobby Duncum Jr."},
+ {"port0069.tim","Barry Windham"},
+ {"port0070.tim","Horace Hogan"},
+ {"port0071.tim","Norman Smiley"},
+ {"port0073.tim","Kenny Kaos"},
+ {"port0079.tim","Sting (Wolfpac - duplicate portrait)"},
+ {"port0094.tim","Sting (Wolfpac)"},
+ {"portffff.tim","Wireframe placeholder"}
+ };
+ auto portrait=portraits.find(lower_asset(std::filesystem::path(name).filename().string()));
+ if(portrait!=portraits.end())return portrait->second;
+
+ auto exact=verified_asset_identities.find(lower_asset(name));if(exact!=verified_asset_identities.end())return exact->second;
+ auto stem=std::filesystem::path(name).stem().string();
+ for(auto& c:stem)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
+ if(stem=="sr_psx")return "Stevie Ray";
+ if(stem=="mg_psx")return "Mean Gene";
+ if(stem=="kn_psx")return "Kevin Nash";
+ if(stem=="bg_psx")return "Goldberg";
+ if(stem=="go_pw")return "Goldberg";
+ if(stem=="sy_pw")return "Stevie Ray";
+ if(stem=="me_psx")return "Meng";
+ if(stem=="tm_psx")return "Tokyo Magnum";
+ if(stem=="fu_psx")return "Shared texture link: Tokyo Magnum";
+ if(stem=="st_psx")return "Wolfpac Sting";
+ if(stem=="ws_psx")return "Crow Sting";
+ if(stem=="wf_psx")return "Wireframe CAW";
+ if(stem=="sj_psx"||stem=="tf_psx"||stem=="ta_psx"||stem=="nn_psx")return "Unidentified character model ("+stem.substr(0,2)+")";
+ if(stem=="lu_psx"||stem=="po_psx"||stem=="at_psx")return "CAW "+stem.substr(0,2)+" family, base model";
+ if(stem.size()>=3&&(stem.substr(0,2)=="lu"||stem.substr(0,2)=="po"||stem.substr(0,2)=="at")){
+ auto end=stem.find('_',2);auto variant=stem.substr(2,end==std::string::npos?std::string::npos:end-2);
+ if(!variant.empty()&&std::all_of(variant.begin(),variant.end(),[](char c){return c>='0'&&c<='9';}))return "CAW "+stem.substr(0,2)+" family, variant "+variant;
+ }
+ if(auto ext=lower_asset(std::filesystem::path(name).extension().string());ext==".p3o"||ext==".ptl"){auto env=environment_identity(stem);if(!env.empty())return env;}
  if(stem.rfind("cw_",0)==0){
  auto part=stem.substr(3);
  static const std::map<std::string,std::string> components={{"head1","Head"},{"hair","Hair"},{"chest1","Chest"},{"back1","Back"},{"armul","Upper left arm"},{"armur","Upper right arm"},{"armdl","Lower left arm"},{"armdr","Lower right arm"},{"legf1","Front leg"},{"legb1","Back leg"},{"boot1","Boot"}};
@@ -486,6 +492,71 @@ static std::string asset_label(const std::string& name){
  auto identity=resolved_identity(name);
  return identity.empty()?name:name+" ["+identity+"]";
 }
+// MOTEX contains model (.p3o) and texture-list (.ptl) resources, not TitanTron PSH sequences.
+// Keep every real ResourceNode exactly once; grouping is solely a tree presentation.
+struct MotexGroup {std::string category,owner;};
+static MotexGroup motex_character_group(const std::string& model){
+ auto label=asset_identity(model);
+ if(label.empty()||label.size()<=2||lower_asset(label)=="default"||
+    label.rfind("Unidentified",0)==0||label.rfind("Shared texture link:",0)==0)
+  return {"Wrestlers","Unidentified characters"};
+ return {"Wrestlers",label};
+}
+static MotexGroup motex_group(const std::string& name){
+ auto key=lower_asset(name),stem=std::filesystem::path(key).stem().string();
+ auto ext=std::filesystem::path(key).extension().string();
+ if(ext!=".ptl"&&ext!=".p3o")return {"Shared / Unidentified","Other resources"};
+ const std::string arena_suffix=" arena resource";
+ auto env=environment_identity(stem);
+ if(env.ends_with(arena_suffix)){
+  auto event=env.substr(0,env.size()-arena_suffix.size());
+  if(event=="Thunder")event="Thursday Thunder";
+  return {"Arenas",event};
+ }
+ static const std::map<std::string,std::string> backstage={
+  {"bathroom","Bathroom"},{"boilroom","Boiler room"},{"dcarpark","Car park"},{"ncarprk","Car park"},
+  {"dyoffice","Office"},{"ntoffice","Office"},{"tkoffice","Office"},{"firstaid","First aid room"},
+  {"loading","Loading area"},{"locker","Locker room"},{"mediarm","Media room"},{"storage","Storage room"},
+  {"lastroom","Last room"},{"secret","Secret room"}
+ };
+ if(auto room=backstage.find(stem);room!=backstage.end())return {"Arenas","Backstage - "+room->second};
+ auto number_suffix=[&](const std::string& prefix){
+  return stem.size()>prefix.size()&&stem.rfind(prefix,0)==0&&std::all_of(stem.begin()+prefix.size(),stem.end(),[](char c){return c>='0'&&c<='9';});
+ };
+ if(number_suffix("mat"))return {"Arenas","Ring canvases"};
+ if(stem=="arena"||number_suffix("arena")||number_suffix("stadium"))return {"Arenas","Shared arena structures"};
+ if(stem=="ring"||stem=="ringpsx"||stem=="ringhigh"||number_suffix("tbuckle")||stem=="cage"||
+    stem=="fence"||stem=="fencehi"||number_suffix("fence")||stem=="entrance"||stem=="noaccess")
+  return {"Arenas","Shared ring / entrance structures"};
+ static const std::string props[]={"bat","bat2","cane","chair","cookie","crutch","fry_pan","guitar","ladder","mailbox","sink","stopsign","trashcan","grate","pipe","table","tazer","tt_belt"};
+ if(std::find(std::begin(props),std::end(props),stem)!=std::end(props))return {"Props / Weapons","Objects"};
+ if(stem=="wf_psx"||stem.rfind("cw_",0)==0)return {"Create a Wrestler","Wireframe / components"};
+ if(stem.ends_with("_psx")&&stem.size()>=6){
+  auto family=stem.substr(0,2),variant=stem.substr(2,stem.size()-6);
+  if((family=="at"||family=="lu"||family=="po")&&std::all_of(variant.begin(),variant.end(),[](char c){return c>='0'&&c<='9';}))
+   return {"Create a Wrestler","CAW "+family+" family"};
+ }
+ // A texture can be used by more than one model. Use actual LINKINFO owners
+ // rather than trusting a matching filename alone. Do not duplicate shared textures.
+ if(ext==".ptl"){
+  std::map<std::string,MotexGroup> matches;
+  for(const auto& [model,texture]:model_textures){
+   if(lower_asset(texture)!=key)continue;
+   auto ms=lower_asset(std::filesystem::path(model).stem().string());
+   if(ms.size()!=6||!ms.ends_with("_psx")||ms=="wf_psx"||ms=="at_psx"||ms=="lu_psx"||ms=="po_psx")continue;
+   auto g=motex_character_group(model);
+   // Keep distinct unresolved model codes separate while checking shared ownership.
+   auto identity=g.owner=="Unidentified characters"?ms:lower_asset(g.owner);
+   matches.emplace(identity,g);
+  }
+  if(matches.size()>1)return {"Wrestlers","Shared wrestler textures"};
+  if(matches.size()==1)return matches.begin()->second;
+ }
+ // A matching model stem provides the same identity for a PTL/P3O pair,
+ // including verified revision-specific model IDs and portrait-name aliases.
+ if(stem.size()==6&&stem.ends_with("_psx"))return motex_character_group(stem+".p3o");
+ return {"Shared / Unidentified","Other resources"};
+}
 static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std::string caw_package={}){
  auto identity=resolved_identity(n.name,root&&(root->name=="CAW_DATA.BIG"||root->name=="CAW_PSX.BIG"));
  if(root&&lower_asset(root->name)=="caw_psx.big"){
@@ -518,24 +589,16 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  TVINSERTSTRUCTA g{};g.hParent=p;g.hInsertAfter=TVI_LAST;g.item.mask=TVIF_TEXT|TVIF_PARAM;g.item.pszText=label.data();g.item.lParam=0;
  return reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&g)));
  };
- auto arenas=group(item,"Arenas"),wrestlers=group(item,"Wrestlers"),unknown=group(item,"Shared / Unidentified");
- static const std::map<std::string,std::string> events={{"mayhem.psh","Mayhem"},{"thunder.psh","Thursday Thunder"},{"nitro.psh","Classic Nitro"},{"nnitro.psh","Monday Nitro"}};
- std::map<std::string,HTREEITEM> arena_groups,wrestler_groups;
- for(auto& c:n.children){
- auto key=lower_asset(c.name);auto event=events.find(key);
- if(event!=events.end()){
- auto& dest=arena_groups[event->second];if(!dest)dest=group(arenas,event->second);insert(c,dest,event->second,caw_package);continue;
- }
- auto stem=std::filesystem::path(key).stem().string();
- std::string owner;
- if(key=="cb1.psh")owner=expand_wrestler_identity("Chris Benoit");
- else if(key.ends_with(".psh")&&stem.size()>2&&std::all_of(stem.begin()+2,stem.end(),[](char ch){return ch>='0'&&ch<='9';})){
- auto id=stem.substr(0,2);auto found=roster_names.find(id);
- if(found!=roster_names.end())owner=roster_display(id,found->second);
- }
- if(!owner.empty()){
- auto& dest=wrestler_groups[owner];if(!dest)dest=group(wrestlers,owner);insert(c,dest,owner,caw_package);
- }else insert(c,unknown,{},caw_package);
+ // Classify archive children first, then render nonempty categories in a stable order.
+ std::map<std::string,std::map<std::string,std::vector<ResourceNode*>>> grouped;
+ for(auto& c:n.children){auto g=motex_group(c.name);grouped[g.category][g.owner].push_back(&c);}
+ for(const auto* category:{"Arenas","Wrestlers","Create a Wrestler","Props / Weapons","Shared / Unidentified"}){
+  auto cat=grouped.find(category);if(cat==grouped.end())continue;
+  auto dest=group(item,category);
+  for(auto& [owner,children]:cat->second){
+   auto subgroup=group(dest,owner);
+   for(auto* child:children)insert(*child,subgroup,owner,caw_package);
+  }
  }
  }else for(auto& c:n.children)insert(c,item,identity,caw_package);
  if(parent==TVI_ROOT)TreeView_Expand(tree,item,TVE_EXPAND);
