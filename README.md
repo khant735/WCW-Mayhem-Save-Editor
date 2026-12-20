@@ -52,29 +52,102 @@ Keep original disc images, game binaries, copyrighted assets and personal save f
 
 The Mayhem project is separate from Backstage Assault development to avoid regressions in the existing editor. Shared code will be considered only after its compatibility has been established.
 
-Debug Menu — 20 December 2026
-![Debug Menu](DBGMNU.png)
-Press Select instead of Start/Pause in-game to bring-up the new debug menu "DBGMNU" it replaces the code space taken up by the 
-debug stamina & momentum print displays enabled with the PRNTSTMN & PRNTMMNTM passwords.
-The debug menu currently has support for switching, locking and editing all 76 pre-set camera positions, 
-future support will save & load edited camera pre-set positions to memory card by partially restoring the original disabled camera.dat functionality that was used during early development. 
-Pre-set 56 features a constantly spinning 360 degree motion tracked camera that was more than likely used by a wrestlers entrance or winning match celebration animation. 
+## Debug Menu (DBGMNU) — 20 December 2026
 
-HUD: ON/OFF = Display current loaded pre-set camera position X,Y,Z values.
-CamEdit = Camera Editor. 
-AUT = Automatic	Original camera behaviour.
-LCK = Lock current camera position pre-set.
-P = Camera pre-set.
+![In-game DBGMNU camera editor](DBGMNU.png)
 
-X = Left/Right camera position.
-Y = Up/Down camera position.
-Z = Backwards/Forwards camera position.
-Yaw = 360 degree turning circle.
-Ptch = Pitch / Lean forwards/backwards.
-Zoom = Zoom in & out.
+A new in-game debug menu, **DBGMNU** (short for Debug Menu), has been developed for the USA retail PlayStation release (SLUS-00963). Press **SELECT** during a match to open the menu instead of using the normal START pause menu. DBGMNU uses the game's existing pause system and reclaims code space previously occupied by the stamina and momentum diagnostic text displays, enabled by the `PRNTSTMN` and `PRNTMMNTM` passwords. The normal stamina and momentum meters are retained. No cheat password is required to open the patched debug menu.
 
-Reset P = Reset current pre-set back to default values.
-Rst All = Reset all pre-sets back to default values.
+The current R4 build supports selecting, locking and editing **all 76 native camera presets (P0–P75)**. All 76 were successfully locked and edited in gameplay by the project owner. The original automatic camera system remains available.
+
+### Controller navigation
+
+| PS1 button | Function |
+| --- | --- |
+| **SELECT** | Opens DBGMNU during gameplay; press again from either menu page to close it and resume the match. |
+| **D-pad Up / Down** | Moves the highlighted selection between menu rows. |
+| **D-pad Left / Right** | Changes the selected preset or parameter; also toggles HUD ON/OFF on the main page. |
+| **Cross (X)** | Toggles the HUD, opens CamEdit, switches between AUT and LCK on the preset row, or activates a reset option. |
+| **Triangle** | Returns from CamEdit to the main DBGMNU page. |
+| **START** | Opens the original pause menu during normal gameplay. |
+
+Single button presses are used; no button combinations or long presses are required. SELECT retains its original front-end behaviour, including going back one screen in the game's main menus.
+
+### Menu colours
+
+| Colour | Meaning |
+| --- | --- |
+| 🟣 Magenta | DBGMNU / menu title. |
+| 🟡 Yellow | Current highlighted selection. |
+| ⚪ White | Unselected menu options and ordinary parameter labels. |
+| 🟢 Green | HUD enabled (ON). |
+| 🔴 Red | HUD disabled (OFF). |
+| 🔵 Cyan | Live camera HUD, positioned above the normal health/momentum bars. |
+
+The yellow selection highlight takes priority over the red/green HUD status colour while that row is selected.
+
+### Camera options
+
+| Option | Description |
+| --- | --- |
+| **HUD ON/OFF** | Shows or hides the active preset number and live X, Y, Z camera coordinates above the normal gameplay HUD. |
+| **CamEdit** | Opens the camera preset editor. |
+| **AUT** | Automatic mode: the original game chooses presets according to location, tracking, moves and other events. |
+| **LCK** | Preset Lock: forces the chosen preset rather than allowing the automatic selector to replace it. Native tracking and rotation can still occur. |
+| **P0–P75** | Selects one of the 76 camera presets. Left/Right wraps through the list. |
+| **X** | Horizontal X-axis position or offset (left/right). |
+| **Y** | Vertical position or offset (height). |
+| **Z** | Depth-axis position or offset (forward/backward). |
+| **Yaw** | Horizontal rotation around the vertical axis; a full turn is 65,536 native angle units (360°). |
+| **Ptch** | Pitch: upward/downward viewing angle, expressed in native angle units rather than degrees. |
+| **Zoom** | Projection-distance parameter, controlling the apparent zoom rather than physically moving the camera. |
+| **Reset P** | Restores all six editable parameters of the selected preset to their original defaults. |
+| **Rst All** | Restores all edited presets to their original defaults. |
+
+In CamEdit, Left/Right changes X/Y/Z by 64 native position units, yaw/pitch by 256 native angle units and Zoom by 8 projection units per press. Some presets use relative offsets and tracking rather than absolute world positions; the live HUD can therefore differ from the base values shown in the editor.
+
+**To force a different camera:** open DBGMNU, select CamEdit, choose a preset on the first row using Left/Right, and press Cross to change AUT to LCK. Press SELECT to resume gameplay. Return to AUT with Cross on the same row to restore normal automatic camera selection. Resetting parameters does not disable Preset Lock.
+
+Edits are retained in RAM across matches but are cleared by a cold boot. Preset Lock is not the same as Freeze Camera: the selected camera may continue to move, track wrestlers, rotate or zoom. Freeze Camera, Free Camera and memory-card saving/loading of edited presets are planned features, not part of the current R4 build.
+
+### Observed camera presets
+
+| Preset | Observed behaviour or location |
+| --- | --- |
+| P2 | Inside the wrestling ring. |
+| P12, P19, P20, P41, P42, P50 | Ringside / outside the ring. |
+| P38, P39 | Entrance ramp. |
+| P14, P15, P17, P18 | Backstage areas. |
+| P56 | Continuously rotates through 360° while locked. |
+
+These are observations from gameplay, not a complete map of the engine's camera assignments. P56 appears to be an orbital, tracking-style camera; it may have been intended for an entrance, victory celebration or another cinematic sequence. Its original intended use has not been confirmed.
+
+### Discovery of camera.dat and the original camera system
+
+During the disc asset investigation, a plain-text file named `camera.dat` was discovered inside `DATA.BIG`, measuring 1,122 bytes. It contains 30 named camera configurations, including `Joys`, `Play`, `Game`, `Tur1`–`Tur4`, and numbered `M` and `P` entries.
+
+Its header describes the intended data fields: camera name, X/Y/Z position, X/Y/Z facing, transition frames and distance. This suggests that the file was used for prototyping or tuning camera framing, movement and transitions during development.
+
+Further research using the disassembled USA executable and gameplay RAM dumps revealed:
+
+- The retail game contains **76 compressed built-in camera records**, each expanding to 156 bytes. They are separate from the 30 named text configurations in `camera.dat`.
+- The retail executable contains a camera-loading message referring to the memory card, an internal save name of `WCWCAM` and the title `WCW Camera Note`.
+- Native save/load code for a 2,048-byte camera-specific payload survives, including version and checksum validation. The identified retail menu callers do not activate that camera save type.
+
+Together, these findings suggest that the developers may have been able to load and test camera configurations using a memory card during development. The original text parser, camera-note payload format and mapping between the 30 text entries and 76 retail presets have not been recovered. It is therefore not yet established whether the memory card stored `camera.dat` verbatim or a different compiled camera representation.
+
+The planned DBGMNU memory-card feature will build on the surviving camera-note routines where possible, allowing edited presets to be saved and restored without replacing the original automatic camera system.
+
+### Patch and further research
+
+- [R4 Preset Lock PPF](patches/Mayhem-USA-Camera-Resident-R4-Preset-Lock.ppf) · [R4 Undo PPF](patches/Mayhem-USA-Camera-Resident-R4-Preset-Lock-Undo.ppf)
+- [R4 installation instructions and technical research](research/camera-resident-r4.md) — R4 is an incremental patch for the working V8E + R2 + R3 build, not a standalone patch for a stock disc. Its undo restores R3.
+- [R3 camera editor and parameter controls](research/camera-resident-r3.md)
+- [Retail camera and HUD investigation](research/camera-debug-retail-trace.md)
+- [Camera memory-card format research](research/camera-memory-card-format.md)
+- [Camera parameter override prototype](research/camera-override-prototype.md)
+
+Use a backup of the correct USA retail BIN and cold boot after patching. Disable the fixed-address Secret Areas GameShark code before loading a match; leaving it active can corrupt unrelated gameplay data and cause slowdown or freezes.
 
 ## Development updates (newest first)
 
