@@ -57,7 +57,21 @@ Debug Menu — 20 December 2026
 Press Select instead of Start/Pause in-game to bring-up the new debug menu "DBGMNU" it replaces the code space taken by the 
 debug stamina & momentum print displays enabled with the PRNTSTMN & PRNTMMNTM passwords.
 The debug menu currently has support for switching, locking and editing all 76 pre-set camera positions, 
-future support will save & load edited camera pre-set positions to memory card by partially restoring the original disabled camera.dat functionality that was used during early development.    
+future support will save & load edited camera pre-set positions to memory card by partially restoring the original disabled camera.dat functionality that was used during early development.
+
+HUD: ON/OFF = Display current loaded pre-set camera position X,Y,Z values.
+CamEdit = Camera Editor. 
+AUT = Automatic	Original camera behaviour.
+LCK = Lock current camera position pre-set.
+P = Pre=set.
+X =
+Y =
+Z =
+Yaw =
+Ptch =
+Zoom =
+Reset P = Reset current pre-set back to default values.
+Rst All = Reset all pre-sets back to default values.
 
 ## Development updates (newest first)
 
