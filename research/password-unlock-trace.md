@@ -106,3 +106,13 @@ Next cross-game work: locate the relevant CAW part entries in Backstage Assault'
 5. Recover event-to-backstage mapping and the memory-card serialization of backstage visits and wrestler unlocks.
 
 _Keep binary-backed findings, static hypotheses, and gameplay observations distinguished until cross-checked._
+
+## 2026-12-20 — Secret Areas retail gameplay verification
+
+The user tested `CBCKRMS` in the USA PS1 retail game. The supplied screenshot shows Match Rules → SECRET AREAS → BATHROOM, with PIN ANYWHERE selected. After playing a match and returning to the menu, the user reported that the option disappeared. This confirms the menu effect and observed lack of persistence across that match; the exact reset point and cause remain unknown. The screenshot is retained in the research conversation, not uploaded to this repository.
+
+The existing [MIPS dispatch trace](password-dispatch-mips.md) identifies handler overlay offset `0x12420` (RAM `0x800C2D00`), performing `*(u32*)(*(u32*)(s6+0x94)+0xF8) |= 5`. This is separate from the shared cheat word. Trace the pointer and field readers/writers, especially match teardown and menu initialization, before designing a permanent patch. No permanent patch has been tested.
+
+### Corrected shared modifier mapping
+
+The ten plaintext passwords are already binary-backed. Eight set bits in the shared word at `0x8009CFB4`: `PLYHDNGYS` 0x100, `CHT4DBST` 0x200, `DPLGNGRS` 0x400, `PLYNTRCLSC` 0x800, `PRNTMMNTM` 0x1000, `PRNTSTMN` 0x2000, `MKSPRCWS` 0x4000, `NGGDYNLN` 0x20000 (also additional writes). Thus the combined two-byte known mask is `0x027F`, with 256 possible subsets of those eight bits. `CBCKRMS` and `MSKDLTLRY` use separate fields. The remaining two-byte mask `0xFD80` is not assigned to these plaintext password handlers; this does not establish that those bits are unused or hidden cheats. Full runtime compatibility is unverified.
