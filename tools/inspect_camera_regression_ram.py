@@ -50,6 +50,24 @@ def tasks(d):
         error="task list closed at a different pointer"
     return output,error
 
+def speech_stream(d):
+    """Read the stream watched by native task 51, without assuming a stall."""
+    ptr=u32(d,0x80097A20)
+    result={"pointer":hx(ptr)}
+    if not ptr:return result
+    try:
+        state=read(d,ptr,120)
+        source=u32(d,ptr+0x24)
+        result.update(callback=hx(u32(d,ptr+0x0c)),
+            source_descriptor=hx(source),queue_counters=list(state[0x34:0x38]),
+            buffer_states=[state[0x44+0x10*i] for i in range(4)])
+        if source:
+            filename=read(d,source+12,64).split(b"\0",1)[0]
+            if filename and all(32<=c<127 for c in filename):
+                result["source_name"]=filename.decode("ascii")
+    except ValueError as e:result["error"]=str(e)
+    return result
+
 def analyze(d,original):
     if len(d) not in (2*1024*1024,8*1024*1024):
         raise ValueError("expected exact 2 MiB or 8 MiB raw RAM dump, not a save state")
@@ -70,12 +88,20 @@ def analyze(d,original):
         return True
     identified=[name for name,data in versions.items() if match(name,data)]
     task_list,task_error=tasks(d)
+    hud=[t for t in task_list if t["id"]==5]
+    stack_state=None
+    if "v7" in identified and len(hud)==1:
+        addr=int(hud[0]["sp"],16)+872
+        # Only use SP+872 when saved at the known HUD loop yield point.
+        if hud[0]["pc"]==hx(0x800B5CD8) and addr<int(hud[0]["stack_top"],16):
+            stack_state={"address":hx(addr),"raw":read(d,addr,1)[0]}
     return dict(bytes=len(d),sha256=hashlib.sha256(d).hexdigest(),possible_patch=identified,
         overlay_start_matches_game=read(d,BASE,32)==original[:32],
         patch_words={hx(a):read(d,a,min(n,8)).hex() for a,n in RANGES},
         controller_port1=hx(u32(d,0x8009E988)),preset=read(d,0x80099DF2,1)[0],
         camera_pointer=hx(u32(d,0x800883C8)),font_count=u32(d,0x800A1520),
-        font_capacity=u32(d,0x800A1324),tasks=task_list,task_error=task_error)
+        font_capacity=u32(d,0x800A1324),hud_stack_state=stack_state,
+        speech_stream=speech_stream(d),tasks=task_list,task_error=task_error)
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)

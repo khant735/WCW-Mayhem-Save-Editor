@@ -718,3 +718,51 @@ raw RAM dump at 0 FPS without restarting. No speculative new patch
 until there is evidence from the actual fault. If the dump cannot
 be obtained, report whether the slowdown starts before any SELECT
 input and whether a clean cold boot reliably resolves it.
+
+
+## User slow.bin capture — 2026-12-20
+
+New 8 MiB RAM dump (SHA-256
+76b24cc19a55028ea499d7de6d643fcac74d8a18153f4fd9c545ff6839765c12).
+The raw dump is not redistributed.
+
+- All four patch ranges identify V7 exactly, not mixed or stale
+  revisions. Compared 117,509 disassembled main words below
+  0x80088800 and 38,445 GAME words below 0x800D72E4 excluding patch
+  sites: zero unexpected differences. The GAME tail includes runtime
+  data and is not treated as immutable code.
+- Scheduler list has 17 tasks, all stack guards valid and saved SPs
+  within bounds. HUD task 5 at 0x801D4DE0 is suspended at its
+  normal yield return 0x800B5CD8; SP 0x801D52A8, stack bounds
+  0x801D4E48–0x801D5628. V7 state byte at SP+872 = 0x801D5610
+  is zero (camera text off at capture). Font count zero, capacity 160.
+  These facts do not eliminate historical or in-bounds corruption.
+- Four wrestler tasks (11–14) are present versus two in older
+  Nitro capture. Active camera preset is P3 versus P2 in old
+  capture. These snapshots are not phase/match-matched.
+- Task 51 at 0x801F7F70 is suspended at 0x80031958: repeats
+  0x80031940, calls 0x80076E0C, tests completion, yields if not
+  complete. Sound subsystem enabled (0x800AEE88 = 1).
+  Completion predicate checks whether 0x80097A20 is zero; it is
+  0x800F6C30. Source file descriptor (stream +0x24) points to
+  0x800FE218, whose +12 filename is zzspeech.big.
+- Four stream queue counters at +0x34 are [8,8,8,4], four
+  buffer state bytes (+0x44,+0x54,+0x64,+0x74) all 3; four
+  outstanding handles 0xC5B through 0xC5E. Native routine
+  0x80076738 checks completion via 0x80081F24 -> 0x80082624,
+  clears completed buffer and increments counter +0x37.
+  Thus the speech stream is active with four buffers awaiting
+  retirement in this sample. An ordinary entrance speech could
+  also exhibit this state. No proof of a permanent wait or causal
+  involvement of the patch from a single RAM snapshot.
+- Old clean Nitro gameplay capture has no active speech stream at
+  0x80097A20. It is not an appropriate matched entrance baseline.
+
+Extended read-only inspector to show V7 HUD stack state and speech
+stream pointer, callback, source filename, queue counters and buffer
+states. Ran on both real captures. Next capture should be from the
+same stalled session, several real seconds later with emulation
+running, to distinguish progress vs persistent wait; if already
+restarted, a clean retail capture at the same entrance/match layout
+is the alternative. Do not patch the speech completion flag or
+skip audio waits without causal evidence. V7 remains withdrawn.
