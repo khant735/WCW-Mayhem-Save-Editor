@@ -211,6 +211,20 @@ static std::string roster_display_raw(const std::string& key,const std::string& 
  return it->second+" ("+label+")";
 }
 static std::string roster_display(const std::string& key,const std::string& label){return expand_wrestler_identity(roster_display_raw(key,label));}
+// Retail PS1 canvas artwork identified from ring_canvas.png in the repository.
+// mat16 is generic WCW branding, reused by the verified Mayhem restoration;
+// both mat0 and mat17 show the Classic Nitro branding (distinct packages).
+static std::string ring_canvas_arena(const std::string& stem){
+ static const std::map<std::string,std::string> canvases={
+  {"mat0","Classic Nitro"},{"mat1","Monday Nitro"},{"mat2","Thursday Thunder"},
+  {"mat3","Saturday Night"},{"mat4","Souled Out"},{"mat5","SuperBrawl"},
+  {"mat6","Uncensored"},{"mat7","Spring Stampede"},{"mat8","Slamboree"},
+  {"mat9","Great American Bash"},{"mat10","Bash at the Beach"},{"mat11","Road Wild"},
+  {"mat12","Fall Brawl"},{"mat13","Halloween Havoc"},{"mat14","World War III"},
+  {"mat15","Starrcade"},{"mat16","Mayhem"},{"mat17","Classic Nitro"}
+ };
+ auto it=canvases.find(stem);return it==canvases.end()?std::string{}:it->second;
+}
 static std::string environment_identity(const std::string& stem){
  // Disc-indexed environment model names; suffix semantics remain unverified.
  static const std::map<std::string,std::string> environment={
@@ -447,7 +461,11 @@ static std::string asset_identity_raw(const std::string& name,bool caw_context){
  auto end=stem.find('_',2);auto variant=stem.substr(2,end==std::string::npos?std::string::npos:end-2);
  if(!variant.empty()&&std::all_of(variant.begin(),variant.end(),[](char c){return c>='0'&&c<='9';}))return "CAW "+stem.substr(0,2)+" family, variant "+variant;
  }
- if(auto ext=lower_asset(std::filesystem::path(name).extension().string());ext==".p3o"||ext==".ptl"){auto env=environment_identity(stem);if(!env.empty())return env;}
+ if(auto ext=lower_asset(std::filesystem::path(name).extension().string());ext==".p3o"||ext==".ptl"){
+  auto canvas=ring_canvas_arena(stem);
+  if(!canvas.empty())return stem=="mat16"?"Generic WCW ring canvas (Mayhem restoration)":canvas+" ring canvas";
+  auto env=environment_identity(stem);if(!env.empty())return env;
+ }
  if(stem.rfind("cw_",0)==0){
  auto part=stem.substr(3);
  static const std::map<std::string,std::string> components={{"head1","Head"},{"hair","Hair"},{"chest1","Chest"},{"back1","Back"},{"armul","Upper left arm"},{"armur","Upper right arm"},{"armdl","Lower left arm"},{"armdr","Lower right arm"},{"legf1","Front leg"},{"legb1","Back leg"},{"boot1","Boot"}};
@@ -523,7 +541,8 @@ static MotexGroup motex_group(const std::string& name){
  auto number_suffix=[&](const std::string& prefix){
   return stem.size()>prefix.size()&&stem.rfind(prefix,0)==0&&std::all_of(stem.begin()+prefix.size(),stem.end(),[](char c){return c>='0'&&c<='9';});
  };
- if(number_suffix("mat"))return {"Arenas","Ring canvases"};
+ if(auto canvas=ring_canvas_arena(stem);!canvas.empty())return {"Arenas",canvas};
+ if(number_suffix("mat"))return {"Arenas","Unidentified ring canvases"};
  if(stem=="arena"||number_suffix("arena")||number_suffix("stadium"))return {"Arenas","Shared arena structures"};
  if(stem=="ring"||stem=="ringpsx"||stem=="ringhigh"||number_suffix("tbuckle")||stem=="cage"||
     stem=="fence"||stem=="fencehi"||number_suffix("fence")||stem=="entrance"||stem=="noaccess")
