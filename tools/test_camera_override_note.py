@@ -9,10 +9,10 @@ from camera_override_apply_mips import program, wrapper
 CODE, RECORD, PAYLOAD, RETURN = 0x80001000, 0x80100000, 0x80110000, 0x80002000
 
 
-def execute(preset, record, payload, enabled=True, executable=None, resident=False):
+def execute(preset, record, payload, enabled=True, executable=None, resident=False, payload_address=PAYLOAD):
     """Strict little-endian MIPS-I subset, including load and branch delays."""
     memory = {}
-    for base, buf in ((CODE, program()), (RECORD, record), (PAYLOAD, payload)):
+    for base, buf in ((CODE, program()), (RECORD, record), (payload_address, payload)):
         memory.update({base+i: v for i,v in enumerate(buf)})
     code = program()
     pointer_slot = 0x80118000  # synthetic test address, not a proposed live allocation
@@ -24,16 +24,16 @@ def execute(preset, record, payload, enabled=True, executable=None, resident=Fal
         for start,end in ((0x80016B00,0x80016B8C),(0x800885C0,0x80089274)):
             off=start-0x8000F800
             for i,v in enumerate(executable[off:off+end-start]): memory[start+i]=v
-        for i,v in enumerate(struct.pack("<I", PAYLOAD if enabled else 0)): memory[pointer_slot+i]=v
+        for i,v in enumerate(struct.pack("<I", payload_address if enabled else 0)): memory[pointer_slot+i]=v
         for i in range(-32,0): memory[stack+i]=0xA5
     if resident:
         from build_camera_resident_decoder_ppf import START, ENTRY, END, POINTER, program as resident_program
         assert executable is not None
         memory.update({START+i:v for i,v in enumerate(resident_program())})
-        memory.update({POINTER+i:v for i,v in enumerate(struct.pack("<I",PAYLOAD if enabled else 0))})
+        memory.update({POINTER+i:v for i,v in enumerate(struct.pack("<I",payload_address if enabled else 0))})
     regs = [0] * 32
     regs[29] = stack
-    regs[4], regs[5], regs[6], regs[31] = preset & 0xffffffff, RECORD, PAYLOAD if enabled else 0, RETURN
+    regs[4], regs[5], regs[6], regs[31] = preset & 0xffffffff, RECORD, payload_address if enabled else 0, RETURN
     pending = None
     stores = []
 
