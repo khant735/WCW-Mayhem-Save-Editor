@@ -52,8 +52,8 @@ Keep original disc images, game binaries, copyrighted assets and personal save f
 
 The Mayhem project is separate from Backstage Assault development to avoid regressions in the existing editor. Shared code will be considered only after its compatibility has been established.
 
+Debug Menu — 20 December 2026
 ![Debug Menu](DBGMNU.png)
-
 Press Select instead of Start/Pause in-game to bring-up the new debug menu "DBGMNU" it replaces the code space taken by the 
 debug stamina & momentum print displays enabled with the PRNTSTMN & PRNTMMNTM passwords.
 The debug menu currently has support for switching, locking and editing all 76 pre-set camera positions, 
