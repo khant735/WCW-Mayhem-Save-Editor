@@ -504,3 +504,71 @@ copy, restart the game rather than loading an old emulator save
 state with V2 code resident in RAM. If an external utility repaired
 EDC/ECC, prefer a clean original image for undo. The full-disc
 V3 builder can generate a parity-repaired patch from a clean image.
+
+
+## V4: CPU behaviour regression and handicaps — 2026-12-20
+
+User confirmed V3 toggles but reported CPU movement/attack stalls while the
+camera overlay is visible; CPU grappling and running still occur. Also
+reported that the overlay does not work in handicap CPU + CPU vs human
+and other match configurations. V3 is superseded for testing.
+
+Two structural issues in V3: the first wrestler's pad mapping
+(0x8009CC7C) is not necessarily a human controller in these modes;
+and private state was written into overlay code RAM on every HUD pass,
+even if unchanged. Drawing within the per-wrestler loop also competes
+with regular HUD drawing. These are plausible regression contributors,
+not proof of the exact AI failure or an emulator-validated fix.
+
+V4 bypasses the old momentum debug block at 0x800B5610 by jumping to
+0x800B56F0 (stamina branch preserved). It runs the camera HUD once on
+the normal HUD completion path: 0x800B5B60 originally jumped to
+0x800B5C5C; it now jumps to 0x800B5618, then returns to 0x800B5C5C.
+The original font selection at 0x800B5B58 and native scheduler/yield
+call at 0x800B5C5C are preserved. Physical controller port 1 raw mask
+0x8009E988 is read regardless of wrestler count or slot mapping.
+SELECT alone toggles on release; observed chords cancel the pending tap.
+State at 0x800B56EC is written only on transitions. Visible rendering
+uses a private 64-byte stack frame, restores SP, and leaves the native
+camera, wrestler, controller and AI fields untouched by injected code.
+Native font calls still have their usual rendering side effects.
+The mode which explicitly suppresses normal HUD bypasses this hook;
+not all match-specific paths or controller disconnects are verified.
+
+User-observed active camera IDs: ring P2; ringside P12/P19/P20/P41/P42/P50;
+entrance ramp P38/P39; backstage P14/P15/P17/P18. These observations
+are not a complete preset table. Camera lock, editing, freeze and free
+camera remain pending until the read-only display is stable.
+
+Data-only PPF records: 265709144 (224 bytes), 265710808 (8 bytes).
+Both patches are 298 bytes. Original GAME.OVR hash checked.
+Forward from pristine and data-only V3 produces identical V4 bytes;
+V4 undo restores the original overlay byte-for-byte.
+
+| File | SHA-256 |
+| --- | --- |
+| WCW-Mayhem-USA-SELECT-Camera-HUD-V4-Emulator-Test.ppf | 6ed7a950c9331475065e500e0583d5d42b5e70a848a1840c18593879c0da2358 |
+| WCW-Mayhem-USA-SELECT-Camera-HUD-V4-UNDO.ppf | f6b519924688ba535d0f2c2c53b2068dd4e84fe27d40ed3b042c9d910559e36d |
+
+Use a clean USA SLUS-00963 retail image and cold boot, not an emulator
+save state containing older GAME code. The V3 undo alone cannot
+restore V4's new hook. The V4 data-only undo restores both original
+ranges, but cannot undo parity repairs by another utility. A full
+2352-byte-sector BIN is not present here; the files are emulator-test
+PPFs without EDC/ECC repair. To generate parity-repaired forward and
+matching undo from a clean full image:
+
+```sh
+python tools/build_camera_select_v4_ppf.py --bin "WCW Mayhem (USA).bin" --out camera-v4.ppf --undo camera-v4-undo.ppf
+```
+
+Nine V4 instruction-harness tests passed, including all combinations
+of tested wrestler slots and loop indices, SELECT chord handling,
+1,024 input sequences, conditional state stores, maximum signed
+coordinate width, stack restoration and original stack sentinel,
+and exact PPF layout. All 16 earlier V1–V3 tests passed.
+Actual emulator verification pending: compare clean, V4 off and V4 on
+while standing still for 30 seconds; assess CPU strikes, movement,
+grapples and running. Repeat in handicap 1 vs 2 and CPU-only modes
+with physical port 1 connected. Test both menu-back and SELECT+R2,
+ring/ringside/backstage changes and stamina debug branch.
