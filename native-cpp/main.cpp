@@ -590,7 +590,7 @@ static void open_disc(){
  }
  SendMessageA(files,LB_RESETCONTENT,0,0);
  visible_files.clear();
- for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
+ for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FE_PORT.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
  info(std::string(disc->prototype?"Prototype":"US retail")+" | Roster names: "+std::to_string(roster_names.size())+" | Model links: "+std::to_string(model_textures.size())+" | Linked texture identities: "+std::to_string(linked_identities.size())+" | "+roster_diagnostic);
 }
 static void preview(ResourceNode* n);
