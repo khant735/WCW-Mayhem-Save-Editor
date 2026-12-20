@@ -1,5 +1,7 @@
 # Camera debug editor — USA retail trace (2026-12-20)
 
+> **Regression warning:** V7 is withdrawn from testing after a user-reported 0 FPS freeze before entrances. Earlier camera HUD builds also have an unresolved CPU behavior regression. Restore the original retail image or use the V7 undo on a data-only patched copy. Do not consider any current camera HUD patch stable. See the final diagnostic section.
+
 ## Inputs and verified revision
 
 All three user-supplied extracted retail executables matched the hashes in
@@ -680,3 +682,39 @@ clean Mayhem/Nitro dumps cannot reveal newly introduced persistent
 differences. Compare scheduler task lists, stack guards, native
 controller masks, AI state, and code/data changes rather than
 assuming the rendering function is responsible.
+
+
+## V7 withdrawn: startup freeze — 2026-12-20
+
+User reports the game now lags to 0 FPS before wrestlers enter the
+ring. V7 is a regression and should not be used for play or further
+feature development. Its additional changes relative to V4 are at
+0x800B3308 (frame size) and 0x800B3424 (stack-state initialization).
+These changes are suspects, not a confirmed explanation. The new
+failure can occur before the user enables the HUD, so formatter
+overhead alone cannot explain all observed symptoms. Do not load an
+old emulator state to recover; it can retain the old patched code.
+
+The existing V7 undo is a complete byte-range rollback for all
+seven data-only camera HUD variants V1–V7, verified by generating
+each modified overlay from the hash-verified retail GAME.OVR and
+applying the V7 undo records. All seven results exactly match the
+original 314244-byte GAME.OVR. A clean original disc is preferable
+if parity repair was performed or other disc modifications exist.
+
+New read-only script `tools/inspect_camera_regression_ram.py` reports
+loaded patch fingerprint, overlay identity, native controller mask,
+camera preset/pointer, font primitive count/capacity, scheduler task
+IDs, saved PC/SP, stack bounds and guard words. Tested on both
+previously supplied RAM captures: Nitro is retail GAME overlay with
+17/17 intact task guards, Mayhem is not GAME overlay in that capture.
+Synthetic copies of the Nitro capture with each of V1–V7 installed
+are correctly identified. These are not new in-game reproductions.
+
+Next action: cold boot a clean disc with camera PPF and other
+experimental gameplay cheats disabled, verify normal entrances.
+If baseline is good and V7 freeze can be reproduced, obtain one
+raw RAM dump at 0 FPS without restarting. No speculative new patch
+until there is evidence from the actual fault. If the dump cannot
+be obtained, report whether the slowdown starts before any SELECT
+input and whether a clean cold boot reliably resolves it.
