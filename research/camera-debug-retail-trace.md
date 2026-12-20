@@ -181,3 +181,101 @@ The actual disc was not accessible, so neither the full-disc builder
 nor the in-emulator HUD has been tested on the original image. PPF V1
 is read-only and experimental: SELECT input, editable presets, transition
 frames, and mapping of pitch/yaw to the original file are still pending.
+
+
+## Follow-up: C reconstruction, retail preset table and SELECT
+
+The saved `WCW-Mayhem-RECOMP-main.zip` and `WCW-Mayhem-RECOMP-recomp.zip`
+are identical reference source revisions (commit 7d75604c6a3fb432bc47da30eef47838ba65e9f9);
+both target PAL SLES-02193. Their generated game code is git-ignored and
+absent. The previously generated USA PSXRecomp Code-Research archive was
+not accessible in Library or Drive this turn. Thus the following C is
+a targeted manual reconstruction from the SHA-256 verified USA MIPS,
+not a claim to have inspected that missing generated C output.
+
+### Compiled camera descriptors
+
+* 0x80016B00: zero/literal run decoder. The high bit in each tag selects
+  literal bytes; otherwise it emits zeros. Low seven bits are run length.
+* 0x80016B8C: reads indexed u16 offset at 0x800891DC, adds it to
+  compressed source base 0x800885C0, decompresses 0x9C (156) bytes.
+* 76 consecutive u16 offsets (0x800891DC–0x80089273) decode 76 descriptors.
+  Each of the first 75 records consumes precisely the range specified by
+  adjacent offsets; the final record ends one padding byte before table.
+  The source is 3099 record bytes plus one zero padding byte; expansion
+  is 11856 bytes. The entire compressed data and offset table are identical
+  in the original EXE and both uploaded captures.
+* 0x800189E4: decodes a descriptor and resolves dynamic channels. First three
+  channel records use absolute values or relative/dynamic modes; each
+  channel spans 24 bytes. The six channel records occupy 144 bytes, followed
+  by a 12-byte trailer. Do not equate that trailer with camera.dat columns
+  until traced. Source names are absent, and 76 internal records cannot
+  simply be mapped by index to the 30 named camera.dat rows.
+
+| Field | USA location |
+| --- | --- |
+| Current descriptor index (byte) | 0x80099DF2 |
+| Destination descriptor index (byte) | 0x80099DF3 |
+| Current resolved descriptor state | 0x80099E0C |
+| Interpolated/rendered state | 0x80099E9C |
+| Camera mode (word) | 0x80099F4C |
+| Active transition remaining | 0x80099FA0 |
+| Active transition total | 0x80099FA4 |
+| Transition source index | 0x80099FA8 |
+
+0x80019158/0x800191A0: set current descriptor and resolve it.
+0x80019098: initiate transition/temporary camera with descriptor and hold
+timer. 0x80019100: takes source index, destination index, transition
+duration, hold timer; sets remaining and total duration to the same value.
+0x8001B6B0 subtracts elapsed time and 0x8001B70C calls interpolation
+routine 0x80018F14. The engine counts elapsed timer ticks; correspondence
+to camera.dat TransitionFrames is not yet verified.
+
+Nitro capture: current descriptor 2, destination 73, mode 2, both
+transition counters zero. All three static position channels of record 2
+match the current interpolated channels exactly, showing the compiled
+table is actually used. Mayhem front-end capture: current/destination
+1, mode 0; live positions differ from its initial descriptor while
+still matching the renderer conversion.
+
+### SELECT controller path (USA)
+
+0x80048B60 reads controller status via 0x8006CC3C. The default raw masks
+at 0x8008E338 start with 0x0001 (SELECT) and 0x0008 (START), matching
+standard PS1 controller button bit positions. The game copies these
+masks to 0x8009E788 per pad; 0x80048C0C tests each mask and increments
+the corresponding 32-bit held counter at 0x8009E580 + padSlot*0x40 +
+buttonIndex*4; it resets a released button to zero. The query at
+0x8003B834 reads the count. SELECT is index 0, so count == 1 is a
+candidate press edge, not a held repeat. The default L3/R3 mask slots
+are zero; this does not prove right-stick motion is unused.
+
+0x80014D84 reads player-to-pad mapping at 0x8009CC7C + player*2 and
+constructs the mapped player mask at 0x8009ACE0 + player*0x44.
+0x80014EA4–0x80014EC0 tests button index 0 and ORs **0x1000**.
+0x80014E84–0x80014EA0 tests button index 1 and ORs **0x2000**.
+GAME 0x800B6158–0x800B6160 attaches each player to controller struct
+0x8009ACA0 + player*0x44; GAME 0x800B69DC reads its +0x40 mask.
+Nitro snapshot has player-one slot 0 and SELECT counter zero; front-end
+snapshot has slot -1. A gameplay-only edge-triggered SELECT hook can
+use the mapped slot's counter, with care about task cadence and normal
+controller input. This does not prove SELECT is unused in all contexts,
+or that a toggle can yet be installed safely.
+
+Hardware bit definitions reference: https://psx.wiki/hardware/controller/protocol/
+
+### C verification
+
+```sh
+cc -std=c11 -Wall -Wextra -Werror -O2 tools/camera_retail_trace.c -o camera_retail_trace
+./camera_retail_trace SLUS_009.63 Mayhem.bin Nitro.bin
+```
+
+Built with zero warnings. Decoder self-test (literal/zero and truncated
+input) passed, all 76 records decoded with exact boundaries, both
+snapshots matched position/projection conversion, and Nitro descriptor 2
+matched its resolved position channels. Existing HUD patch's four tests
+still pass. No original ROM, descriptor bytes or RAM distributed.
+No new PPF/SELECT patch has been made yet; runtime input ownership and
+safe injection must still be verified. The original camera.dat parser
+and named preset mapping remain unresolved.
