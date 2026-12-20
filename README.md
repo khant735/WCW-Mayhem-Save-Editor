@@ -57,7 +57,8 @@ Debug Menu — 20 December 2026
 Press Select instead of Start/Pause in-game to bring-up the new debug menu "DBGMNU" it replaces the code space taken by the 
 debug stamina & momentum print displays enabled with the PRNTSTMN & PRNTMMNTM passwords.
 The debug menu currently has support for switching, locking and editing all 76 pre-set camera positions, 
-future support will save & load edited camera pre-set positions to memory card by partially restoring the original disabled camera.dat functionality that was used during early development.
+future support will save & load edited camera pre-set positions to memory card by partially restoring the original disabled camera.dat functionality that was used during early development. 
+Pre-set 56 features a constantly spinning 360 degree motion tracked camera that was more than likely used by a wrestlers entrance or winning match animation. 
 
 HUD: ON/OFF = Display current loaded pre-set camera position X,Y,Z values.
 CamEdit = Camera Editor. 
