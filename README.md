@@ -64,13 +64,15 @@ HUD: ON/OFF = Display current loaded pre-set camera position X,Y,Z values.
 CamEdit = Camera Editor. 
 AUT = Automatic	Original camera behaviour.
 LCK = Lock current camera position pre-set.
-P = Pre=set.
-X =
-Y =
-Z =
-Yaw =
-Ptch =
-Zoom =
+P = Camera pre-set.
+
+X = Left/Right camera position.
+Y = Up/Down camera position.
+Z = Backwards/Forwards camera position.
+Yaw = 360 degree turning circle.
+Ptch = Pitch / Lean forwards/backwards.
+Zoom = Zoom in & out.
+
 Reset P = Reset current pre-set back to default values.
 Rst All = Reset all pre-sets back to default values.
 
