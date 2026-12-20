@@ -369,3 +369,79 @@ descriptors where possible; determine whether the camera-note loader
 can replace them; identify verified patch space and gameplay input
 ownership; emulator-test the HUD and then implement bounded live
 editing with restoration on exit.
+
+
+## SELECT-only camera HUD V2 — 2026-12-20
+
+An additional gameplay SELECT reference was traced to GAME.OVR
+0x800BF54C. Its enclosing input routine reads the wrestler's mapped
+mask and checks 0x800 (R2) before 0x1000 (SELECT). With an eligible other
+wrestler, it sets that wrestler's local +0xB6 flag. At 0x800C37C4 a
+subsequent animation selector reads the flag and picks the other
+wrestler's animation data rather than its own. This strongly suggests
+the SELECT+R2 opponent-taunt variant; the visible action is not yet
+tested in an emulator. The SELECT query in main 0x80025C2C has also
+been tied to Global Options (the same branch as Triangle). No
+standalone SELECT gameplay action was identified, but the scan is not
+proof that no indirect path uses it.
+
+V2 replaces the original momentum HUD gate and body at
+0x800B5610–0x800B56EF, 224 bytes, with a private state byte at
+0x800B56EC inside the replaced region. A direct branch/jump scan of
+the main executable and GAME overlay found no external direct
+transfers into these overwritten instructions. Indirect transfers
+and dynamic runtime scheduling still require emulator verification.
+
+The first wrestler's HUD pass reads the player-to-pad slot, then
+reads the **raw indexed button mask** at 0x8009E988 + slot*4 and
+the SELECT held counter at 0x8009E580 + slot*64. The raw mask
+is separate from the mutable wrestler input mask. The toggle
+is armed only when SELECT is the sole button and count is 1.
+It toggles on an all-buttons-released sample. If any other button
+is observed during the hold (including R2, raw indexed bit 7), the
+pending action is cancelled. Repeated HUD calls on the same poll
+are idempotent. The code does not consume or alter the native
+controller state or camera values. Invalid pad slots and HUD
+suppression reset the private toggle; reloading GAME initializes
+it off. The existing stamina branch at 0x800B56F0 is unchanged.
+The momentum cheat display is temporarily replaced; PRNTMMNTM
+is no longer needed to enable the camera display.
+
+This 224-byte space permits a single line with the active preset
+index and live position; compared with V1, the aim/projection line
+was omitted to fit the input logic without an assumed code cave.
+Example from the Nitro capture:
+```
+P2 X0 Y1766 Z-3072
+```
+At gameplay, tap and release SELECT alone to show/hide the line.
+Check SELECT+R2 both simultaneous and sequential, as well as
+normal R2 and stamina display. Full input ownership and cadence
+are not verified: if the HUD does not sample the entire hold,
+an unsampled combination or controller disconnect may behave
+differently. The patch does not implement writable preset controls.
+
+Binary: `patches/WCW-Mayhem-USA-SELECT-Camera-HUD-V2-Emulator-Test.ppf`
+(data-only, 285 bytes, SHA-256
+57310f5d95666be3df11f955ebc6fd29cd1fb03cada1ccbdb334ecd3aa863b35).
+Its single 224-byte record starts at raw BIN offset 265709144.
+Use a clean copy of the USA retail image, not V1 or another patch.
+
+Prefer building a parity-repaired patch directly against the clean
+2352-byte-sector BIN using the included builder:
+```sh
+python tools/build_camera_select_ppf.py --bin "WCW Mayhem (USA).bin" --out camera-select-v2.ppf
+```
+Or build the data-only emulator test from the original GAME.OVR:
+```sh
+python tools/build_camera_select_ppf.py --game GAME.OVR --out camera-select-v2-emulator.ppf
+```
+
+Tests: `python tools/test_camera_select_ppf.py` (five tests,
+including 1,024 five-poll combinations with duplicated HUD calls,
+R3000 load-delay and branch-delay handling, multiple pad slots,
+negative coordinates, hidden HUD, pointer guard, exact PPF bytes).
+The four V1 tests also pass. Original GAME.OVR SHA verified before
+building. Not tested on an actual full disc image or emulator.
+Writable camera state still requires a verified injection site and
+a restoration/input-arbitration strategy.
