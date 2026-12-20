@@ -1,11 +1,13 @@
 # R4 — automatic / preset lock (USA retail)
 
-Status: experimental patch, offline verified; gameplay confirmation pending.
+Status: offline verified; the project owner confirmed locking and editing all 76 presets in-game. The combined standalone patch has been verified offline against the staged installation.
 R3 was user-confirmed: editing the active preset affects the picture, but
 choosing another editor ID does not change the active camera. R4 adds a
 separate **lock state**, not a permanent write to the native selector.
 
 ## Install and controls
+
+For a clean, unmodified USA disc, use the [standalone R4 patch and full undo](dbgmnu-standalone-r4.md). The instructions below are for the legacy incremental patch only.
 
 Apply R4 directly to a backup of the working **V8E + R2 + R3** USA
 SLUS_009.63 MODE2/2352 disc. R4 undo restores exactly R3 (not stock).

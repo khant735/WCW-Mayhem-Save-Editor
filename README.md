@@ -140,8 +140,15 @@ The planned DBGMNU memory-card feature will build on the surviving camera-note r
 
 ### Patch and further research
 
-- [R4 Preset Lock PPF](patches/Mayhem-USA-Camera-Resident-R4-Preset-Lock.ppf) · [R4 Undo PPF](patches/Mayhem-USA-Camera-Resident-R4-Preset-Lock-Undo.ppf)
-- [R4 installation instructions and technical research](research/camera-resident-r4.md) — R4 is an incremental patch for the working V8E + R2 + R3 build, not a standalone patch for a stock disc. Its undo restores R3.
+**Recommended for a clean USA retail disc:** the standalone R4 patch combines V8E, R1/R2, R3 and R4 into one installation. No previous patch or cheat password is needed.
+
+- [DBGMNU R4 Standalone PPF](patches/Mayhem-USA-DBGMNU-R4-Standalone.ppf) — apply once with PPF-O-Matic to a backup of an unmodified USA SLUS-00963 MODE2/2352 BIN.
+- [DBGMNU R4 Standalone Undo PPF](patches/Mayhem-USA-DBGMNU-R4-Standalone-Undo.ppf) — restores every byte changed by the standalone patch to its original retail value. Use only on the standalone-patched copy, not on a disc with additional overlapping modifications.
+- [Standalone build and verification](research/dbgmnu-standalone-r4.md)
+
+The standalone pair is byte-identical in its effect to the previously tested staged installation and passes offline round-trip verification against the original retail executable and overlay. It is an emulator-targeted, data-only PPF; raw sector EDC/ECC is not regenerated in the distributed files. A local full-BIN builder can generate a sector-repaired pair. A fresh emulator gameplay test of the combined PPF is still recommended.
+
+For users already running V8E + R2 + R3, the older [incremental R4 patch](patches/Mayhem-USA-Camera-Resident-R4-Preset-Lock.ppf) and [incremental undo](patches/Mayhem-USA-Camera-Resident-R4-Preset-Lock-Undo.ppf) remain available. Its undo restores R3 only. See the [R4 technical research](research/camera-resident-r4.md).
 - [R3 camera editor and parameter controls](research/camera-resident-r3.md)
 - [Retail camera and HUD investigation](research/camera-debug-retail-trace.md)
 - [Camera memory-card format research](research/camera-memory-card-format.md)
