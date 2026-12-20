@@ -279,3 +279,93 @@ still pass. No original ROM, descriptor bytes or RAM distributed.
 No new PPF/SELECT patch has been made yet; runtime input ownership and
 safe injection must still be verified. The original camera.dat parser
 and named preset mapping remain unresolved.
+
+
+## Follow-up: original USA PSXRecomp archive supplied (2026-12-20)
+
+The user provided the private `WCW-Mayhem-USA-PSXRecomp-Code-Research.zip`
+(SHA-256 4eb46e2ab37f016c5720154dbab6dfd27b8cf07d735f5c7cc47e0f318cd5beb8;
+357 members). The generated code is research output, not build-ready
+original C source. It was inspected directly and not redistributed.
+
+The following generated C functions were located and their annotated
+instruction words compared with the verified original executable bytes:
+
+| Main C shard | Function entries |
+| --- | --- |
+| 04 | 80014D84 |
+| 07 | 80016B00, 80016B8C |
+| 10 | 800189E4 |
+| 11 | 80018D94, 80018F14, 80019098, 80019100, 80019158, 800191A0 |
+| 15 | 8001B574 |
+| 64 | 8003B834 |
+| 72 | 80040D04 |
+| 82 | 80048B60 |
+| 110 | 8005C760 |
+| 112 | 8005D640 |
+
+All 1,267 distinct annotated instruction words across these 16 functions
+matched. The HUD region (0x800B5610–0x800B56F7) in
+`game/broad_static_c/GAME.analysis.exe_full_03.c` had another 45
+annotated instruction words matching GAME.OVR. In main shards 30 and
+141, another 86 annotated words within the SELECT branch and trig routines
+matched. Total checked: 1,398, zero differences. These counts cover
+annotated words only, not all emitted instructions or all archive files.
+
+The generated code corroborates the indexed 156-byte descriptor
+decoder, resolved/interpolated channels, transition routines and
+controller mapping above. The broad overlay emission also corroborates
+the reused momentum HUD branch; it does not prove runtime safety.
+
+### Newly verified yaw/pitch conversion
+
+0x80018D94 uses the signed high halves of two angle channels:
+yaw at 0x80099EE6 (state+0x4A), pitch at 0x80099EFE (state+0x62).
+The helper routines 0x80070960/0x800709E0 use a 1024-step interpolated
+trig lookup backed by a 257-word 16.16 quarter-wave table at 0x80097080.
+The angles wrap at 65536 units per full turn (182.0444 units per degree).
+The look-at vector is generated at a nominal radius of 12800 renderer
+units from the camera position, not a raw copy of the three text-file
+facing columns. 0x8001C9F4 subsequently consumes this aim point to
+construct the view. The camera editor should update position and
+orientation before the original renderer conversion, not just overwrite
+the published look-at shorts.
+
+| Snapshot | Yaw | Pitch | Reconstructed look-at |
+| --- | ---: | ---: | --- |
+| Mayhem | -957 (-5.257°) | -1747 (-9.597°) | -575, -1081, 8969 |
+| Nitro | -804 (-4.417°) | -3668 (-20.149°) | -926, -2643, 8908 |
+
+The updated `tools/camera_retail_trace.c` reconstructs the fixed-point
+trig and aim calculations without embedding original table data. It
+matched all six look-at components, all six position components and
+both projection values across the captures exactly. The cardinal-angle
+checks, decoder self-test, all 76 descriptor boundaries and four
+existing HUD patch tests passed. The C trace also passed AddressSanitizer
+and UndefinedBehaviorSanitizer with leak detection disabled (the
+execution sandbox does not support LeakSanitizer).
+
+### SELECT ownership and candidate injection point
+
+In addition to the player input-mapping routine, a genuine SELECT
+(index zero) query is present at 0x80025C2C, which is tested against a
+held-count criterion and branches into an existing action. Several
+FLUFF call sites also have candidate index-zero inputs. The gameplay
+scope of the main branch has not been established. SELECT therefore
+must not be regarded as globally unused. Button ownership needs
+context gating rather than a global remap.
+
+The call at 0x8001B86C is a confirmed publication point for resolved
+camera state: it passes 0x80099E9C to 0x80018D94. This is a candidate
+for applying persistent overrides while editing, provided the hook
+preserves native code and call conventions and is restricted to GAME
+and an active player slot. The camera flags also have a bit-3 path
+that skips publication; it cannot be assumed to be a safe free-camera
+mode. A safe executable space and frame cadence have not yet been
+validated. No new writable camera patch was emitted in this pass.
+
+Remaining: map the original 30 named camera.dat rows to compiled
+descriptors where possible; determine whether the camera-note loader
+can replace them; identify verified patch space and gameplay input
+ownership; emulator-test the HUD and then implement bounded live
+editing with restoration on exit.
