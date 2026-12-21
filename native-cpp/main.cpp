@@ -646,6 +646,10 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
    identity=caw_body(caw_package,n.name);
    if(!identity.empty())identity+=" / ";
    identity+=menu.empty()?"Unidentified menu identity":((disc&&disc->prototype?"Retail equivalent: ":"")+menu);
+   if(auto context=caw_context(current_caw_crc,caw_package,n.name,n.shpp_index,disc&&disc->prototype,verified_caw_labels)){
+    if(*context->categories)identity+=" / "+std::string(context->categories);
+    if(*context->preset_refs)identity+=" / Retail preset key: "+std::string(context->preset_refs);
+   }
    identity+=" / "+caw_comparison_label(caw_state(n,caw_package),disc&&disc->prototype);
    identity+=" / #"+std::to_string(n.shpp_index);
  }else identity=caw_package_label(n.name);

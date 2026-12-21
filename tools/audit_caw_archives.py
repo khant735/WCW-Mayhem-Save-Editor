@@ -2,7 +2,8 @@
 """Generate a metadata-only audit from the three original CAW archives.
 No artwork or game data is written. Pass extracted BIG files in the order below.
 """
-import argparse, csv, hashlib, re, struct, zlib
+import argparse, csv, hashlib, re, struct, zlib, json
+from generate_caw_selector_context import context
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -75,8 +76,10 @@ def main():
     ap.add_argument('retail',type=Path);ap.add_argument('prototype_psx',type=Path);ap.add_argument('prototype_caw',type=Path)
     ap.add_argument('--header',type=Path,required=True);ap.add_argument('--csv',type=Path,required=True)
     ap.add_argument('--packages-csv',type=Path)
+    ap.add_argument('--trace',type=Path,help='optional exact selector replay JSON for categories/preset references')
     ap.add_argument('--labels',type=Path,default=Path(__file__).resolve().parents[1]/'native-cpp/caw_texture_labels.hpp')
     a=ap.parse_args()
+    categories,preset_refs=context(json.loads(a.trace.read_text())) if a.trace else (defaultdict(set),defaultdict(set))
     labels={(p,k):v for p,k,v in re.findall(r'\{\{"([^"]+)","([^"]+)"\},"([^"]+)"\}',a.labels.read_text())}
     skins={f'skin{i}.psh':f'BARE {i}' for i in range(1,8)}
     skins.update({'skin8.psh':'WASP','skin9.psh':'BIONIC','skin10.psh':'INVISIBLE','skin11.psh':'GRID / Wireframe'})
@@ -108,6 +111,11 @@ def main():
             if name and (ai==0 or s in ('I','D')):
                 row['menu_label']=name;row['evidence']='retail selector trace / skin package' if ai==0 else ('byte-identical scoped retail record; retail menu association' if s=='I' else 'same decoded index plane and embedded CLUT; retail menu association')
             else: row['evidence']='unidentified menu identity; body package only'
+            if ai==0 or s in ('I','D'):
+                row['selector_category']=' / '.join(sorted(categories[p,key(n)]))
+                row['retail_preset_key_refs']=' / '.join(sorted(preset_refs[p,key(n)]))
+            else:
+                row['selector_category']=row['retail_preset_key_refs']=''
             row['comparison']={'I':'identical','D':'modified storage; same decoded indices and CLUT','M':'modified','X':'build-exclusive scoped key'}[s]
             row['alternate_comparison']={'I':'identical','D':'modified storage; same decoded indices and CLUT','M':'modified','X':'build-exclusive scoped key','':''}[alt]
             grouped[p].append((s,alt)); allrows.append(row)

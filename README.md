@@ -168,7 +168,7 @@ The three original CAW archives were re-extracted and all **2,482 SHPP records**
 
 The standalone retail skin groups are now labelled BARE 1–7, WASP (`skin8.psh`), BIONIC (`skin9.psh`), INVISIBLE (`skin10.psh`) and GRID / Wireframe (`skin11.psh`). Neither prototype archive has standalone skin packages. The seven prototype PSX TIM palettes match the seven 512-byte blocks in retail `all.pal` exactly; prototype `CAW.BIG` differs by two bytes in palette 0. Both editions retain embedded SHPP palettes.
 
-The Asset Browser now supports both CAW archives, scoped original-key comparisons, retail-equivalent menu labels, comparison filters and optional external CLUT previews. Unverified wrestler ownership, prototype-specific menu names and runtime palette assignments remain unidentified rather than guessed. Comparison is guarded by the audited archive CRCs; original names and bytes are preserved.
+The Asset Browser now supports both CAW archives, scoped original-key comparisons, retail-equivalent menu labels, selector-derived body/accessory categories and preset-key references, comparison filters and optional external CLUT previews. Unverified wrestler ownership, prototype-specific menu names and runtime palette assignments remain unidentified rather than guessed. Comparison is guarded by the audited archive CRCs; original names and bytes are preserved.
 
 - [Detailed CAW archive audit, counts and methodology](research/caw-archive-audit-2026-12-21.md)
 - [Complete per-record inventory (CSV)](research/caw-archive-inventory.csv)

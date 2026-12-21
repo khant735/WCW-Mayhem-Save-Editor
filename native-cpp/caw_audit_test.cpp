@@ -12,6 +12,10 @@ int main(int argc,char**argv){
  check(caw_menu_identity(0x4f4d5f28,"heads.psh","hda7",0,true,false)=="GREY BEARD");
  check(caw_menu_identity(0x4f4d5f28,"heads.psh","hd10",1,true,false)=="REF");
  check(caw_comparison(0xdbc10d70,"skin9.psh",0)=='X');
+ check(caw_context(0xdbc10d70,"heads.psh","hda7",0,false,false)&&std::string(caw_context(0xdbc10d70,"heads.psh","hda7",0,false,false)->categories)=="Facial hair");
+ check(caw_context(0x4f4d5f28,"heads.psh","hda7",0,true,false));
+ check(!caw_context(0x4f4d5f28,"heads.psh","hg17",137,true,false));
+ check(caw_context(0xdbc10d70,"skin11.psh","bk11",2,false,false)&&std::string(caw_context(0xdbc10d70,"skin11.psh","bk11",2,false,false)->preset_refs)=="GRID");
  check(caw_comparison(123,"heads.psh",0)=='?');
  check(caw_comparison(0xdbc10d70,"heads.psh",999)=='?');
  ResourceNode fixture;fixture.name="CAW_PSX.BIG";ResourceNode bank;bank.name="all.pal";bank.original.resize(3584);bank.original[512]=42;fixture.children.push_back(bank);

@@ -2,6 +2,7 @@
 #include "resource_tree.hpp"
 #include "caw_texture_labels.hpp"
 #include "caw_archive_audit.hpp"
+#include "caw_selector_context.hpp"
 namespace wcw {
 inline bool caw_archive(std::string_view n){auto k=caw_label_fold(n);return k=="caw.big"||k=="caw_psx.big";}
 inline std::string caw_key(std::string_view n){auto k=caw_label_fold(n);while(!k.empty()&&(k.back()==' '||k.back()==0))k.pop_back();return k;}
@@ -29,6 +30,13 @@ inline std::string caw_body(std::string_view package,std::string_view name){
     if(p=="legs.psh")return "Leg";
     if(p=="boots.psh")return "Boot";
     return {};
+}
+inline const CawSelectorContext* caw_context(unsigned crc,std::string_view package,std::string_view name,std::size_t index,bool prototype,bool retail_code_verified){
+ auto p=caw_key(package),k=caw_key(name);
+ if(prototype){auto state=caw_comparison(crc,p,index);if(state!='I'&&state!='D')return nullptr;}
+ else if(!retail_code_verified&&!caw_package_audit(crc,p))return nullptr;
+ for(auto& item:caw_selector_contexts)if(p==item.package&&k==item.key)return &item;
+ return nullptr;
 }
 inline std::string caw_menu_identity(unsigned crc,std::string_view package,std::string_view name,std::size_t index,bool prototype,bool retail_code_verified){
     auto p=caw_key(package);
