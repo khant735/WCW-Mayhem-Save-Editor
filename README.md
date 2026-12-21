@@ -162,6 +162,31 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-21 — Optional expanded all.pal palette viewer
+
+The retail CAW_PSX.BIG contains one 3,584-byte raw CLUT bank rather than seven full TIM images. Enable **Expand all.pal palettes** in the CAW browser to show seven read-only virtual children below the original all.pal node. Disable it to restore the original tree view. The existing parent shows the full bank and retains its original bytes, filename and recursive extraction behavior.
+
+| Virtual palette | Byte offset in all.pal | Original size | Prototype counterpart |
+|---|---:|---:|---|
+| Palette 0 | 0x0000 | 512 | pal0.tim |
+| Palette 1 | 0x0200 | 512 | pal1.tim |
+| Palette 2 | 0x0400 | 512 | pal2.tim |
+| Palette 3 | 0x0600 | 512 | pal3.tim |
+| Palette 4 | 0x0800 | 512 | pal4.tim |
+| Palette 5 | 0x0A00 | 512 | pal5.tim |
+| Palette 6 | 0x0C00 | 512 | pal6.tim |
+
+Select a child to view all 256 colours as a 16×16 nearest-neighbour swatch. Click a swatch or select its index from the colour dropdown to inspect the original little-endian 16-bit word, R/G/B values (0–31) and bit 15 (STP). Swatches and PNGs intentionally display opaque RGB so zero-colour and STP entries remain visible; the raw word and STP are reported separately because actual PS1 blending depends on rendering state.
+
+- **Export raw:** exactly 512 original bytes (all_palN.pal).
+- **Export PNG:** 16×16 opaque RGB swatch, with no inspection-outline overlay.
+- **Export TIM:** newly reconstructed 800-byte 8bpp TIM with the exact original 512-byte CLUT, synthetic headers/VRAM coordinates, and a 16×16 index ramp containing every colour index once. This is a valid diagnostic image, **not** the original prototype TIM or an original disc member.
+- **Compare TIM...:** select an extracted 8bpp TIM with one 256-colour CLUT; the browser compares only the 512 CLUT bytes and reports differing bytes and 16-bit words. The existing CAW comparison dropdown also displays the prior audit for the exact verified retail archive revision (CRC32 DBC10D70); unknown revisions are explicitly marked unaudited.
+
+The original archives were retested directly: all seven prototype CAW_PSX.BIG TIM CLUTs are byte-identical to retail; prototype CAW.BIG palettes 1–6 are identical, and palette 0 differs by two bytes in two colour words. TIM image data and headers are not compared as palette bytes. No original game artwork, disc data or replacement TIMs are added to the repository.
+
+Regression coverage: virtual tree/source preservation, seven exact slice offsets and recombination, RGB555/STP decoding, PNG generation, TIM decoder round trip, live CLUT byte/word comparison, malformed-input rejection, and all 14 comparisons against the original supplied archives. The virtual entries are UI-only, excluded from original recursive extraction. Windows build and tests run via GitHub Actions; interactive GUI behavior still requires Windows user testing.
+
 ### 2026-12-21 — Retail and prototype CAW texture identity audit
 
 The three original CAW archives were re-extracted and all **2,482 SHPP records** catalogued: 890 retail, 804 prototype `CAW_PSX.BIG`, and 788 prototype `CAW.BIG`. The earlier prototype extraction ZIP and retail texture-sheet index were cross-checked against the original archive data.

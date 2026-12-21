@@ -11,12 +11,15 @@
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
-#include "caw_audit.hpp"
+#include "caw_palette_bank.hpp"
 #include <sstream>
 #include <iomanip>
 #include <cmath>
 using namespace wcw;
-static HWND files,tree,status,win,filter,keyToggle,cawFilter,cawCompare,cawPalette;
+static HWND files,tree,status,win,filter,keyToggle,cawFilter,cawCompare,cawPalette,expandPalettes,paletteIndex,paletteTim,paletteCompare;
+static std::array<ResourceNode,caw_palette_count> virtualPalettes;
+static std::array<HTREEITEM,caw_palette_count> virtualPaletteItems{};
+static int virtual_palette_index(const ResourceNode* n){if(n)for(unsigned i=0;i<virtualPalettes.size();++i)if(n==&virtualPalettes[i])return int(i);return -1;}
 static unsigned current_caw_crc=0;
 static std::map<ResourceNode*,std::string> caw_descriptions;
 static std::unique_ptr<PSXDisc> disc;
@@ -35,10 +38,15 @@ static void show_model_controls(bool show){
  for(auto h:spriteControls)ShowWindow(h,show?SW_HIDE:SW_SHOW);
  for(auto h:modelControls)ShowWindow(h,show?SW_SHOW:SW_HIDE);
 }
+static void palette_controls(bool show){
+ for(auto h:{paletteIndex,paletteTim,paletteCompare})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+ if(show)for(auto h:spriteControls)ShowWindow(h,SW_HIDE);
+ if(filter)EnableWindow(filter,!show);if(keyToggle)EnableWindow(keyToggle,!show);
+}
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);r.left=564;r.top=132;r.bottom=std::max(r.top,r.bottom-36);InvalidateRect(win,&r,FALSE);}
-static void clear_preview(){selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};show_model_controls(false);redraw_preview();}
+static void clear_preview(){selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};show_model_controls(false);palette_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
@@ -618,6 +626,13 @@ static MotexFileGroups motex_file_groups(std::vector<ResourceNode>& children){
  return grouped;
 }
 static bool caw_active(){return root&&caw_archive(root->name);}
+static ResourceNode* palette_bank(){
+ if(!caw_active()||!disc||disc->prototype||caw_key(root->name)!="caw_psx.big")return nullptr;
+ for(auto& n:root->children)if(caw_is_palette_bank(n))return &n;
+ return nullptr;
+}
+static int caw_tree_top(){return caw_active()?(palette_bank()?150:124):44;}
+static bool palettes_expanded(){return palette_bank()&&SendMessageA(expandPalettes,BM_GETCHECK,0,0)==BST_CHECKED;}
 static char caw_state(const ResourceNode& n,const std::string& package){
  bool alternate=disc&&!disc->prototype&&SendMessageA(cawCompare,CB_GETCURSEL,0,0)==1;
  return caw_comparison(current_caw_crc,package,n.shpp_index,alternate);
@@ -638,7 +653,7 @@ static bool caw_visible(const ResourceNode& n,const std::string& package){
 static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std::string caw_package={}){
  auto identity=resolved_identity(n.name,root&&(root->name=="CAW_DATA.BIG"||caw_archive(root->name)));
  if(caw_active()){
- if(parent!=TVI_ROOT&&!caw_visible(n,caw_package))return;
+ if(parent!=TVI_ROOT&&!caw_visible(n,caw_package)&& &n!=palette_bank())return;
  if(parent==TVI_ROOT)identity=disc&&disc->prototype?"Prototype CAW archive":"Retail CAW archive";
  else if(n.method=="SHPP"){caw_package=n.name;identity=caw_package_label(n.name);if(!caw_skin_menu_label(n.name).empty()&&!caw_package_audit(current_caw_crc,n.name)&&!verified_caw_labels)identity="Skin package / unverified revision";}
  else if(n.shpp_offset){
@@ -683,13 +698,23 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
   }
  }
  }else for(auto& c:n.children)insert(c,item,identity,caw_package);
+ if(&n==palette_bank()&&palettes_expanded()){
+   for(unsigned i=0;i<virtualPalettes.size();++i){
+     auto& v=virtualPalettes[i];
+     auto name="Palette "+std::to_string(i)+" [pal"+std::to_string(i)+".tim CLUT equivalent; virtual]";
+     TVINSERTSTRUCTA child{};child.hParent=item;child.hInsertAfter=TVI_LAST;child.item.mask=TVIF_TEXT|TVIF_PARAM;
+     child.item.pszText=name.data();child.item.lParam=reinterpret_cast<LPARAM>(&v);
+     virtualPaletteItems[i]=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&child)));
+   }
+   TreeView_Expand(tree,item,TVE_EXPAND);
+ }
  if(parent==TVI_ROOT)TreeView_Expand(tree,item,TVE_EXPAND);
 }
 static void open_disc(){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"PS1 disc images\0*.bin;*.cue;*.iso;*.ccd;*.img\0All files\0*.*\0";f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetOpenFileNameW(&f))return;
  auto next=std::make_unique<PSXDisc>(path);
- TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette})ShowWindow(h,SW_HIDE);disc=std::move(next);load_roster_names();load_model_links();verified_asset_identities.clear();verified_caw_labels=false;
+ TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes})ShowWindow(h,SW_HIDE);disc=std::move(next);load_roster_names();load_model_links();verified_asset_identities.clear();verified_caw_labels=false;
  if(!disc->prototype){
  try{auto exe=disc->read("SLUS_009.63");auto fluff=disc->read("FLUFF.OVR");verified_caw_labels=caw_retail_revision_matches(exe,fluff);}catch(const std::exception&){}
  verified_asset_identities["port0037.tim"]="Stevie Ray (retail portrait)";
@@ -870,8 +895,9 @@ static void open_disc(){
 }
 static void preview(ResourceNode* n);
 static void caw_layout(){
- RECT rc{};GetClientRect(win,&rc);int top=caw_active()?124:44;
+ RECT rc{};GetClientRect(win,&rc);int top=caw_tree_top();
  for(auto h:{cawFilter,cawCompare,cawPalette})ShowWindow(h,caw_active()?SW_SHOW:SW_HIDE);
+ ShowWindow(expandPalettes,palette_bank()?SW_SHOW:SW_HIDE);
  SendMessageA(cawCompare,CB_RESETCONTENT,0,0);
  if(disc&&disc->prototype)SendMessageA(cawCompare,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Compared with retail CAW_PSX.BIG"));
  else for(auto s:{"Compare: prototype CAW_PSX.BIG","Compare: prototype CAW.BIG"})SendMessageA(cawCompare,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
@@ -880,7 +906,9 @@ static void caw_layout(){
 }
 static void refresh_caw_tree(){
  if(!caw_active())return;
- TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();insert(*root,TVI_ROOT);preview(root.get());
+ int old=virtual_palette_index(selected);
+ TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();virtualPaletteItems.fill(nullptr);
+ insert(*root,TVI_ROOT);if(old>=0&&virtualPaletteItems[old])TreeView_SelectItem(tree,virtualPaletteItems[old]);else preview(root.get());
 }
 static void load_file(){
  if(!disc)return;
@@ -889,25 +917,46 @@ static void load_file(){
  auto it=disc->entries.find(visible_files[static_cast<std::size_t>(i)]);
  auto b=disc->read(it->first);TraversalBudget budget;
  auto next=std::make_unique<ResourceNode>();if(movie_name(it->first)){next->name=it->first;next->method="PS1 XA movie";next->original=std::move(b);}else *next=resource_tree(it->first,b,budget);
- TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();root=std::move(next);
+ TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();virtualPaletteItems.fill(nullptr);root=std::move(next);
  current_caw_crc=caw_active()?caw_revision_crc(root->original):0;
+ if(auto* bank=palette_bank())virtualPalettes=caw_virtual_palettes(*bank);
  SendMessageA(cawFilter,CB_SETCURSEL,0,0);SendMessageA(cawCompare,CB_SETCURSEL,0,0);SendMessageA(cawPalette,CB_SETCURSEL,0,0);
  caw_layout();insert(*root,TVI_ROOT);preview(root.get());
 }
+static void palette_colour_info(unsigned index){
+ int p=virtual_palette_index(selected);if(p<0||index>=256)return;
+ auto c=caw_colour(selected->original,index);std::ostringstream out;
+ out<<"Index "<<index<<" | word 0x"<<std::hex<<std::uppercase<<std::setw(4)<<std::setfill('0')<<c.word
+    <<std::dec<<" | RGB555 "<<c.r<<", "<<c.g<<", "<<c.b<<" | STP "<<c.stp;
+ if(!c.word)out<<" | zero / transparent";
+ else if(c.word==0x8000)out<<" | STP black";
+ SetWindowTextA(frameLabel,out.str().c_str());SendMessageA(paletteIndex,CB_SETCURSEL,index,0);redraw_preview();
+}
 static void preview(ResourceNode* n){
- if(n!=selected){KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
- image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();show_model_controls(n&&is_model_name(n->name));if(!n){redraw_preview();return;}
+ bool changed=n!=selected;
+ if(changed){KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
+ image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();show_model_controls(n&&is_model_name(n->name));int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
  info((d==caw_descriptions.end()?asset_label(n->name):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
  }
  try{
- if(movie_name(n->name)){
+ if(pal>=0){
+ image=caw_swatch(n->original);
+ bool alt=SendMessageA(cawCompare,CB_GETCURSEL,0,0)==1;
+ std::ostringstream desc;desc<<"Virtual palette "<<pal<<" | all.pal +0x"<<std::hex<<std::uppercase<<std::setw(4)<<std::setfill('0')<<(pal*512)<<std::dec<<" | 512 bytes | Opaque RGB swatch | "<<caw_audited_palette_comparison(current_caw_crc,unsigned(pal),alt);
+ info(desc.str());
+ if(changed||SendMessageA(paletteIndex,CB_GETCOUNT,0,0)!=256){
+   SendMessageA(paletteIndex,CB_RESETCONTENT,0,0);
+   for(unsigned i=0;i<256;++i){auto c=caw_colour(n->original,i);std::ostringstream v;v<<"Colour "<<i<<" / 0x"<<std::hex<<std::uppercase<<std::setw(4)<<std::setfill('0')<<c.word;auto label=v.str();SendMessageA(paletteIndex,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));}
+   SendMessageA(paletteIndex,CB_SETCURSEL,0,0);
+ }
+ }else if(movie_name(n->name)){
  auto v=probe_str(n->original);std::ostringstream report;
  report<<n->name<<" | "<<v.width<<" x "<<v.height<<" | "<<v.complete<<" complete frames | "<<v.incomplete<<" incomplete | "<<v.audio<<" audio sectors | "<<v.invalid<<" invalid | "<<std::fixed<<std::setprecision(2)<<v.fps_at_2x<<" estimated FPS (2x CD)";
  info(report.str());return;
  }
- if(is_model_name(n->name)){
+ else if(is_model_name(n->name)){
  auto model=mayhem::decodeP3OLayout(n->original);
  auto topology=mayhem::probeP3OTopology(n->original,model);
  modelReport=mayhem::p3oReport(n->original,model,topology);
@@ -962,6 +1011,7 @@ static void preview(ResourceNode* n){
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
  std::ostringstream label;label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(is_model_name(n->name)){label<<" | Provisional";if(SendMessageA(modelMode,CB_GETCURSEL,0,0)==0)label<<" | Original fixed projection";else label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ if(pal>=0){auto index=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);palette_colour_info(index==CB_ERR?0:unsigned(index));}
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
  auto p=image.pixels[i];unsigned x=unsigned(i%image.width),y=unsigned(i/image.width);
@@ -983,9 +1033,27 @@ static void save(bool png){
  if(!selected||(png&&bgra.empty()))return;
  wchar_t path[32768]{};export_name(path,png?L".png":nullptr);
  auto ext=std::filesystem::path(path).extension().wstring();
- std::wstring types=L"Original asset";types.push_back(0);types+=ext.empty()?L"*.*":L"*"+ext;types.push_back(0);types.push_back(0);
+ std::wstring types=virtual_palette_index(selected)>=0?L"Virtual raw CLUT":L"Original asset";types.push_back(0);types+=ext.empty()?L"*.*":L"*"+ext;types.push_back(0);types.push_back(0);
  OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=png?L"PNG image\0*.png\0":types.c_str();f.lpstrDefExt=ext.empty()?nullptr:ext.c_str()+1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){write_payload(path,png?encode_png(image):selected->original);info("Export complete");}
+}
+static void export_palette_tim(){
+ if(virtual_palette_index(selected)<0)return;
+ wchar_t path[32768]{};auto name=std::filesystem::path(selected->name).stem().wstring()+L"_reconstructed.tim";std::copy(name.begin(),name.end(),path);
+ OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;
+ f.lpstrFilter=L"Reconstructed 8bpp TIM\0*.tim\0";f.lpstrDefExt=L"tim";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
+ if(GetSaveFileNameW(&f)){write_payload(path,caw_reconstructed_tim(selected->original));info("Reconstructed TIM saved: original CLUT, synthetic index ramp and headers");}
+}
+static void compare_palette_tim(){
+ if(virtual_palette_index(selected)<0)return;
+ wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;
+ f.lpstrFilter=L"Prototype TIM palette\0*.tim\0";f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
+ if(!GetOpenFileNameW(&f))return;
+ if(std::filesystem::file_size(path)>1024*1024)throw std::runtime_error("TIM comparison input exceeds 1 MiB");
+ std::ifstream in(std::filesystem::path(path),std::ios::binary);if(!in)throw std::runtime_error("Cannot open TIM");
+ Bytes bytes((std::istreambuf_iterator<char>(in)),{});auto clut=caw_tim_clut(bytes);auto d=caw_palette_diff(selected->original,clut);
+ std::ostringstream result;result<<"Selected TIM CLUT: "<<(d.bytes?"different":"byte-identical")<<" | "<<d.bytes<<" / 512 bytes differ | "<<d.words<<" / 256 colour words differ";
+ info(result.str());MessageBoxA(win,result.str().c_str(),"Read-only CLUT comparison",MB_OK|MB_ICONINFORMATION);
 }
 static void audit_p3o(){
  if(!disc){info("Open a disc first.");return;}
@@ -1052,6 +1120,7 @@ static void movie(bool play){
 }
 static void extract(){
  if(!selected)return;
+ if(virtual_palette_index(selected)>=0){info("Virtual palette: use Export raw, Export PNG or Export TIM.");return;}
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrTitle=L"Enter a NEW extraction folder name";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){export_resource_tree(*selected,path);info("Recursive extraction complete");}
 }
@@ -1088,6 +1157,10 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  SendMessageA(cawPalette,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Preview: embedded CLUT"));
  for(unsigned i=0;i<7;++i){auto v="Preview: external CLUT candidate "+std::to_string(i);SendMessageA(cawPalette,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v.c_str()));}
  SendMessageA(cawPalette,CB_SETCURSEL,0,0);
+ expandPalettes=CreateWindowA("BUTTON","Expand all.pal palettes",WS_CHILD|BS_AUTOCHECKBOX,236,123,320,24,h,(HMENU)28,nullptr,nullptr);
+ paletteIndex=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,76,280,240,h,(HMENU)29,nullptr,nullptr);
+ paletteTim=CreateWindowA("BUTTON","Export TIM",WS_CHILD,850,76,105,24,h,(HMENU)30,nullptr,nullptr);
+ paletteCompare=CreateWindowA("BUTTON","Compare TIM...",WS_CHILD,960,76,120,24,h,(HMENU)31,nullptr,nullptr);
  CreateWindowA("STATIC","Filtering type.",WS_CHILD|WS_VISIBLE,564,48,100,22,h,nullptr,nullptr,nullptr);
  filter=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,666,44,145,160,h,(HMENU)9,nullptr,nullptr);
  for(auto s:{"Nearest neighbour","Bilinear","Bicubic"})SendMessageA(filter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(filter,CB_SETCURSEL,0,0);
@@ -1108,7 +1181,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  modelButton("Report",23,1023,58);
  frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,564,104,350,22,h,nullptr,nullptr,nullptr);
  status=CreateWindowA("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
- case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_active()?124:44;MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}MoveWindow(frameLabel,564,104,std::max(0,width-572),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
+ case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_tree_top();MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}MoveWindow(frameLabel,564,104,std::max(0,width-572),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
  case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}return 0;
  case WM_COMMAND: switch(LOWORD(w)){
  case 16:if(HIWORD(w)==CBN_SELCHANGE&&selected&&is_model_name(selected->name))preview(selected);break;
@@ -1126,15 +1199,33 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
   preview(selected);
  }break;
  case 25:case 26:if(HIWORD(w)==CBN_SELCHANGE)refresh_caw_tree();break;
+ case 28:if(HIWORD(w)==BN_CLICKED)refresh_caw_tree();break;
+ case 29:if(HIWORD(w)==CBN_SELCHANGE&&virtual_palette_index(selected)>=0)palette_colour_info(unsigned(SendMessageA(paletteIndex,CB_GETCURSEL,0,0)));break;
+ case 30:export_palette_tim();break;
+ case 31:compare_palette_tim();break;
  case 27:if(HIWORD(w)==CBN_SELCHANGE&&selected)preview(selected);break;
  case 24:audit_p3o();break;
  case 23:if(!modelReport.empty())MessageBoxA(h,modelReport.c_str(),"P3O layout probe (Ctrl+C copies report)",MB_OK|MB_ICONINFORMATION);break;
  case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE)redraw_preview();break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
  case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA)preview(reinterpret_cast<ResourceNode*>(reinterpret_cast<NMTREEVIEWA*>(l)->itemNew.lParam));return 0;}
+ case WM_LBUTTONDOWN:{
+ if(virtual_palette_index(selected)<0||bgra.empty())break;
+ RECT r{};GetClientRect(h,&r);int size=std::min(int(r.right)-572,int(r.bottom)-178);
+ // Swatches use the same square, nearest-neighbour rendering bounds as WM_PAINT.
+ int x=int(short(LOWORD(l)))-564,y=int(short(HIWORD(l)))-132;
+ if(size>0&&x>=0&&y>=0&&x<size&&y<size)palette_colour_info(unsigned(y*16/size*16+x*16/size));
+ return 0;
+ }
  case WM_PAINT:{PAINTSTRUCT p;auto target=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);int pw=std::max(1,int(r.right)),ph=std::max(1,int(r.bottom));auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,pw,ph);if(!dc||!bitmap){if(dc)DeleteDC(dc);if(bitmap)DeleteObject(bitmap);EndPaint(h,&p);return 0;}auto old=SelectObject(dc,bitmap);FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
- if(!bgra.empty()&&r.right>572&&r.bottom>178){double scale=std::min(double(r.right-572)/image.width,double(r.bottom-178)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=int(SendMessageA(filter,CB_GETCURSEL,0,0));
+ if(!bgra.empty()&&r.right>572&&r.bottom>178){double scale=std::min(double(r.right-572)/image.width,double(r.bottom-178)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=virtual_palette_index(selected)>=0?0:int(SendMessageA(filter,CB_GETCURSEL,0,0));
  if(mode>0){auto pixels=scaled_preview(dw,dh,mode);bi.bmiHeader.biWidth=dw;bi.bmiHeader.biHeight=-dh;StretchDIBits(dc,564,132,dw,dh,0,0,dw,dh,pixels.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}
- else StretchDIBits(dc,564,132,dw,dh,0,0,image.width,image.height,bgra.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}BitBlt(target,p.rcPaint.left,p.rcPaint.top,p.rcPaint.right-p.rcPaint.left,p.rcPaint.bottom-p.rcPaint.top,dc,p.rcPaint.left,p.rcPaint.top,SRCCOPY);SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);EndPaint(h,&p);return 0;}
+ else StretchDIBits(dc,564,132,dw,dh,0,0,image.width,image.height,bgra.data(),&bi,DIB_RGB_COLORS,SRCCOPY);
+ if(virtual_palette_index(selected)>=0){auto i=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);if(i>=0&&i<256&&dw>=48&&dh>=48){
+ RECT mark{564+LONG(i%16)*dw/16,132+LONG(i/16)*dh/16,564+LONG(i%16+1)*dw/16,132+LONG(i/16+1)*dh/16};
+ FrameRect(dc,&mark,reinterpret_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));InflateRect(&mark,-1,-1);
+ FrameRect(dc,&mark,reinterpret_cast<HBRUSH>(GetStockObject(WHITE_BRUSH)));
+ }}}
+ BitBlt(target,p.rcPaint.left,p.rcPaint.top,p.rcPaint.right-p.rcPaint.left,p.rcPaint.bottom-p.rcPaint.top,dc,p.rcPaint.left,p.rcPaint.top,SRCCOPY);SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);EndPaint(h,&p);return 0;}
  case WM_DESTROY:PostQuitMessage(0);return 0;
  }}catch(const std::exception& e){error(e);return 0;}return DefWindowProcA(h,m,w,l);
 }
