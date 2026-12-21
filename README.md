@@ -498,3 +498,17 @@ User-confirmed working in the Windows Asset Browser: PTL packages expand into na
 The existing white-dot P3O preview now retains the original display and offers **Orbit points**, yaw/pitch/zoom, and opt-in **Candidate wireframe** / **Candidate solid** modes. Polygon previews are explicitly unverified and fall back to dots when the packet/index hypothesis fails. The retail disc index lists 228 P3O model resources. Click **Report** to inspect one model's structural diagnostics or **Audit P3O** to export a text-only report for every model in MOTEX.BIG from the loaded retail or prototype disc. No original assets are altered.
 
 The new inspection code and synthetic geometry tests are detailed in [P3O viewer research](research/2026-12-21-p3o-viewer-probe.md). Real-disc topology, joint transforms, UV and PTL material binding are not yet verified.
+
+### 2026-12-21 — Backstage area variants
+
+The Asset Browser now labels matching P3O models and PTL texture packages using the following display names, retaining original filenames:
+
+| Basename | Display name |
+| --- | --- |
+| `dyoffice` | Office (Day) |
+| `ntoffice` | Office (Night) |
+| `dcarpark` | Car Park (Day) |
+| `ncarprk` | Car Park (Night) |
+| `tkoffice` | Ticket Office (provisional identification) |
+
+The retail MOTEX.BIG inventory contains 228 P3O entries. No other explicitly named day/night pairs were identified. Ticket Office is inferred from the basename; its original in-game name and visual identity remain to be verified. Runtime lighting and prototype-only variants have not been ruled out.
