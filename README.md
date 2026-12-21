@@ -208,7 +208,33 @@ The original cage overhangs the apron by approximately 98–99 units per side. T
 
 The stock corner-post shafts occupy the apron edges, with a width of roughly 60 units and Y=391–831. To make room for the cage's inward frame thickness, the patch translates each turnbuckle assembly 32 units towards the centre on **both X and Z**, preserving Y, the mesh, and the pad/connector relationship. The rope lookup at `0x80089D28` moves side anchors from ±768 to ±736 and endpoints from ±736 to ±704; rope heights remain Y=520, 648 and 776. These are experimental hardware adjustments, not evidence that the original developers planned a post recess. The user confirmed the overall fit visually; a new post-fit RAM capture is still needed to independently measure clearance and rope alignment. The current rope lookup change is global, not conditional on a cage match.
 
-#### In-game research screenshots
+#### In-game screenshots — corrected measured-fit cage
+
+User-supplied DuckStation screenshots of the successful measured-fit test, captured on 21 December 2026. Five complementary views were selected from the six uploaded images.
+
+**Overhead fit — Monday Nitro (06:58:40).** The lower rails follow the ring apron perimeter instead of noticeably overhanging it; the four corner posts sit inside the cage walls.
+
+![Measured-fit cage overhead at Nitro](Screenshot%202026-12-21%20065840.png)
+
+**Ringside close-up — Monday Nitro (06:58:57).** The cage's lower frame sits at the upper edge of the apron, with the black ring post and turnbuckle hardware visible behind the chain-link mesh. This view also demonstrates that the wrestlers can still fight on the arena floor: cage collision is not yet restored.
+
+![Measured-fit cage lower rail and apron edge from ringside](Screenshot%202026-12-21%20065857.png)
+
+**Recessed corner posts and adjusted ropes — Monday Nitro (06:59:28).** Norman Smiley is on the top turnbuckle; the two far corner assemblies and three rope levels are clearly visible inside the corrected cage perimeter. This shows normal turnbuckle interaction, not a restored cage-climbing animation.
+
+![Measured-fit cage corner and rope alignment at Nitro](Screenshot%202026-12-21%20065928.png)
+
+**Original cage height and chain-link walls — Monday Nitro (06:57:12).** A lower, front-facing gameplay angle shows the open top, upper frame and original chain-link material relative to the wrestlers and ropes.
+
+![Measured-fit cage original height and mesh at Nitro](Screenshot%202026-12-21%20065712.png)
+
+**Additional arena — World War III (07:01:19).** Curt Hennig and Total Package are shown inside the fitted cage during ordinary gameplay. The distinctly branded arena and ring canvas demonstrate visual rendering beyond Monday Nitro; this does not verify every arena or establish working cage match rules.
+
+![Measured-fit cage rendering at World War III](Screenshot%202026-12-21%20070119.png)
+
+The [additional World War III corner view](Screenshot%202026-12-21%20070230.png) remains available in the repository. These new screenshots complement the user's confirmation of the visual fit. A new post-fit RAM capture is still needed to independently measure exact post clearance and rope alignment. No cage collision, climbing or escape mechanic is established by the images.
+
+#### Historical in-game research screenshots
 
 Original direct-loader-only cage, before horizontal fitting — DDP vs Dean Malenko, Nitro. These user-supplied screenshots document the authored cage's overhang, apron-height lower rail and open top. They also show that wrestler confinement was not restored by the loader.
 
@@ -216,7 +242,7 @@ Original direct-loader-only cage, before horizontal fitting — DDP vs Dean Male
 
 ![Original cage before measured fit — overhead gameplay, 06:42:25](research/images/cage-direct-loader-baseline-overhead-2026-12-21.webp)
 
-Earlier tests: [first successful rendering](research/images/cage-rendering-nitro-2026-12-21.webp) and [Y=-394 floor-alignment experiment](research/images/cage-floor-aligned-nitro-2026-12-21.webp). These are historical screenshots, not pictures of the final measured-fit version. The latter has been confirmed in-game by the user, but a new screenshot and RAM dump of the fitted cage have not yet been supplied.
+Earlier tests: [first successful rendering](research/images/cage-rendering-nitro-2026-12-21.webp) and [Y=-394 floor-alignment experiment](research/images/cage-floor-aligned-nitro-2026-12-21.webp). These are historical screenshots of the preliminary experiments; the corrected measured-fit gallery above documents the subsequent successful visual restoration.
 
 #### Downloads — recommended standalone PPF
 
