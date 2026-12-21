@@ -84,3 +84,7 @@ There are 189 slots not populated in these three snapshots, **not 189 verified u
 Optional: add one or more --ram "dump.bin" arguments before redirecting output. Return just the JSON, not the whole game image. The model bounds and PMC directory parser guards were tested with synthetic fixtures, and the same model parser reproduced all five sets of real Nitro ring/turnbuckle bounds and the three RAM table counts above. The full-disc path was not exercised against an actual retail disc in this session.
 
 Once this report is available, compare the lowest rail and corner footprints directly with the apron and ropes; inspect primitive connectivity to distinguish mounting feet from a roof; then trace which animation IDs are queried by match simulation and what moves are present. A clean cage-enabled RAM capture at Y=0 would independently validate object position and actual geometry. The prototype assets and executable are not available here, so this note makes no prototype-specific conclusion.
+
+## Subsequent apron-fit experiment
+
+The user observed excessive cage overhang and proposed seating the original-height cage flush with the apron. See [the separate apron-fit probe](2026-12-21-cage-apron-fit.md), which preserves height while normalizing the X/Z envelope and seating its base at Y=394 with the stock object transform. The existing floor-mounted probes are unchanged.
