@@ -256,6 +256,12 @@ Verification: the builder checks the original executable and hook words; the ins
 
 Historical downloads: [fence selector](patches/Mayhem-USA-Cage-Fence-Visual-Probe.ppf) ([undo](patches/Mayhem-USA-Cage-Fence-Visual-Probe-Undo.ppf)), [direct loader](patches/Mayhem-USA-Cage-Direct-Loader-Probe.ppf) ([undo](patches/Mayhem-USA-Cage-Direct-Loader-Probe-Undo.ppf)), [Y=-128](patches/Mayhem-USA-Cage-Position-Y-128.ppf), [Y=-394](patches/Mayhem-USA-Cage-Position-Y-394.ppf) ([position undo](patches/Mayhem-USA-Cage-Position-Undo.ppf)), [150%](patches/Mayhem-USA-Cage-Scale-Y150.ppf), [200%](patches/Mayhem-USA-Cage-Scale-Y200.ppf) ([scale undo](patches/Mayhem-USA-Cage-Scale-Undo.ppf)), [apron-fit](patches/Mayhem-USA-Cage-Apron-Fit.ppf) ([undo](patches/Mayhem-USA-Cage-Apron-Fit-Undo.ppf)), [post recess](patches/Mayhem-USA-Cage-Post-Recess32.ppf) ([undo](patches/Mayhem-USA-Cage-Post-Recess32-Undo.ppf)), [earlier standalone](patches/Mayhem-USA-Cage-Apron-Standalone.ppf) ([undo](patches/Mayhem-USA-Cage-Apron-Standalone-Undo.ppf)).
 
+#### Collision investigation — first verified runtime records
+
+The original `GAME.OVR` wrestler table begins at `0x800F9990`. The first two actor records have independent signed X/Z/Y coordinates and a region state at +0x68. The stock Nitro RAM dump confirms state 1 at Y=400 (canvas), while the direct-loader cage dump confirms state 2 at Y=0 (arena floor). Disassembly also identifies state 3 for the apron and distinct inclusive ±760 and ±952 horizontal boundaries. The existing fitted cage does not change these movement or animation transitions.
+
+[Collision trace and DuckStation capture instructions](research/2026-12-21-cage-collision-trace.md) · [Read-only RAM diagnostic](tools/inspect_cage_collision_runtime.py). Tested against both existing captures and five synthetic tests. No gameplay patch has been introduced; all visual PPFs and undo files remain unchanged.
+
 #### Future steel cage matches
 
 - Keep the original 952-unit height as the baseline; investigate an optional taller cage scaled from the apron upwards, potentially increasing escape difficulty once climbing mechanics exist.
