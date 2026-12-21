@@ -5,6 +5,7 @@ import json
 import struct
 from pathlib import Path
 import build_cage_apron_fit as apron
+import build_cage_measured_fit as measured
 import build_cage_post_recess as recess
 import build_cage_scale_probe as scale
 import build_cage_direct_probe as direct
@@ -24,7 +25,7 @@ def inspect(raw):
     def matches(addr,body):return at(addr,len(body))==body
     def words(mapping):return all(word(addr)==value for addr,value in mapping.items())
     mode=next((label for label,body in [
-        ("apron-fit",apron.code()),("old 150% scale",scale.code(150)),("old 200% scale",scale.code(200))]
+        ("measured-fit",measured.code()),("apron-fit",apron.code()),("old 150% scale",scale.code(150)),("old 200% scale",scale.code(200))]
         if matches(apron.CAVE,body)),"unrecognized or stock")
     output={"fit_code":mode,
             "fit_hooks":[hex(word(a)) for a in apron.HOOKS],
