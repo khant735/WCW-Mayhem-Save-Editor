@@ -319,11 +319,11 @@ static std::string environment_identity(const std::string& stem){
  {"ww3b","World War III arena resource"},
  {"bathroom","Bathroom"},
  {"boilroom","Boiler room"},
- {"dcarpark","Car park (dcarpark)"},
- {"ncarprk","Car park (ncarprk)"},
- {"dyoffice","Office (dyoffice)"},
- {"ntoffice","Office (ntoffice)"},
- {"tkoffice","Office (tkoffice)"},
+ {"dcarpark","Car Park (Day)"},
+ {"ncarprk","Car Park (Night)"},
+ {"dyoffice","Office (Day)"},
+ {"ntoffice","Office (Night)"},
+ {"tkoffice","Ticket Office"},
  {"firstaid","First aid room"},
  {"loading","Loading area"},
  {"locker","Locker room"},
@@ -541,8 +541,8 @@ static MotexGroup motex_group(const std::string& name){
   return {"Arenas",event};
  }
  static const std::map<std::string,std::string> backstage={
-  {"bathroom","Bathroom"},{"boilroom","Boiler room"},{"dcarpark","Car park"},{"ncarprk","Car park"},
-  {"dyoffice","Office"},{"ntoffice","Office"},{"tkoffice","Office"},{"firstaid","First aid room"},
+  {"bathroom","Bathroom"},{"boilroom","Boiler room"},{"dcarpark","Car Park (Day)"},{"ncarprk","Car Park (Night)"},
+  {"dyoffice","Office (Day)"},{"ntoffice","Office (Night)"},{"tkoffice","Ticket Office"},{"firstaid","First aid room"},
   {"loading","Loading area"},{"locker","Locker room"},{"mediarm","Media room"},{"storage","Storage room"},
   {"lastroom","Last room"},{"secret","Secret room"}
  };
