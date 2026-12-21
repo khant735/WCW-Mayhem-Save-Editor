@@ -492,3 +492,9 @@ The native asset browser recognizes the prototype via `PSX.EXE`, `CAW.BIG`, `FE_
 ### 2026-12-19 — PTL and PFN Asset Browser previews
 
 User-confirmed working in the Windows Asset Browser: PTL packages expand into named embedded TIM textures, and PFN (`FNTP`) font resources display packed 4-bit grayscale atlases. Both `Bern7.pfn` and `bern8s.pfn` are available in `FONTS.BIG`. PTL integration: `9d08f2b`; PFN integration: `278b6e2`. Original font colour, individual glyph previews, and exhaustive texture-by-texture visual validation remain outstanding.
+
+### 2026-12-21 — P3O 3D model inspection (work in progress)
+
+The existing white-dot P3O preview now retains the original display and offers **Orbit points**, yaw/pitch/zoom, and opt-in **Candidate wireframe** / **Candidate solid** modes. Polygon previews are explicitly unverified and fall back to dots when the packet/index hypothesis fails. The retail disc index lists 228 P3O model resources. Click **Report** to inspect one model's structural diagnostics or **Audit P3O** to export a text-only report for every model in MOTEX.BIG from the loaded retail or prototype disc. No original assets are altered.
+
+The new inspection code and synthetic geometry tests are detailed in [P3O viewer research](research/2026-12-21-p3o-viewer-probe.md). Real-disc topology, joint transforms, UV and PTL material binding are not yet verified.

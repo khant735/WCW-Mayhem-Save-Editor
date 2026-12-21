@@ -7,7 +7,7 @@
 #include <map>
 #include <iterator>
 #include "psx_disc.hpp"
-#include "../native/mayhem/p3o_layout.hpp"
+#include "p3o_audit.hpp"
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
@@ -24,10 +24,19 @@ static ResourceNode* selected=nullptr;
 static Image image{};
 static unsigned frame=0,frameCount=0;static bool playing=false;static HWND playSprite,fpsBox,frameLabel;
 static std::vector<unsigned char> bgra;
+static HWND modelMode;
+static std::vector<HWND> spriteControls,modelControls;
+static mayhem::P3OCamera modelCamera{};
+static std::string modelReport;
+static bool is_model_name(const std::string& name){return mayhem::p3o_name(name);}
+static void show_model_controls(bool show){
+ for(auto h:spriteControls)ShowWindow(h,show?SW_HIDE:SW_SHOW);
+ for(auto h:modelControls)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+}
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);r.left=564;r.top=132;r.bottom=std::max(r.top,r.bottom-36);InvalidateRect(win,&r,FALSE);}
-static void clear_preview(){selected=nullptr;image={};bgra.clear();redraw_preview();}
+static void clear_preview(){selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};show_model_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
@@ -851,8 +860,8 @@ static void load_file(){
  TreeView_DeleteAllItems(tree);clear_preview();root=std::move(next);insert(*root,TVI_ROOT);preview(root.get());
 }
 static void preview(ResourceNode* n){
- if(n!=selected){KillTimer(win,1);playing=false;frame=0;SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
- image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;if(!n){redraw_preview();return;}
+ if(n!=selected){KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
+ image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();show_model_controls(n&&is_model_name(n->name));if(!n){redraw_preview();return;}
  if(!playing)info(asset_label(n->name)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
  try{
  if(movie_name(n->name)){
@@ -860,16 +869,17 @@ static void preview(ResourceNode* n){
  report<<n->name<<" | "<<v.width<<" x "<<v.height<<" | "<<v.complete<<" complete frames | "<<v.incomplete<<" incomplete | "<<v.audio<<" audio sectors | "<<v.invalid<<" invalid | "<<std::fixed<<std::setprecision(2)<<v.fps_at_2x<<" estimated FPS (2x CD)";
  info(report.str());return;
  }
- if(n->original.size()>=36&&tex_le(n->original,0,2)==0x0163&&lower_asset(std::filesystem::path(n->name).extension().string())==".p3o"){
+ if(is_model_name(n->name)){
  auto model=mayhem::decodeP3OLayout(n->original);
- if(model.vertices.empty())throw std::runtime_error("Empty P3O vertex section");
- image={512,512,std::vector<Pixel>(512*512,Pixel{24,24,24,255})};
- double extent=1;for(const auto& v:model.vertices)for(auto c:v)extent=std::max(extent,std::abs(double(c)));
- for(const auto& v:model.vertices){
- int x=int(256+220*(double(v[0])+0.35*v[2])/extent/1.35),y=int(256-220*double(v[1])/extent);
- for(int dy=-1;dy<=1;++dy)for(int dx=-1;dx<=1;++dx)if(x+dx>=0&&x+dx<512&&y+dy>=0&&y+dy<512)image.pixels[(y+dy)*512+x+dx]={220,220,220,255};
+ auto topology=mayhem::probeP3OTopology(n->original,model);
+ modelReport=mayhem::p3oReport(n->original,model,topology);
+ auto mode=static_cast<mayhem::P3OView>(std::clamp(int(SendMessageA(modelMode,CB_GETCURSEL,0,0)),0,3));
+ image=mayhem::renderP3O(model,topology,modelCamera,mode);
+ auto description=std::string("P3O provisional coordinates");
+ if(mode==mayhem::P3OView::CandidateWire||mode==mayhem::P3OView::CandidateSolid){
+  description=topology.faces.empty()?"Candidate unavailable - dots shown":"UNVERIFIED candidate geometry (local coordinates)";
  }
- info(asset_label(n->name)+" | P3O vertex preview (local coordinates) | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.groupCount)+" groups");
+ info(asset_label(n->name)+" | "+description+" | "+std::to_string(model.vertices.size())+" records | "+std::to_string(topology.faces.size())+" candidate faces | Report");
  }
  else if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
  else if(n->method=="SHPP"){frameCount=unsigned(shpp_offsets(n->original).size()-1);frame%=frameCount;image=decode_shpp(n->original,frame);}
@@ -903,7 +913,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception&){}
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
- std::ostringstream label;label<<image.width<<" x "<<image.height<<" px";if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ std::ostringstream label;label<<image.width<<" x "<<image.height<<" px";if(is_model_name(n->name)){label<<" | Provisional";if(SendMessageA(modelMode,CB_GETCURSEL,0,0)==0)label<<" | Original fixed projection";else label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
  auto p=image.pixels[i];unsigned x=unsigned(i%image.width),y=unsigned(i/image.width);
@@ -912,7 +922,7 @@ static void preview(ResourceNode* n){
  bgra.push_back(blend(p[2]));bgra.push_back(blend(p[1]));bgra.push_back(blend(p[0]));bgra.push_back(255);
  }
  redraw_preview();
- }catch(const std::exception& e){info(n->name+" | Preview unavailable: "+e.what());}
+ }catch(const std::exception& e){if(is_model_name(n->name))modelReport=e.what();image={};bgra.clear();redraw_preview();info(n->name+" | Preview unavailable: "+e.what());}
 }
 static void export_name(wchar_t (&path)[32768],const wchar_t* ext=nullptr){
  auto name=std::filesystem::path(selected->name).filename();
@@ -928,6 +938,18 @@ static void save(bool png){
  std::wstring types=L"Original asset";types.push_back(0);types+=ext.empty()?L"*.*":L"*"+ext;types.push_back(0);types.push_back(0);
  OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=png?L"PNG image\0*.png\0":types.c_str();f.lpstrDefExt=ext.empty()?nullptr:ext.c_str()+1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){write_payload(path,png?encode_png(image):selected->original);info("Export complete");}
+}
+static void audit_p3o(){
+ if(!disc){info("Open a disc first.");return;}
+ wchar_t path[32768]=L"Mayhem-P3O-Audit.tsv";
+ OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;
+ f.lpstrFilter=L"Tab-separated diagnostics\0*.tsv\0";f.lpstrDefExt=L"tsv";f.lpstrTitle=L"Choose a new P3O diagnostic TSV filename";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
+ if(!GetSaveFileNameW(&f))return;
+ info("Auditing MOTEX.BIG model headers and packet candidates...");UpdateWindow(status);
+ std::ostringstream report;
+ const auto counts=mayhem::p3o_audit_big(report,disc->read("MOTEX.BIG"));
+ const auto body=report.str();write_payload(path,Bytes(body.begin(),body.end()));
+ info(mayhem::p3o_audit_summary(counts)+" | TSV saved");
 }
 static void export_animation(){
  if(!selected||frameCount<2||selected->method!="SHPP"){info("Select a multi-frame PSH resource.");return;}
@@ -1006,21 +1028,49 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_CREATE:{
  win=h;auto button=[&](const char* s,int id,int x){CreateWindowA("BUTTON",s,WS_CHILD|WS_VISIBLE,x,8,130,28,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr);};
  button("Open disc",1,8);button("Export raw",2,146);button("Export PNG",3,284);button("Extract tree",4,422);button("Play video",7,560);button("Export MP4",8,698);button("Export animation",15,836);
+ CreateWindowA("BUTTON","Audit P3O",WS_CHILD|WS_VISIBLE,974,8,100,28,h,(HMENU)24,nullptr,nullptr);
  files=CreateWindowA("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|LBS_NOTIFY,8,44,220,400,h,(HMENU)5,nullptr,nullptr);
  tree=CreateWindowA(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,44,320,400,h,(HMENU)6,nullptr,nullptr);
  CreateWindowA("STATIC","Filtering type.",WS_CHILD|WS_VISIBLE,564,48,100,22,h,nullptr,nullptr,nullptr);
  filter=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,666,44,145,160,h,(HMENU)9,nullptr,nullptr);
  for(auto s:{"Nearest neighbour","Bilinear","Bicubic"})SendMessageA(filter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(filter,CB_SETCURSEL,0,0);
  keyToggle=CreateWindowA("BUTTON","Alpha Transparencies On/Off",WS_CHILD|WS_VISIBLE|BS_AUTOCHECKBOX,815,44,250,24,h,(HMENU)10,nullptr,nullptr);SendMessageA(keyToggle,BM_SETCHECK,BST_CHECKED,0);
- playSprite=CreateWindowA("BUTTON","Play sprites",WS_CHILD|WS_VISIBLE,564,76,100,24,h,(HMENU)11,nullptr,nullptr);
- CreateWindowA("BUTTON","<",WS_CHILD|WS_VISIBLE,668,76,30,24,h,(HMENU)12,nullptr,nullptr);CreateWindowA("BUTTON",">",WS_CHILD|WS_VISIBLE,702,76,30,24,h,(HMENU)13,nullptr,nullptr);
- CreateWindowA("STATIC","Playback Speed.",WS_CHILD|WS_VISIBLE,736,80,120,22,h,nullptr,nullptr,nullptr);
+ playSprite=CreateWindowA("BUTTON","Play sprites",WS_CHILD|WS_VISIBLE,564,76,100,24,h,(HMENU)11,nullptr,nullptr);spriteControls.push_back(playSprite);
+ spriteControls.push_back(CreateWindowA("BUTTON","<",WS_CHILD|WS_VISIBLE,668,76,30,24,h,(HMENU)12,nullptr,nullptr));spriteControls.push_back(CreateWindowA("BUTTON",">",WS_CHILD|WS_VISIBLE,702,76,30,24,h,(HMENU)13,nullptr,nullptr));
+ spriteControls.push_back(CreateWindowA("STATIC","Playback Speed.",WS_CHILD|WS_VISIBLE,736,80,120,22,h,nullptr,nullptr,nullptr));
  fpsBox=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,860,76,80,140,h,(HMENU)14,nullptr,nullptr);for(auto s:{"1x","1.5x","2x"})SendMessageA(fpsBox,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(fpsBox,CB_SETCURSEL,0,0);
+ spriteControls.push_back(fpsBox);
+ modelMode=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,76,173,160,h,(HMENU)16,nullptr,nullptr);
+ modelControls.push_back(modelMode);
+ for(auto s:{"Original dots","Orbit points","Candidate wireframe","Candidate solid"})SendMessageA(modelMode,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
+ SendMessageA(modelMode,CB_SETCURSEL,1,0);
+ auto modelButton=[&](const char* name,int id,int x,int width){modelControls.push_back(CreateWindowA("BUTTON",name,WS_CHILD,x,76,width,24,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr));};
+ modelButton("Yaw-",17,741,42);modelButton("Yaw+",18,785,42);
+ modelButton("Pitch-",19,829,45);modelButton("Pitch+",20,876,45);
+ modelButton("Zoom-",21,923,48);modelButton("Zoom+",22,973,48);
+ modelButton("Report",23,1023,58);
  frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,564,104,350,22,h,nullptr,nullptr,nullptr);
  status=CreateWindowA("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
  case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);MoveWindow(tree,236,44,320,body,TRUE);MoveWindow(frameLabel,564,104,std::max(0,width-572),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
  case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}return 0;
- case WM_COMMAND: switch(LOWORD(w)){case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE)redraw_preview();break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
+ case WM_COMMAND: switch(LOWORD(w)){
+ case 16:if(HIWORD(w)==CBN_SELCHANGE&&selected&&is_model_name(selected->name))preview(selected);break;
+ case 17:case 18:case 19:case 20:case 21:case 22:
+ if(selected&&is_model_name(selected->name)){
+  switch(LOWORD(w)){
+   case 17:modelCamera.yaw=std::fmod(modelCamera.yaw-15+360,360);break;
+   case 18:modelCamera.yaw=std::fmod(modelCamera.yaw+15,360);break;
+   case 19:modelCamera.pitch=std::clamp(modelCamera.pitch-15.,-90.,90.);break;
+   case 20:modelCamera.pitch=std::clamp(modelCamera.pitch+15.,-90.,90.);break;
+   case 21:modelCamera.zoom=std::max(.25,modelCamera.zoom/1.25);break;
+   case 22:modelCamera.zoom=std::min(8.,modelCamera.zoom*1.25);break;
+  }
+  if(SendMessageA(modelMode,CB_GETCURSEL,0,0)==0)SendMessageA(modelMode,CB_SETCURSEL,1,0);
+  preview(selected);
+ }break;
+ case 24:audit_p3o();break;
+ case 23:if(!modelReport.empty())MessageBoxA(h,modelReport.c_str(),"P3O layout probe (Ctrl+C copies report)",MB_OK|MB_ICONINFORMATION);break;
+ case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE)redraw_preview();break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
  case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA)preview(reinterpret_cast<ResourceNode*>(reinterpret_cast<NMTREEVIEWA*>(l)->itemNew.lParam));return 0;}
  case WM_PAINT:{PAINTSTRUCT p;auto target=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);int pw=std::max(1,int(r.right)),ph=std::max(1,int(r.bottom));auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,pw,ph);if(!dc||!bitmap){if(dc)DeleteDC(dc);if(bitmap)DeleteObject(bitmap);EndPaint(h,&p);return 0;}auto old=SelectObject(dc,bitmap);FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
  if(!bgra.empty()&&r.right>572&&r.bottom>178){double scale=std::min(double(r.right-572)/image.width,double(r.bottom-178)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=int(SendMessageA(filter,CB_GETCURSEL,0,0));

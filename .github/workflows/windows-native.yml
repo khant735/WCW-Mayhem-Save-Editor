@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'native-cpp/**'
+      - 'native/mayhem/**'
       - '.github/workflows/windows-native.yml'
   workflow_dispatch:
 permissions:
