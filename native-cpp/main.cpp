@@ -963,7 +963,7 @@ static void load_model_preview_textures(const ResourceNode& model){
 static void preview(ResourceNode* n){
  bool changed=n!=selected;
  if(changed){KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");if(n&&is_model_name(n->name))load_model_preview_textures(*n);}frameCount=0;
- image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();show_model_controls(n&&is_model_name(n->name));int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
+ image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);MoveWindow(frameLabel,model?790:564,104,std::max(0,int(rc.right)-(model?798:572)),22,TRUE);}show_model_controls(n&&is_model_name(n->name));int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
  info((d==caw_descriptions.end()?asset_label(n->name):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
