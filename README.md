@@ -162,6 +162,18 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-21 — Retail and prototype CAW texture identity audit
+
+The three original CAW archives were re-extracted and all **2,482 SHPP records** catalogued: 890 retail, 804 prototype `CAW_PSX.BIG`, and 788 prototype `CAW.BIG`. The earlier prototype extraction ZIP and retail texture-sheet index were cross-checked against the original archive data.
+
+The standalone retail skin groups are now labelled BARE 1–7, WASP (`skin8.psh`), BIONIC (`skin9.psh`), INVISIBLE (`skin10.psh`) and GRID / Wireframe (`skin11.psh`). Neither prototype archive has standalone skin packages. The seven prototype PSX TIM palettes match the seven 512-byte blocks in retail `all.pal` exactly; prototype `CAW.BIG` differs by two bytes in palette 0. Both editions retain embedded SHPP palettes.
+
+The Asset Browser now supports both CAW archives, scoped original-key comparisons, retail-equivalent menu labels, comparison filters and optional external CLUT previews. Unverified wrestler ownership, prototype-specific menu names and runtime palette assignments remain unidentified rather than guessed. Comparison is guarded by the audited archive CRCs; original names and bytes are preserved.
+
+- [Detailed CAW archive audit, counts and methodology](research/caw-archive-audit-2026-12-21.md)
+- [Complete per-record inventory (CSV)](research/caw-archive-inventory.csv)
+- [Reproducible metadata generator](tools/audit_caw_archives.py)
+
 ### 2026-12-21 — Unused steel cage restoration (WIP)
 
 **USA PS1 retail (SLUS-00963) — visual restoration and ring fit confirmed by user testing.** The goal is to bring the original, apparently unused steel cage model and its original chain-link textures back into the game as a foundation for future cage matches. No replacement model or texture was imported. The cage is now correctly sized around the Nitro ring; actual cage gameplay is still under investigation.
