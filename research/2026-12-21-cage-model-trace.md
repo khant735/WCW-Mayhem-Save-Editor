@@ -133,3 +133,26 @@ GameShark 16-bit writes (USA retail only; disable earlier probe, enable before e
 This is logically equivalent at the call boundary if the original table writes took effect. It is NOT a verified fix. Emulator code cache/cheat activation timing can matter. Cold reboot with cheats disabled to restore stock RAM. No new PPF release until runtime evidence is available.
 
 Next diagnostic: acquire a fresh RAM dump from the failed experiment (with cheats still enabled). Read the selector words and the three instruction words; enumerate the model objects as above and compare the fence header or the cage's 6301010001007800 candidate header. The latter is not unique to cage, so corroborate it with the loader call's a1=0xAF or internal names. If using an emulator debugger, break at the actual call 0x8001D980 or 0x8001E6E4 and check a1, then inspect the return v0 and object+0x10 after attachment. If the original fence is still loaded, determine whether the cheat was applied before the load. If a cage model was loaded but unseen, investigate material/visibility and geometry placement separately rather than changing unrelated match rules. No cage-specific mechanic has been established.
+
+## DuckStation-specific follow-up
+
+The user reports the split-word GameShark instruction probe does not work properly in DuckStation. The cause is not yet verified. Current [DuckStation cheat format](https://github.com/duckstation/chtdb/blob/master/cheat-format.md) supports a full 32-bit constant write (90) and guarded full-word replacement with restore (AA). To eliminate split writes, the same three instructions can be expressed as:
+
+```
+9001D968 240500AF
+9001D974 240500AF
+9001E6D4 240500AF
+```
+
+Use a clean retail USA SLUS-00963 boot, disable earlier cage probes, enable before selecting a fresh match; do not load an already running match/save state. Try CPU Interpreter instead of Recompiler as a diagnostic (not a proven remedy). For recent versions supporting AA, [guarded DuckStation cheat file](../patches/Mayhem-USA-Cage-Direct-Loader-Probe.cht) changes whole words only when the original word matches; AA restores on disable when the replacement still matches. Its records were verified against the extracted stock executable, not executed in DuckStation. Earlier versions may not support the extended code types.
+
+To eliminate runtime cheat timing or code-cache issues as a variable, there is now a **standalone alternative direct-loader PPF pair**, not an update to be stacked on the earlier fence-table probe:
+
+- [Mayhem-USA-Cage-Direct-Loader-Probe.ppf](../patches/Mayhem-USA-Cage-Direct-Loader-Probe.ppf)
+- [Mayhem-USA-Cage-Direct-Loader-Probe-Undo.ppf](../patches/Mayhem-USA-Cage-Direct-Loader-Probe-Undo.ppf)
+
+These are 83-byte data-only PPF1 files for the original MODE2/2352 USA BIN. They replace the three original instruction words with 0x240500AF at raw offsets 0x0FC07500, 0x0FC0750C and 0x0FC0839C. The original retail EXE hash/words, exact forward result, idempotency and full-EXE undo were verified. Neither the full original BIN nor emulator execution was available; EDC/ECC is not recalculated, cage visibility is unconfirmed, and this is no guarantee of a fix. The [builder](../tools/build_cage_direct_probe.py) accepts --bin or --exe and --out, verifies the clean revision and generates both files.
+
+Forward SHA-256: 01e111e966fc8e32534899c927150b9f9c9095751de04743220e6db186deff60. Undo: b7278396f2aa811c6811bf972df56a6f943371de8765d6c3d2eb6f852655eedb.
+
+If the visual result is unchanged with the direct-loader PPF, the next evidence needed is a fresh RAM dump with the probe in effect, plus whether the stock fence disappears, remains present, or the game crashes. Do not infer a missing cage mechanic solely from cheat incompatibility.

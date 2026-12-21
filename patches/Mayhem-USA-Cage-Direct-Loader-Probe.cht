@@ -1,0 +1,10 @@
+[Cage Direct Loader Probe (USA retail, experimental)]
+Type = Gameshark
+Activation = EndFrame
+Description = Guarded 32-bit fence selector instruction replacement, visual test only.
+AA01D968 00000001
+86450000 240500AF
+AA01D974 00000001
+86650000 240500AF
+AA01E6D4 00000001
+86250000 240500AF
