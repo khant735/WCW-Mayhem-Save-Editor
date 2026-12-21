@@ -94,3 +94,42 @@ The builder also accepts --exe SLUS_009.63 to reproduce the distributed pair fro
 Suggested first test: cold boot, singles match at Monday Nitro, inspect ring, ringside barrier and camera angles; verify two-player movement and count-outs, and note whether the original fence is missing. Do not use an old save state. A reversible RAM-only equivalent before arena initialization is the pair of 16-bit writes 80089B78 00AF / 80089B98 00AF. Disable those codes and cold reboot to undo RAM-only testing. If using the PPF, apply its undo on the same image and cold reboot. No completed runtime test is claimed.
 
 For the prototype, extract the original FILESYS.BIG/linkinfo.pln, MOTEX.BIG, PSX.EXE, FLUFF.OVR and GAME.OVR from that revision, compare the cage hashes and link records, locate the model loader by its 12-byte stride and archive strings, then identify the corresponding fence selector table and independently verify its original bytes. Do not apply the USA retail PPF or assume the same offsets.
+
+## Follow-up — user reports the first GameShark probe does not work
+
+The user reported that the two retail selector writes did not work. The observed failure is recorded; whether there was no graphical change, a missing fence, or a crash is not yet known. Do not describe the original PPF or RAM probe as a successful restoration.
+
+A fresh analysis of the existing **unmodified** RAM captures confirms actual fence scene objects. The object allocator at 0x800440F8 appends to a pointer array rooted at 0x800A2584; in the three gameplay captures it points to 0x80116E50. The object model pointer at +0x10, type byte at +0x1E, RGB at +0x31..33, and transform pointer at +0x14 give the following baseline. Model headers match the distinctive stock indexed prefixes; raw-file hashes need not match after relocation/texture processing.
+
+| Capture | Object | Model pointer | P3O header | Type | RGB |
+|---|---|---|---|---:|---|
+| Nitro | 0x801A62F0 | 0x801A63B0 | 6301010001005601 | 1 | 64,64,64 |
+| Mayhem | 0x8015C7D8 | 0x8015C898 | 630101000100BA00 | 1 | 64,64,64 |
+| Slow | 0x801C6AA0 | 0x801C6B60 | 630101000100BA00 | 1 | 64,64,64 |
+
+The first matches fencehi.p3o; the other two match fence.p3o. All three share transform pointer 0x800A1A38 with the ring. Stock table values 0x8C and 0x8B were present in all three; the byte at 0x8009C478 was 2, 2, 4 respectively. In particular, Mayhem has the low-detail fence despite selector 2: the selector alone cannot identify all arena paths.
+
+A second arena task at 0x8001E358 (registered by 0x80013CB4–0x80013CC4) unconditionally reads 0x80089B78 at 0x8001E6D4 and calls the model loader at 0x8001E6E4. The main 0x8001CFA0 task is registered at 0x80014340–0x80014360. Both paths were covered by the original table writes, so the new finding does not by itself explain the failure.
+
+For a **diagnostic only**, replace each of the three fence model-ID loads with a direct immediate load of 175 (MIPS instruction 0x240500AF), bypassing the selector tables. Stock instructions were verified against the original executable and all three existing RAM captures:
+
+| Instruction address | Stock word | Diagnostic word |
+|---|---|---|
+| 0x8001D968 | 0x86450000 | 0x240500AF |
+| 0x8001D974 | 0x86650000 | 0x240500AF |
+| 0x8001E6D4 | 0x86250000 | 0x240500AF |
+
+GameShark 16-bit writes (USA retail only; disable earlier probe, enable before entering a fresh match):
+
+```
+8001D968 00AF
+8001D96A 2405
+8001D974 00AF
+8001D976 2405
+8001E6D4 00AF
+8001E6D6 2405
+```
+
+This is logically equivalent at the call boundary if the original table writes took effect. It is NOT a verified fix. Emulator code cache/cheat activation timing can matter. Cold reboot with cheats disabled to restore stock RAM. No new PPF release until runtime evidence is available.
+
+Next diagnostic: acquire a fresh RAM dump from the failed experiment (with cheats still enabled). Read the selector words and the three instruction words; enumerate the model objects as above and compare the fence header or the cage's 6301010001007800 candidate header. The latter is not unique to cage, so corroborate it with the loader call's a1=0xAF or internal names. If using an emulator debugger, break at the actual call 0x8001D980 or 0x8001E6E4 and check a1, then inspect the return v0 and object+0x10 after attachment. If the original fence is still loaded, determine whether the cheat was applied before the load. If a cage model was loaded but unseen, investigate material/visibility and geometry placement separately rather than changing unrelated match rules. No cage-specific mechanic has been established.
