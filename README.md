@@ -38,6 +38,10 @@ Mayhem includes wrestling rings and backstage areas. Both asset classes will be 
 
 The USA executable and both overlays have been translated to research C and analyzed as MIPS with upstream PSXRecomp. The [results and PAL comparison](docs/PSXRECOMP_USA.md) and [reproduction helper](tools/prepare_recomp.py) are available. Generated game code is kept local; overlay coverage and runtime behavior are not yet verified.
 
+## Cage model research — 21 December 2026
+
+Retail model ID 175 (`0xAF`) links `cage.p3o` and `cage.ptl`. The [cage model/arena-loader trace](research/2026-12-21-cage-model-trace.md) includes recovered RAM evidence, separate event IDs, match-rule findings and an experimental reversible [visual-only fence-slot PPF](patches/Mayhem-USA-Cage-Fence-Visual-Probe.ppf) ([undo](patches/Mayhem-USA-Cage-Fence-Visual-Probe-Undo.ppf)). Cage placement and mechanics are not verified in-game; USA retail only. Prototype comparison is pending original prototype data.
+
 ## Cross-game compatibility
 
 Mayhem and Backstage Assault will maintain independent wrestler, costume, part, move, arena and save mappings. Numerical IDs and filenames are not evidence of equality. Atlas construction, mesh formats, skeletons and animation formats must be verified independently.
