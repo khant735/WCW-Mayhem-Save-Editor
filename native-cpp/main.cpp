@@ -8,6 +8,7 @@
 #include <iterator>
 #include "psx_disc.hpp"
 #include "p3o_audit.hpp"
+#include "p3o_dotgrx.hpp"
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
@@ -29,7 +30,9 @@ static ResourceNode* selected=nullptr;
 static Image image{};
 static unsigned frame=0,frameCount=0;static bool playing=false;static HWND playSprite,fpsBox,frameLabel;
 static std::vector<unsigned char> bgra;
-static HWND modelMode;
+static HWND modelMode,modelTextureChoice;
+static std::vector<wcw::Image> modelTextureImages;
+static std::vector<std::string> modelTextureNames;
 static std::vector<HWND> spriteControls,modelControls;
 static mayhem::P3OCamera modelCamera{};
 static std::string modelReport;
@@ -46,7 +49,7 @@ static void palette_controls(bool show){
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);r.left=564;r.top=132;r.bottom=std::max(r.top,r.bottom-36);InvalidateRect(win,&r,FALSE);}
-static void clear_preview(){selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};show_model_controls(false);palette_controls(false);redraw_preview();}
+static void clear_preview(){selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelTextureNames.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
@@ -932,9 +935,34 @@ static void palette_colour_info(unsigned index){
  else if(c.word==0x8000)out<<" | STP black";
  SetWindowTextA(frameLabel,out.str().c_str());SendMessageA(paletteIndex,CB_SETCURSEL,index,0);redraw_preview();
 }
+static void load_model_preview_textures(const ResourceNode& model){
+ modelTextureImages.clear();modelTextureNames.clear();
+ SendMessageA(modelTextureChoice,CB_RESETCONTENT,0,0);
+ if(!root||lower_asset(root->name)!="motex.big")return;
+ const std::string modelKey=lower_asset(model.name);
+ auto link=model_textures.find(modelKey);
+ std::string textureKey=link!=model_textures.end()?lower_asset(link->second):
+   lower_asset(std::filesystem::path(model.name).stem().string()+".ptl");
+ for(const auto& resource:root->children){
+  if(lower_asset(resource.name)!=textureKey||resource.method!="PTL")continue;
+  for(const auto& part:resource.children){
+   try{
+    if(part.original.size()<4||tex_le(part.original,0,4)!=16)continue;
+    auto decoded=decode_tim(part.original);
+    if(!decoded.width||!decoded.height)continue;
+    auto label=std::string("TIM ")+std::to_string(modelTextureImages.size()+1)+": "+part.name;
+    modelTextureNames.push_back(label);modelTextureImages.push_back(std::move(decoded));
+    SendMessageA(modelTextureChoice,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
+   }catch(const std::exception&){}
+  }
+  break;
+ }
+ if(!modelTextureImages.empty())SendMessageA(modelTextureChoice,CB_SETCURSEL,0,0);
+ EnableWindow(modelTextureChoice,!modelTextureImages.empty());
+}
 static void preview(ResourceNode* n){
  bool changed=n!=selected;
- if(changed){KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
+ if(changed){KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");if(n&&is_model_name(n->name))load_model_preview_textures(*n);}frameCount=0;
  image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();show_model_controls(n&&is_model_name(n->name));int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
@@ -957,16 +985,28 @@ static void preview(ResourceNode* n){
  info(report.str());return;
  }
  else if(is_model_name(n->name)){
- auto model=mayhem::decodeP3OLayout(n->original);
- auto topology=mayhem::probeP3OTopology(n->original,model);
- modelReport=mayhem::p3oReport(n->original,model,topology);
- auto mode=static_cast<mayhem::P3OView>(std::clamp(int(SendMessageA(modelMode,CB_GETCURSEL,0,0)),0,3));
- image=mayhem::renderP3O(model,topology,modelCamera,mode);
- auto description=std::string("P3O provisional coordinates");
- if(mode==mayhem::P3OView::CandidateWire||mode==mayhem::P3OView::CandidateSolid){
-  description=topology.faces.empty()?"Candidate unavailable - dots shown":"UNVERIFIED candidate geometry (local coordinates)";
+ auto mode=int(SendMessageA(modelMode,CB_GETCURSEL,0,0));
+ if(mode>=4){
+  auto legacy=mayhem::decodeDotGrxP3O(n->original);
+  modelReport=mayhem::dotGrxReport(legacy);
+  const int pick=int(SendMessageA(modelTextureChoice,CB_GETCURSEL,0,0));
+  const wcw::Image* tex=pick>=0&&size_t(pick)<modelTextureImages.size()?&modelTextureImages[size_t(pick)]:nullptr;
+  image=mayhem::renderDotGrxP3O(legacy,modelCamera,mode==4,mode==5?tex:nullptr);
+  modelReport+="\nSelected TIM: "+std::string(tex?modelTextureNames[size_t(pick)]:"none")+
+    "\nPS1 texture page, submesh pose, UV transform and material assignments remain unverified.";
+  info(asset_label(n->name)+" | dotGrx UNVERIFIED "+std::string(mode==4?"quad wireframe":"textured quad candidate")+
+    " | "+std::to_string(legacy.faces.size())+" quads | "+std::to_string(modelTextureImages.size())+" linked TIMs | Report");
+ }else{
+  auto model=mayhem::decodeP3OLayout(n->original);
+  auto topology=mayhem::probeP3OTopology(n->original,model);
+  modelReport=mayhem::p3oReport(n->original,model,topology);
+  image=mayhem::renderP3O(model,topology,modelCamera,static_cast<mayhem::P3OView>(std::clamp(mode,0,3)));
+  auto description=std::string("P3O provisional coordinates");
+  if(mode==2||mode==3)
+   description=topology.faces.empty()?"Candidate unavailable - dots shown":"UNVERIFIED candidate geometry (local coordinates)";
+  info(asset_label(n->name)+" | "+description+" | "+std::to_string(model.vertices.size())+
+       " records | "+std::to_string(topology.faces.size())+" candidate faces | Report");
  }
- info(asset_label(n->name)+" | "+description+" | "+std::to_string(model.vertices.size())+" records | "+std::to_string(topology.faces.size())+" candidate faces | Report");
  }
  else if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
  else if(n->method=="SHPP"){frameCount=unsigned(shpp_offsets(n->original).size()-1);frame%=frameCount;image=decode_shpp(n->original,frame);}
@@ -1010,7 +1050,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception&){}
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
- std::ostringstream label;label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(is_model_name(n->name)){label<<" | Provisional";if(SendMessageA(modelMode,CB_GETCURSEL,0,0)==0)label<<" | Original fixed projection";else label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ std::ostringstream label;label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(is_model_name(n->name)){label<<" | Unverified";if(SendMessageA(modelMode,CB_GETCURSEL,0,0)==0)label<<" | Original fixed projection";else label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  if(pal>=0){auto index=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);palette_colour_info(index==CB_ERR?0:unsigned(index));}
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
@@ -1172,19 +1212,21 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  spriteControls.push_back(fpsBox);
  modelMode=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,76,173,160,h,(HMENU)16,nullptr,nullptr);
  modelControls.push_back(modelMode);
- for(auto s:{"Original dots","Orbit points","Candidate wireframe","Candidate solid"})SendMessageA(modelMode,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
+ for(auto s:{"Original dots","Orbit points","Candidate wireframe","Candidate solid","dotGrx quad wire","dotGrx textured (UV test)"})SendMessageA(modelMode,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
  SendMessageA(modelMode,CB_SETCURSEL,1,0);
  auto modelButton=[&](const char* name,int id,int x,int width){modelControls.push_back(CreateWindowA("BUTTON",name,WS_CHILD,x,76,width,24,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr));};
  modelButton("Yaw-",17,741,42);modelButton("Yaw+",18,785,42);
  modelButton("Pitch-",19,829,45);modelButton("Pitch+",20,876,45);
  modelButton("Zoom-",21,923,48);modelButton("Zoom+",22,973,48);
  modelButton("Report",23,1023,58);
- frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,564,104,350,22,h,nullptr,nullptr,nullptr);
+ modelTextureChoice=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,104,220,220,h,(HMENU)32,nullptr,nullptr);
+ modelControls.push_back(modelTextureChoice);
+ frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,790,104,350,22,h,nullptr,nullptr,nullptr);
  status=CreateWindowA("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
- case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_tree_top();MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}MoveWindow(frameLabel,564,104,std::max(0,width-572),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
+ case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_tree_top();MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}MoveWindow(frameLabel,selected&&is_model_name(selected->name)?790:564,104,std::max(0,width-(selected&&is_model_name(selected->name)?798:572)),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
  case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}return 0;
  case WM_COMMAND: switch(LOWORD(w)){
- case 16:if(HIWORD(w)==CBN_SELCHANGE&&selected&&is_model_name(selected->name))preview(selected);break;
+ case 16:case 32:if(HIWORD(w)==CBN_SELCHANGE&&selected&&is_model_name(selected->name))preview(selected);break;
  case 17:case 18:case 19:case 20:case 21:case 22:
  if(selected&&is_model_name(selected->name)){
   switch(LOWORD(w)){
