@@ -26,3 +26,7 @@ Fitted base inner bounds X=-928..926, Z=-927..925. Inward post movement gives ou
 - SHA256 undo: `498fee2cc20e2b7a814ce874aef9c11ef0ccdc47fd1f167f0cd7a37e096e731a`
 
 [Builder](../tools/build_cage_measured_fit.py) · [Tests](../tools/test_cage_measured_fit.py) · [Diagnostic](../tools/inspect_cage_runtime.py).
+
+## Subsequent user confirmation — 21 December 2026
+
+After testing the standalone measured-fit PPF in DuckStation, the user confirmed that the cage now matches the ring size properly and suggested optional extra height in the future to increase gameplay difficulty. This supersedes the earlier pending visual-fit status, but not the pending numerical post-fit RAM measurements or collision, climbing, AI and match-rule work. Original 952-unit height remains the baseline. The two newly archived direct-loader-only screenshots in [the README restoration update](../README.md#2026-12-21--unused-steel-cage-restoration-wip) show the pre-fit model, not the successful fitted result.

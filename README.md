@@ -40,7 +40,7 @@ The USA executable and both overlays have been translated to research C and anal
 
 ## Cage model research — 21 December 2026
 
-Retail model ID 175 (`0xAF`) links `cage.p3o` and `cage.ptl`. The [cage model/arena-loader trace](research/2026-12-21-cage-model-trace.md) includes recovered RAM evidence, separate event IDs, match-rule findings and an experimental reversible [visual-only fence-slot PPF](patches/Mayhem-USA-Cage-Fence-Visual-Probe.ppf) ([undo](patches/Mayhem-USA-Cage-Fence-Visual-Probe-Undo.ppf)). Cage placement and mechanics are not verified in-game; USA retail only. Prototype comparison is pending original prototype data.
+Retail model ID 175 (`0xAF`) links `cage.p3o` and `cage.ptl`. The original cage and its textures have been restored visually through the native arena loader, and the measured apron-fit patch has been confirmed by the user in DuckStation. This is a visual restoration, **not yet a functional steel cage match**. See the [21 December restoration update](#2026-12-21--unused-steel-cage-restoration-wip) below for the working PPF, undo, dimensions, screenshots and research history. Prototype cage registration and geometry remain unverified.
 
 ## Cross-game compatibility
 
@@ -161,6 +161,84 @@ For users already running V8E + R2 + R3, the older [incremental R4 patch](patche
 Use a backup of the correct USA retail BIN and cold boot after patching. Disable the fixed-address Secret Areas GameShark code before loading a match; leaving it active can corrupt unrelated gameplay data and cause slowdown or freezes.
 
 ## Development updates (newest first)
+
+### 2026-12-21 — Unused steel cage restoration (WIP)
+
+**USA PS1 retail (SLUS-00963) — visual restoration and ring fit confirmed by user testing.** The goal is to bring the original, apparently unused steel cage model and its original chain-link textures back into the game as a foundation for future cage matches. No replacement model or texture was imported. The cage is now correctly sized around the Nitro ring; actual cage gameplay is still under investigation.
+
+#### Discovering and loading the original cage
+
+The retail disc index and the original `FILESYS.BIG/linkinfo.pln` model-registration table recovered from PS1 RAM identify model **175 (0xAF)**, between four turnbuckle models (171–174) and the two ring models (176–177). Its model and texture members are stored in `MOTEX.BIG`.
+
+| Original member | Archive-relative offset | Size |
+|---|---:|---:|
+| `cage.p3o` | 8,261,160 | 12,253 bytes |
+| `cage.ptl` | 1,249,664 | 9,348 bytes |
+
+PSXRecomp MIPS research traced the real model loader at `0x8004BDC0`. It resolves the 12-byte registration entry and loads its linked textures. The arena normally uses fence IDs 139/140; the original cage is registered but no stock call selecting constant model ID 175 or selectable cage match has been verified. An unrelated event ID 175 is in a separate namespace. The first fence-selector PPF and GameShark tests explored that slot, but the user reported that the cheats did not work properly in DuckStation. The successful direct-loader PPF instead sets the model ID argument to 175 at `0x8001D968`, `0x8001D974` and `0x8001E6D4`. This repurposes the existing fence object, allowing the game to render the original cage and materials through its normal loader.
+
+#### Experiment history and corrections
+
+| Stage | Finding |
+|---|---|
+| Fence selector / GameShark | Early selector and RAM-cheat probes did not provide a reliable in-game result. |
+| Direct loader | Original open-top chain-link cage rendered around the ring with the native textures. |
+| Y=-128 and Y=-394 | Independent object-Y experiments; Y=-394 was user-confirmed to bring the base to the arena floor. |
+| 150% and 200% vertical scale | Tested as floor-mounted alternatives; 150% at Y=-394 looked appropriate to the user for that interpretation. 200% is not user-confirmed. |
+| Apron fit and post recess | Original-height, narrower cage and inward corner hardware trial; previous combinations still produced reported excess height/width or apparent post clearance problems. |
+| Master restore and clean baseline | Layered patches had left the user's disc in a broken state; the master restore repaired the affected data according to the user. A fresh direct-loader-only match and raw DuckStation RAM capture isolated the original mesh. |
+| **Measured fit** | Exact horizontal fit derived from the original vertices; stock Y transform/height restored, post and rope adjustments included. **User confirms the cage now matches the ring size properly.** |
+
+#### Original cage and ring geometry
+
+The direct-loader-only `cage.bin` RAM capture identifies the loaded cage at `0x801A7AF8` and its attached object at `0x801A7A38` with translation (0, 0, 0). The original loaded mesh contains 120 eight-byte vertex records. The stock ring's apron top is Y=394, while the original cage begins at Y=395, just one unit above it. This is strong evidence for an apron-mounted cage rather than a floor-mounted enclosure, although the developers' exact intended placement and match design remain unknown.
+
+| Measurement (game units) | Original cage | Stock Nitro ring / apron | Measured-fit cage |
+|---|---:|---:|---:|
+| X bounds | -1049…1048 | -950…949 | -950…949 |
+| Z bounds | -1046…1046 | -949…948 | -949…948 |
+| Width × depth | 2,097 × 2,092 | 1,899 × 1,897 | 1,899 × 1,897 |
+| Lower rail / base Y | 395 | 394 (apron top) | 395 |
+| Cage top Y | 1,347 | — | 1,347 |
+| Cage height | 952 | — | 952 |
+| Horizontal scale | 100% | — | X 90.56%, Z 90.68% |
+| Vertical scale and translation | 100%, Y=0 | — | 100%, Y=0 |
+
+The original cage overhangs the apron by approximately 98–99 units per side. The new checksum-guarded, model-175-only routine transforms the original X/Z vertices to match the Nitro apron edges while leaving every Y coordinate, material, texture and other model byte unchanged. The ring mesh is not resized. Original-height rendering is retained rather than stacking the earlier vertical scaling tests.
+
+The stock corner-post shafts occupy the apron edges, with a width of roughly 60 units and Y=391–831. To make room for the cage's inward frame thickness, the patch translates each turnbuckle assembly 32 units towards the centre on **both X and Z**, preserving Y, the mesh, and the pad/connector relationship. The rope lookup at `0x80089D28` moves side anchors from ±768 to ±736 and endpoints from ±736 to ±704; rope heights remain Y=520, 648 and 776. These are experimental hardware adjustments, not evidence that the original developers planned a post recess. The user confirmed the overall fit visually; a new post-fit RAM capture is still needed to independently measure clearance and rope alignment. The current rope lookup change is global, not conditional on a cage match.
+
+#### In-game research screenshots
+
+Original direct-loader-only cage, before horizontal fitting — DDP vs Dean Malenko, Nitro. These user-supplied screenshots document the authored cage's overhang, apron-height lower rail and open top. They also show that wrestler confinement was not restored by the loader.
+
+![Original cage in Nitro before measured fit — arena overview, 06:39:43](research/images/cage-direct-loader-baseline-nitro-2026-12-21.webp)
+
+![Original cage before measured fit — overhead gameplay, 06:42:25](research/images/cage-direct-loader-baseline-overhead-2026-12-21.webp)
+
+Earlier tests: [first successful rendering](research/images/cage-rendering-nitro-2026-12-21.webp) and [Y=-394 floor-alignment experiment](research/images/cage-floor-aligned-nitro-2026-12-21.webp). These are historical screenshots, not pictures of the final measured-fit version. The latter has been confirmed in-game by the user, but a new screenshot and RAM dump of the fitted cage have not yet been supplied.
+
+#### Downloads — recommended standalone PPF
+
+- **[Mayhem-USA-Cage-Measured-Fit.ppf](patches/Mayhem-USA-Cage-Measured-Fit.ppf)** — includes the working direct loader, exact horizontal fitting, stock Y and original height, and the 32-unit post/rope adjustment.
+- [Mayhem-USA-Cage-Measured-Fit-Undo.ppf](patches/Mayhem-USA-Cage-Measured-Fit-Undo.ppf) — restores original executable bytes in the cage-related ranges.
+- [Mayhem-USA-Master-Restore-Original.ppf](patches/Mayhem-USA-Master-Restore-Original.ppf) — restores known earlier patch ranges to stock; not a general repair for unrelated disc corruption.
+
+Use PPF-O-Matic with a backed-up, original USA retail MODE2/2352 BIN (or a copy containing only the direct-loader probe). Apply **only** the measured-fit PPF, disable overlapping cheats and cold boot a new match in DuckStation. Do not stack the earlier placement, scale or apron-fit patches, or their undo files. All historical patches are preserved. These are data-only PPF1 files, not full disc images or EDC/ECC repair utilities; they are not for prototype or other regional releases.
+
+Verification: the builder checks the original executable and hook words; the instruction-level test on the actual captured model verified exactly 240 X/Z halfword writes, no change to Y or other mesh bytes, and an idempotent second pass. Forward and undo were compared across full executables and checked against the master-restore coverage. Independent emulator gameplay testing was not performed by the development environment; the completed visual fit is confirmed by the user's DuckStation test.
+
+Historical downloads: [fence selector](patches/Mayhem-USA-Cage-Fence-Visual-Probe.ppf) ([undo](patches/Mayhem-USA-Cage-Fence-Visual-Probe-Undo.ppf)), [direct loader](patches/Mayhem-USA-Cage-Direct-Loader-Probe.ppf) ([undo](patches/Mayhem-USA-Cage-Direct-Loader-Probe-Undo.ppf)), [Y=-128](patches/Mayhem-USA-Cage-Position-Y-128.ppf), [Y=-394](patches/Mayhem-USA-Cage-Position-Y-394.ppf) ([position undo](patches/Mayhem-USA-Cage-Position-Undo.ppf)), [150%](patches/Mayhem-USA-Cage-Scale-Y150.ppf), [200%](patches/Mayhem-USA-Cage-Scale-Y200.ppf) ([scale undo](patches/Mayhem-USA-Cage-Scale-Undo.ppf)), [apron-fit](patches/Mayhem-USA-Cage-Apron-Fit.ppf) ([undo](patches/Mayhem-USA-Cage-Apron-Fit-Undo.ppf)), [post recess](patches/Mayhem-USA-Cage-Post-Recess32.ppf) ([undo](patches/Mayhem-USA-Cage-Post-Recess32-Undo.ppf)), [earlier standalone](patches/Mayhem-USA-Cage-Apron-Standalone.ppf) ([undo](patches/Mayhem-USA-Cage-Apron-Standalone-Undo.ppf)).
+
+#### Future steel cage matches
+
+- Keep the original 952-unit height as the baseline; investigate an optional taller cage scaled from the apron upwards, potentially increasing escape difficulty once climbing mechanics exist.
+- Trace wrestler movement, collision and ring-out handling so the cage confines wrestlers rather than simply rendering around them; investigate cage-specific AI and interaction with the mesh.
+- Inventory existing PMC animations and dispatch IDs for possible climbing, lowering and escape motions. There are 570 animation slots in the traced loader, but no cage-specific animation or lowering routine has been positively identified.
+- Investigate match rules, win conditions, climbing from turnbuckles or ropes, escape detection, and a selectable steel cage match type. Neither the six stock match-type entries nor the five special-rule entries include a cage match. Future functionality must be identified in the code or implemented experimentally; it is not an unlocked stock feature.
+- Recheck other arenas, condition ring hardware changes on cage presence, and compare the prototype's actual registration table and model data before making any prototype claims.
+
+Further research: [model IDs, archives and loader](research/2026-12-21-cage-model-trace.md) · [position](research/2026-12-21-cage-position-trace.md) · [scaling](research/2026-12-21-cage-scale-trace.md) · [mounting, ropes, match rules and animations](research/2026-12-21-cage-mounting-trace.md) · [post recess](research/2026-12-21-cage-post-recess.md) · [earlier standalone retest](research/2026-12-21-cage-apron-standalone.md) · [measured fit and original RAM geometry](research/2026-12-21-cage-measured-fit.md).
 
 ### 2026-12-20 — Secret Areas: corrected menu-only unlock (USA PS1)
 
