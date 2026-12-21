@@ -52,3 +52,7 @@ Patch SHA-256 (504 bytes each):
 - Apron-Fit-Undo: a14c4f5b29d02131e75b74a9b8dab0f43bb015908441a333d7efc91bd587626c
 
 [Builder](../tools/build_cage_apron_fit.py) · [Instruction tests](../tools/test_cage_apron_fit.py)
+
+## Subsequent corner research
+
+The stock post shafts have now been isolated from the complete turnbuckle models. They reach the apron edge rather than being recessed. See [post measurements and the separate 32-unit inward trial](2026-12-21-cage-post-recess.md). The apron-fit patch remains unchanged.
