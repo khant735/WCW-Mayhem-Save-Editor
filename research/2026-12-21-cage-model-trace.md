@@ -99,7 +99,7 @@ For the prototype, extract the original FILESYS.BIG/linkinfo.pln, MOTEX.BIG, PSX
 
 The user reported that the two retail selector writes did not work. The observed failure is recorded; whether there was no graphical change, a missing fence, or a crash is not yet known. Do not describe the original PPF or RAM probe as a successful restoration.
 
-A fresh analysis of the existing **unmodified** RAM captures confirms actual fence scene objects. The object allocator at 0x800440F8 appends to a pointer array rooted at 0x800A2584; in the three gameplay captures it points to 0x80116E50. The object model pointer at +0x10, type byte at +0x1E, RGB at +0x31..33, and transform pointer at +0x14 give the following baseline. Model headers match the distinctive stock indexed prefixes; raw-file hashes need not match after relocation/texture processing.
+A fresh analysis of the existing **unmodified** RAM captures confirms actual fence scene objects. The object allocator at 0x800440F8 appends to a pointer array rooted at 0x800A2584; in the three gameplay captures it points to 0x80116E50. The object model pointer at +0x10, type byte at +0x1E, RGB at +0x31..33, and ordering-table pointer at +0x14 give the following baseline. Model headers match the distinctive stock indexed prefixes; raw-file hashes need not match after relocation/texture processing.
 
 | Capture | Object | Model pointer | P3O header | Type | RGB |
 |---|---|---|---|---:|---|
@@ -107,7 +107,7 @@ A fresh analysis of the existing **unmodified** RAM captures confirms actual fen
 | Mayhem | 0x8015C7D8 | 0x8015C898 | 630101000100BA00 | 1 | 64,64,64 |
 | Slow | 0x801C6AA0 | 0x801C6B60 | 630101000100BA00 | 1 | 64,64,64 |
 
-The first matches fencehi.p3o; the other two match fence.p3o. All three share transform pointer 0x800A1A38 with the ring. Stock table values 0x8C and 0x8B were present in all three; the byte at 0x8009C478 was 2, 2, 4 respectively. In particular, Mayhem has the low-detail fence despite selector 2: the selector alone cannot identify all arena paths.
+The first matches fencehi.p3o; the other two match fence.p3o. All three share ordering-table pointer 0x800A1A38 with the ring (corrected in the positioning follow-up; this is not a transform). Stock table values 0x8C and 0x8B were present in all three; the byte at 0x8009C478 was 2, 2, 4 respectively. In particular, Mayhem has the low-detail fence despite selector 2: the selector alone cannot identify all arena paths.
 
 A second arena task at 0x8001E358 (registered by 0x80013CB4–0x80013CC4) unconditionally reads 0x80089B78 at 0x8001E6D4 and calls the model loader at 0x8001E6E4. The main 0x8001CFA0 task is registered at 0x80014340–0x80014360. Both paths were covered by the original table writes, so the new finding does not by itself explain the failure.
 
@@ -151,8 +151,12 @@ To eliminate runtime cheat timing or code-cache issues as a variable, there is n
 - [Mayhem-USA-Cage-Direct-Loader-Probe.ppf](../patches/Mayhem-USA-Cage-Direct-Loader-Probe.ppf)
 - [Mayhem-USA-Cage-Direct-Loader-Probe-Undo.ppf](../patches/Mayhem-USA-Cage-Direct-Loader-Probe-Undo.ppf)
 
-These are 83-byte data-only PPF1 files for the original MODE2/2352 USA BIN. They replace the three original instruction words with 0x240500AF at raw offsets 0x0FC07500, 0x0FC0750C and 0x0FC0839C. The original retail EXE hash/words, exact forward result, idempotency and full-EXE undo were verified. Neither the full original BIN nor emulator execution was available; EDC/ECC is not recalculated, cage visibility is unconfirmed, and this is no guarantee of a fix. The [builder](../tools/build_cage_direct_probe.py) accepts --bin or --exe and --out, verifies the clean revision and generates both files.
+These are 83-byte data-only PPF1 files for the original MODE2/2352 USA BIN. They replace the three original instruction words with 0x240500AF at raw offsets 0x0FC07500, 0x0FC0750C and 0x0FC0839C. The original retail EXE hash/words, exact forward result, idempotency and full-EXE undo were verified. Neither the full original BIN nor emulator execution was available; EDC/ECC is not recalculated, cage visibility was unconfirmed at this stage; see the subsequent user-confirmed rendering screenshot below. The [builder](../tools/build_cage_direct_probe.py) accepts --bin or --exe and --out, verifies the clean revision and generates both files.
 
 Forward SHA-256: 01e111e966fc8e32534899c927150b9f9c9095751de04743220e6db186deff60. Undo: b7278396f2aa811c6811bf972df56a6f943371de8765d6c3d2eb6f852655eedb.
 
 If the visual result is unchanged with the direct-loader PPF, the next evidence needed is a fresh RAM dump with the probe in effect, plus whether the stock fence disappears, remains present, or the game crashes. Do not infer a missing cage mechanic solely from cheat incompatibility.
+
+## Follow-up — original cage successfully rendered; height test
+
+The user supplied a Nitro screenshot showing the steel cage around the ring, but reported the cage is not lowered properly. See the [vertical positioning trace, screenshot, two reversible height add-ons and limitations](2026-12-21-cage-position-trace.md). The original direct-loader patch and its undo are preserved unchanged. Rendering is confirmed by the screenshot; cage match rules and the appropriate final height remain unverified.
