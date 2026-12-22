@@ -170,6 +170,25 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-22 — Native P30/P3O Wavefront OBJ export (WIP)
+
+Select a `.p3o` or `.p30` in the native Asset Browser and click **Export OBJ...** beside the model texture selector. This works independently of the experimental on-screen renderer. Choose a new `.obj` filename; the exporter writes the OBJ, companion MTL and all decodable TIMs from the linked PTL as individual RGBA PNGs in the same directory. Existing files are not overwritten. The **Export raw** and **Extract tree** options remain unchanged.
+
+The implementation builds on [dotGrx's P30-to-OBJ investigation](https://github.com/dotGrx/WCW-Mayhem-.P30-to-OBJ), but real Mayhem models required additional layout corrections: 32/36-byte headers, 12-byte group and face-block records, 8-byte signed XYZ records followed by 8-byte face indices (divided by four), and paired GPU packet regions. The exporter supports textured quads/triangles (52/40-byte packets) and untextured quads/triangles (24/20-byte packets), preserves explicit group ranges, labels faces spanning group boundaries, retains both packet material IDs in the OBJ commentary and emits one UV per textured corner. The extra wrestler section between face indices and GPU packets is not interpreted as geometry. The original compatibility decoder accepted 0/228 retail and 0/227 prototype models; the new decoder accepted every model in both MOTEX archives.
+
+**Real-disc validation (read-only, local user-provided BIN/IMG):**
+
+| Build | Models | Vertices | Faces | Quads | Triangles | Linked TIM PNGs generated | Faces with unique name match |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| USA retail | 228/228 | 48,375 | 56,635 | 21,775 | 34,860 | 1,360 | 10,151 |
+| Prototype | 227/227 | 48,138 | 55,959 | 22,159 | 33,800 | 1,352 | 10,330 |
+
+Both builds had 20 models without a linked/available TIM and 1,774 untextured faces. Example exports: retail `ring.p3o` 51 vertices / 28 faces, `cage.p3o` 120 / 100, `mayhemh.p3o` 495 / 290 (prototype 603 / 417), and `AA_psx.p3o` 360 / 524 (prototype 360 / 522). These are counts from the source records, not visual confirmation of a correctly assembled model.
+
+**Limitations:** all XYZ coordinates remain in their original local spaces; joint transforms, bind pose, axis convention and animation are unresolved. Mesh groups are structural coordinate ranges, not verified bones. The MTL links a PNG only when the primary packet material ID resolves to a unique matching material-name/TIM-name pair in the linked PTL (linkinfo association or same-stem fallback). Unmatched or ambiguous material IDs remain neutral, and all available linked PNGs are still exported for manual assignment. UVs use the original packet bytes normalized by matched TIM dimensions with a flipped V axis, or a provisional 64-pixel basis when no match exists. PS1 texture-page offsets, wrapping, palette selection, alternate packet mapping, winding and material assignment have not been visually verified. This is a diagnostic static mesh export, not a rigged or game-accurate textured model. No copyrighted game data is included in the repository.
+
+See [native exporter](native-cpp/p3o_obj.hpp), [regression tests](native-cpp/p3o_obj_test.cpp) and [real-disc audit](native-cpp/p3o_obj_audit.cpp). Run `MayhemP3OObjAudit <retail.bin> <prototype.img>` to regenerate counts and construct OBJ/MTL/PNG bundles in memory without writing game data.
+
 ### 2026-12-21 — Optional expanded all.pal palette viewer
 
 The retail CAW_PSX.BIG contains one 3,584-byte raw CLUT bank rather than seven full TIM images. Enable **Expand all.pal palettes** in the CAW browser to show seven read-only virtual children below the original all.pal node. Disable it to restore the original tree view. The existing parent shows the full bank and retains its original bytes, filename and recursive extraction behavior.
@@ -671,3 +690,4 @@ The Asset Browser now labels matching P3O models and PTL texture packages using 
 | `tkoffice` | Ticket Office (provisional identification) |
 
 The retail MOTEX.BIG inventory contains 228 P3O entries. No other explicitly named day/night pairs were identified. Ticket Office is inferred from the basename; its original in-game name and visual identity remain to be verified. Runtime lighting and prototype-only variants have not been ruled out.
+

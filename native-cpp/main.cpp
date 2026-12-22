@@ -9,6 +9,7 @@
 #include "psx_disc.hpp"
 #include "p3o_audit.hpp"
 #include "p3o_dotgrx.hpp"
+#include "p3o_obj.hpp"
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
@@ -30,7 +31,7 @@ static ResourceNode* selected=nullptr;
 static Image image{};
 static unsigned frame=0,frameCount=0;static bool playing=false;static HWND playSprite,fpsBox,frameLabel;
 static std::vector<unsigned char> bgra;
-static HWND modelMode,modelTextureChoice;
+static HWND modelMode,modelTextureChoice,modelObj;
 static std::vector<wcw::Image> modelTextureImages;
 static std::vector<std::string> modelTextureNames;
 static std::vector<HWND> spriteControls,modelControls;
@@ -40,6 +41,7 @@ static bool is_model_name(const std::string& name){return mayhem::p3o_name(name)
 static void show_model_controls(bool show){
  for(auto h:spriteControls)ShowWindow(h,show?SW_HIDE:SW_SHOW);
  for(auto h:modelControls)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+ if(modelObj)EnableWindow(modelObj,show);
 }
 static void palette_controls(bool show){
  for(auto h:{paletteIndex,paletteTim,paletteCompare})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
@@ -963,7 +965,7 @@ static void load_model_preview_textures(const ResourceNode& model){
 static void preview(ResourceNode* n){
  bool changed=n!=selected;
  if(changed){KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");if(n&&is_model_name(n->name))load_model_preview_textures(*n);}frameCount=0;
- image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);MoveWindow(frameLabel,model?790:564,104,std::max(0,int(rc.right)-(model?798:572)),22,TRUE);}show_model_controls(n&&is_model_name(n->name));int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
+ image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);MoveWindow(frameLabel,model?906:564,104,std::max(0,int(rc.right)-(model?914:572)),22,TRUE);}show_model_controls(n&&is_model_name(n->name));int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
  info((d==caw_descriptions.end()?asset_label(n->name):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
@@ -1076,6 +1078,32 @@ static void save(bool png){
  std::wstring types=virtual_palette_index(selected)>=0?L"Virtual raw CLUT":L"Original asset";types.push_back(0);types+=ext.empty()?L"*.*":L"*"+ext;types.push_back(0);types.push_back(0);
  OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=png?L"PNG image\0*.png\0":types.c_str();f.lpstrDefExt=ext.empty()?nullptr:ext.c_str()+1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){write_payload(path,png?encode_png(image):selected->original);info("Export complete");}
+}
+static void export_obj(){
+ if(!selected||!is_model_name(selected->name)){info("Select a P30/P3O model first.");return;}
+ auto model=mayhem::decodeObjP3O(selected->original);
+ std::vector<mayhem::ObjTexture> textures;
+ if(root&&lower_asset(root->name)=="motex.big"){
+  auto link=model_textures.find(lower_asset(selected->name));
+  auto key=link!=model_textures.end()?lower_asset(link->second):
+    lower_asset(std::filesystem::path(selected->name).stem().string()+".ptl");
+  for(const auto& resource:root->children)if(lower_asset(resource.name)==key){
+   if(!resource.error.empty())throw std::runtime_error("Linked PTL: "+resource.error);
+   textures=mayhem::objTextures(resource);break;
+  }
+ }
+ wchar_t path[32768]{};export_name(path,L".obj");
+ OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;
+ f.lpstrFilter=L"Wavefront OBJ\0*.obj\0";f.lpstrDefExt=L"obj";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
+ if(!GetSaveFileNameW(&f))return;
+ auto target=std::filesystem::path(path);
+ if(lower_asset(target.extension().string())!=".obj")throw std::runtime_error("Choose an .obj filename");
+ const auto prefix=wcw::safe_component(target.stem().string());
+ auto bundle=mayhem::makeObjBundle(model,prefix,textures);
+ mayhem::writeObjBundle(target,prefix,bundle);
+ std::ostringstream msg;msg<<"OBJ saved: "<<model.vertices.size()<<" vertices, "<<model.faces.size()<<" faces, "
+  <<bundle.pngs.size()<<" linked TIM PNGs. "<<bundle.mapped<<" faces with tentative name matches; "<<bundle.unmapped<<" without. Joint transforms and material/UV mapping unverified.";
+ info(msg.str());MessageBoxA(win,msg.str().c_str(),"Wavefront OBJ export",MB_OK|MB_ICONINFORMATION);
 }
 static void export_palette_tim(){
  if(virtual_palette_index(selected)<0)return;
@@ -1221,9 +1249,11 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  modelButton("Report",23,1023,58);
  modelTextureChoice=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,104,220,220,h,(HMENU)32,nullptr,nullptr);
  modelControls.push_back(modelTextureChoice);
- frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,790,104,350,22,h,nullptr,nullptr,nullptr);
+ modelObj=CreateWindowA("BUTTON","Export OBJ...",WS_CHILD,790,104,110,24,h,(HMENU)33,nullptr,nullptr);
+ modelControls.push_back(modelObj);EnableWindow(modelObj,FALSE);
+ frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,906,104,170,22,h,nullptr,nullptr,nullptr);
  status=CreateWindowA("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
- case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_tree_top();MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}MoveWindow(frameLabel,selected&&is_model_name(selected->name)?790:564,104,std::max(0,width-(selected&&is_model_name(selected->name)?798:572)),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
+ case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_tree_top();MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}MoveWindow(frameLabel,selected&&is_model_name(selected->name)?906:564,104,std::max(0,width-(selected&&is_model_name(selected->name)?914:572)),22,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
  case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}return 0;
  case WM_COMMAND: switch(LOWORD(w)){
  case 16:case 32:if(HIWORD(w)==CBN_SELCHANGE&&selected&&is_model_name(selected->name))preview(selected);break;
@@ -1245,6 +1275,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case 29:if(HIWORD(w)==CBN_SELCHANGE&&virtual_palette_index(selected)>=0)palette_colour_info(unsigned(SendMessageA(paletteIndex,CB_GETCURSEL,0,0)));break;
  case 30:export_palette_tim();break;
  case 31:compare_palette_tim();break;
+ case 33:export_obj();break;
  case 27:if(HIWORD(w)==CBN_SELCHANGE&&selected)preview(selected);break;
  case 24:audit_p3o();break;
  case 23:if(!modelReport.empty())MessageBoxA(h,modelReport.c_str(),"P3O layout probe (Ctrl+C copies report)",MB_OK|MB_ICONINFORMATION);break;
@@ -1276,3 +1307,4 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int show){
  WNDCLASSA wc{};wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
  auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,1100,720,nullptr,nullptr,instance,nullptr);if(!h)return 1;ShowWindow(h,show);MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
+
