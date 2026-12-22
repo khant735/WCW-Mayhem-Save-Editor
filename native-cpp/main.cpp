@@ -43,8 +43,10 @@ static WINDOWPLACEMENT savedPlacement{sizeof(WINDOWPLACEMENT)};
 static LONG_PTR savedStyle=0;
 static std::vector<HWND> fullscreenHidden;
 static int preview_size(HWND h){RECT r{};GetClientRect(h,&r);return std::min(int(r.right)-(previewFullscreen?0:572),int(r.bottom)-(previewFullscreen?0:282));}
-static int preview_x(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?(int(r.right)-preview_size(h))/2:564;}
-static int preview_y(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?(int(r.bottom)-preview_size(h))/2:210;}
+static int preview_width(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?std::max(1,int(r.right)):preview_size(h);}
+static int preview_height(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?std::max(1,int(r.bottom)):preview_size(h);}
+static int preview_x(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:564;}
+static int preview_y(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:210;}
 static double modelPhase=0;
 static std::string gpuFault;
 #ifdef MAYHEM_DIRECT_VULKAN
@@ -1017,29 +1019,30 @@ static void load_model_preview_textures(const ResourceNode& model){
 static bool draw_gpu_model(const mayhem::ObjModel& model,mayhem::ObjView mode,mayhem::TextureFilter sampler,bool wash,double phase,mayhem::ModelSampling sampling,const std::vector<mayhem::ModelMipChain>* mips){
  const int backend=int(SendMessageA(modelBackend,CB_GETCURSEL,0,0));
  if(backend<0||backend>=softwareBackend||!gpuFault.empty()){hide_gpu();return false;}
- RECT r{};GetClientRect(win,&r);int size=preview_size(win);
+ RECT r{};GetClientRect(win,&r);int size=preview_size(win),width=preview_width(win),height=preview_height(win);
  if(size<=0||IsIconic(win)){hide_gpu();return false;}
  try{
   // Every API receives a fresh child window after a backend switch. WGL
   // pixel formats are immutable for the lifetime of the window.
-  if(!gpuChild)gpuChild=CreateWindowA("MayhemGpuPreview","",WS_CHILD|WS_CLIPSIBLINGS,preview_x(win),preview_y(win),size,size,win,nullptr,GetModuleHandleA(nullptr),nullptr);
+  if(!gpuChild)gpuChild=CreateWindowA("MayhemGpuPreview","",WS_CHILD|WS_CLIPSIBLINGS,preview_x(win),preview_y(win),width,height,win,nullptr,GetModuleHandleA(nullptr),nullptr);
   if(!gpuChild)throw std::runtime_error("GPU preview child window unavailable");
   RECT childRect{};GetClientRect(gpuChild,&childRect);
-  MoveWindow(gpuChild,preview_x(win),preview_y(win),size,size,FALSE);
+  MoveWindow(gpuChild,preview_x(win),preview_y(win),width,height,FALSE);
   if(!IsWindowVisible(gpuChild))ShowWindow(gpuChild,SW_SHOWNA);
   auto scene=mayhem::makeGpuP3OScene(model,modelCamera,mode,modelTextureImages,sampler,wash,phase,sampling,mips);
+  for(auto& v:scene.vertices){v.x*=float(std::min(width,height))/width;v.y*=float(std::min(width,height))/height;}
   unsigned display=unsigned(std::clamp(int(SendMessageA(filter,CB_GETCURSEL,0,0)),0,2));
   switch(backend){
    case 0:
 #ifdef MAYHEM_DIRECT_VULKAN
     if(!gpu)gpu=std::make_unique<mayhem::VulkanP3OPreview>(gpuChild);
-    gpu->draw(scene,display,size,size);break;
+    gpu->draw(scene,display,width,height);break;
 #else
     throw std::runtime_error("This build has no Vulkan backend");
 #endif
-   case 1:if(!glGpu)glGpu=std::make_unique<mayhem::OpenGLP3OPreview>(gpuChild);glGpu->draw(scene,display,size,size);break;
-   case 2:if(!dx11Gpu)dx11Gpu=std::make_unique<mayhem::D3D11P3OPreview>(gpuChild);dx11Gpu->draw(scene,display,size,size);break;
-   case 3:if(!dx12Gpu)dx12Gpu=std::make_unique<mayhem::D3D12P3OPreview>(gpuChild);dx12Gpu->draw(scene,display,size,size);break;
+   case 1:if(!glGpu)glGpu=std::make_unique<mayhem::OpenGLP3OPreview>(gpuChild);glGpu->draw(scene,display,width,height);break;
+   case 2:if(!dx11Gpu)dx11Gpu=std::make_unique<mayhem::D3D11P3OPreview>(gpuChild);dx11Gpu->draw(scene,display,width,height);break;
+   case 3:if(!dx12Gpu)dx12Gpu=std::make_unique<mayhem::D3D12P3OPreview>(gpuChild);dx12Gpu->draw(scene,display,width,height);break;
    default:throw std::runtime_error("Unknown GPU backend");
   }
   gpuActive=true;return true;
@@ -1094,7 +1097,7 @@ static void preview(ResourceNode* n){
   auto view=mode==0?mayhem::ObjView::Wire:mode==1?mayhem::ObjView::Solid:mayhem::ObjView::Textured;
   auto sampling=model_sampling();
   const auto* mips=view==mayhem::ObjView::Textured?model_mips(sampling):nullptr;
-  if(!draw_gpu_model(model,view,sampler,wash,phase,sampling,mips))image=mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,phase,sampling,mips);
+  if(!draw_gpu_model(model,view,sampler,wash,phase,sampling,mips))image=mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,phase,sampling,mips,previewFullscreen?preview_width(win):512,previewFullscreen?preview_height(win):512);
   size_t mapped=0;for(const auto& f:model.faces)if(f.textured&&f.material<modelTextureImages.size()&&modelTextureImages[f.material].width)++mapped;
   modelReport=std::string(model.skeletalPose?"V6 wrestler identity pose (candidate)":"Static/local coordinates")+" | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.faces.size())+" faces | "+std::to_string(mapped)+" linked PTL faces.\nSame indexed geometry and material slots as OBJ export. Animation, exact PS1 UV and CLUT behavior remain WIP.";
   modelReport+="\nRenderer: "+model_backend_name()+"\n"+model_sampling_label(sampling);
@@ -1142,7 +1145,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception&){}
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
- std::ostringstream label;if(gpuActive)label<<preview_size(win)<<" x "<<preview_size(win)<<" px | "<<model_backend_name();else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ std::ostringstream label;if(gpuActive)label<<preview_width(win)<<" x "<<preview_height(win)<<" px | "<<model_backend_name();else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  if(pal>=0){auto index=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);palette_colour_info(index==CB_ERR?0:unsigned(index));}
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
@@ -1314,7 +1317,7 @@ static std::vector<unsigned char> scaled_preview(int w,int h,int mode){
  }return out;
 }
 static bool camera_active(){return selected&&is_model_name(selected->name);}
-static bool camera_hit(HWND h,int x,int y){int size=preview_size(h),px=preview_x(h),py=preview_y(h);return camera_active()&&x>=px&&x<px+size&&y>=py&&y<py+size;}
+static bool camera_hit(HWND h,int x,int y){int size=preview_size(h),px=preview_x(h),py=preview_y(h);return camera_active()&&x>=px&&x<px+preview_width(h)&&y>=py&&y<py+preview_height(h);}
 static void toggle_fullscreen(HWND h){
  if(!camera_active())return;
  cameraDrag=0;if(GetCapture()==h)ReleaseCapture();
@@ -1470,8 +1473,8 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  if(size>0&&x>=0&&y>=0&&x<size&&y<size)palette_colour_info(unsigned(y*16/size*16+x*16/size));
  return 0;
  }
- case WM_PAINT:{PAINTSTRUCT p;auto target=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);int pw=std::max(1,int(r.right)),ph=std::max(1,int(r.bottom));auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,pw,ph);if(!dc||!bitmap){if(dc)DeleteDC(dc);if(bitmap)DeleteObject(bitmap);EndPaint(h,&p);return 0;}auto old=SelectObject(dc,bitmap);FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
- int previewTop=camera_active()?preview_y(h):132;int reserve=camera_active()?282:178;int left=previewFullscreen?preview_x(h):564;int availW=previewFullscreen?preview_size(h):int(r.right)-572;int availH=previewFullscreen?preview_size(h):int(r.bottom)-reserve;
+ case WM_PAINT:{PAINTSTRUCT p;auto target=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);int pw=std::max(1,int(r.right)),ph=std::max(1,int(r.bottom));auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,pw,ph);if(!dc||!bitmap){if(dc)DeleteDC(dc);if(bitmap)DeleteObject(bitmap);EndPaint(h,&p);return 0;}auto old=SelectObject(dc,bitmap);if(previewFullscreen){auto brush=CreateSolidBrush(RGB(24,24,24));FillRect(dc,&r,brush);DeleteObject(brush);}else FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
+ int previewTop=camera_active()?preview_y(h):132;int reserve=camera_active()?282:178;int left=previewFullscreen?preview_x(h):564;int availW=previewFullscreen?preview_width(h):int(r.right)-572;int availH=previewFullscreen?preview_height(h):int(r.bottom)-reserve;
  if(!bgra.empty()&&availW>0&&availH>0){double scale=std::min(double(availW)/image.width,double(availH)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=(virtual_palette_index(selected)>=0)?0:int(SendMessageA(filter,CB_GETCURSEL,0,0));
  if(mode>0){auto pixels=scaled_preview(dw,dh,mode);bi.bmiHeader.biWidth=dw;bi.bmiHeader.biHeight=-dh;StretchDIBits(dc,left,previewTop,dw,dh,0,0,dw,dh,pixels.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}
  else StretchDIBits(dc,left,previewTop,dw,dh,0,0,image.width,image.height,bgra.data(),&bi,DIB_RGB_COLORS,SRCCOPY);
