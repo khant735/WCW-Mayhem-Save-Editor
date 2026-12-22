@@ -186,6 +186,14 @@ Initially restricted to wrestler models, the effect can now be applied to all te
 
 *Two user-supplied screenshots demonstrating the simulated colour wash in the 3D model viewer.*
 
+**Disco Inferno — animated Colour Wash demonstration**
+
+![Disco Inferno with the experimental rainbow Colour Wash effect](Colour-Wash.avif)
+
+Disco Inferno's 3D wrestler model with the animated rainbow Colour Wash effect applied. It's murder on the dancefloor!
+
+[Open the animated AVIF directly](Colour-Wash.avif) if inline animation is not supported by your browser or GitHub's README renderer.
+
 Potential future applications include:
 
 - Electrified steel cage matches, with animated rainbow colours on the cage to indicate its charged state.
