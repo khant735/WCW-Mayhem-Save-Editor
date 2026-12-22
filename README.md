@@ -172,6 +172,25 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-22 — Experimental rainbow electrocution effect and independent filtering (user confirmed)
+
+The 3D preview now includes an optional **Colour wash (experimental)** effect, a simulated recreation of the rainbow-like recolouring observed when wrestlers are electrocuted by the taser in WCW Mayhem. This is a deliberately approximated animated colour effect, not a recovered implementation of the original PS1 effect. The original texture assets are preserved.
+
+Initially restricted to wrestler models, the effect can now be applied to all textured P30/P3O previews, including rings, steel cages, arenas, backstage areas, weapons and props. The expanded effect has been confirmed working by the user.
+
+Potential future applications include:
+
+- Electrified steel cage matches, with animated rainbow colours on the cage to indicate its charged state.
+- Electrified ring ropes or other ring surfaces.
+- Special weapon, wrestler entrance and environmental visual effects.
+- Selective material effects and configurable colour, intensity and animation speed.
+
+These are visual-effect concepts for future gameplay development, not implemented match rules, damage or collision mechanics. The current effect is a preview-only CPU rendering feature.
+
+The viewer also provides independent **Display filtering** (the original full-preview image scaling code) and **Texture filtering** (direct material UV sampling), each with Nearest neighbour, Bilinear and Bicubic options. Both controls have been confirmed working by the user. Native Vulkan rendering, runtime mipmaps, anisotropic filtering and a GPU implementation of the colour wash remain planned.
+
+Implementation: [initial colour wash and texture sampling](https://github.com/khant735/WCW-Mayhem-Save-Editor/commit/9f3add3f1893def34eb2f931cd6e81436fc80565), [independent filters and expanded effect](https://github.com/khant735/WCW-Mayhem-Save-Editor/commit/bc6d9f9c95b3cd80b88dba59e70f3653c99f24cc).
+
 ### 2026-12-22 — Streamlined model preview (user confirmed)
 
 The user confirmed that **Model wireframe**, **Untextured model** and **Textured model** work in the native Asset Browser. These are now the only three preview modes, with Textured model selected by default. The original dot views, experimental dotGrx views and their single-TIM test selector have been removed from the interface. PTL textures are still assigned automatically per face. Camera controls, Report, OBJ export and read-only Audit P3O remain available. The earlier research code and tests are retained for reproducibility.
