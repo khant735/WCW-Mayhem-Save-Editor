@@ -7,22 +7,25 @@ enum class ObjView {Wire,Solid,Textured};
 // double-sided depth-tested rasterization, with PS1 pixel UV coordinates.
 inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mode,
  const std::vector<wcw::Image>& textures={},TextureFilter filter=TextureFilter::Nearest,
- bool colourWash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr){
+ bool colourWash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr,int W=512,int H=512){
  if(!validModelSampling(sampling))throw std::runtime_error("Invalid model sampling options");
  std::vector<ModelMipChain> generated;
  if(mode==ObjView::Textured&&sampling.mip!=MipFilter::Off&&!cachedMips){generated=makeModelMipChains(textures);cachedMips=&generated;}
  const ModelMipChain emptyMip;
- constexpr int N=512;
- wcw::Image img{N,N,std::vector<wcw::Pixel>(N*N,{24,24,24,255})};
+ W=std::clamp(W,1,8192);H=std::clamp(H,1,8192);
+ if(size_t(W)*H>33554432)throw std::runtime_error("Preview resolution exceeds budget");
+ wcw::Image img{unsigned(W),unsigned(H),std::vector<wcw::Pixel>(size_t(W)*H,{24,24,24,255})};
  P3OLayout layout;layout.vertices=model.vertices;
  auto points=projectP3O(layout,camera,P3OView::Points);
- std::vector<double> depth(N*N,-std::numeric_limits<double>::infinity());
+ const double scale=std::min(W,H)/512.;
+ for(auto& p:points){p.x=(p.x-256)*scale+W*.5;p.y=(p.y-256)*scale+H*.5;}
+ std::vector<double> depth(size_t(W)*H,-std::numeric_limits<double>::infinity());
  size_t samples=0;
  auto line=[&](P3OScreenPoint a,P3OScreenPoint b){
   int steps=std::max(1,int(std::ceil(std::max(std::abs(b.x-a.x),std::abs(b.y-a.y)))));
   for(int i=0;i<=steps;++i){double t=double(i)/steps;
    int x=int(std::lround(a.x+(b.x-a.x)*t)),y=int(std::lround(a.y+(b.y-a.y)*t));
-   if(x>=0&&y>=0&&x<N&&y<N)img.pixels[size_t(y)*N+x]={100,205,235,255};
+   if(x>=0&&y>=0&&x<W&&y<H)img.pixels[size_t(y)*W+x]={100,205,235,255};
   }
  };
  auto cross=[](P3OScreenPoint a,P3OScreenPoint b,P3OScreenPoint c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);};
@@ -46,15 +49,15 @@ inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mo
      ((b.x-a.x)*u2-(c.x-a.x)*u1)/area,((b.x-a.x)*v2-(c.x-a.x)*v1)/area,sampling);
     if(sampling.mip!=MipFilter::Off&&cachedMips&&f.material<cachedMips->size())chain=&(*cachedMips)[f.material];
    }
-   int x0=std::clamp(int(std::floor(std::min({a.x,b.x,c.x}))),0,N-1),x1=std::clamp(int(std::ceil(std::max({a.x,b.x,c.x}))),0,N-1);
-   int y0=std::clamp(int(std::floor(std::min({a.y,b.y,c.y}))),0,N-1),y1=std::clamp(int(std::ceil(std::max({a.y,b.y,c.y}))),0,N-1);
+   int x0=std::clamp(int(std::floor(std::min({a.x,b.x,c.x}))),0,W-1),x1=std::clamp(int(std::ceil(std::max({a.x,b.x,c.x}))),0,W-1);
+   int y0=std::clamp(int(std::floor(std::min({a.y,b.y,c.y}))),0,H-1),y1=std::clamp(int(std::ceil(std::max({a.y,b.y,c.y}))),0,H-1);
    samples+=size_t(x1-x0+1)*(y1-y0+1);
    if(samples>100000000)throw std::runtime_error("OBJ preview raster budget exceeded");
    for(int y=y0;y<=y1;++y)for(int x=x0;x<=x1;++x){
     P3OScreenPoint p{double(x)+.5,double(y)+.5,0};
     double u=cross(b,c,p)/area,v=cross(c,a,p)/area,w=1-u-v;
     if(u<0||v<0||w<0)continue;
-    size_t i=size_t(y)*N+x;double z=u*a.z+v*b.z+w*c.z;if(z<=depth[i])continue;
+    size_t i=size_t(y)*W+x;double z=u*a.z+v*b.z+w*c.z;if(z<=depth[i])continue;
     uint8_t shade=area>0?190:145;wcw::Pixel color{shade,shade,shade,255};
     if(tex){
      double tx=u*f.uv[0][0]+v*f.uv[k][0]+w*f.uv[k+1][0];
