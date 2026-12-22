@@ -7,7 +7,7 @@
 #include <sstream>
 namespace mayhem {
 enum class P3OView { Original, Points, CandidateWire, CandidateSolid };
-struct P3OCamera {double yaw=25,pitch=15,zoom=1;};
+struct P3OCamera {double yaw=25,pitch=15,zoom=1,roll=0,panX=0,panY=0,panZ=0;};
 struct P3OScreenPoint {double x,y,z;};
 inline std::vector<P3OScreenPoint> projectP3O(const P3OLayout& m,P3OCamera c,P3OView mode) {
  if(m.vertices.empty())throw std::runtime_error("Empty P3O coordinates");
@@ -34,7 +34,8 @@ inline std::vector<P3OScreenPoint> projectP3O(const P3OLayout& m,P3OCamera c,P3O
   radius=std::max(radius,std::sqrt(x*x+y*y+z*z));
  }
  double scale=220*std::clamp(c.zoom,.25,8.)/radius;
- for(auto& v:p){v.x=256+v.x*scale;v.y=256-v.y*scale;}
+ const double roll=c.roll*3.141592653589793/180,cr=std::cos(roll),sr=std::sin(roll);
+ for(auto& v:p){double x=v.x+c.panZ*radius*sy,y=v.y-c.panZ*radius*cy*sp;v.x=256+(x*cr-y*sr)*scale+c.panX;v.y=256-(x*sr+y*cr)*scale+c.panY;}
  return p;
 }
 inline wcw::Image renderP3O(const P3OLayout& m,const P3OTopology& topo,P3OCamera c,P3OView mode){
