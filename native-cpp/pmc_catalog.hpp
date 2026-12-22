@@ -113,7 +113,7 @@ inline std::optional<size_t> pmcPairedRow(const PmcDirectory& d,size_t row,const
 inline ObjModel pmcComparePoses(ObjModel a,ObjModel b,const ObjModel& bind){
  pmc_require(!bind.vertices.empty()&&a.vertices.size()==bind.vertices.size()&&b.vertices.size()==bind.vertices.size(),"PMC pair: incompatible mesh");
  int lo=32767,hi=-32768;for(auto v:bind.vertices){lo=std::min(lo,int(v[0]));hi=std::max(hi,int(v[0]));}
- int separation=std::max(1,(hi-lo)*3/2),left=-separation/2,right=separation-left;
+ int separation=std::max(1,(hi-lo)*3/2),left=-separation/2,right=separation+left;
  auto shift=[](auto& vertices,int dx){for(auto& v:vertices){int x=int(v[0])+dx;pmc_require(x>=-32768&&x<=32767,"PMC pair: position overflow");v[0]=int16_t(x);}};
  shift(a.vertices,left);shift(b.vertices,right);
  a.previewReference=bind.vertices;auto other=bind.vertices;shift(a.previewReference,left);shift(other,right);

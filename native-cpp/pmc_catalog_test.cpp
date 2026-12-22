@@ -49,6 +49,7 @@ int main(){try{
  check(pmcPairedRow(pair,0,meta)==1);check(!pmcPairedRow(pair,1,meta));pair.entries.push_back(b);check(!pmcPairedRow(pair,0,meta));
  ObjModel mesh;mesh.vertices={{-10,0,0},{10,0,0},{0,10,0}};mesh.groups={{0,3}};ObjFace f;f.count=3;f.index={0,1,2,0};mesh.faces={f};
  auto joined=pmcComparePoses(mesh,mesh,mesh);check(joined.vertices.size()==6&&joined.groups[1].first==3&&joined.faces[1].index[2]==5&&joined.faces[1].group==1&&joined.previewReference.size()==6);
+ check(joined.vertices[0][0]==-25&&joined.vertices[3][0]==5&&joined.previewReference==joined.vertices);
  auto original=p;check(inspectPmcMetadata(p)[1].responseRole&&p==original);
  put(p,block,0xffffffff);bool rejected=false;try{inspectPmcMetadata(p);}catch(...){rejected=true;}check(rejected);
  std::cout<<"PMC catalogue tests passed\n";return 0;

@@ -45,7 +45,7 @@ The Compare pair checkbox renders two instances of the selected model separated 
 
 Actual archive audit: 67 banks, 5,556 records, 5,548 decoded, 8 rejected. Four animfe records use unsupported motion quantization. Four footer IDs exceed the verified 570-slot table: BA 572 and 571; LM 571; SR 573. No unsupported ID is forced into the existing table. Raw assets remain unchanged. Executable channel mapping and scale 336 confirmed.
 
-Independent local evaluation with BB_psx.p3o applied all 340 idle ticks and 581 ticks of five BB attacker/response pairs (206/205, 214/213, 218/217, 468/467, 323/322). Both idles and all five attacker poses change across the timeline; pair vertices/faces are correctly doubled at each tick. This is numeric FK/geometry verification, not a visual comparison to gameplay footage. Portable synthetic tests cover table anchors, contextual role filtering, pair uniqueness and mesh indexing.
+Independent local evaluation with BB_psx.p3o applied all 340 idle ticks and 581 ticks of five BB attacker/response pairs (206/205, 214/213, 218/217, 468/467, 323/322). Both idles and all five attacker poses change across the timeline; pair vertices/faces are correctly doubled at each tick. Local software-raster previews also showed both idle sequences and two paired sequences, and exposed an asymmetric separation offset, now corrected and regression-tested. These are not a visual comparison to native gameplay footage. Portable synthetic tests cover table anchors, contextual role filtering, pair uniqueness and mesh indexing.
 
 ```
 MayhemPmcAudit --list --fluff FLUFF.OVR --exe SLUS_009.63 DATA.BIG
