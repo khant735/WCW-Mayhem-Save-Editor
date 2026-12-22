@@ -10,11 +10,22 @@ permissions:
   contents: read
 jobs:
   build:
+    needs: vulkan-shaders
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: KhronosGroup/Vulkan-Headers
+          ref: v1.3.290
+          path: vulkan-headers
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: mayhem-spirv
+          path: compiled-shaders
       - name: Configure
-        run: cmake -S native-cpp -B build -A x64 -DBUILD_TESTING=ON
+        run: cmake -S native-cpp -B build -A x64 -DBUILD_TESTING=ON -DMAYHEM_REQUIRE_VULKAN=ON -DMAYHEM_VULKAN_INCLUDE_DIR="$env:GITHUB_WORKSPACE/vulkan-headers/include" -DMAYHEM_SPIRV_DIR="$env:GITHUB_WORKSPACE/compiled-shaders"
       - name: Build
         run: cmake --build build --config Release --parallel
       - name: Test
@@ -36,5 +47,10 @@ jobs:
         run: |
           cmake --build build --parallel 2
           for file in build/shaders/*.spv; do spirv-val --target-env vulkan1.0 "$file"; done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mayhem-spirv
+          path: build/shaders/*.spv
+          if-no-files-found: error
       - name: Test
         run: ctest --test-dir build --output-on-failure

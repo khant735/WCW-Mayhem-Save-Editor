@@ -9,6 +9,9 @@
 #include "psx_disc.hpp"
 #include "p3o_audit.hpp"
 #include "p3o_render.hpp"
+#ifdef MAYHEM_DIRECT_VULKAN
+#include "p3o_vulkan.hpp"
+#endif
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
@@ -30,7 +33,26 @@ static ResourceNode* selected=nullptr;
 static Image image{};
 static unsigned frame=0,frameCount=0;static bool playing=false;static HWND playSprite,fpsBox,frameLabel;
 static std::vector<unsigned char> bgra;
-static HWND modelMode,modelObj,modelEffect,textureFilter;
+static HWND modelMode,modelObj,modelEffect,textureFilter,modelBackend;
+static bool gpuActive=false;
+static double modelPhase=0;
+static std::string gpuFault;
+#ifdef MAYHEM_DIRECT_VULKAN
+static HWND gpuChild{};
+static std::unique_ptr<mayhem::VulkanP3OPreview> gpu;
+static LRESULT CALLBACK gpu_child_proc(HWND h,UINT m,WPARAM w,LPARAM l){
+ if(m==WM_NCHITTEST)return HTTRANSPARENT; // parent retains existing camera input
+ if(m==WM_ERASEBKGND)return 1;
+ if(m==WM_PAINT){PAINTSTRUCT p{};BeginPaint(h,&p);EndPaint(h,&p);return 0;}
+ return DefWindowProcA(h,m,w,l);
+}
+#endif
+static void hide_gpu(){
+ gpuActive=false;
+#ifdef MAYHEM_DIRECT_VULKAN
+ if(gpuChild)ShowWindow(gpuChild,SW_HIDE);
+#endif
+}
 static std::vector<wcw::Image> modelTextureImages;
 static std::vector<HWND> spriteControls,modelControls;
 static mayhem::P3OCamera modelCamera{};
@@ -51,7 +73,7 @@ static void palette_controls(bool show){
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);r.left=564;r.top=132;r.bottom=std::max(r.top,r.bottom-36);InvalidateRect(win,&r,FALSE);}
-static void clear_preview(){KillTimer(win,2);selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
+static void clear_preview(){hide_gpu();KillTimer(win,2);selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
@@ -957,7 +979,34 @@ static void load_model_preview_textures(const ResourceNode& model){
   break;
  }
 }
+static bool draw_gpu_model(const mayhem::ObjModel& model,mayhem::ObjView mode,mayhem::TextureFilter sampler,bool wash,double phase){
+ if(SendMessageA(modelBackend,CB_GETCURSEL,0,0)!=0||!gpuFault.empty()){hide_gpu();return false;}
+#ifdef MAYHEM_DIRECT_VULKAN
+ RECT r{};GetClientRect(win,&r);int size=std::min(int(r.right)-572,int(r.bottom)-226);
+ if(size<=0||IsIconic(win)){hide_gpu();return false;}
+ try{
+  if(!gpuChild)throw std::runtime_error("Vulkan preview child window unavailable");
+  RECT childRect{};GetClientRect(gpuChild,&childRect);
+  if(childRect.right!=size||childRect.bottom!=size)MoveWindow(gpuChild,564,154,size,size,FALSE);
+  if(!IsWindowVisible(gpuChild))ShowWindow(gpuChild,SW_SHOWNA);
+  if(!gpu)gpu=std::make_unique<mayhem::VulkanP3OPreview>(gpuChild);
+  auto scene=mayhem::makeGpuP3OScene(model,modelCamera,mode,modelTextureImages,sampler,wash,phase);
+  gpu->draw(scene,unsigned(std::clamp(int(SendMessageA(filter,CB_GETCURSEL,0,0)),0,2)),unsigned(size),unsigned(size));
+  gpuActive=true;return true;
+ }catch(const std::exception& e){gpuFault=e.what();gpu.reset();hide_gpu();return false;}
+#else
+ gpuFault="This build has no Vulkan backend";hide_gpu();return false;
+#endif
+}
+static std::string model_backend_name(){
+#ifdef MAYHEM_DIRECT_VULKAN
+ if(gpuActive&&gpu)return "Vulkan Direct ("+gpu->deviceName()+")";
+#endif
+ if(!gpuFault.empty()&&SendMessageA(modelBackend,CB_GETCURSEL,0,0)==0)return "Software fallback: "+gpuFault;
+ return "Software renderer";
+}
 static void preview(ResourceNode* n){
+ if(!n||!is_model_name(n->name))hide_gpu();
  bool changed=n!=selected;
  if(changed){KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");if(n&&is_model_name(n->name))load_model_preview_textures(*n);}frameCount=0;
  image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);MoveWindow(frameLabel,564,model?130:104,std::max(0,int(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
@@ -989,10 +1038,13 @@ static void preview(ResourceNode* n){
   if(!wash)KillTimer(win,2);
   auto sampler=static_cast<mayhem::TextureFilter>(std::clamp(int(SendMessageA(textureFilter,CB_GETCURSEL,0,0)),0,2));
   double phase=std::fmod(double(GetTickCount64())*.001,4.0)*1.5707963267948966;
-  image=mayhem::renderObjP3O(model,modelCamera,mode==0?mayhem::ObjView::Wire:mode==1?mayhem::ObjView::Solid:mayhem::ObjView::Textured,modelTextureImages,sampler,wash,phase);
+  modelPhase=phase;
+  auto view=mode==0?mayhem::ObjView::Wire:mode==1?mayhem::ObjView::Solid:mayhem::ObjView::Textured;
+  if(!draw_gpu_model(model,view,sampler,wash,phase))image=mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,phase);
   size_t mapped=0;for(const auto& f:model.faces)if(f.textured&&f.material<modelTextureImages.size()&&modelTextureImages[f.material].width)++mapped;
   modelReport=std::string(model.skeletalPose?"V6 wrestler identity pose (candidate)":"Static/local coordinates")+" | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.faces.size())+" faces | "+std::to_string(mapped)+" linked PTL faces.\nSame indexed geometry and material slots as OBJ export. Animation, exact PS1 UV and CLUT behavior remain WIP.";
-  info(asset_label(n->name)+" | "+modelReport.substr(0,modelReport.find('\n')));
+  modelReport+="\nRenderer: "+model_backend_name();
+  info(asset_label(n->name)+" | "+model_backend_name()+" | "+modelReport.substr(0,modelReport.find('\n')));
  }
  else if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
  else if(n->method=="SHPP"){frameCount=unsigned(shpp_offsets(n->original).size()-1);frame%=frameCount;image=decode_shpp(n->original,frame);}
@@ -1036,7 +1088,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception&){}
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
- std::ostringstream label;label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ std::ostringstream label;if(gpuActive)label<<"512 x 512 px | Vulkan Direct";else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  if(pal>=0){auto index=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);palette_colour_info(index==CB_ERR?0:unsigned(index));}
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
@@ -1046,7 +1098,7 @@ static void preview(ResourceNode* n){
  bgra.push_back(blend(p[2]));bgra.push_back(blend(p[1]));bgra.push_back(blend(p[0]));bgra.push_back(255);
  }
  redraw_preview();
- }catch(const std::exception& e){KillTimer(win,2);if(is_model_name(n->name))modelReport=e.what();image={};bgra.clear();redraw_preview();info(n->name+" | Preview unavailable: "+e.what());}
+ }catch(const std::exception& e){hide_gpu();KillTimer(win,2);if(is_model_name(n->name))modelReport=e.what();image={};bgra.clear();redraw_preview();info(n->name+" | Preview unavailable: "+e.what());}
 }
 static void export_name(wchar_t (&path)[32768],const wchar_t* ext=nullptr){
  auto name=std::filesystem::path(selected->name).filename();
@@ -1056,12 +1108,25 @@ static void export_name(wchar_t (&path)[32768],const wchar_t* ext=nullptr){
  std::copy(value.begin(),value.end(),path);
 }
 static void save(bool png){
- if(!selected||(png&&bgra.empty()))return;
+ if(!selected||(png&&bgra.empty()&&!gpuActive))return;
  wchar_t path[32768]{};export_name(path,png?L".png":nullptr);
  auto ext=std::filesystem::path(path).extension().wstring();
  std::wstring types=virtual_palette_index(selected)>=0?L"Virtual raw CLUT":L"Original asset";types.push_back(0);types+=ext.empty()?L"*.*":L"*"+ext;types.push_back(0);types.push_back(0);
  OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=png?L"PNG image\0*.png\0":types.c_str();f.lpstrDefExt=ext.empty()?nullptr:ext.c_str()+1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
- if(GetSaveFileNameW(&f)){write_payload(path,png?encode_png(image):selected->original);info("Export complete");}
+ if(GetSaveFileNameW(&f)){
+  if(png&&gpuActive){
+   // Explicit export only: render a CPU-reference image at the same settings;
+   // direct presentation never reads back or rasterizes a CPU frame.
+   auto model=mayhem::decodeObjP3O(selected->original);
+   int mode=int(SendMessageA(modelMode,CB_GETCURSEL,0,0));
+   auto view=mode==0?mayhem::ObjView::Wire:mode==1?mayhem::ObjView::Solid:mayhem::ObjView::Textured;
+   auto sampler=static_cast<mayhem::TextureFilter>(std::clamp(int(SendMessageA(textureFilter,CB_GETCURSEL,0,0)),0,2));
+   bool wash=mode==2&&SendMessageA(modelEffect,CB_GETCURSEL,0,0)==1;
+   write_payload(path,encode_png(mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,modelPhase)));
+   info("Export complete | Software reference PNG");return;
+  }
+  write_payload(path,png?encode_png(image):selected->original);info("Export complete");
+ }
 }
 static void export_obj(){
  if(!selected||!is_model_name(selected->name)){info("Select a P30/P3O model first.");return;}
@@ -1246,12 +1311,30 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  modelControls.push_back(modelEffect);
  for(auto v:{"Effect: None","Effect: Colour wash (experimental)"})SendMessageA(modelEffect,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
  SendMessageA(modelEffect,CB_SETCURSEL,0,0);
- cameraGuide=CreateWindowA("STATIC","Mouse: left rotate | right pan | middle roll | wheel zoom | middle double-click reset",WS_CHILD,564,640,510,38,h,nullptr,nullptr,nullptr);modelControls.push_back(cameraGuide);
+ modelBackend=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,640,175,100,h,(HMENU)37,nullptr,nullptr);
+ modelControls.push_back(modelBackend);
+ for(auto v:{"Vulkan Direct (auto)","Software renderer"})SendMessageA(modelBackend,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
+ SendMessageA(modelBackend,CB_SETCURSEL,0,0);
+#ifdef MAYHEM_DIRECT_VULKAN
+ gpuChild=CreateWindowA("MayhemVulkanPreview","",WS_CHILD|WS_CLIPSIBLINGS,564,154,1,1,h,nullptr,GetModuleHandleA(nullptr),nullptr);
+#else
+ SendMessageA(modelBackend,CB_SETCURSEL,1,0);
+ EnableWindow(modelBackend,FALSE);
+#endif
+ cameraGuide=CreateWindowA("STATIC","Mouse: left rotate | right pan | middle roll | wheel zoom | middle double-click reset",WS_CHILD,744,640,330,38,h,nullptr,nullptr,nullptr);modelControls.push_back(cameraGuide);
  frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,680,104,396,22,h,nullptr,nullptr,nullptr);
  status=CreateWindowA("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
- case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_tree_top();MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}MoveWindow(frameLabel,564,camera_active()?130:104,std::max(0,width-572),24,TRUE);MoveWindow(cameraGuide,564,std::max(154,height-72),std::max(0,width-572),38,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
- case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()){preview(selected);}return 0;
+ case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_tree_top();MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}MoveWindow(frameLabel,564,camera_active()?130:104,std::max(0,width-572),24,TRUE);MoveWindow(modelBackend,564,std::max(154,height-72),175,100,TRUE);MoveWindow(cameraGuide,744,std::max(154,height-72),std::max(0,width-752),38,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);
+ if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=226)hide_gpu();else preview(selected);}return 0;}
+ case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)){preview(selected);}return 0;
  case WM_COMMAND: switch(LOWORD(w)){
+ case 37:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()){
+ gpuFault.clear();hide_gpu();
+#ifdef MAYHEM_DIRECT_VULKAN
+ gpu.reset();
+#endif
+ preview(selected);
+ }break;
  case 36:if(HIWORD(w)==CBN_SELCHANGE&&camera_active())preview(selected);break;
  case 35:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()){
   if(SendMessageA(modelEffect,CB_GETCURSEL,0,0)==1)SetTimer(h,2,100,nullptr);else KillTimer(h,2);
@@ -1282,7 +1365,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case 27:if(HIWORD(w)==CBN_SELCHANGE&&selected)preview(selected);break;
  case 24:audit_p3o();break;
  case 23:if(!modelReport.empty())MessageBoxA(h,modelReport.c_str(),"P3O layout probe (Ctrl+C copies report)",MB_OK|MB_ICONINFORMATION);break;
- case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE){redraw_preview();}break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
+ case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE){if(camera_active()&&gpuActive)preview(selected);else redraw_preview();}break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
  case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA)preview(reinterpret_cast<ResourceNode*>(reinterpret_cast<NMTREEVIEWA*>(l)->itemNew.lParam));return 0;}
  case WM_KILLFOCUS:cameraFocus=false;break;
  case WM_CAPTURECHANGED:cameraDrag=0;break;
@@ -1324,11 +1407,18 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  FrameRect(dc,&mark,reinterpret_cast<HBRUSH>(GetStockObject(WHITE_BRUSH)));
  }}}
  BitBlt(target,p.rcPaint.left,p.rcPaint.top,p.rcPaint.right-p.rcPaint.left,p.rcPaint.bottom-p.rcPaint.top,dc,p.rcPaint.left,p.rcPaint.top,SRCCOPY);SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);EndPaint(h,&p);return 0;}
- case WM_DESTROY:KillTimer(h,1);KillTimer(h,2);PostQuitMessage(0);return 0;
+ case WM_DESTROY:KillTimer(h,1);KillTimer(h,2);
+#ifdef MAYHEM_DIRECT_VULKAN
+ gpu.reset();
+#endif
+ PostQuitMessage(0);return 0;
  }}catch(const std::exception& e){error(e);return 0;}return DefWindowProcA(h,m,w,l);
 }
 int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int show){
  INITCOMMONCONTROLSEX c{sizeof(c),ICC_TREEVIEW_CLASSES};InitCommonControlsEx(&c);
+ #ifdef MAYHEM_DIRECT_VULKAN
+ WNDCLASSA child{};child.lpfnWndProc=gpu_child_proc;child.hInstance=instance;child.lpszClassName="MayhemVulkanPreview";child.hCursor=LoadCursor(nullptr,IDC_ARROW);RegisterClassA(&child);
+#endif
  WNDCLASSA wc{};wc.style=CS_DBLCLKS;wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
  auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,1100,720,nullptr,nullptr,instance,nullptr);if(!h)return 1;ShowWindow(h,show);MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
