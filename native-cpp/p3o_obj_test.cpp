@@ -28,9 +28,29 @@ int main(){try{
   auto x=makeObjBundle(m,"fixture",{{"mat.tim",im}});
   need(x.mapped==2&&x.pngs.size()==1&&x.obj.find("f 3/1 1/2 2/3 4/4")!=std::string::npos,"OBJ indexing");
   need(x.obj.find("f 1/5 2/6 3/7")!=std::string::npos&&x.obj.find("vt 0.5 0.5")!=std::string::npos,"triangle UV");
-  need(x.mtl.find("map_Kd fixture_tim_0_mat%2Etim.png")!=std::string::npos,"MTL candidate");
+  need(x.mtl.find("map_Kd mat.png")!=std::string::npos,"MTL candidate");
   auto y=makeObjBundle(m,"fixture",{});need(y.unmapped==2&&y.mtl.find("map_Kd")==std::string::npos,"unmapped");
-  auto z=makeObjBundle(m,"fixture",{{"mat.tim",im},{"MAT.tim",im}});need(z.mapped==0&&z.pngs.size()==2,"ambiguous name");
+  auto z=makeObjBundle(m,"fixture",{{"mat.tim",im},{"MAT.tim",im}});need(z.mapped==2&&z.pngs.size()==2&&z.pngs[0].first=="mat.png"&&z.pngs[1].first=="MAT_2.png","case-insensitive duplicate names");
+  // Reordered material directory: primary slot 1, alternate name 0.
+  auto reordered=m;for(auto& f:reordered.faces){f.material=1;f.alternateMaterial=0;}
+  auto linked=makeObjBundle(reordered,"fixture",{{"other.tim",im},{"mat.tim",im}});
+  need(linked.mtl.find("map_Kd mat.png")!=std::string::npos&&linked.mtl.find("agrees on 2/2")!=std::string::npos,"PTL order differs from material names");
+  auto dir=std::filesystem::temp_directory_path()/("mayhem_obj_test_"+std::to_string(header));
+  if(!std::filesystem::create_directory(dir))throw std::runtime_error("test directory already exists");
+  try{
+   auto first=makeObjBundle(m,"first",{{"mat.tim",im}},dir);
+   writeObjBundle(dir/"first.obj","first",first);
+   auto second=makeObjBundle(m,"second",{{"mat.tim",im}},dir);
+   need(second.pngs[0].first=="mat.png","identical image name reused");
+   writeObjBundle(dir/"second.obj","second",second);
+   auto altered=im;altered.pixels[0][0]=0;
+   auto third=makeObjBundle(m,"third",{{"mat.tim",altered}},dir);
+   need(third.pngs[0].first=="mat_2.png"&&third.mtl.find("map_Kd mat_2.png")!=std::string::npos,"different image collision");
+   writeObjBundle(dir/"third.obj","third",third);
+   need(objSameFile(dir/"mat.png",first.pngs[0].second),"original PNG preserved");
+   fails([&]{writeObjBundle(dir/"first.obj","first",first);});
+  }catch(...){std::filesystem::remove_all(dir);throw;}
+  std::filesystem::remove_all(dir);
   need(b==original,"original mutated");
   auto bad=b;put(bad,header+36+32,3);fails([&]{decodeObjP3O(bad);});
   bad=b;bad.resize(40);fails([&]{decodeObjP3O(bad);});

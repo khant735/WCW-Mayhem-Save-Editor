@@ -1099,10 +1099,10 @@ static void export_obj(){
  auto target=std::filesystem::path(path);
  if(lower_asset(target.extension().string())!=".obj")throw std::runtime_error("Choose an .obj filename");
  const auto prefix=wcw::safe_component(target.stem().string());
- auto bundle=mayhem::makeObjBundle(model,prefix,textures);
+ auto bundle=mayhem::makeObjBundle(model,prefix,textures,target.parent_path());
  mayhem::writeObjBundle(target,prefix,bundle);
  std::ostringstream msg;msg<<"OBJ saved: "<<model.vertices.size()<<" vertices, "<<model.faces.size()<<" faces, "
-  <<bundle.pngs.size()<<" linked TIM PNGs. "<<bundle.mapped<<" faces with tentative name matches; "<<bundle.unmapped<<" without. Joint transforms and material/UV mapping unverified.";
+  <<bundle.pngs.size()<<" linked TIM PNGs. "<<bundle.mapped<<" faces with candidate PTL slots; "<<bundle.unmapped<<" without. Joint transforms and material/UV mapping unverified.";
  info(msg.str());MessageBoxA(win,msg.str().c_str(),"Wavefront OBJ export",MB_OK|MB_ICONINFORMATION);
 }
 static void export_palette_tim(){

@@ -170,13 +170,29 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-22 — OBJ texture names and PTL slot correction
+
+User testing confirmed the extracted Mayhem meshes open in both the Python and native C++ versions of the Backstage Assault Save Editor, but texture mapping was incorrect. Inspection of the supplied five-model export archive revealed that its primary packet material IDs are PTL directory slots, whereas alternate packet IDs index the model's own material-name list. The earlier exporter incorrectly used the primary index in the name list. For example the ring's primary slot 3 is `apron` (32×128), not `mat3` (64×64). The exporter now uses the linked PTL slot directly and records how many alternate-name references corroborate the candidate.
+
+| Retail model | Textured faces fitting old assigned TIM dimensions | Textured faces fitting corrected slot dimensions | Alternate names agreeing |
+| --- | ---: | ---: | ---: |
+| cage.p3o | 100/100 | 100/100 | 100/100 |
+| ring.p3o | 16/28 | 28/28 | 28/28 |
+| mayhemh.p3o | 251/290 | 290/290 | 290/290 |
+| mayheml.p3o | 47/85 | 85/85 | 85/85 |
+| mayhemb.p3o | 0 textured faces | 0 textured faces | N/A |
+
+All 503 textured faces in the supplied five models fit the corrected image extents and their alternate material names agree. The 46 untextured faces remain untextured. The regenerated archive preserves all vertex/face/group records and PNG bytes. This is structural verification, not in-game visual confirmation; orientation, page/CLUT selection and wrestler joint transforms remain unverified. The on-screen renderer is unchanged by this export correction.
+
+TIM PNGs now use their original stems (e.g. `fence1.png`, not `cage_tim_0_fence1%2Etim.png`). MTL references follow the resolved names. Existing byte-identical PNGs are reused between models; different images with the same name receive numbered suffixes rather than being overwritten. Duplicate entries within a single PTL get distinct case-insensitive names. The nine identical high/low Mayhem textures in the user archive are shared, reducing its 34 files to 25. Raw extraction is unchanged.
+
 ### 2026-12-22 — Native P30/P3O Wavefront OBJ export (WIP)
 
 Select a `.p3o` or `.p30` in the native Asset Browser and click **Export OBJ...** beside the model texture selector. This works independently of the experimental on-screen renderer. Choose a new `.obj` filename; the exporter writes the OBJ, companion MTL and all decodable TIMs from the linked PTL as individual RGBA PNGs in the same directory. Existing files are not overwritten. The **Export raw** and **Extract tree** options remain unchanged.
 
 The implementation builds on [dotGrx's P30-to-OBJ investigation](https://github.com/dotGrx/WCW-Mayhem-.P30-to-OBJ), but real Mayhem models required additional layout corrections: 32/36-byte headers, 12-byte group and face-block records, 8-byte signed XYZ records followed by 8-byte face indices (divided by four), and paired GPU packet regions. The exporter supports textured quads/triangles (52/40-byte packets) and untextured quads/triangles (24/20-byte packets), preserves explicit group ranges, labels faces spanning group boundaries, retains both packet material IDs in the OBJ commentary and emits one UV per textured corner. The extra wrestler section between face indices and GPU packets is not interpreted as geometry. The original compatibility decoder accepted 0/228 retail and 0/227 prototype models; the new decoder accepted every model in both MOTEX archives.
 
-**Real-disc validation (read-only, local user-provided BIN/IMG):**
+**Initial real-disc validation (before the PTL slot correction; read-only, local user-provided BIN/IMG):**
 
 | Build | Models | Vertices | Faces | Quads | Triangles | Linked TIM PNGs generated | Faces with unique name match |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -185,7 +201,7 @@ The implementation builds on [dotGrx's P30-to-OBJ investigation](https://github.
 
 Both builds had 20 models without a linked/available TIM and 1,774 untextured faces. Example exports: retail `ring.p3o` 51 vertices / 28 faces, `cage.p3o` 120 / 100, `mayhemh.p3o` 495 / 290 (prototype 603 / 417), and `AA_psx.p3o` 360 / 524 (prototype 360 / 522). These are counts from the source records, not visual confirmation of a correctly assembled model.
 
-**Limitations:** all XYZ coordinates remain in their original local spaces; joint transforms, bind pose, axis convention and animation are unresolved. Mesh groups are structural coordinate ranges, not verified bones. The MTL links a PNG only when the primary packet material ID resolves to a unique matching material-name/TIM-name pair in the linked PTL (linkinfo association or same-stem fallback). Unmatched or ambiguous material IDs remain neutral, and all available linked PNGs are still exported for manual assignment. UVs use the original packet bytes normalized by matched TIM dimensions with a flipped V axis, or a provisional 64-pixel basis when no match exists. PS1 texture-page offsets, wrapping, palette selection, alternate packet mapping, winding and material assignment have not been visually verified. This is a diagnostic static mesh export, not a rigged or game-accurate textured model. No copyrighted game data is included in the repository.
+**Limitations:** all XYZ coordinates remain in their original local spaces; joint transforms, bind pose, axis convention and animation are unresolved. Mesh groups are structural coordinate ranges, not verified bones. The initial exporter linked a PNG only when the primary packet ID resolved to a material name; the corrected exporter above uses the primary PTL slot instead and checks the alternate name. Out-of-range slots remain neutral, and all available linked PNGs are still exported for manual assignment. UVs use the original packet bytes normalized by matched TIM dimensions with a flipped V axis, or a provisional 64-pixel basis when no match exists. PS1 texture-page offsets, wrapping, palette selection, alternate packet mapping, winding and material assignment have not been visually verified. This is a diagnostic static mesh export, not a rigged or game-accurate textured model. No copyrighted game data is included in the repository.
 
 See [native exporter](native-cpp/p3o_obj.hpp), [regression tests](native-cpp/p3o_obj_test.cpp) and [real-disc audit](native-cpp/p3o_obj_audit.cpp). Run `MayhemP3OObjAudit <retail.bin> <prototype.img>` to regenerate counts and construct OBJ/MTL/PNG bundles in memory without writing game data.
 

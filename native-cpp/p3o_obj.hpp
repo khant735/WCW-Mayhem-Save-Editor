@@ -6,6 +6,7 @@
 #include <locale>
 #include <set>
 #include <map>
+#include <iterator>
 namespace mayhem {
 struct ObjGroup {size_t first{},count{};};
 struct ObjFace {
@@ -81,28 +82,53 @@ inline std::vector<ObjTexture> objTextures(const wcw::ResourceNode& ptl){
  return out;
 }
 struct ObjBundle {std::string obj,mtl;std::vector<std::pair<std::string,wcw::Bytes>> pngs;size_t mapped{},unmapped{};};
-inline ObjBundle makeObjBundle(const ObjModel& model,const std::string& prefix,const std::vector<ObjTexture>& textures){
+// Plain PTL texture stem, not a model/index prefix or an encoded ".tim".
+inline std::string objTextureStem(const std::string& name){
+ auto stem=wcw::safe_component(std::filesystem::path(name).stem().string());
+ auto lower=obj_lower(stem);
+ if(lower=="con"||lower=="prn"||lower=="aux"||lower=="nul"||
+    (lower.size()==4&&(lower.starts_with("com")||lower.starts_with("lpt"))&&lower[3]>='1'&&lower[3]<='9'))
+  stem="_"+stem;
+ return stem;
+}
+inline bool objSameFile(const std::filesystem::path& path,const wcw::Bytes& bytes){
+ auto status=std::filesystem::symlink_status(path);
+ if(!std::filesystem::is_regular_file(status))return false;
+ if(std::filesystem::file_size(path)!=bytes.size())return false;
+ std::ifstream f(path,std::ios::binary);
+ wcw::Bytes existing((std::istreambuf_iterator<char>(f)),{});
+ return f.eof()||f.good()?existing==bytes:false;
+}
+inline ObjBundle makeObjBundle(const ObjModel& model,const std::string& prefix,const std::vector<ObjTexture>& textures,const std::filesystem::path& dir={}){
  ObjBundle out;std::ostringstream obj,mtl;obj.imbue(std::locale::classic());mtl.imbue(std::locale::classic());
  obj<<std::setprecision(10)<<"# Mayhem P30/P3O research export; raw local XYZ, no joint transforms.\n# UV orientation and material mapping are unverified.\nmtllib "<<prefix<<".mtl\no "<<prefix<<"\n";
- mtl<<"# Candidate name matches only; PS1 page, CLUT and alternate packet mapping unverified.\n";
- std::vector<std::string> pngNames;
+ mtl<<"# Primary packet ID is a PTL slot candidate; alternate packet ID is a model material-name candidate.\n# PS1 page, CLUT and visual mapping remain unverified.\n";
+ std::vector<std::string> pngNames;std::set<std::string> reserved;
  for(size_t i=0;i<textures.size();++i){
-  auto name=prefix+"_tim_"+std::to_string(i)+"_"+wcw::safe_component(textures[i].name)+".png";
-  pngNames.push_back(name);out.pngs.emplace_back(name,wcw::encode_png(textures[i].image));
+  auto stem=objTextureStem(textures[i].name),name=stem+".png";
+  auto data=wcw::encode_png(textures[i].image);
+  for(unsigned suffix=2;reserved.contains(obj_lower(name))||
+      (!dir.empty()&&std::filesystem::exists(std::filesystem::symlink_status(dir/name))&&!objSameFile(dir/name,data));++suffix)
+   name=stem+"_"+std::to_string(suffix)+".png";
+  reserved.insert(obj_lower(name));pngNames.push_back(name);out.pngs.emplace_back(name,std::move(data));
  }
  for(const auto& v:model.vertices)obj<<"v "<<v[0]<<" "<<v[1]<<" "<<v[2]<<"\n";
  std::set<unsigned> used;for(auto& f:model.faces)used.insert(f.material);
  std::map<unsigned,int> matches;
  for(unsigned id:used){
-  int match=-1;std::string name=id<model.materials.size()?model.materials[id]:"";
-  if(!name.empty())for(size_t i=0;i<textures.size();++i){
-   auto stem=std::filesystem::path(textures[i].name).stem().string();
-   if(obj_lower(stem)==obj_lower(name)){if(match>=0){match=-1;break;}match=int(i);}
-  }
+  // Real cage/ring/Mayhem samples: primary ID indexes the PTL, alternate ID
+  // indexes the model name table. Using the primary ID in the model table
+  // was wrong whenever the two tables had different order.
+  int match=id<textures.size()?int(id):-1;
   matches[id]=match;
-  mtl<<"\nnewmtl material_"<<id<<"\n# source name "<<wcw::safe_component(name)<<"\nKd 1 1 1\nKa 0 0 0\nillum 1\n";
-  if(match>=0)mtl<<"# tentative exact-name match\nmap_Kd "<<pngNames[size_t(match)]<<"\n";
-  else mtl<<"# no unique matching TIM; intentionally untextured\n";
+  mtl<<"\nnewmtl material_"<<id<<"\nKd 1 1 1\nKa 0 0 0\nillum 1\n";
+  if(match>=0){
+   auto stem=std::filesystem::path(textures[size_t(match)].name).stem().string();
+   size_t corroborated=0,total=0;
+   for(const auto& f:model.faces)if(f.material==id){++total;if(f.alternateMaterial<model.materials.size()&&obj_lower(model.materials[f.alternateMaterial])==obj_lower(stem))++corroborated;}
+   mtl<<"# PTL slot "<<id<<"; alternate name agrees on "<<corroborated<<"/"<<total<<" faces (candidate)\nmap_Kd "<<pngNames[size_t(match)]<<"\n";
+  }
+  else mtl<<"# no available PTL slot; intentionally untextured\n";
  }
  size_t uvIndex=1;
  for(unsigned group=0;group<=model.groups.size();++group){
@@ -125,7 +151,7 @@ inline void writeObjBundle(const std::filesystem::path& path,const std::string& 
  std::vector<std::pair<std::filesystem::path,wcw::Bytes>> files;
  auto add=[&](const std::filesystem::path& p,const std::string& s){files.emplace_back(p,wcw::Bytes(s.begin(),s.end()));};
  add(path,bundle.obj);add(dir/(prefix+".mtl"),bundle.mtl);
- for(auto& [name,data]:bundle.pngs)files.emplace_back(dir/name,data);
+ for(auto& [name,data]:bundle.pngs)if(!objSameFile(dir/name,data))files.emplace_back(dir/name,data);
  for(auto& [p,data]:files)if(std::filesystem::exists(std::filesystem::symlink_status(p)))throw std::runtime_error("OBJ or companion already exists; choose a new filename");
  for(auto& [p,data]:files)wcw::write_payload(p,data);
 }
