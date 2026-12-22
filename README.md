@@ -172,6 +172,14 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-22 — PMC animation category and opponent-response research (WIP)
+
+The wrestler preview now offers an animation category filter, with separate finishing moves, signature moves, ordinary moves, taunts, idle, movement, reactions, general and unclassified entries. Candidate classifications are marked with a question mark; unknown records remain visible and the viewer preserves the original bank, label, ID and directory row. The corrected PMC decoder and V6 static rendering are unchanged.
+
+The native wrestler-bank selector table does not include BA_pw.pmc or LM_pw.pmc, despite both files being present in DATA.BIG. Their identity is unresolved. The native front-end loads fluff.pmc independently, and its archive header confirms exactly two records (the roster idle animations observed by the user). The retail PCH animation metadata has 570 slots; gameplay chooses opponent-response IDs from several fields depending on actor state. The viewer attempts to read those records and the roster signature names directly from the mounted disc. Finisher assignments, the actual BA/LM/fluff records and native two-wrestler alignment still require validation; there is no automatic two-wrestler playback yet.
+
+See the [catalogue and synchronized-response trace](research/2026-12-22-pmc-catalogue.md) for addresses, evidence levels, category counts and audit commands.
+
 ### 2026-12-22 — PMC rotation quantization correction (WIP)
 
 The first user recording of Bam Bam Bigelow's `DBLXHND` (ID 379, likely Double Axe Handle) showed a raised-arm pose with only slight movement. The loop repeated every 20 recorded frames, matching the clip duration. A delay-slot-aware trace of the retail decoder identified the real cause: the initial mode `0xFE` and `0x00` quantization shifts were reversed. Bam Bam's bank uses mode FE throughout; the corrected decoder restores approximately four times the previous packed-angle delta magnitude.

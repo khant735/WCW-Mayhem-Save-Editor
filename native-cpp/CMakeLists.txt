@@ -25,6 +25,8 @@ if(BUILD_TESTING)
   add_test(NAME p3o_obj COMMAND MayhemP3OObjTest)
   add_executable(MayhemPmcMotionTest pmc_motion_test.cpp)
   add_test(NAME pmc_motion COMMAND MayhemPmcMotionTest)
+  add_executable(MayhemPmcCatalogTest pmc_catalog_test.cpp)
+  add_test(NAME pmc_catalog COMMAND MayhemPmcCatalogTest)
 endif()
 
 

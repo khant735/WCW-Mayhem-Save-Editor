@@ -10,6 +10,7 @@
 #include "p3o_audit.hpp"
 #include "p3o_render.hpp"
 #include "pmc_motion.hpp"
+#include "pmc_catalog.hpp"
 #include "p3o_opengl.hpp"
 #include "p3o_d3d11.hpp"
 #include "p3o_d3d12.hpp"
@@ -94,12 +95,15 @@ static std::vector<HWND> spriteControls,modelControls;
 static mayhem::P3OCamera modelCamera{};
 static HWND cameraGuide; static UINT cameraDrag=0; static POINT cameraLast{}; static bool cameraFocus=false;
 static std::string modelReport;
-static HWND motionBank{},motionClip{},motionPlay{},motionPrev{},motionNext{},motionRoot{};
+static HWND motionBank{},motionClip{},motionPlay{},motionPrev{},motionNext{},motionRoot{},motionCategory{};
 static Bytes motionData;
 static std::vector<BigEntry> motionBanks;
 static bool motionCatalogLoaded=false,motionPlaying=false;
 static mayhem::PmcProfile motionProfile{};
 static mayhem::PmcDirectory motionDirectory;
+static mayhem::PmcMetadataTable motionMetadata;
+static mayhem::PmcSignatureNames motionSignatures;
+static std::vector<size_t> motionVisibleEntries;
 static std::optional<mayhem::PmcClip> activeMotion;
 static std::optional<mayhem::ObjModel> bindModel,localModel,displayModel;
 static size_t motionJointOffset=0;
@@ -118,18 +122,19 @@ static void motion_buttons(){
 }
 static void show_motion_controls(bool show){
  if(previewFullscreen)return;
- for(auto h:{motionBank,motionClip,motionPlay,motionPrev,motionNext,motionRoot})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+ for(auto h:{motionBank,motionClip,motionPlay,motionPrev,motionNext,motionRoot,motionCategory})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
 }
 static void reset_motion_selection(){
- stop_motion();activeMotion.reset();motionDirectory={};motionError.clear();
+ stop_motion();activeMotion.reset();motionDirectory={};motionVisibleEntries.clear();motionError.clear();
  motionTick=0;motionStartTick=0;bindModel.reset();localModel.reset();displayModel.reset();motionJointOffset=0;
  if(motionBank)SendMessageA(motionBank,CB_RESETCONTENT,0,0);
  if(motionClip)SendMessageA(motionClip,CB_RESETCONTENT,0,0);
+ if(motionCategory){SendMessageA(motionCategory,CB_SETCURSEL,0,0);EnableWindow(motionCategory,FALSE);}
  if(motionRoot)SendMessageA(motionRoot,BM_SETCHECK,BST_UNCHECKED,0);
  motion_buttons();show_motion_controls(false);
 }
 static void reset_motion_catalog(){
- motionData.clear();motionBanks.clear();motionCatalogLoaded=false;motionProfile={};motionProfileNote.clear();
+ motionData.clear();motionBanks.clear();motionMetadata.clear();motionSignatures.clear();motionCatalogLoaded=false;motionProfile={};motionProfileNote.clear();
 }
 
 static bool is_model_name(const std::string& name){return mayhem::p3o_name(name);}
@@ -1063,9 +1068,17 @@ static void load_motion_catalog(){
  if(!disc||disc->prototype){motionProfileNote="Retail PMC only; prototype codec not verified.";return;}
  try{
   motionData=disc->read("DATA.BIG");
-  for(auto e:big_entries(motionData,true))if(lower_asset(e.name).ends_with(".pmc"))motionBanks.push_back(e);
+  for(auto e:big_entries(motionData,true)){
+   if(lower_asset(e.name).ends_with(".pmc"))motionBanks.push_back(e);
+   if(lower_asset(e.name)=="wrestler.pch")try{motionMetadata=mayhem::inspectPmcMetadata(std::span<const uint8_t>(motionData).subspan(e.offset,e.size));}catch(const std::exception&){motionMetadata.clear();}
+  }
   std::sort(motionBanks.begin(),motionBanks.end(),[](const auto& a,const auto& b){return lower_asset(a.name)<lower_asset(b.name);});
  }catch(const std::exception& e){motionProfileNote=e.what();motionData.clear();motionBanks.clear();return;}
+ try{
+  auto front=disc->read("FE_MAIN.BIG");
+  for(auto e:big_entries(front,true))if(lower_asset(e.name)=="stats.psx")
+   motionSignatures=mayhem::inspectPmcSignatures(std::span<const uint8_t>(front).subspan(e.offset,e.size));
+ }catch(const std::exception&){motionSignatures.clear();}
  try{
   motionProfile=mayhem::pmcProfileFromExe(disc->read("SLUS_009.63"));
   motionProfileNote=motionProfile.scaleFromExecutable?"Retail executable channel map and scale":"Retail channel map; verified retail default scale";
@@ -1077,23 +1090,37 @@ static std::span<const uint8_t> motion_bank_bytes(){
  const auto& e=motionBanks[size_t(index-1)];
  return std::span<const uint8_t>(motionData).subspan(e.offset,e.size);
 }
-static void select_motion_bank(){
- stop_motion();activeMotion.reset();motionTick=0;motionDirectory={};motionError.clear();
+static std::string motion_bank_name(){
+ auto index=SendMessageA(motionBank,CB_GETCURSEL,0,0);
+ return index>0&&size_t(index)<=motionBanks.size()?motionBanks[size_t(index-1)].name:"";
+}
+static void filter_motion_clips(){
+ stop_motion();activeMotion.reset();motionTick=0;motionError.clear();
+ auto category=SendMessageA(motionCategory,CB_GETCURSEL,0,0);
+ auto filter=category>=0&&size_t(category)<mayhem::pmcCategoryNames.size()?mayhem::PmcCategory(category):mayhem::PmcCategory::All;
+ auto bank=motion_bank_name();
+ motionVisibleEntries=mayhem::pmcFilteredEntries(bank,motionDirectory,filter,motionMetadata,motionSignatures);
  SendMessageA(motionClip,CB_RESETCONTENT,0,0);
  SendMessageA(motionClip,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Bind pose (static)"));
+ for(auto j:motionVisibleEntries){
+  const auto& e=motionDirectory.entries[j];std::string label;
+  if(e.valid)label=e.hasId?((e.label.empty()?"Record":e.label)+std::string(" | ID ")+std::to_string(e.id)+" (#"+std::to_string(j+1)+")"):"Record "+std::to_string(j+1)+" (no ID)";
+  else label="Unavailable record "+std::to_string(j+1);
+  auto c=mayhem::classifyPmc(bank,e,motionMetadata,motionSignatures);
+  label+=" | "+std::string(mayhem::pmcCategoryNames[size_t(c.category)]);
+  if(std::string_view(c.evidence).find("candidate")!=std::string_view::npos)label+=" (?)";
+  if(e.valid&&e.hasId&&e.id<motionMetadata.size()&&!motionMetadata[e.id].first.empty())label+=" | "+motionMetadata[e.id].first;
+  SendMessageA(motionClip,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
+ }
  SendMessageA(motionClip,CB_SETCURSEL,0,0);
- EnableWindow(motionClip,FALSE);motion_buttons();
- auto bytes=motion_bank_bytes();if(bytes.empty())return;
- try{
-  motionDirectory=mayhem::inspectPmc(bytes);
-  for(size_t j=0;j<motionDirectory.entries.size();++j){
-   const auto& e=motionDirectory.entries[j];std::string label;
-   if(e.valid)label=e.hasId?((e.label.empty()?"Record":e.label)+std::string(" | ID ")+std::to_string(e.id)+" (#"+std::to_string(j+1)+")"):"Record "+std::to_string(j+1)+" (no ID)";
-   else label="Unavailable record "+std::to_string(j+1);
-   SendMessageA(motionClip,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
-  }
-  EnableWindow(motionClip,!motionDirectory.entries.empty());
- }catch(const std::exception& e){motionError=e.what();}
+ EnableWindow(motionClip,!motionVisibleEntries.empty());motion_buttons();
+}
+static void select_motion_bank(){
+ motionDirectory={};SendMessageA(motionCategory,CB_SETCURSEL,0,0);
+ auto bytes=motion_bank_bytes();std::string error;
+ if(!bytes.empty())try{motionDirectory=mayhem::inspectPmc(bytes);}catch(const std::exception& e){error=e.what();}
+ EnableWindow(motionCategory,!motionDirectory.entries.empty());
+ filter_motion_clips();motionError=std::move(error);
 }
 static void setup_motion_model(const ResourceNode& n){
  if(!bindModel||!bindModel->skeletalPose)return;
@@ -1107,7 +1134,8 @@ static void setup_motion_model(const ResourceNode& n){
  auto candidate=stem+"_pw.pmc";int suggested=0;
  for(size_t i=0;i<motionBanks.size();++i){
   const auto& e=motionBanks[i];bool match=lower_asset(e.name)==candidate;
-  auto label=match?e.name+" (name candidate)":e.name;
+  auto association=mayhem::pmcBankAssociation(e.name);
+  auto label=e.name+(association.empty()?"":" ("+association+")")+(match?" [model name]":"");
   SendMessageA(motionBank,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
   if(match)suggested=int(i+1);
  }
@@ -1117,8 +1145,8 @@ static void setup_motion_model(const ResourceNode& n){
 static void select_motion_clip(){
  stop_motion();activeMotion.reset();motionTick=0;motionError.clear();
  auto index=SendMessageA(motionClip,CB_GETCURSEL,0,0);
- if(index>0&&size_t(index)<=motionDirectory.entries.size())try{
-  const auto& e=motionDirectory.entries[size_t(index-1)];
+ if(index>0&&size_t(index)<=motionVisibleEntries.size())try{
+  const auto& e=motionDirectory.entries[motionVisibleEntries[size_t(index-1)]];
   if(!e.valid)throw std::runtime_error(e.error);
   activeMotion=mayhem::decodePmcClip(motion_bank_bytes(),e,motionProfile);
  }catch(const std::exception& e){motionError=e.what();}
@@ -1127,11 +1155,20 @@ static void select_motion_clip(){
 static std::string motion_caption(){
  if(!activeMotion)return {};
  auto row=SendMessageA(motionClip,CB_GETCURSEL,0,0);
- if(activeMotion->hasId){
-  std::string label;if(row>0&&size_t(row)<=motionDirectory.entries.size())label=motionDirectory.entries[size_t(row-1)].label;
-  return (label.empty()?"PMC":label)+" ID "+std::to_string(activeMotion->id);
+ if(row<=0||size_t(row)>motionVisibleEntries.size())return "PMC";
+ auto index=motionVisibleEntries[size_t(row-1)];const auto& e=motionDirectory.entries[index];
+ auto c=mayhem::classifyPmc(motion_bank_name(),e,motionMetadata,motionSignatures);
+ std::string caption=e.hasId?(e.label.empty()?"PMC":e.label)+std::string(" ID ")+std::to_string(e.id):"PMC record "+std::to_string(index+1);
+ caption+=" | "+std::string(mayhem::pmcCategoryNames[size_t(c.category)])+" ("+c.evidence+")";
+ if(e.hasId&&e.id<motionMetadata.size()){
+  const auto& m=motionMetadata[e.id];
+  if(!m.first.empty())caption+=" | PCH text 1: "+m.first;
+  if(!m.second.empty()&&m.second!=m.first)caption+=" | PCH text 2: "+m.second;
+  std::string response;
+  for(auto id:m.responses)if(id>=0){if(!response.empty())response+=", ";response+=std::to_string(id);}
+  if(!response.empty())caption+=" | Native response ID candidates: "+response;
  }
- return "PMC record "+std::to_string(row);
+ return caption;
 }
 static bool preview_root_motion(){return motionRoot&&SendMessageA(motionRoot,BM_GETCHECK,0,0)==BST_CHECKED;}
 static mayhem::ObjModel current_motion_model(const ResourceNode& n){
@@ -1222,7 +1259,7 @@ static void preview(ResourceNode* n){
    if(bindModel->skeletalPose)try{setup_motion_model(*n);}catch(const std::exception& e){motionError=e.what();}
   }
   show_motion_controls(bindModel->skeletalPose);
-  if(bindModel->skeletalPose&&!previewFullscreen){RECT rc{};GetClientRect(win,&rc);MoveWindow(frameLabel,696,184,std::max(0,int(rc.right)-704),24,TRUE);}
+  if(bindModel->skeletalPose&&!previewFullscreen){RECT rc{};GetClientRect(win,&rc);MoveWindow(frameLabel,850,184,std::max(0,int(rc.right)-858),24,TRUE);}
   auto model=current_motion_model(*n);
   displayModel=model;
   EnableWindow(modelEffect,mode==2);
@@ -1547,6 +1584,10 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  motionPrev=CreateWindowA("BUTTON","<",WS_CHILD,998,158,38,24,h,(HMENU)44,nullptr,nullptr);
  motionNext=CreateWindowA("BUTTON",">",WS_CHILD,1040,158,38,24,h,(HMENU)45,nullptr,nullptr);
  motionRoot=CreateWindowA("BUTTON","Root travel (WIP)",WS_CHILD|BS_AUTOCHECKBOX,564,184,130,24,h,(HMENU)46,nullptr,nullptr);
+ motionCategory=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,696,184,150,260,h,(HMENU)47,nullptr,nullptr);
+ for(auto name:mayhem::pmcCategoryNames)SendMessageA(motionCategory,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
+ SendMessageA(motionCategory,CB_SETCURSEL,0,0);
+ SendMessageA(motionBank,CB_SETDROPPEDWIDTH,380,0);SendMessageA(motionClip,CB_SETDROPPEDWIDTH,480,0);
  motion_buttons();
  cameraGuide=CreateWindowA("STATIC","Mouse: left rotate | right pan | middle roll | wheel zoom | middle double-click reset",WS_CHILD,744,640,330,38,h,nullptr,nullptr,nullptr);modelControls.push_back(cameraGuide);
  frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,680,104,396,22,h,nullptr,nullptr,nullptr);
@@ -1560,6 +1601,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  }return 0;
  case WM_COMMAND: switch(LOWORD(w)){
  case 41:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){select_motion_bank();preview(selected);}break;
+ case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){filter_motion_clips();preview(selected);}break;
  case 42:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){select_motion_clip();preview(selected);}break;
  case 43:if(activeMotion&&camera_active()&&activeMotion->duration>1){
   if(motionPlaying)stop_motion();else{motionStarted=GetTickCount64();motionStartTick=motionTick;motionPlaying=true;SetWindowTextA(motionPlay,"Pause PMC");if(!SetTimer(h,3,15,nullptr))stop_motion();}
