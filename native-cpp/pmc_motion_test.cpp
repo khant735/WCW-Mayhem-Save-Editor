@@ -26,8 +26,14 @@ int main(){try{
  for(auto kind:{0u,1u})for(auto mode:kind?std::array<unsigned,3>{0,1,2}:std::array<unsigned,3>{0,254,255}){
   auto b=bank(kind,mode),original=b;auto dir=inspectPmc(b);need(dir.layout==kind&&dir.entries.size()==1&&dir.entries[0].valid,"directory");
   auto clip=decodePmcClip(b,dir.entries[0]);need(clip.hasId==!kind&&(!clip.hasId||clip.id==12)&&clip.duration==11&&clip.ticks==std::vector<unsigned>{0,10},"timeline");
-  unsigned shift=mode==255||mode==1?11:mode==254||mode==2?12:10;
+  // Explicit expected results from native branch-delay-slot control flow.
+  unsigned shift=mode==254?10:mode==255?11:mode==2?14:mode==1?13:12;
   need(clip.keys[0][8][0]==(46603u>>shift)&&clip.keys[1][8][1]==((7*46603u)>>shift),"bit-packed angle delta");
+  // Negative base must be scaled before the unsigned packed delta is added.
+  auto negative=b;put(negative,dir.entries[0].offset+6+16*8,unsigned(-4096));
+  auto signedClip=decodePmcClip(negative,dir.entries[0]);
+  need(signedClip.keys[0][8][0]==-336+int(46603u>>shift),"signed base plus unsigned delta");
+
   need(samplePmc(clip,5)[8][0]==(clip.keys[0][8][0]+clip.keys[1][8][0])*.5,"interpolation");
   need(samplePmcRoot(clip,5)==std::array<double,3>{10,5,-15},"root key interpolation");
   if(!kind)need(dir.entries[0].label=="TEST","record label");

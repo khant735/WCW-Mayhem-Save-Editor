@@ -29,8 +29,8 @@ The retail routines around 0x80055BC0 and 0x80055CEC read the base vectors and p
 
 - base = (signed base component × scale) >> 12
 - delta = signed low 32 bits of (unsigned packed value × 46603) >> shift
-- shift 10 for mode 0, 11 for mode FF, 12 for mode FE.
-- Mode 2 in the alternate anim01 bank is interpreted as shift 12, based on overlapping sample delta ratios close to 4:1 versus mode 0. Mode 1 uses shift 11 as a corresponding hypothesis; these alternate-mode interpretations are not native-code verified.
+- **Corrected after user playback test:** shift 12 for mode 0, 11 for mode FF, 10 for mode FE. The initial implementation reversed 0 and FE because it misread the MIPS branch delay slots.
+- Mode 2 in the alternate anim01 bank is interpreted as shift 14, based on matching source clips whose packed delta ratios are close to 4:1 versus numbered mode 0. Mode 1 uses shift 13 as a corresponding hypothesis; these alternate-mode interpretations are not native-code verified. See the correction report below.
 - Angles use 4096 units per revolution.
 
 The actual supplied SLUS_009.63 confirms the static 20-channel permutation at 0x8008F3A0 is identity (0–19) and the initial integer rotation scale at 0x8008B344 is 336. Root joint 1 and the special cases 376, 377, 503 and 504 use 364 based on the native decode branches. The viewer reads/validates these static values directly from the user's mounted executable, with the verified retail defaults if it cannot read them. Dynamic changes to the native scale or channel table in gameplay have not yet been traced. Interpolation uses shortest-path angle wrapping rather than reproducing the exact PS1 fixed-point interpolation.
@@ -55,3 +55,8 @@ MayhemPmcAudit --exe SLUS_009.63 base_pw.pmc BB_pw.pmc anim01.pmc
 MayhemPmcAudit "Mayhem.cue"
 ```
 It reports the entry count, decoded/rejected records, unique stored IDs, key totals and tick ranges. No asset bytes are exported. For the older cage inventory, compact unnumbered entries are counted separately rather than assigned fictitious IDs.
+
+
+## Playback correction following the user's recording
+
+[Follow-up investigation](2026-12-22-pmc-quantization-correction.md): the recording showed the first BB animation (ID 379) looping with correct timing but only a fraction of its intended motion. The initial shift table was reversed for numbered 0/FE records. Correcting it produces a recognizable overhead two-arm strike sequence on the actual model. The exact native packed-bit decoder was executed in a small bounded instruction interpreter and matched 246,600 scalar angle outputs for the two numbered banks, including all 14 keys of ID 379. Static geometry, camera, and frame timer are unchanged. Native matrix rounding, root placement, gameplay transitions and paired moves remain WIP.

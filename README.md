@@ -172,6 +172,14 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-22 — PMC rotation quantization correction (WIP)
+
+The first user recording of Bam Bam Bigelow's `DBLXHND` (ID 379, likely Double Axe Handle) showed a raised-arm pose with only slight movement. The loop repeated every 20 recorded frames, matching the clip duration. A delay-slot-aware trace of the retail decoder identified the real cause: the initial mode `0xFE` and `0x00` quantization shifts were reversed. Bam Bam's bank uses mode FE throughout; the corrected decoder restores approximately four times the previous packed-angle delta magnitude.
+
+Native CPU instruction execution on the supplied executable agreed with all **246,600 scalar angle components** across the 201 numbered records in BB_pw.pmc and base_pw.pmc. Local solid rendering of ID 379 now shows an initial stance, both arms lifting overhead, the strike and return to stance, instead of a nearly fixed raised-arm pose. All 17,849 ticks across the three banks still evaluate without geometry errors. The V6 bind pose, static mesh rendering and playback clock are unchanged.
+
+The alternate anim01 mode 2 shift is also corrected using 26 matching source timelines and base vectors; the alternate format remains a research interpretation. See [the detailed correction report](research/2026-12-22-pmc-quantization-correction.md). User visual confirmation in the new Windows build is still needed.
+
 ### 2026-12-22 — Retail PMC wrestler animation preview (WIP)
 
 The native 3D preview now has experimental Mayhem-specific skeletal animation playback directly from the mounted retail disc's DATA.BIG. The three supplied banks (base_pw.pmc, BB_pw.pmc and anim01.pmc) contain **297 decoded records and 5,512 keyframes**, with zero rejected records. The supplied USA executable confirmed the 20-channel identity map and initial scale of 336. The compact anim01 bank stores a timeline but no per-record animation ID; named banks retain labels and stored IDs.

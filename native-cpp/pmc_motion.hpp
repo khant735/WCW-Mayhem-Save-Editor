@@ -129,11 +129,17 @@ inline PmcClip decodePmcClip(std::span<const uint8_t> bank,const PmcEntry& entry
  }
  pmc_require(clip.ticks.front()==0&&clip.duration>0&&clip.ticks.back()+1==clip.duration,"PMC: incompatible timeline duration");
  clip.keys.resize(n);
- // Retail named banks use 0, 0xff or 0xfe. The ID-less anim01 bank
- // mode 2 has four times the quantized delta resolution (paired records).
- unsigned shift=10;
- if(clip.mode==255||(!entry.hasId&&clip.mode==1))shift=11;
- else if(clip.mode==254||(!entry.hasId&&clip.mode==2))shift=12;
+ // SLUS 0x80055C04 / 0x80055C10 have branch delay slots:
+ // FF jumps with shift 11; FE falls through to shift 10; 00
+ // takes the second branch with shift 12. Do not reverse 00 and FE.
+ // The ID-less anim01 bank is a different packing convention: paired
+ // timelines/base vectors demonstrate approximately 4x finer deltas
+ // for mode 2 than numbered mode 0 (mode 1 remains a hypothesis).
+ unsigned shift=12;
+ if(clip.mode==254)shift=10;
+ else if(clip.mode==255)shift=11;
+ else if(!entry.hasId&&clip.mode==1)shift=13;
+ else if(!entry.hasId&&clip.mode==2)shift=14;
  else pmc_require(clip.mode==0,"PMC: unsupported motion quantization");
  size_t rootStream=pmc_u16(b,332);
  pmc_require(rootStream>=header&&rootStream<=footer&&size_t(n)*6<=footer-rootStream,"PMC: root track truncated");
