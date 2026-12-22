@@ -174,7 +174,7 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ### 2026-12-22 — Streamlined model preview (user confirmed)
 
-The user confirmed that **Model wireframe**, **Model solid** and **Textured model** work in the native Asset Browser. These are now the only three preview modes, with Textured model selected by default. The original dot views, experimental dotGrx views and their single-TIM test selector have been removed from the interface. PTL textures are still assigned automatically per face. Camera controls, Report, OBJ export and read-only Audit P3O remain available. The earlier research code and tests are retained for reproducibility.
+The user confirmed that **Model wireframe**, **Untextured model** and **Textured model** work in the native Asset Browser. These are now the only three preview modes, with Textured model selected by default. The original dot views, experimental dotGrx views and their single-TIM test selector have been removed from the interface. PTL textures are still assigned automatically per face. Camera controls, Report, OBJ export and read-only Audit P3O remain available. The earlier research code and tests are retained for reproducibility.
 
 ### 2026-12-22 — Textured native P30/P3O preview and wrestler V6 pose (WIP)
 
