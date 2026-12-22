@@ -15,9 +15,9 @@ static_assert(std::is_standard_layout_v<GpuP3OVertex>);
 static_assert(sizeof(GpuP3OVertex)==32 && offsetof(GpuP3OVertex,u)==12 &&
  offsetof(GpuP3OVertex,height)==20 && offsetof(GpuP3OVertex,material)==24 &&
  offsetof(GpuP3OVertex,shade)==28);
-struct GpuP3OMaterial {uint32_t offset,width,height,reserved;};
+struct GpuP3OMaterial {uint32_t offset,width,height,levels;};
 static_assert(sizeof(GpuP3OMaterial)==16);
-struct GpuP3OOptions {uint32_t filter,wash;float phase;uint32_t reserved;};
+struct GpuP3OOptions {uint32_t filter,wash;float phase;uint32_t sampling;};
 static_assert(sizeof(GpuP3OOptions)==16);
 constexpr uint32_t gpuNoMaterial=0xffffffffu;
 struct GpuP3OScene {
@@ -32,24 +32,30 @@ struct GpuP3OScene {
 // No model or texture is rewritten. A material entry exists even for a hole.
 inline GpuP3OScene makeGpuP3OScene(const ObjModel& model,P3OCamera camera,ObjView view,
  const std::vector<wcw::Image>& textures={},TextureFilter filter=TextureFilter::Nearest,
- bool wash=false,double phase=0) {
+ bool wash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr) {
  GpuP3OScene scene;
  scene.lines=view==ObjView::Wire;
- scene.options={uint32_t(filter),uint32_t(wash&&view==ObjView::Textured),float(phase),0};
+ scene.options={uint32_t(filter),uint32_t(wash&&view==ObjView::Textured),float(phase),packModelSampling(sampling)};
  if(uint32_t(filter)>2||!std::isfinite(phase))throw std::runtime_error("GPU P3O: invalid options");
  constexpr size_t maxTexels=16*1024*1024,maxVertices=4*1024*1024,maxSlots=65536;
  if(model.faces.size()>maxVertices/8||textures.size()>maxSlots)
   throw std::runtime_error("GPU P3O: scene budget exceeded");
  if(view==ObjView::Textured) {
-  for(const auto& t:textures) {
+  for(size_t slot=0;slot<textures.size();++slot) {
+   const auto& t=textures[slot];
    if(!t.width||!t.height||uint64_t(t.width)*t.height!=t.pixels.size()) {
     scene.materials.push_back({});continue;
    }
-   if(t.pixels.size()>maxTexels-scene.texels.size())
-    throw std::runtime_error("GPU P3O: texture budget exceeded");
-   scene.materials.push_back({uint32_t(scene.texels.size()),t.width,t.height,0});
-   for(const auto& p:t.pixels)scene.texels.push_back(uint32_t(p[0])|(uint32_t(p[1])<<8)|
-    (uint32_t(p[2])<<16)|(uint32_t(p[3])<<24));
+   ModelMipChain generated;const ModelMipChain* chain=nullptr;
+   if(sampling.mip!=MipFilter::Off){
+    if(cachedMips&&slot<cachedMips->size())chain=&(*cachedMips)[slot];
+    else{generated=makeModelMipChain(t);chain=&generated;}
+   }
+   scene.materials.push_back({uint32_t(scene.texels.size()),t.width,t.height,1u+(chain?uint32_t(chain->size()):0u)});
+   auto append=[&](const wcw::Image& im){
+    if(im.pixels.size()>maxTexels-scene.texels.size())throw std::runtime_error("GPU P3O: texture budget exceeded");
+    for(const auto& p:im.pixels)scene.texels.push_back(uint32_t(p[0])|(uint32_t(p[1])<<8)|(uint32_t(p[2])<<16)|(uint32_t(p[3])<<24));
+   };append(t);if(chain)for(const auto& im:*chain)append(im);
   }
  }
  // Nonempty buffers are valid even in wire/solid mode or without linked PTLs.

@@ -7,7 +7,11 @@ enum class ObjView {Wire,Solid,Textured};
 // double-sided depth-tested rasterization, with PS1 pixel UV coordinates.
 inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mode,
  const std::vector<wcw::Image>& textures={},TextureFilter filter=TextureFilter::Nearest,
- bool colourWash=false,double phase=0){
+ bool colourWash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr){
+ if(!validModelSampling(sampling))throw std::runtime_error("Invalid model sampling options");
+ std::vector<ModelMipChain> generated;
+ if(mode==ObjView::Textured&&sampling.mip!=MipFilter::Off&&!cachedMips){generated=makeModelMipChains(textures);cachedMips=&generated;}
+ const ModelMipChain emptyMip;
  constexpr int N=512;
  wcw::Image img{N,N,std::vector<wcw::Pixel>(N*N,{24,24,24,255})};
  P3OLayout layout;layout.vertices=model.vertices;
@@ -33,6 +37,15 @@ inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mo
   for(unsigned k=1;k+1<f.count;++k){
    auto a=points[f.index[0]],b=points[f.index[k]],c=points[f.index[k+1]];
    double area=cross(a,b,c);if(std::abs(area)<1e-8)continue;
+   ModelFootprint footprint;
+   const ModelMipChain* chain=&emptyMip;
+   if(tex&&(sampling.mip!=MipFilter::Off||sampling.anisotropy>1)){
+    double u1=double(f.uv[k][0])-f.uv[0][0],u2=double(f.uv[k+1][0])-f.uv[0][0];
+    double v1=double(f.uv[k][1])-f.uv[0][1],v2=double(f.uv[k+1][1])-f.uv[0][1];
+    footprint=modelFootprint((u1*(c.y-a.y)-u2*(b.y-a.y))/area,(v1*(c.y-a.y)-v2*(b.y-a.y))/area,
+     ((b.x-a.x)*u2-(c.x-a.x)*u1)/area,((b.x-a.x)*v2-(c.x-a.x)*v1)/area,sampling);
+    if(sampling.mip!=MipFilter::Off&&cachedMips&&f.material<cachedMips->size())chain=&(*cachedMips)[f.material];
+   }
    int x0=std::clamp(int(std::floor(std::min({a.x,b.x,c.x}))),0,N-1),x1=std::clamp(int(std::ceil(std::max({a.x,b.x,c.x}))),0,N-1);
    int y0=std::clamp(int(std::floor(std::min({a.y,b.y,c.y}))),0,N-1),y1=std::clamp(int(std::ceil(std::max({a.y,b.y,c.y}))),0,N-1);
    samples+=size_t(x1-x0+1)*(y1-y0+1);
@@ -46,8 +59,9 @@ inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mo
     if(tex){
      double tx=u*f.uv[0][0]+v*f.uv[k][0]+w*f.uv[k+1][0];
      double ty=u*f.uv[0][1]+v*f.uv[k][1]+w*f.uv[k+1][1];
-     color=sampleModelTexture(*tex,tx,ty,filter);
-     if(filter==TextureFilter::Nearest ? !color[3] : color[3]<128)continue;
+     color=sampleModelMip(*tex,*chain,tx,ty,filter,sampling,footprint);
+     const bool rawNearest=filter==TextureFilter::Nearest&&sampling.mip==MipFilter::Off&&sampling.anisotropy==1;
+     if(rawNearest ? !color[3] : color[3]<128)continue;
      if(colourWash)color=modelColourWash(color,phase,u*model.vertices[f.index[0]][1]+v*model.vertices[f.index[k]][1]+w*model.vertices[f.index[k+1]][1]);
      color[3]=255;
     }
