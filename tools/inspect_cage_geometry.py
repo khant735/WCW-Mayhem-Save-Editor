@@ -44,21 +44,42 @@ def pmc_ids(data):
     count, kind = struct.unpack_from("<HB", data)
     stride = 12 if kind == 0 else 4
     table_end = 4 + count * stride
-    if table_end > len(data):
-        raise ValueError("truncated PMC directory")
-    ids = []
-    for i in range(count):
-        offset = struct.unpack_from("<I", data, 4 + stride*i)[0]
-        if not table_end <= offset <= len(data)-4:
-            raise ValueError("bad PMC record offset")
-        rel = struct.unpack_from("<H", data, offset+2)[0]
-        if not 4 <= rel or offset + rel + 2 > len(data):
-            raise ValueError("bad PMC footer offset")
-        aid = struct.unpack_from("<H", data, offset+rel)[0]
-        if aid >= 570:
-            raise ValueError("animation ID outside verified retail table")
-        ids.append(aid)
-    return {"kind": kind, "count": count, "ids": ids}
+    if kind not in (0, 1) or not 0 < count <= 4096 or table_end > len(data):
+        raise ValueError("invalid PMC directory")
+    offsets = [struct.unpack_from("<I", data, 4 + stride*i)[0] for i in range(count)]
+    if any(not table_end <= offset <= len(data)-4 for offset in offsets):
+        raise ValueError("bad PMC record offset")
+    starts = sorted(set(offsets))
+    ends = dict(zip(starts, starts[1:] + [len(data)]))
+    ids, unnumbered_records = [], 0
+
+    def timing_matches(record, t):
+        if t + 2 > len(record):
+            return False
+        duration, n = record[t:t+2]
+        times = record[t+2:t+2+n]
+        return (n > 0 and len(times) == n and times[0] == 0 and
+                all(a < b for a, b in zip(times, times[1:])) and
+                times[-1] + 1 == duration)
+
+    for offset in offsets:
+        record = data[offset:ends[offset]]
+        signature, rel = struct.unpack_from("<HH", record)
+        if signature != 0x105 or not 344 <= rel <= len(record)-2:
+            raise ValueError("bad PMC record/footer")
+        aid = struct.unpack_from("<H", record, rel)[0]
+        numbered = (rel+6 <= len(record) and aid < 570 and
+                    struct.unpack_from("<H", record, rel+2)[0] == len(record) and
+                    timing_matches(record, rel+4))
+        unnumbered = kind == 1 and timing_matches(record, rel)
+        if numbered == unnumbered:
+            raise ValueError("invalid or ambiguous PMC footer")
+        if numbered:
+            ids.append(aid)
+        else:
+            unnumbered_records += 1
+    return {"kind": kind, "count": count, "ids": ids,
+            "unnumbered_records": unnumbered_records}
 
 
 def ram_ids(data):

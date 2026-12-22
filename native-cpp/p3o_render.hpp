@@ -16,7 +16,7 @@ inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mo
  if(size_t(W)*H>33554432)throw std::runtime_error("Preview resolution exceeds budget");
  wcw::Image img{unsigned(W),unsigned(H),std::vector<wcw::Pixel>(size_t(W)*H,{24,24,24,255})};
  P3OLayout layout;layout.vertices=model.vertices;
- auto points=projectP3O(layout,camera,P3OView::Points);
+ auto points=projectP3O(layout,camera,P3OView::Points,model.previewReference);
  const double scale=std::min(W,H)/512.;
  for(auto& p:points){p.x=(p.x-256)*scale+W*.5;p.y=(p.y-256)*scale+H*.5;}
  std::vector<double> depth(size_t(W)*H,-std::numeric_limits<double>::infinity());

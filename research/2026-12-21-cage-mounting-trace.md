@@ -88,3 +88,6 @@ Once this report is available, compare the lowest rail and corner footprints dir
 ## Subsequent apron-fit experiment
 
 The user observed excessive cage overhang and proposed seating the original-height cage flush with the apron. See [the separate apron-fit probe](2026-12-21-cage-apron-fit.md), which preserves height while normalizing the X/Z envelope and seating its base at Y=394 with the stock object transform. The existing floor-mounted probes are unchanged.
+
+
+**22 December follow-up:** The actual retail anim01.pmc compact directory uses a different, unnumbered footer (duration/key count/timeline). Applying the native numbered-footer ID assumption to that bank would fabricate IDs. The inspector now distinguishes numbered and unnumbered footers using extent and timeline checks, and counts the latter separately. See [PMC motion research](2026-12-22-pmc-motion-preview.md).

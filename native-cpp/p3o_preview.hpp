@@ -9,7 +9,7 @@ namespace mayhem {
 enum class P3OView { Original, Points, CandidateWire, CandidateSolid };
 struct P3OCamera {double yaw=25,pitch=15,zoom=1,roll=0,panX=0,panY=0,panZ=0;};
 struct P3OScreenPoint {double x,y,z;};
-inline std::vector<P3OScreenPoint> projectP3O(const P3OLayout& m,P3OCamera c,P3OView mode) {
+inline std::vector<P3OScreenPoint> projectP3O(const P3OLayout& m,P3OCamera c,P3OView mode,std::span<const std::array<int16_t,3>> reference={}) {
  if(m.vertices.empty())throw std::runtime_error("Empty P3O coordinates");
  if(!std::isfinite(c.yaw)||!std::isfinite(c.pitch)||!std::isfinite(c.zoom))
   throw std::runtime_error("Invalid P3O camera");
@@ -19,19 +19,23 @@ inline std::vector<P3OScreenPoint> projectP3O(const P3OLayout& m,P3OCamera c,P3O
   for(const auto& v:m.vertices)p.push_back({256+220*(double(v[0])+.35*v[2])/extent/1.35,256-220*double(v[1])/extent,0});
   return p;
  }
+ if(reference.empty())reference=m.vertices;
  std::array<double,3> lo{},hi{};
- for(unsigned i=0;i<3;++i)lo[i]=hi[i]=m.vertices.front()[i];
- for(const auto& v:m.vertices)for(unsigned i=0;i<3;++i){
+ for(unsigned i=0;i<3;++i)lo[i]=hi[i]=reference.front()[i];
+ for(const auto& v:reference)for(unsigned i=0;i<3;++i){
   lo[i]=std::min(lo[i],double(v[i]));hi[i]=std::max(hi[i],double(v[i]));
  }
  const double yaw=c.yaw*3.141592653589793/180,pitch=c.pitch*3.141592653589793/180;
  const double cy=std::cos(yaw),sy=std::sin(yaw),cp=std::cos(pitch),sp=std::sin(pitch);
  double radius=1;
+ for(const auto& v:reference){
+  double x=v[0]-(lo[0]+hi[0])*.5,y=v[1]-(lo[1]+hi[1])*.5,z=v[2]-(lo[2]+hi[2])*.5;
+  radius=std::max(radius,std::sqrt(x*x+y*y+z*z));
+ }
  for(const auto& v:m.vertices){
   double x=v[0]-(lo[0]+hi[0])*.5,y=v[1]-(lo[1]+hi[1])*.5,z=v[2]-(lo[2]+hi[2])*.5;
   double a=x*cy+z*sy,b=-x*sy+z*cy;
   p.push_back({a,y*cp-b*sp,y*sp+b*cp});
-  radius=std::max(radius,std::sqrt(x*x+y*y+z*z));
  }
  double scale=220*std::clamp(c.zoom,.25,8.)/radius;
  const double roll=c.roll*3.141592653589793/180,cr=std::cos(roll),sr=std::sin(roll);

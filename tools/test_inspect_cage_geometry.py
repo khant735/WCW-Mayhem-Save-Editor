@@ -19,15 +19,23 @@ class CageInspectionTests(unittest.TestCase):
             model_geometry(data)
 
     def test_pmc_both_directory_types(self):
-        for kind, stride in ((0, 12), (1, 4)):
-            data = bytearray(80)
+        for kind, stride, numbered in ((0, 12, True), (1, 4, True), (1, 4, False)):
+            footer = 344
+            extent = footer + (8 if numbered else 4)
+            data = bytearray(40 + 2 * extent)
             struct.pack_into("<HB", data, 0, 2, kind)
-            for j, (offset, aid) in enumerate(((40, 569), (60, 0))):
+            for j, (offset, aid) in enumerate(((40, 569), (40+extent, 0))):
                 struct.pack_into("<I", data, 4+j*stride, offset)
-                struct.pack_into("<H", data, offset+2, 8)
-                struct.pack_into("<H", data, offset+8, aid)
-            self.assertEqual(pmc_ids(data)["ids"], [569, 0])
-            struct.pack_into("<H", data, 48, 570)
+                struct.pack_into("<HH", data, offset, 0x105, footer)
+                t = offset+footer
+                if numbered:
+                    struct.pack_into("<HH", data, t, aid, extent)
+                    t += 4
+                data[t:t+4] = bytes((11, 2, 0, 10))
+            result = pmc_ids(data)
+            self.assertEqual(result["ids"], [569, 0] if numbered else [])
+            self.assertEqual(result["unnumbered_records"], 0 if numbered else 2)
+            data[-1] = 0
             with self.assertRaises(ValueError):
                 pmc_ids(data)
 

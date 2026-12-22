@@ -172,6 +172,16 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-22 — Retail PMC wrestler animation preview (WIP)
+
+The native 3D preview now has experimental Mayhem-specific skeletal animation playback directly from the mounted retail disc's DATA.BIG. The three supplied banks (base_pw.pmc, BB_pw.pmc and anim01.pmc) contain **297 decoded records and 5,512 keyframes**, with zero rejected records. The supplied USA executable confirmed the 20-channel identity map and initial scale of 336. The compact anim01 bank stores a timeline but no per-record animation ID; named banks retain labels and stored IDs.
+
+**Try it:** Open the retail disc, select Bam Bam Bigelow's BB_psx.p3o within MOTEX.BIG, choose BB_pw.pmc (suggested by name), then choose an animation record and click **Play PMC**. Try the general base_pw.pmc and anim01.pmc banks as well. Previous/next buttons step one tick, and Bind pose (static) returns to the V6 pose. Root travel (WIP) is optional and off by default. Playback uses a provisional 30 ticks/s clock; the existing renderer, camera and texture options remain available.
+
+All 17,849 ticks across the supplied banks produced bounded, changing poses on the supplied BB model, including optional root travel. The actual appearance, exact native transforms, root placement, paired wrestling moves, prototype and remaining banks still require verification. This is not a claim that all animations look correct yet. OBJ export remains static, and original disc data is unchanged.
+
+See the [PMC decoder and research](research/2026-12-22-pmc-motion-preview.md), [synthetic regression tests](native-cpp/pmc_motion_test.cpp), and [Windows native build](https://github.com/khant735/WCW-Mayhem-Save-Editor/actions/workflows/windows-native.yml).
+
 ### 2026-12-22 — Experimental rainbow electrocution effect and independent filtering (user confirmed)
 
 The 3D preview now includes an optional **Colour wash (experimental)** effect, a simulated recreation of the rainbow-like recolouring observed when wrestlers are electrocuted by the taser in WCW Mayhem. This is a deliberately approximated animated colour effect, not a recovered implementation of the original PS1 effect. The original texture assets are preserved.

@@ -62,7 +62,7 @@ inline GpuP3OScene makeGpuP3OScene(const ObjModel& model,P3OCamera camera,ObjVie
  if(scene.materials.empty())scene.materials.push_back({});
  if(scene.texels.empty())scene.texels.push_back(0);
  P3OLayout layout;layout.vertices=model.vertices;
- auto points=projectP3O(layout,camera,P3OView::Points);
+ auto points=projectP3O(layout,camera,P3OView::Points,model.previewReference);
  double lo=points.front().z,hi=lo;
  for(const auto& p:points) {
   if(!std::isfinite(p.x)||!std::isfinite(p.y)||!std::isfinite(p.z))
