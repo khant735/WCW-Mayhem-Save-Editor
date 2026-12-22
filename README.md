@@ -170,6 +170,14 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-22 — Textured native P30/P3O preview and wrestler V6 pose (WIP)
+
+The native Asset Browser now defaults to **Textured model**. The wireframe, solid and textured views share the same indexed triangles/quads, UVs and linked PTL slot mapping as the OBJ exporter. Existing dot/legacy diagnostics remain selectable. The textured view uses nearest-neighbour sampling, double-sided depth-tested geometry and transparent TIM texels; it is not a full PS1 GPU emulation.
+
+The wrestler-specific 36-byte header, 19 geometry groups and 20-record joint table are recognized structurally. V6 uses identity rotations and recursively adds the parent primary XYZ vector and child's secondary XYZ vector; the root is zero and geometry omits joint 11. The known parent hierarchy is validated before applying translations. Static models retain their original coordinates. OBJ export uses the same pose by default. The original assets are unchanged.
+
+Read-only retail regression: all 228 extracted models decoded, 87 with the wrestler pose and 141 without it. Bam Bam Bigelow's 348 vertices and Wrath's 351 vertices matched the supplied V6 algorithm exactly. Their linked PTLs mapped all 503 and 497 textured faces respectively; all face UVs fit the assigned TIM dimensions and alternate material names corroborated each assignment. Local software-raster previews displayed both wrestlers with their textures. Native animation transforms and PMC playback, exact PS1 rendering, and in-app visual confirmation remain outstanding. The future roster previewer will use Mayhem's PMC rather than Backstage Assault's CAT animation files.
+
 ### 2026-12-22 — OBJ texture names and PTL slot correction
 
 User testing confirmed the extracted Mayhem meshes open in both the Python and native C++ versions of the Backstage Assault Save Editor, but texture mapping was incorrect. Inspection of the supplied five-model export archive revealed that its primary packet material IDs are PTL directory slots, whereas alternate packet IDs index the model's own material-name list. The earlier exporter incorrectly used the primary index in the name list. For example the ring's primary slot 3 is `apron` (32×128), not `mat3` (64×64). The exporter now uses the linked PTL slot directly and records how many alternate-name references corroborate the candidate.

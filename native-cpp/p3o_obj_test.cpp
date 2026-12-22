@@ -1,4 +1,4 @@
-#include "p3o_obj.hpp"
+#include "p3o_render.hpp"
 #include <iostream>
 using namespace mayhem;
 static void put(wcw::Bytes& b,size_t p,unsigned v,unsigned n=2){for(unsigned i=0;i<n;++i)b.at(p+i)=uint8_t(v>>(8*i));}
@@ -19,9 +19,25 @@ static wcw::Bytes sample(unsigned header){
  b[tail]='m';b[tail+1]='a';b[tail+2]='t';return b;
 }
 int main(){try{
+ // V6: root zero; child offset combines parent primary and child secondary.
+ ObjModel pose;pose.vertices.resize(19);for(size_t i=0;i<19;++i)pose.groups.push_back({i,1});
+ wcw::Bytes joints(404);put(joints,0,20,4);
+ const std::array<int,20> parents{11,-1,4,9,19,3,2,6,1,1,8,19,14,18,19,13,12,16,1,10};
+ for(size_t i=0;i<20;++i){put(joints,4+i*20,10);put(joints,4+i*20+8,2);put(joints,4+i*20+16,unsigned(parents[i]),4);}
+ auto invalid=joints;put(invalid,4+20+16,1,4);fails([&]{applyWrestlerPose(pose,invalid,0);});
+ need(!pose.skeletalPose&&pose.vertices[0][0]==0,"invalid pose did not mutate");
+ applyWrestlerPose(pose,joints,0);
+ need(pose.skeletalPose&&pose.vertices[1][0]==0&&pose.vertices[8][0]==12&&pose.vertices[10][0]==24&&pose.vertices[11][0]==60,"V6 joint translation/group skip");
+ ObjModel raster;raster.vertices={{-100,-100,0},{0,100,0},{100,-100,0}};
+ ObjFace rf;rf.count=3;rf.material=1;rf.index={0,1,2,0};raster.faces.push_back(rf);
+ wcw::Image red{1,1,{{255,0,0,255}}},green{1,1,{{0,255,0,255}}};
+ auto imr=renderObjP3O(raster,{0,0,1},ObjView::Textured,{red,green});
+ need(imr.pixels[256*512+256]==green.pixels[0],"raster PTL slot");
+ green.pixels[0][3]=0;imr=renderObjP3O(raster,{0,0,1},ObjView::Textured,{red,green});
+ need(imr.pixels[256*512+256]==wcw::Pixel{24,24,24,255},"transparent texel");
  for(unsigned header:{32u,36u}){
   auto b=sample(header),original=b;auto m=decodeObjP3O(b);
-  need(m.vertices.size()==4&&m.groups.size()==1&&m.faces.size()==2,"counts");
+  need(!m.skeletalPose&&m.vertices.size()==4&&m.groups.size()==1&&m.faces.size()==2,"counts");
   need(m.vertices[0][0]==-200&&m.faces[0].index==std::array<unsigned,4>{2,0,1,3},"coordinates/winding");
   need(m.faces[0].uv[0][0]==16&&m.faces[1].count==3,"uv/triangle");
   wcw::Image im{32,16,std::vector<wcw::Pixel>(512,{255,128,0,255})};

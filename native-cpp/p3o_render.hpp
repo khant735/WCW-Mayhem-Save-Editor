@@ -1,0 +1,55 @@
+#pragma once
+#include "p3o_obj.hpp"
+namespace mayhem {
+enum class ObjView {Wire,Solid,Textured};
+// Shared decoded faces and PTL slot order with OBJ export. Orthographic,
+// double-sided depth-tested rasterization, with PS1 pixel UV coordinates.
+inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mode,
+ const std::vector<wcw::Image>& textures={}){
+ constexpr int N=512;
+ wcw::Image img{N,N,std::vector<wcw::Pixel>(N*N,{24,24,24,255})};
+ P3OLayout layout;layout.vertices=model.vertices;
+ auto points=projectP3O(layout,camera,P3OView::Points);
+ std::vector<double> depth(N*N,-std::numeric_limits<double>::infinity());
+ size_t samples=0;
+ auto line=[&](P3OScreenPoint a,P3OScreenPoint b){
+  int steps=std::max(1,int(std::ceil(std::max(std::abs(b.x-a.x),std::abs(b.y-a.y)))));
+  for(int i=0;i<=steps;++i){double t=double(i)/steps;
+   int x=int(std::lround(a.x+(b.x-a.x)*t)),y=int(std::lround(a.y+(b.y-a.y)*t));
+   if(x>=0&&y>=0&&x<N&&y<N)img.pixels[size_t(y)*N+x]={100,205,235,255};
+  }
+ };
+ auto cross=[](P3OScreenPoint a,P3OScreenPoint b,P3OScreenPoint c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);};
+ for(const auto& f:model.faces){
+  if(f.count!=3&&f.count!=4)throw std::runtime_error("OBJ preview: invalid face");
+  for(unsigned j=0;j<f.count;++j)if(f.index[j]>=points.size())throw std::runtime_error("OBJ preview: invalid index");
+  if(mode==ObjView::Wire){for(unsigned j=0;j<f.count;++j)line(points[f.index[j]],points[f.index[(j+1)%f.count]]);continue;}
+  const wcw::Image* tex=nullptr;
+  if(mode==ObjView::Textured&&f.textured&&f.material<textures.size()){
+   const auto& t=textures[f.material];if(t.width&&t.height&&t.pixels.size()==size_t(t.width)*t.height)tex=&t;
+  }
+  for(unsigned k=1;k+1<f.count;++k){
+   auto a=points[f.index[0]],b=points[f.index[k]],c=points[f.index[k+1]];
+   double area=cross(a,b,c);if(std::abs(area)<1e-8)continue;
+   int x0=std::clamp(int(std::floor(std::min({a.x,b.x,c.x}))),0,N-1),x1=std::clamp(int(std::ceil(std::max({a.x,b.x,c.x}))),0,N-1);
+   int y0=std::clamp(int(std::floor(std::min({a.y,b.y,c.y}))),0,N-1),y1=std::clamp(int(std::ceil(std::max({a.y,b.y,c.y}))),0,N-1);
+   samples+=size_t(x1-x0+1)*(y1-y0+1);
+   if(samples>100000000)throw std::runtime_error("OBJ preview raster budget exceeded");
+   for(int y=y0;y<=y1;++y)for(int x=x0;x<=x1;++x){
+    P3OScreenPoint p{double(x)+.5,double(y)+.5,0};
+    double u=cross(b,c,p)/area,v=cross(c,a,p)/area,w=1-u-v;
+    if(u<0||v<0||w<0)continue;
+    size_t i=size_t(y)*N+x;double z=u*a.z+v*b.z+w*c.z;if(z<=depth[i])continue;
+    uint8_t shade=area>0?190:145;wcw::Pixel color{shade,shade,shade,255};
+    if(tex){
+     unsigned tx=unsigned(std::floor(u*f.uv[0][0]+v*f.uv[k][0]+w*f.uv[k+1][0]))%tex->width;
+     unsigned ty=unsigned(std::floor(u*f.uv[0][1]+v*f.uv[k][1]+w*f.uv[k+1][1]))%tex->height;
+     color=tex->pixels[size_t(ty)*tex->width+tx];if(!color[3])continue;color[3]=255;
+    }
+    depth[i]=z;img.pixels[i]=color;
+   }
+  }
+ }
+ return img;
+}
+}

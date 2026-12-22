@@ -1,6 +1,6 @@
 #pragma once
 // Real retail/prototype 0x0163 layout, cross-checked against dotGrx's
-// coordinate/index/UV observations. Native transforms and materials remain WIP.
+// coordinate/index/UV observations. Wrestler V6 identity pose; animation and native materials remain WIP.
 #include "p3o_preview.hpp"
 #include "resource_export.hpp"
 #include <locale>
@@ -20,8 +20,47 @@ struct ObjModel {
  std::vector<ObjGroup> groups;
  std::vector<ObjFace> faces;
  std::vector<std::string> materials;
+ bool skeletalPose=false;
 };
-inline ObjModel decodeObjP3O(std::span<const uint8_t> b){
+// V6 uses the two signed XYZ vectors of each 20-byte joint record.
+// The 19 geometry groups omit the non-geometry joint 11. Only apply to
+// the structurally identified wrestler layout, never to static meshes.
+inline void applyWrestlerPose(ObjModel& m,std::span<const uint8_t> b,size_t start){
+ constexpr std::array<int,20> parents{11,-1,4,9,19,3,2,6,1,1,8,19,14,18,19,13,12,16,1,10};
+ auto word=[&](size_t p){return uint32_t(p3o_u16(b,p))|(uint32_t(p3o_u16(b,p+2))<<16);};
+ if(m.groups.size()!=19||start>b.size()||b.size()-start<404||word(start)!=20)
+  throw std::runtime_error("OBJ: invalid wrestler joint table");
+ std::array<std::array<int,3>,20> primary{},secondary{},positions{};
+ std::array<bool,20> done{};
+ for(size_t i=0;i<20;++i){
+  size_t p=start+4+20*i;
+  if(word(p+16)!=uint32_t(parents[i]))throw std::runtime_error("OBJ: unsupported wrestler hierarchy");
+  for(unsigned a=0;a<3;++a){
+   primary[i][a]=int16_t(p3o_u16(b,p+a*2));
+   secondary[i][a]=int16_t(p3o_u16(b,p+8+a*2));
+  }
+ }
+ auto resolve=[&](auto&& self,size_t i)->void{
+  if(done[i])return;
+  int parent=parents[i];
+  if(parent>=0){self(self,size_t(parent));for(unsigned a=0;a<3;++a)
+   positions[i][a]=positions[parent][a]+primary[parent][a]+secondary[i][a];}
+  done[i]=true;
+ };
+ for(size_t i=0;i<20;++i)resolve(resolve,i);
+ auto vertices=m.vertices;
+ for(size_t g=0;g<19;++g){
+  const auto r=m.groups[g]; const auto& shift=positions[g+(g>=11)];
+  if(r.first>vertices.size()||r.count>vertices.size()-r.first)throw std::runtime_error("OBJ: invalid wrestler group");
+  for(size_t i=r.first;i<r.first+r.count;++i)for(unsigned a=0;a<3;++a){
+   int v=int(vertices[i][a])+shift[a];
+   if(v<-32768||v>32767)throw std::runtime_error("OBJ: wrestler coordinate overflow");
+   vertices[i][a]=int16_t(v);
+  }
+ }
+ m.vertices=std::move(vertices);m.skeletalPose=true;
+}
+inline ObjModel decodeObjP3O(std::span<const uint8_t> b,bool reconstruct=true){
  auto need=[](bool ok,const char* msg){if(!ok)throw std::runtime_error(msg);};
  auto u16=[&](size_t p){return p3o_u16(b,p);};
  auto u32=[&](size_t p){return size_t(u16(p))|(size_t(u16(p+2))<<16);};
@@ -40,7 +79,10 @@ inline ObjModel decodeObjP3O(std::span<const uint8_t> b){
   m.groups.push_back({vertex,c});vertex+=c;
  }
  need(vertex==n,"OBJ: group coordinate count mismatch");
- const unsigned materials=b[header-1];const size_t tail=s[4];
+ const unsigned materials=b[header-1];
+ const bool wrestler=header==36&&groups==19&&u32(28)==s[4]+404&&u32(s[4])==20;
+ const size_t tail=wrestler?(u32(32)&0xffffffu):s[4];
+ need(tail>=s[4]&&tail<=b.size(), "OBJ: material table outside file");
  need(size_t(materials)*16<=b.size()-tail,"OBJ: material table truncated");
  for(unsigned i=0;i<materials;++i){
   std::string name;
@@ -68,9 +110,9 @@ inline ObjModel decodeObjP3O(std::span<const uint8_t> b){
    m.faces.push_back(f);
   }
  }
- // Wrestlers have an additional section between index and GPU packet sections.
- // Its contents are not interpreted as geometry or inferred joint transforms.
+ // The equal paired streams end before the joint table on wrestler models.
  need(idx==s[1]&&packet==s[3]&&other==s[4]&&!m.faces.empty(),"OBJ: incomplete face/packet coverage");
+ if(wrestler&&reconstruct)applyWrestlerPose(m,b,s[4]);
  return m;
 }
 struct ObjTexture {std::string name;wcw::Image image;};
@@ -101,7 +143,7 @@ inline bool objSameFile(const std::filesystem::path& path,const wcw::Bytes& byte
 }
 inline ObjBundle makeObjBundle(const ObjModel& model,const std::string& prefix,const std::vector<ObjTexture>& textures,const std::filesystem::path& dir={}){
  ObjBundle out;std::ostringstream obj,mtl;obj.imbue(std::locale::classic());mtl.imbue(std::locale::classic());
- obj<<std::setprecision(10)<<"# Mayhem P30/P3O research export; raw local XYZ, no joint transforms.\n# UV orientation and material mapping are unverified.\nmtllib "<<prefix<<".mtl\no "<<prefix<<"\n";
+ obj<<std::setprecision(10)<<"# Mayhem P30/P3O research export; "<<(model.skeletalPose?"V6 candidate identity joint pose":"raw/static XYZ")<<".\n# UV orientation and material mapping are unverified.\nmtllib "<<prefix<<".mtl\no "<<prefix<<"\n";
  mtl<<"# Primary packet ID is a PTL slot candidate; alternate packet ID is a model material-name candidate.\n# PS1 page, CLUT and visual mapping remain unverified.\n";
  std::vector<std::string> pngNames;std::set<std::string> reserved;
  for(size_t i=0;i<textures.size();++i){
@@ -156,3 +198,4 @@ inline void writeObjBundle(const std::filesystem::path& path,const std::string& 
  for(auto& [p,data]:files)wcw::write_payload(p,data);
 }
 }
+

@@ -9,7 +9,7 @@
 #include "psx_disc.hpp"
 #include "p3o_audit.hpp"
 #include "p3o_dotgrx.hpp"
-#include "p3o_obj.hpp"
+#include "p3o_render.hpp"
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
@@ -951,11 +951,11 @@ static void load_model_preview_textures(const ResourceNode& model){
    try{
     if(part.original.size()<4||tex_le(part.original,0,4)!=16)continue;
     auto decoded=decode_tim(part.original);
-    if(!decoded.width||!decoded.height)continue;
+    if(!decoded.width||!decoded.height)throw std::runtime_error("Empty TIM");
     auto label=std::string("TIM ")+std::to_string(modelTextureImages.size()+1)+": "+part.name;
     modelTextureNames.push_back(label);modelTextureImages.push_back(std::move(decoded));
     SendMessageA(modelTextureChoice,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
-   }catch(const std::exception&){}
+   }catch(const std::exception&){modelTextureImages.push_back({});modelTextureNames.push_back("Unavailable TIM: "+part.name);SendMessageA(modelTextureChoice,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(modelTextureNames.back().c_str()));}
   }
   break;
  }
@@ -988,7 +988,14 @@ static void preview(ResourceNode* n){
  }
  else if(is_model_name(n->name)){
  auto mode=int(SendMessageA(modelMode,CB_GETCURSEL,0,0));
- if(mode>=4){
+ EnableWindow(modelTextureChoice,(mode==4||mode==5)&&!modelTextureImages.empty());
+ if(mode==2||mode==3||mode==6){
+  auto model=mayhem::decodeObjP3O(n->original);
+  image=mayhem::renderObjP3O(model,modelCamera,mode==2?mayhem::ObjView::Wire:mode==3?mayhem::ObjView::Solid:mayhem::ObjView::Textured,modelTextureImages);
+  size_t mapped=0;for(const auto& f:model.faces)if(f.textured&&f.material<modelTextureImages.size()&&modelTextureImages[f.material].width)++mapped;
+  modelReport=std::string(model.skeletalPose?"V6 wrestler identity pose (candidate)":"Static/local coordinates")+" | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.faces.size())+" faces | "+std::to_string(mapped)+" linked PTL faces.\nSame indexed geometry and material slots as OBJ export. Animation, exact PS1 UV and CLUT behavior remain WIP.";
+  info(asset_label(n->name)+" | "+modelReport.substr(0,modelReport.find('\n')));
+ }else if(mode==4||mode==5){
   auto legacy=mayhem::decodeDotGrxP3O(n->original);
   modelReport=mayhem::dotGrxReport(legacy);
   const int pick=int(SendMessageA(modelTextureChoice,CB_GETCURSEL,0,0));
@@ -1052,7 +1059,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception&){}
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
- std::ostringstream label;label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(is_model_name(n->name)){label<<" | Unverified";if(SendMessageA(modelMode,CB_GETCURSEL,0,0)==0)label<<" | Original fixed projection";else label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ std::ostringstream label;label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(is_model_name(n->name)){label<<" | WIP";if(SendMessageA(modelMode,CB_GETCURSEL,0,0)==0)label<<" | Original fixed projection";else label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  if(pal>=0){auto index=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);palette_colour_info(index==CB_ERR?0:unsigned(index));}
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
@@ -1102,7 +1109,7 @@ static void export_obj(){
  auto bundle=mayhem::makeObjBundle(model,prefix,textures,target.parent_path());
  mayhem::writeObjBundle(target,prefix,bundle);
  std::ostringstream msg;msg<<"OBJ saved: "<<model.vertices.size()<<" vertices, "<<model.faces.size()<<" faces, "
-  <<bundle.pngs.size()<<" linked TIM PNGs. "<<bundle.mapped<<" faces with candidate PTL slots; "<<bundle.unmapped<<" without. Joint transforms and material/UV mapping unverified.";
+  <<bundle.pngs.size()<<" linked TIM PNGs. "<<bundle.mapped<<" faces with candidate PTL slots; "<<bundle.unmapped<<" without. "+std::string(model.skeletalPose?"V6 candidate identity pose. ":"Static/local coordinates. ")+"Material/UV mapping remains WIP.";
  info(msg.str());MessageBoxA(win,msg.str().c_str(),"Wavefront OBJ export",MB_OK|MB_ICONINFORMATION);
 }
 static void export_palette_tim(){
@@ -1240,8 +1247,8 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  spriteControls.push_back(fpsBox);
  modelMode=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,76,173,160,h,(HMENU)16,nullptr,nullptr);
  modelControls.push_back(modelMode);
- for(auto s:{"Original dots","Orbit points","Candidate wireframe","Candidate solid","dotGrx quad wire","dotGrx textured (UV test)"})SendMessageA(modelMode,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
- SendMessageA(modelMode,CB_SETCURSEL,1,0);
+ for(auto s:{"Original dots","Orbit points","Model wireframe","Model solid","dotGrx quad wire","dotGrx textured (UV test)","Textured model"})SendMessageA(modelMode,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
+ SendMessageA(modelMode,CB_SETCURSEL,6,0);
  auto modelButton=[&](const char* name,int id,int x,int width){modelControls.push_back(CreateWindowA("BUTTON",name,WS_CHILD,x,76,width,24,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr));};
  modelButton("Yaw-",17,741,42);modelButton("Yaw+",18,785,42);
  modelButton("Pitch-",19,829,45);modelButton("Pitch+",20,876,45);
@@ -1307,4 +1314,5 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int show){
  WNDCLASSA wc{};wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
  auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,1100,720,nullptr,nullptr,instance,nullptr);if(!h)return 1;ShowWindow(h,show);MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
+
 
