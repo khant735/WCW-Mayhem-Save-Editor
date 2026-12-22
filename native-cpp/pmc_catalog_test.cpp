@@ -20,25 +20,36 @@ int main(){try{
  check(pmcFilteredEntries("BB_pw.pmc",d,PmcCategory::Finisher).empty());
  check(pmcBankAssociation("BA_pw.pmc")==pmcBankAssociation("LM_pw.pmc"));
  check(pmcBankAssociation("BB_pw.pmc")=="retail wrestler bank");
- // Synthetic native layout: one character, a four-byte string block,
- // two metadata entries followed by padding and two NUL-terminated names.
+ // Synthetic native PCH, including roster move roles and opponent flag.
  size_t block=12+508,table=block+12,base=table+2*28+4;
  std::vector<uint8_t> p(base+32);
  put(p,0,0x5248434b);put(p,4,1);put(p,8,508);put(p,block,4);put(p,block+8,2);
- put(p,table,0);put(p,table+4,12);put(p,table+14,1,2);
+ put(p,12+0x1e8,524,2);put(p,12+0x1ea,0xffff,2);
+ put(p,12+0x1ec,379,2);put(p,12+0x1f2,43,2);p[12+0x1f8]='B';p[12+0x1f9]='B';
+ put(p,table+14,1,2);
  for(unsigned i:{16u,18u,20u,26u})put(p,table+i,0xffff,2);
- put(p,table+28,12);put(p,table+32,0xffffffff);
- std::string n="Test move";std::copy(n.begin(),n.end(),p.begin()+base);
- n="Other";std::copy(n.begin(),n.end(),p.begin()+base+12);
- auto meta=inspectPmcMetadata(p);check(meta.size()==2&&meta[0].first=="Test move"&&meta[0].second=="Other"&&meta[0].responses[0]==1&&meta[0].responses[1]==-1);
- check(meta[1].second.empty());
- std::vector<uint8_t> stats(480);put(stats,0,112);put(stats,4,452);put(stats,8,452);
- n="Test Move";std::copy(n.begin(),n.end(),stats.begin()+452);
- auto signatures=inspectPmcSignatures(stats);check(signatures.contains("testmove"));
- check(classifyPmc("BB_pw.pmc",d.entries[2],meta,signatures).category==PmcCategory::Signature);
- auto marked=meta;marked[0].first="Finisher: test";check(classifyPmc("BB_pw.pmc",d.entries[2],marked).category==PmcCategory::Finisher);
- check(classifyPmc("BB_pw.pmc",d.entries[0],marked).category==PmcCategory::Move);
- auto original=p;check(inspectPmcMetadata(p)[0].first=="Test move"&&p==original);
+ p[table+28+25]=1;
+ auto meta=inspectPmcMetadata(p);check(meta.size()==2&&meta[0].responses[0]==1&&meta[0].responses[1]==-1&&meta[1].responseRole);
+ auto roles=inspectPmcRosterRoles(p);check(roles.at("bb_pw").titleKey==43&&roles.at("bb_pw").finisher==379);
+ check(classifyPmc("BB_pw.pmc",d.entries[0],meta,roles).category==PmcCategory::Finisher);
+ check(classifyPmc("XX_pw.pmc",d.entries[0],meta,roles).category==PmcCategory::Move);
+ check(classifyPmc("fluff.pmc",d.entries[2],meta,roles).category==PmcCategory::Idle);
+ check(pmcFilteredEntries("BB_pw.pmc",d,PmcCategory::Finisher,meta,roles)==std::vector<size_t>{0});
+ PmcTitles titles{{43,"Test title"}};check(pmcFinisherTitle("BB_pw",d.entries[0],roles,titles)=="Test title");
+ check(pmcFinisherTitle("XX_pw",d.entries[0],roles,titles).empty());
+ constexpr size_t ovbase=0x800b08e0,ot=0x382f8;
+ std::vector<uint8_t> overlay(ot+52*12+32);
+ put(overlay,0x800c94c0-ovbase,0x24488bd8);put(overlay,0x800c9570-ovbase,0x8445003c);put(overlay,0x800c9574-ovbase,0x84620008);
+ for(unsigned i=0;i<52;++i){put(overlay,ot+i*12+4,ovbase+ot+52*12);put(overlay,ot+i*12+8,i);}
+ std::string n="Test title";std::copy(n.begin(),n.end(),overlay.begin()+ot+52*12);
+ check(inspectPmcFinisherTitles(overlay).size()==52);
+ check(inspectPmcFinisherTitles(overlay).at(43)==n);
+ overlay[0x800c9570-ovbase]=0;bool badOverlay=false;try{inspectPmcFinisherTitles(overlay);}catch(...){badOverlay=true;}check(badOverlay);
+ PmcDirectory pair;PmcEntry a,b;a.valid=b.valid=a.hasId=b.hasId=true;a.id=0;b.id=1;pair.entries={a,b};
+ check(pmcPairedRow(pair,0,meta)==1);check(!pmcPairedRow(pair,1,meta));pair.entries.push_back(b);check(!pmcPairedRow(pair,0,meta));
+ ObjModel mesh;mesh.vertices={{-10,0,0},{10,0,0},{0,10,0}};mesh.groups={{0,3}};ObjFace f;f.count=3;f.index={0,1,2,0};mesh.faces={f};
+ auto joined=pmcComparePoses(mesh,mesh,mesh);check(joined.vertices.size()==6&&joined.groups[1].first==3&&joined.faces[1].index[2]==5&&joined.faces[1].group==1&&joined.previewReference.size()==6);
+ auto original=p;check(inspectPmcMetadata(p)[1].responseRole&&p==original);
  put(p,block,0xffffffff);bool rejected=false;try{inspectPmcMetadata(p);}catch(...){rejected=true;}check(rejected);
  std::cout<<"PMC catalogue tests passed\n";return 0;
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

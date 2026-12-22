@@ -1,5 +1,7 @@
 # Retail PMC animation catalogue and opponent response trace (2026-12-22, WIP)
 
+**Superseded where noted:** the [native retail role and title follow-up](2026-12-22-pmc-native-roles.md) replaces speculative PCH text matching, verifies both idle clips and implements a bounded paired comparison. The remainder preserves the initial research history.
+
 The catalogue is a separate read-only layer; the corrected packed rotation decoder, V6 bind geometry, timer, root travel and static export remain untouched. All directory records are preserved, including duplicate numeric IDs and unnumbered layout-1 entries. The user specifically distinguishes finishing moves, signature moves, ordinary attacks, taunts and non-combat animation.
 
 ## Bank associations

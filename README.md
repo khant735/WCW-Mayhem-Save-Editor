@@ -172,6 +172,14 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-22 — Native PMC finisher titles, roster idles and paired comparison (WIP)
+
+The actual retail archive and overlays now identify all **56** equipped finisher animation IDs and **52** matching original Create-A-Wrestler title keys. Native taunt slots and response flags are used for the category filter, rather than speculative PCH text. For example, Goldberg's JACKHAMMER is PWRSLAM ID 222, Diamond Dallas Page's DIAMOND CUTTER is ID 202 and Bam Bam Bigelow's ASBURY PARK is PILDRVR ID 229. Roster biography/signature title linkage and BA/LM identities remain unverified.
+
+For a wrestler model, select **fluff.pmc** (suggested first), choose FEIDLE1 or FEIDLE2, and play or step the animation. Bind pose remains the initial static view. Select the wrestler's gameplay bank and Finisher or Taunts for native assignments. **Compare pair** is available for a unique native default opponent response with identical decoded timing, showing two copies of the selected model on a shared tick for comparison. Native grapple/contact alignment is not yet reproduced.
+
+Audit: 67 banks, 5,556 rows, 5,548 decoded, eight explicitly rejected. 317 same-duration bank/row response pairs qualify. See [the native role, title and idle trace](research/2026-12-22-pmc-native-roles.md) for offsets, pose checks, limitations and reproduction commands. Corrected decoding and static rendering are preserved.
+
 ### 2026-12-22 — PMC animation category and opponent-response research (WIP)
 
 The wrestler preview now offers an animation category filter, with separate finishing moves, signature moves, ordinary moves, taunts, idle, movement, reactions, general and unclassified entries. Candidate classifications are marked with a question mark; unknown records remain visible and the viewer preserves the original bank, label, ID and directory row. The corrected PMC decoder and V6 static rendering are unchanged.
