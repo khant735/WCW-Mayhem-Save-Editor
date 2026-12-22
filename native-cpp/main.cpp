@@ -30,7 +30,7 @@ static ResourceNode* selected=nullptr;
 static Image image{};
 static unsigned frame=0,frameCount=0;static bool playing=false;static HWND playSprite,fpsBox,frameLabel;
 static std::vector<unsigned char> bgra;
-static HWND modelMode,modelObj,modelEffect;
+static HWND modelMode,modelObj,modelEffect,textureFilter;
 static std::vector<wcw::Image> modelTextureImages;
 static std::vector<HWND> spriteControls,modelControls;
 static mayhem::P3OCamera modelCamera{};
@@ -41,6 +41,7 @@ static void show_model_controls(bool show){
  for(auto h:spriteControls)ShowWindow(h,show?SW_HIDE:SW_SHOW);
  for(auto h:modelControls)ShowWindow(h,show?SW_SHOW:SW_HIDE);
  if(modelObj)EnableWindow(modelObj,show);
+ if(keyToggle)ShowWindow(keyToggle,show?SW_HIDE:SW_SHOW);
 }
 static void palette_controls(bool show){
  for(auto h:{paletteIndex,paletteTim,paletteCompare})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
@@ -983,10 +984,10 @@ static void preview(ResourceNode* n){
  else if(is_model_name(n->name)){
  auto mode=int(SendMessageA(modelMode,CB_GETCURSEL,0,0));
   auto model=mayhem::decodeObjP3O(n->original);
-  EnableWindow(modelEffect,model.skeletalPose&&mode==2);
-  const bool wash=model.skeletalPose&&mode==2&&SendMessageA(modelEffect,CB_GETCURSEL,0,0)==1;
+  EnableWindow(modelEffect,mode==2);
+  const bool wash=mode==2&&SendMessageA(modelEffect,CB_GETCURSEL,0,0)==1;
   if(!wash)KillTimer(win,2);
-  auto sampler=static_cast<mayhem::TextureFilter>(std::clamp(int(SendMessageA(filter,CB_GETCURSEL,0,0)),0,2));
+  auto sampler=static_cast<mayhem::TextureFilter>(std::clamp(int(SendMessageA(textureFilter,CB_GETCURSEL,0,0)),0,2));
   double phase=std::fmod(double(GetTickCount64())*.001,4.0)*1.5707963267948966;
   image=mayhem::renderObjP3O(model,modelCamera,mode==0?mayhem::ObjView::Wire:mode==1?mayhem::ObjView::Solid:mayhem::ObjView::Textured,modelTextureImages,sampler,wash,phase);
   size_t mapped=0;for(const auto& f:model.faces)if(f.textured&&f.material<modelTextureImages.size()&&modelTextureImages[f.material].width)++mapped;
@@ -1215,7 +1216,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  paletteIndex=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,76,280,240,h,(HMENU)29,nullptr,nullptr);
  paletteTim=CreateWindowA("BUTTON","Export TIM",WS_CHILD,850,76,105,24,h,(HMENU)30,nullptr,nullptr);
  paletteCompare=CreateWindowA("BUTTON","Compare TIM...",WS_CHILD,960,76,120,24,h,(HMENU)31,nullptr,nullptr);
- CreateWindowA("STATIC","Filtering type.",WS_CHILD|WS_VISIBLE,564,48,100,22,h,nullptr,nullptr,nullptr);
+ CreateWindowA("STATIC","Display filtering",WS_CHILD|WS_VISIBLE,564,48,100,22,h,nullptr,nullptr,nullptr);
  filter=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,666,44,145,160,h,(HMENU)9,nullptr,nullptr);
  for(auto s:{"Nearest neighbour","Bilinear","Bicubic"})SendMessageA(filter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(filter,CB_SETCURSEL,0,0);
  keyToggle=CreateWindowA("BUTTON","Alpha Transparencies On/Off",WS_CHILD|WS_VISIBLE|BS_AUTOCHECKBOX,815,44,250,24,h,(HMENU)10,nullptr,nullptr);SendMessageA(keyToggle,BM_SETCHECK,BST_CHECKED,0);
@@ -1226,6 +1227,11 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  spriteControls.push_back(fpsBox);
  modelMode=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,76,173,160,h,(HMENU)16,nullptr,nullptr);
  modelControls.push_back(modelMode);
+ modelControls.push_back(CreateWindowA("STATIC","Texture filtering",WS_CHILD,815,48,100,22,h,nullptr,nullptr,nullptr));
+ textureFilter=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,920,44,160,160,h,(HMENU)36,nullptr,nullptr);
+ modelControls.push_back(textureFilter);
+ for(auto s:{"Nearest neighbour","Bilinear","Bicubic"})SendMessageA(textureFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
+ SendMessageA(textureFilter,CB_SETCURSEL,0,0);
  for(auto s:{"Model wireframe","Untextured model","Textured model"})SendMessageA(modelMode,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
  SendMessageA(modelMode,CB_SETCURSEL,2,0);
  auto modelButton=[&](const char* name,int id,int x,int width){modelControls.push_back(CreateWindowA("BUTTON",name,WS_CHILD,x,76,width,24,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr));};
@@ -1246,6 +1252,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_tree_top();MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}MoveWindow(frameLabel,564,camera_active()?130:104,std::max(0,width-572),24,TRUE);MoveWindow(cameraGuide,564,std::max(154,height-72),std::max(0,width-572),38,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);return 0;}
  case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()){preview(selected);}return 0;
  case WM_COMMAND: switch(LOWORD(w)){
+ case 36:if(HIWORD(w)==CBN_SELCHANGE&&camera_active())preview(selected);break;
  case 35:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()){
   if(SendMessageA(modelEffect,CB_GETCURSEL,0,0)==1)SetTimer(h,2,100,nullptr);else KillTimer(h,2);
   preview(selected);
@@ -1275,7 +1282,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case 27:if(HIWORD(w)==CBN_SELCHANGE&&selected)preview(selected);break;
  case 24:audit_p3o();break;
  case 23:if(!modelReport.empty())MessageBoxA(h,modelReport.c_str(),"P3O layout probe (Ctrl+C copies report)",MB_OK|MB_ICONINFORMATION);break;
- case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE){if(camera_active())preview(selected);else redraw_preview();}break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
+ case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE){redraw_preview();}break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
  case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA)preview(reinterpret_cast<ResourceNode*>(reinterpret_cast<NMTREEVIEWA*>(l)->itemNew.lParam));return 0;}
  case WM_KILLFOCUS:cameraFocus=false;break;
  case WM_CAPTURECHANGED:cameraDrag=0;break;
@@ -1308,7 +1315,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  }
  case WM_PAINT:{PAINTSTRUCT p;auto target=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);int pw=std::max(1,int(r.right)),ph=std::max(1,int(r.bottom));auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,pw,ph);if(!dc||!bitmap){if(dc)DeleteDC(dc);if(bitmap)DeleteObject(bitmap);EndPaint(h,&p);return 0;}auto old=SelectObject(dc,bitmap);FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
  int previewTop=camera_active()?154:132;int reserve=camera_active()?226:178;
- if(!bgra.empty()&&r.right>572&&r.bottom>reserve){double scale=std::min(double(r.right-572)/image.width,double(r.bottom-reserve)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=(virtual_palette_index(selected)>=0||camera_active())?0:int(SendMessageA(filter,CB_GETCURSEL,0,0));
+ if(!bgra.empty()&&r.right>572&&r.bottom>reserve){double scale=std::min(double(r.right-572)/image.width,double(r.bottom-reserve)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=(virtual_palette_index(selected)>=0)?0:int(SendMessageA(filter,CB_GETCURSEL,0,0));
  if(mode>0){auto pixels=scaled_preview(dw,dh,mode);bi.bmiHeader.biWidth=dw;bi.bmiHeader.biHeight=-dh;StretchDIBits(dc,564,previewTop,dw,dh,0,0,dw,dh,pixels.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}
  else StretchDIBits(dc,564,previewTop,dw,dh,0,0,image.width,image.height,bgra.data(),&bi,DIB_RGB_COLORS,SRCCOPY);
  if(virtual_palette_index(selected)>=0){auto i=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);if(i>=0&&i<256&&dw>=48&&dh>=48){
