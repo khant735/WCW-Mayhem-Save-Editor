@@ -1,11 +1,13 @@
 #pragma once
 #include "p3o_obj.hpp"
+#include "p3o_sampling.hpp"
 namespace mayhem {
 enum class ObjView {Wire,Solid,Textured};
 // Shared decoded faces and PTL slot order with OBJ export. Orthographic,
 // double-sided depth-tested rasterization, with PS1 pixel UV coordinates.
 inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mode,
- const std::vector<wcw::Image>& textures={}){
+ const std::vector<wcw::Image>& textures={},TextureFilter filter=TextureFilter::Nearest,
+ bool colourWash=false,double phase=0){
  constexpr int N=512;
  wcw::Image img{N,N,std::vector<wcw::Pixel>(N*N,{24,24,24,255})};
  P3OLayout layout;layout.vertices=model.vertices;
@@ -42,9 +44,12 @@ inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mo
     size_t i=size_t(y)*N+x;double z=u*a.z+v*b.z+w*c.z;if(z<=depth[i])continue;
     uint8_t shade=area>0?190:145;wcw::Pixel color{shade,shade,shade,255};
     if(tex){
-     unsigned tx=unsigned(std::floor(u*f.uv[0][0]+v*f.uv[k][0]+w*f.uv[k+1][0]))%tex->width;
-     unsigned ty=unsigned(std::floor(u*f.uv[0][1]+v*f.uv[k][1]+w*f.uv[k+1][1]))%tex->height;
-     color=tex->pixels[size_t(ty)*tex->width+tx];if(!color[3])continue;color[3]=255;
+     double tx=u*f.uv[0][0]+v*f.uv[k][0]+w*f.uv[k+1][0];
+     double ty=u*f.uv[0][1]+v*f.uv[k][1]+w*f.uv[k+1][1];
+     color=sampleModelTexture(*tex,tx,ty,filter);
+     if(filter==TextureFilter::Nearest ? !color[3] : color[3]<128)continue;
+     if(colourWash)color=modelColourWash(color,phase,u*model.vertices[f.index[0]][1]+v*model.vertices[f.index[k]][1]+w*model.vertices[f.index[k+1]][1]);
+     color[3]=255;
     }
     depth[i]=z;img.pixels[i]=color;
    }
@@ -53,3 +58,4 @@ inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mo
  return img;
 }
 }
+

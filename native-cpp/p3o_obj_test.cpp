@@ -35,6 +35,29 @@ int main(){try{
  need(imr.pixels[256*512+256]==green.pixels[0],"raster PTL slot");
  green.pixels[0][3]=0;imr=renderObjP3O(raster,{0,0,1},ObjView::Textured,{red,green});
  need(imr.pixels[256*512+256]==wcw::Pixel{24,24,24,255},"transparent texel");
+ // Texture filtering occurs on material UVs, not just the output bitmap.
+ wcw::Image strip{2,1,{{255,0,0,255},{0,0,255,255}}};
+ need(sampleModelTexture(strip,1.,.5,TextureFilter::Nearest)==strip.pixels[1],"nearest native UV");
+ auto linear=sampleModelTexture(strip,1.,.5,TextureFilter::Bilinear);
+ need(linear==wcw::Pixel{128,0,128,255},"bilinear UV midpoint");
+ need(sampleModelTexture(strip,.5,.5,TextureFilter::Bicubic)==strip.pixels[0],"bicubic texel centre");
+ need(sampleModelTexture(strip,3.,.5,TextureFilter::Bilinear)==linear,"repeat UV");
+ strip.pixels[1][3]=0;
+ for(auto f:{TextureFilter::Bilinear,TextureFilter::Bicubic}){
+  auto p=sampleModelTexture(strip,1.,.5,f);
+  need(p==wcw::Pixel{255,0,0,128},"alpha-weighted interpolation");
+ }
+ auto originalRed=red;
+ auto plain=renderObjP3O(raster,{0,0,1},ObjView::Textured,{green,red});
+ auto washed=renderObjP3O(raster,{0,0,1},ObjView::Textured,{green,red},TextureFilter::Nearest,true,1.);
+ need(plain.pixels[256*512+256]!=washed.pixels[256*512+256],"preview tint");
+ need(washed.pixels[0]==plain.pixels[0],"background unchanged");
+ need(red.pixels==originalRed.pixels,"source texture unchanged");
+ auto wash2=renderObjP3O(raster,{0,0,1},ObjView::Textured,{green,red},TextureFilter::Nearest,true,2.);
+ need(washed.pixels[256*512+256]!=wash2.pixels[256*512+256],"effect phase");
+ auto solid=renderObjP3O(raster,{0,0,1},ObjView::Solid);
+ auto solidEffect=renderObjP3O(raster,{0,0,1},ObjView::Solid,{green,red},TextureFilter::Nearest,true,2.);
+ need(solid.pixels==solidEffect.pixels,"untextured mode unaffected");
  for(unsigned header:{32u,36u}){
   auto b=sample(header),original=b;auto m=decodeObjP3O(b);
   need(!m.skeletalPose&&m.vertices.size()==4&&m.groups.size()==1&&m.faces.size()==2,"counts");
@@ -74,3 +97,4 @@ int main(){try{
  }
  std::cout<<"P3O/OBJ indexed quad, triangle, UV, material matching and bounds tests passed.\n";return 0;
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}
+
