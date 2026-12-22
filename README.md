@@ -178,6 +178,14 @@ The 3D preview now includes an optional **Colour wash (experimental)** effect, a
 
 Initially restricted to wrestler models, the effect can now be applied to all textured P30/P3O previews, including rings, steel cages, arenas, backstage areas, weapons and props. The expanded effect has been confirmed working by the user.
 
+**Experimental Colour Wash — preview screenshots (22 December 2026)**
+
+![Experimental rainbow colour wash — preview 1](Screenshot%202026-12-22%20083616.png)
+
+![Experimental rainbow colour wash — preview 2](Screenshot%202026-12-22%20083644.png)
+
+*Two user-supplied screenshots demonstrating the simulated colour wash in the 3D model viewer.*
+
 Potential future applications include:
 
 - Electrified steel cage matches, with animated rainbow colours on the cage to indicate its charged state.
