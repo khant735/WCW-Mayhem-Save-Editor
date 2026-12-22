@@ -193,6 +193,13 @@ Potential future applications include:
 - Special weapon, wrestler entrance and environmental visual effects.
 - Selective material effects and configurable colour, intensity and animation speed.
 
+**Historical WCW inspiration:**
+
+- **Thunderdome (Halloween Havoc 1989):** A giant steel cage with wire at the top presented as electrified in the storyline. This provides historical inspiration for a custom electrified cage visual effect.
+- **Chamber of Horrors (Halloween Havoc 1991):** A steel cage match featuring an electric chair, culminating in the staged electrocution of Abdullah the Butcher. This provides another WCW precedent for electricity-themed match effects.
+
+Neither example establishes that WCW held a match with an entirely electrified cage. The proposed Colour Wash cage effect is a custom gameplay concept inspired by these historical stipulations.
+
 These are visual-effect concepts for future gameplay development, not implemented match rules, damage or collision mechanics. The current effect is a preview-only CPU rendering feature.
 
 The viewer also provides independent **Display filtering** (the original full-preview image scaling code) and **Texture filtering** (direct material UV sampling), each with Nearest neighbour, Bilinear and Bicubic options. Both controls have been confirmed working by the user. Native Vulkan rendering, runtime mipmaps, anisotropic filtering and a GPU implementation of the colour wash remain planned.
