@@ -1,0 +1,7 @@
+#pragma once
+namespace mayhem::glsource {
+inline constexpr char modelVS[]=R"GLSL(@gl_model_vs@)GLSL";
+inline constexpr char modelFS[]=R"GLSL(@gl_model_fs@)GLSL";
+inline constexpr char displayVS[]=R"GLSL(@gl_display_vs@)GLSL";
+inline constexpr char displayFS[]=R"GLSL(@gl_display_fs@)GLSL";
+}
