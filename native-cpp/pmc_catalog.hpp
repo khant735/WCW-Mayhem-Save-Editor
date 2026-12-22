@@ -214,9 +214,24 @@ inline PmcClassification classifyPmc(const std::string& bank,const PmcEntry& e,c
   return {PmcCategory::Move,"PMC label (candidate; attacker/victim not proven)"};
  return {};
 }
-inline std::vector<size_t> pmcFilteredEntries(const std::string& bank,const PmcDirectory& d,PmcCategory c,const PmcMetadataTable& metadata={},const PmcRosterRoles& roles={},PmcMoveType type=PmcMoveType::All){
+// Participant evidence describes metadata, not a proven gameplay actor count.
+enum class PmcParticipants { All, NoPartner, DefaultPartner, ConditionalPartner, Response, Unknown };
+inline constexpr std::array<const char*,6> pmcParticipantNames{
+ "All participants","No recorded partner","Default opponent","Conditional opponent","Opponent response","Unknown"};
+inline PmcParticipants classifyPmcParticipants(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& m){
+ if(!e.valid)return PmcParticipants::Unknown;
+ if(pmcBankStem(bank)=="fluff")return PmcParticipants::NoPartner;
+ if(!e.hasId||e.id>=m.size()||m[e.id].actionClass<0)return PmcParticipants::Unknown;
+ const auto& row=m[e.id];
+ if(row.responseRole)return PmcParticipants::Response;
+ auto valid=[&](int id){return id>=0&&size_t(id)<m.size()&&unsigned(id)!=e.id;};
+ if(valid(row.responses[0]))return PmcParticipants::DefaultPartner;
+ if(std::any_of(row.responses.begin()+1,row.responses.end(),valid))return PmcParticipants::ConditionalPartner;
+ return PmcParticipants::NoPartner;
+}
+inline std::vector<size_t> pmcFilteredEntries(const std::string& bank,const PmcDirectory& d,PmcCategory c,const PmcMetadataTable& metadata={},const PmcRosterRoles& roles={},PmcMoveType type=PmcMoveType::All,PmcParticipants participants=PmcParticipants::All){
  std::vector<size_t> rows;
- for(size_t i=0;i<d.entries.size();++i)if((c==PmcCategory::All||classifyPmc(bank,d.entries[i],metadata,roles).category==c)&&pmcMatchesMoveType(classifyPmcMoveType(bank,d.entries[i],metadata),type))rows.push_back(i);
+ for(size_t i=0;i<d.entries.size();++i)if((c==PmcCategory::All||classifyPmc(bank,d.entries[i],metadata,roles).category==c)&&pmcMatchesMoveType(classifyPmcMoveType(bank,d.entries[i],metadata),type)&&(participants==PmcParticipants::All||classifyPmcParticipants(bank,d.entries[i],metadata)==participants))rows.push_back(i);
  return rows;
 }
 }
