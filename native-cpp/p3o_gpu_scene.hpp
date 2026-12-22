@@ -1,0 +1,96 @@
+#pragma once
+#include "p3o_render.hpp"
+#include <cstddef>
+#include <type_traits>
+
+namespace mayhem {
+// Vertex inputs, not a std430 struct. Attribute formats are specified in the
+// Vulkan migration notes; these offsets are also covered by static assertions.
+struct GpuP3OVertex {
+ float x,y,z,u,v,height;
+ uint32_t material;
+ float shade;
+};
+static_assert(std::is_standard_layout_v<GpuP3OVertex>);
+static_assert(sizeof(GpuP3OVertex)==32 && offsetof(GpuP3OVertex,u)==12 &&
+ offsetof(GpuP3OVertex,height)==20 && offsetof(GpuP3OVertex,material)==24 &&
+ offsetof(GpuP3OVertex,shade)==28);
+struct GpuP3OMaterial {uint32_t offset,width,height,reserved;};
+static_assert(sizeof(GpuP3OMaterial)==16);
+struct GpuP3OOptions {uint32_t filter,wash;float phase;uint32_t reserved;};
+static_assert(sizeof(GpuP3OOptions)==16);
+constexpr uint32_t gpuNoMaterial=0xffffffffu;
+struct GpuP3OScene {
+ std::vector<GpuP3OVertex> vertices;
+ std::vector<GpuP3OMaterial> materials;
+ std::vector<uint32_t> texels;
+ GpuP3OOptions options{};
+ bool lines=false;
+};
+// CPU prepares projected positions and a lossless packed PTL storage buffer;
+// the GPU performs rasterization, depth tests, texture sampling and effects.
+// No model or texture is rewritten. A material entry exists even for a hole.
+inline GpuP3OScene makeGpuP3OScene(const ObjModel& model,P3OCamera camera,ObjView view,
+ const std::vector<wcw::Image>& textures={},TextureFilter filter=TextureFilter::Nearest,
+ bool wash=false,double phase=0) {
+ GpuP3OScene scene;
+ scene.lines=view==ObjView::Wire;
+ scene.options={uint32_t(filter),uint32_t(wash&&view==ObjView::Textured),float(phase),0};
+ if(uint32_t(filter)>2||!std::isfinite(phase))throw std::runtime_error("GPU P3O: invalid options");
+ constexpr size_t maxTexels=16*1024*1024,maxVertices=4*1024*1024,maxSlots=65536;
+ if(model.faces.size()>maxVertices/8||textures.size()>maxSlots)
+  throw std::runtime_error("GPU P3O: scene budget exceeded");
+ if(view==ObjView::Textured) {
+  for(const auto& t:textures) {
+   if(!t.width||!t.height||uint64_t(t.width)*t.height!=t.pixels.size()) {
+    scene.materials.push_back({});continue;
+   }
+   if(t.pixels.size()>maxTexels-scene.texels.size())
+    throw std::runtime_error("GPU P3O: texture budget exceeded");
+   scene.materials.push_back({uint32_t(scene.texels.size()),t.width,t.height,0});
+   for(const auto& p:t.pixels)scene.texels.push_back(uint32_t(p[0])|(uint32_t(p[1])<<8)|
+    (uint32_t(p[2])<<16)|(uint32_t(p[3])<<24));
+  }
+ }
+ // Nonempty buffers are valid even in wire/solid mode or without linked PTLs.
+ if(scene.materials.empty())scene.materials.push_back({});
+ if(scene.texels.empty())scene.texels.push_back(0);
+ P3OLayout layout;layout.vertices=model.vertices;
+ auto points=projectP3O(layout,camera,P3OView::Points);
+ double lo=points.front().z,hi=lo;
+ for(const auto& p:points) {
+  if(!std::isfinite(p.x)||!std::isfinite(p.y)||!std::isfinite(p.z))
+   throw std::runtime_error("GPU P3O: invalid projected coordinates");
+  lo=std::min(lo,p.z);hi=std::max(hi,p.z);
+ }
+ const double range=std::max(1.,hi-lo);
+ auto emit=[&](const ObjFace& f,unsigned i,uint32_t mat,float shade) {
+  auto p=points[f.index[i]];
+  // Vulkan positive-height viewport: NDC -1 is the top. Reverse native Z
+  // (larger is nearer) to [0,1], leaving margin for a depth clear of 1.
+  scene.vertices.push_back({float(p.x/256.-1),float(p.y/256.-1),
+   float(.05+.90*(hi-p.z)/range),float(f.uv[i][0]),float(f.uv[i][1]),
+   float(model.vertices[f.index[i]][1]),mat,shade});
+ };
+ for(const auto& f:model.faces) {
+  if(f.count!=3&&f.count!=4)throw std::runtime_error("GPU P3O: invalid face");
+  for(unsigned i=0;i<f.count;++i)if(f.index[i]>=points.size())
+   throw std::runtime_error("GPU P3O: invalid vertex index");
+  if(scene.lines) {
+   for(unsigned i=0;i<f.count;++i){emit(f,i,gpuNoMaterial,-1);emit(f,(i+1)%f.count,gpuNoMaterial,-1);}
+   continue;
+  }
+  uint32_t mat=gpuNoMaterial;
+  if(view==ObjView::Textured&&f.textured&&f.material<scene.materials.size()&&scene.materials[f.material].width)
+   mat=f.material;
+  for(unsigned i=1;i+1<f.count;++i) {
+   const auto a=points[f.index[0]],b=points[f.index[i]],c=points[f.index[i+1]];
+   double area=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
+   if(std::abs(area)<1e-8)continue;
+   float shade=(area>0?190.f:145.f)/255.f;
+   emit(f,0,mat,shade);emit(f,i,mat,shade);emit(f,i+1,mat,shade);
+  }
+ }
+ return scene;
+}
+}

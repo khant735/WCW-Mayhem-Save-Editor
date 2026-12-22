@@ -24,3 +24,27 @@ if(BUILD_TESTING)
   add_test(NAME p3o_obj COMMAND MayhemP3OObjTest)
 endif()
 
+
+# Compile the future direct-Vulkan shaders whenever glslang is installed.
+# The CPU viewer remains the runtime backend until the presentation path lands.
+option(MAYHEM_REQUIRE_SHADER_COMPILER "Require the Vulkan GLSL compiler" OFF)
+find_program(MAYHEM_GLSLANG NAMES glslangValidator glslang HINTS "$ENV{VULKAN_SDK}/Bin" "$ENV{VULKAN_SDK}/bin")
+if(MAYHEM_GLSLANG)
+  set(mayhem_spirv)
+  foreach(shader p3o.vert p3o.frag preview_present.vert preview_present.frag)
+    set(src "${CMAKE_CURRENT_SOURCE_DIR}/shaders/${shader}")
+    set(out "${CMAKE_CURRENT_BINARY_DIR}/shaders/${shader}.spv")
+    add_custom_command(OUTPUT "${out}"
+      COMMAND "${CMAKE_COMMAND}" -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/shaders"
+      COMMAND "${MAYHEM_GLSLANG}" -V --target-env vulkan1.0 -o "${out}" "${src}"
+      DEPENDS "${src}" VERBATIM)
+    list(APPEND mayhem_spirv "${out}")
+  endforeach()
+  add_custom_target(MayhemVulkanShaders ALL DEPENDS ${mayhem_spirv})
+elseif(MAYHEM_REQUIRE_SHADER_COMPILER)
+  message(FATAL_ERROR "glslangValidator or glslang is required for Vulkan shader validation")
+endif()
+if(BUILD_TESTING)
+  add_executable(MayhemP3OGpuSceneTest p3o_gpu_scene_test.cpp)
+  add_test(NAME p3o_gpu_scene COMMAND MayhemP3OGpuSceneTest)
+endif()

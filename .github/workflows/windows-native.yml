@@ -24,3 +24,17 @@ jobs:
           name: WCW-Mayhem-Native-Windows
           path: build/Release/*.exe
           if-no-files-found: error
+  vulkan-shaders:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install shader tools
+        run: sudo apt-get update && sudo apt-get install -y glslang-tools spirv-tools
+      - name: Configure
+        run: cmake -S native-cpp -B build -DBUILD_TESTING=ON -DMAYHEM_REQUIRE_SHADER_COMPILER=ON
+      - name: Build and validate SPIR-V
+        run: |
+          cmake --build build --parallel 2
+          for file in build/shaders/*.spv; do spirv-val --target-env vulkan1.0 "$file"; done
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
