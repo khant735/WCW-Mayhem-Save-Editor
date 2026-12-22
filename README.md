@@ -44,6 +44,8 @@ Retail model ID 175 (`0xAF`) links `cage.p3o` and `cage.ptl`. The original cage 
 
 ## Experimental dotGrx P3O/3D rendering — 21 December 2026
 
+*Historical research: these preview modes were superseded and removed from the interface on 22 December 2026.*
+
 A new **opt-in** 3D compatibility path has been added to the native Mayhem asset browser, based on [dotGrx's 2021 WCW Mayhem P30-to-OBJ research](https://github.com/dotGrx/WCW-Mayhem-.P30-to-OBJ). The original coordinate point view, bounded candidate topology view, and read-only P3O audit are preserved. The new modes are **dotGrx quad wire** and **dotGrx textured (UV test)**. These are not yet verified as the game's correct geometry, transforms, pose or texture mapping.
 
 The compatibility decoder reads the observed 0x0163 header, eight-byte signed 16-bit XYZ records, four-byte-based quad indices with dotGrx's C/A/B/D winding, and 52-byte face UV records with its -64 UV normalization. It has explicit file bounds, count limits, repeated-header limits, invalid index rejection and a bounded software rasterizer with depth testing. Model-to-PTL associations use the existing `FILESYS.BIG/linkinfo.pln` table (or same-stem PTL fallback). When `MOTEX.BIG` is selected, the model view now lists decodable TIM entries from the paired PTL; the chosen TIM can be previewed on the experimental quads. The selected texture is **not automatically the correct material for every face**: original PS1 texture pages, CLUTs, UV wrapping, multi-texture assignments, group/joint placement and animation remain to be resolved. Texture names remain individually selectable for inspection. No disc bytes are changed.
@@ -170,9 +172,13 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-22 — Streamlined model preview (user confirmed)
+
+The user confirmed that **Model wireframe**, **Model solid** and **Textured model** work in the native Asset Browser. These are now the only three preview modes, with Textured model selected by default. The original dot views, experimental dotGrx views and their single-TIM test selector have been removed from the interface. PTL textures are still assigned automatically per face. Camera controls, Report, OBJ export and read-only Audit P3O remain available. The earlier research code and tests are retained for reproducibility.
+
 ### 2026-12-22 — Textured native P30/P3O preview and wrestler V6 pose (WIP)
 
-The native Asset Browser now defaults to **Textured model**. The wireframe, solid and textured views share the same indexed triangles/quads, UVs and linked PTL slot mapping as the OBJ exporter. Existing dot/legacy diagnostics remain selectable. The textured view uses nearest-neighbour sampling, double-sided depth-tested geometry and transparent TIM texels; it is not a full PS1 GPU emulation.
+The native Asset Browser now defaults to **Textured model**. The wireframe, solid and textured views share the same indexed triangles/quads, UVs and linked PTL slot mapping as the OBJ exporter. At this stage, dot/legacy diagnostics remained selectable (removed in the subsequent cleanup). The textured view uses nearest-neighbour sampling, double-sided depth-tested geometry and transparent TIM texels; it is not a full PS1 GPU emulation.
 
 The wrestler-specific 36-byte header, 19 geometry groups and 20-record joint table are recognized structurally. V6 uses identity rotations and recursively adds the parent primary XYZ vector and child's secondary XYZ vector; the root is zero and geometry omits joint 11. The known parent hierarchy is validated before applying translations. Static models retain their original coordinates. OBJ export uses the same pose by default. The original assets are unchanged.
 
@@ -196,7 +202,7 @@ TIM PNGs now use their original stems (e.g. `fence1.png`, not `cage_tim_0_fence1
 
 ### 2026-12-22 — Native P30/P3O Wavefront OBJ export (WIP)
 
-Select a `.p3o` or `.p30` in the native Asset Browser and click **Export OBJ...** beside the model texture selector. This works independently of the experimental on-screen renderer. Choose a new `.obj` filename; the exporter writes the OBJ, companion MTL and all decodable TIMs from the linked PTL as individual RGBA PNGs in the same directory. Existing files are not overwritten. The **Export raw** and **Extract tree** options remain unchanged.
+Select a `.p3o` or `.p30` in the native Asset Browser and click **Export OBJ...** below the model controls. This works independently of the experimental on-screen renderer. Choose a new `.obj` filename; the exporter writes the OBJ, companion MTL and all decodable TIMs from the linked PTL as individual RGBA PNGs in the same directory. Existing files are not overwritten. The **Export raw** and **Extract tree** options remain unchanged.
 
 The implementation builds on [dotGrx's P30-to-OBJ investigation](https://github.com/dotGrx/WCW-Mayhem-.P30-to-OBJ), but real Mayhem models required additional layout corrections: 32/36-byte headers, 12-byte group and face-block records, 8-byte signed XYZ records followed by 8-byte face indices (divided by four), and paired GPU packet regions. The exporter supports textured quads/triangles (52/40-byte packets) and untextured quads/triangles (24/20-byte packets), preserves explicit group ranges, labels faces spanning group boundaries, retains both packet material IDs in the OBJ commentary and emits one UV per textured corner. The extra wrestler section between face indices and GPU packets is not interpreted as geometry. The original compatibility decoder accepted 0/228 retail and 0/227 prototype models; the new decoder accepted every model in both MOTEX archives.
 
