@@ -128,8 +128,8 @@ inline std::string pmcTitleComparison(const std::string& roster,const std::strin
  if(roster.empty()||caw.empty())return "Title comparison unavailable";
  return roster==caw?"Titles match":"Titles differ (literal text)";
 }
-enum class PmcMoveType {All, Submission, Sleeper, Other, Unknown};
-inline constexpr std::array<const char*,5> pmcMoveTypeNames{"All move types","Submission holds","Sleeper holds","Other known moves","Unclassified type"};
+enum class PmcMoveType {All, Submission, Sleeper, Other, Unknown, Grapple, Punch, Kick, Strike, Running, GroundAttack, GroundGrapple, Aerial, Corner, Climb, Rope, Apron, Whip, Reversal, Weapon, Environment, CornerStrike, CornerGrapple, TopRopeAttack, TopRopeGrapple, RingEntryExit};
+inline constexpr std::array<const char*,26> pmcMoveTypeNames{"All move types","Submission holds","Sleeper holds","Other known moves","Unclassified type","Grapples (WIP)","Punches (WIP)","Kicks (WIP)","Strikes (WIP)","Running moves (WIP)","Ground attacks (WIP)","Ground grapples (WIP)","Aerial moves (WIP)","Turnbuckle / corner (WIP)","Climbing (WIP)","Rope moves (WIP)","Apron interactions (WIP)","Irish whips (WIP)","Reversals / counters (WIP)","Weapon moves (WIP)","Environment / ring (WIP)","Corner strikes (WIP)","Corner grapples (WIP)","Top-rope attacks (WIP)","Top-rope grapples (WIP)","Ring entry / exit (WIP)"};
 // Verified retail ID/label/class/response combinations; type names are
 // interpretations of the animation family, not names for whole native classes.
 inline PmcMoveType classifyPmcMoveType(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& metadata){
@@ -156,6 +156,34 @@ inline PmcMoveType classifyPmcMoveType(const std::string& bank,const PmcEntry& e
 }
 inline bool pmcMatchesMoveType(PmcMoveType type,PmcMoveType filter){
  return filter==PmcMoveType::All||filter==type||(filter==PmcMoveType::Submission&&type==PmcMoveType::Sleeper);
+}
+// Overlapping semantic tags; original verified submission classifier stays intact.
+static_assert(pmcMoveTypeNames.size()<=32);
+inline constexpr uint32_t pmcTypeBit(PmcMoveType t){return uint32_t(1)<<unsigned(t);}
+inline uint32_t pmcMoveTypeMask(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& m){
+ auto primary=classifyPmcMoveType(bank,e,m);
+ uint32_t mask=primary==PmcMoveType::Unknown?0:pmcTypeBit(primary);
+ if(primary==PmcMoveType::Sleeper)mask|=pmcTypeBit(PmcMoveType::Submission);
+ if(!e.valid||!e.hasId||e.id>=m.size()||pmcBankStem(bank)=="fluff")return pmcTypeBit(PmcMoveType::Unknown);
+ struct Rule {unsigned id;std::string_view label;int cls;uint32_t tags;};
+ static constexpr Rule rules[]={
+#include "pmc_move_families.inc"
+ };
+ auto label=obj_lower(e.label);auto cls=m[e.id].actionClass;
+ for(const auto& r:rules)if(r.id==e.id&&r.label==label&&r.cls==cls){
+  auto tags=r.tags;
+  if(cls==15&&pmcBankStem(bank)!="wpn_pw")tags&=~pmcTypeBit(PmcMoveType::Weapon);
+  mask|=tags;
+ }
+ return mask?mask:pmcTypeBit(PmcMoveType::Unknown);
+}
+inline std::string pmcMoveTypeLabel(uint32_t mask){
+ std::string result;
+ for(size_t i=1;i<pmcMoveTypeNames.size();++i)if(mask&pmcTypeBit(PmcMoveType(i))){
+  if(!result.empty())result+=", ";
+  result+=pmcMoveTypeNames[i];
+ }
+ return result;
 }
 // Strict comparison: default response, same bank, unique ID on both sides,
 // opponent-role flag and identical native durations. No spatial alignment claim.
@@ -198,6 +226,10 @@ inline PmcClassification classifyPmc(const std::string& bank,const PmcEntry& e,c
  if(e.id<metadata.size()&&metadata[e.id].actionClass==18)return {PmcCategory::Taunt,"native PCH action class 18"};
  if(e.id<metadata.size()&&metadata[e.id].responseRole)return {PmcCategory::Reaction,"native PCH response flag"};
  if(auto t=classifyPmcMoveType(bank,e,metadata);t==PmcMoveType::Submission||t==PmcMoveType::Sleeper||t==PmcMoveType::Other)return {PmcCategory::Move,"native response + PMC move-family candidate"};
+ // New semantic labels remain candidates; do not override assigned roles or native response flags.
+ const auto types=pmcMoveTypeMask(bank,e,metadata);
+ if(e.id<metadata.size()&&metadata[e.id].actionClass>0&&metadata[e.id].actionClass!=17&&(types&(pmcTypeBit(PmcMoveType::Grapple)|pmcTypeBit(PmcMoveType::Strike)|pmcTypeBit(PmcMoveType::GroundAttack)|pmcTypeBit(PmcMoveType::Aerial)|pmcTypeBit(PmcMoveType::GroundGrapple))))
+  return {PmcCategory::Move,"retail ID/label/class candidate"};
  // Signature assignment not yet verified: do not guess from names.
  if(prefix("taunt")||oneOf({"getsum"}))return {PmcCategory::Taunt,"PMC label (candidate)"};
  if(prefix("idle")||oneOf({"feidle","tbsitid"}))return {PmcCategory::Idle,"PMC label (candidate)"};
@@ -220,7 +252,7 @@ inline constexpr std::array<const char*,6> pmcParticipantNames{
  "All participants","No recorded partner","Default opponent","Conditional opponent","Opponent response","Unknown"};
 inline PmcParticipants classifyPmcParticipants(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& m){
  if(!e.valid)return PmcParticipants::Unknown;
- if(pmcBankStem(bank)=="fluff")return PmcParticipants::NoPartner;
+ if(pmcBankStem(bank)=="fluff")return e.hasId&&((e.id==0&&obj_lower(e.label)=="feidle1")||(e.id==1&&obj_lower(e.label)=="feidle2"))?PmcParticipants::NoPartner:PmcParticipants::Unknown;
  if(!e.hasId||e.id>=m.size()||m[e.id].actionClass<0)return PmcParticipants::Unknown;
  const auto& row=m[e.id];
  if(row.responseRole)return PmcParticipants::Response;
@@ -231,7 +263,7 @@ inline PmcParticipants classifyPmcParticipants(const std::string& bank,const Pmc
 }
 inline std::vector<size_t> pmcFilteredEntries(const std::string& bank,const PmcDirectory& d,PmcCategory c,const PmcMetadataTable& metadata={},const PmcRosterRoles& roles={},PmcMoveType type=PmcMoveType::All,PmcParticipants participants=PmcParticipants::All){
  std::vector<size_t> rows;
- for(size_t i=0;i<d.entries.size();++i)if((c==PmcCategory::All||classifyPmc(bank,d.entries[i],metadata,roles).category==c)&&pmcMatchesMoveType(classifyPmcMoveType(bank,d.entries[i],metadata),type)&&(participants==PmcParticipants::All||classifyPmcParticipants(bank,d.entries[i],metadata)==participants))rows.push_back(i);
+ for(size_t i=0;i<d.entries.size();++i)if((c==PmcCategory::All||classifyPmc(bank,d.entries[i],metadata,roles).category==c)&&(type==PmcMoveType::All||(pmcMoveTypeMask(bank,d.entries[i],metadata)&pmcTypeBit(type)))&&(participants==PmcParticipants::All||classifyPmcParticipants(bank,d.entries[i],metadata)==participants))rows.push_back(i);
  return rows;
 }
 }

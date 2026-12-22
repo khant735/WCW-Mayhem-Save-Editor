@@ -32,7 +32,7 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
     std::cout<<name<<" row="<<i+1<<" id="<<(e.hasId?std::to_string(e.id):"-")<<" label="<<e.label<<" category="<<pmcCategoryNames[size_t(c.category)]<<" ["<<c.evidence<<"]";
     auto title=pmcFinisherTitle(name,e,roles,titles);
     if(c.category==PmcCategory::Finisher){auto roster=pmcRosterFinisherTitle(name,e,roles,rosterTitles);std::cout<<" roster title="<<roster<<" CAW title="<<title<<" ["<<pmcTitleComparison(roster,title)<<"]";}
-    auto moveType=classifyPmcMoveType(name,e,metadata);std::cout<<" move_type="<<pmcMoveTypeNames[size_t(moveType)];
+    std::cout<<" move_types="<<pmcMoveTypeLabel(pmcMoveTypeMask(name,e,metadata))<<" participants="<<pmcParticipantNames[size_t(classifyPmcParticipants(name,e,metadata))];
     if(e.valid&&e.hasId&&e.id<metadata.size()&&pmcBankStem(name)!="fluff"){
      const auto& m=metadata[e.id];std::cout<<" action_class="<<m.actionClass<<" response_role="<<m.responseRole<<" response IDs=";
      for(int id:m.responses)std::cout<<id<<",";

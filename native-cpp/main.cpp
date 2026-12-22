@@ -96,7 +96,7 @@ static std::vector<HWND> spriteControls,modelControls;
 static mayhem::P3OCamera modelCamera{};
 static HWND cameraGuide; static UINT cameraDrag=0; static POINT cameraLast{}; static bool cameraFocus=false;
 static std::string modelReport;
-static HWND motionBank{},motionClip{},motionPlay{},motionPrev{},motionNext{},motionRoot{},motionCategory{},motionPair{},motionType{};
+static HWND motionBank{},motionClip{},motionPlay{},motionPrev{},motionNext{},motionRoot{},motionCategory{},motionPair{},motionType{},motionParticipants{};
 static Bytes motionData;
 static std::vector<BigEntry> motionBanks;
 static bool motionCatalogLoaded=false,motionPlaying=false;
@@ -127,7 +127,7 @@ static void motion_buttons(){
 }
 static void show_motion_controls(bool show){
  if(previewFullscreen)return;
- for(auto h:{motionBank,motionClip,motionPlay,motionPrev,motionNext,motionRoot,motionCategory,motionPair,motionType})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+ for(auto h:{motionBank,motionClip,motionPlay,motionPrev,motionNext,motionRoot,motionCategory,motionPair,motionType,motionParticipants})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
 }
 static void reset_motion_selection(){
  stop_motion();activeMotion.reset();pairedMotion.reset();motionDirectory={};motionVisibleEntries.clear();motionError.clear();
@@ -136,6 +136,7 @@ static void reset_motion_selection(){
  if(motionClip)SendMessageA(motionClip,CB_RESETCONTENT,0,0);
  if(motionCategory){SendMessageA(motionCategory,CB_SETCURSEL,0,0);EnableWindow(motionCategory,FALSE);}
  if(motionType){SendMessageA(motionType,CB_SETCURSEL,0,0);EnableWindow(motionType,FALSE);}
+ if(motionParticipants){SendMessageA(motionParticipants,CB_SETCURSEL,0,0);EnableWindow(motionParticipants,FALSE);}
  if(motionRoot)SendMessageA(motionRoot,BM_SETCHECK,BST_UNCHECKED,0);
  if(motionPair)SendMessageA(motionPair,BM_SETCHECK,BST_UNCHECKED,0);
  motion_buttons();show_motion_controls(false);
@@ -1113,7 +1114,9 @@ static void filter_motion_clips(){
  auto bank=motion_bank_name();
  auto typeIndex=SendMessageA(motionType,CB_GETCURSEL,0,0);
  auto type=typeIndex>=0&&size_t(typeIndex)<mayhem::pmcMoveTypeNames.size()?mayhem::PmcMoveType(typeIndex):mayhem::PmcMoveType::All;
- motionVisibleEntries=mayhem::pmcFilteredEntries(bank,motionDirectory,filter,motionMetadata,motionRoles,type);
+ auto participantIndex=SendMessageA(motionParticipants,CB_GETCURSEL,0,0);
+ auto participants=participantIndex>=0&&size_t(participantIndex)<mayhem::pmcParticipantNames.size()?mayhem::PmcParticipants(participantIndex):mayhem::PmcParticipants::All;
+ motionVisibleEntries=mayhem::pmcFilteredEntries(bank,motionDirectory,filter,motionMetadata,motionRoles,type,participants);
  SendMessageA(motionClip,CB_RESETCONTENT,0,0);
  SendMessageA(motionClip,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Bind pose (static)"));
  for(auto j:motionVisibleEntries){
@@ -1123,8 +1126,9 @@ static void filter_motion_clips(){
   auto c=mayhem::classifyPmc(bank,e,motionMetadata,motionRoles);
   label+=" | "+std::string(mayhem::pmcCategoryNames[size_t(c.category)]);
   if(std::string_view(c.evidence).find("candidate")!=std::string_view::npos)label+=" (?)";
-  auto moveType=mayhem::classifyPmcMoveType(bank,e,motionMetadata);
-  if(moveType!=mayhem::PmcMoveType::Unknown)label+=" | "+std::string(mayhem::pmcMoveTypeNames[size_t(moveType)])+" (?)";
+  auto tags=mayhem::pmcMoveTypeMask(bank,e,motionMetadata);
+  label+=" | "+mayhem::pmcMoveTypeLabel(tags);
+  label+=" | "+std::string(mayhem::pmcParticipantNames[size_t(mayhem::classifyPmcParticipants(bank,e,motionMetadata))]);
   if(c.category==mayhem::PmcCategory::Finisher){
    auto roster=mayhem::pmcRosterFinisherTitle(bank,e,motionRoles,motionRosterTitles);
    auto caw=mayhem::pmcFinisherTitle(bank,e,motionRoles,motionTitles);
@@ -1138,10 +1142,10 @@ static void filter_motion_clips(){
  motion_buttons();
 }
 static void select_motion_bank(){
- motionDirectory={};SendMessageA(motionCategory,CB_SETCURSEL,0,0);SendMessageA(motionType,CB_SETCURSEL,0,0);
+ motionDirectory={};SendMessageA(motionCategory,CB_SETCURSEL,0,0);SendMessageA(motionType,CB_SETCURSEL,0,0);SendMessageA(motionParticipants,CB_SETCURSEL,0,0);
  auto bytes=motion_bank_bytes();std::string error;
  if(!bytes.empty())try{motionDirectory=mayhem::inspectPmc(bytes);}catch(const std::exception& e){error=e.what();}
- EnableWindow(motionCategory,!motionDirectory.entries.empty());EnableWindow(motionType,!motionDirectory.entries.empty());
+ EnableWindow(motionCategory,!motionDirectory.entries.empty());EnableWindow(motionType,!motionDirectory.entries.empty());EnableWindow(motionParticipants,!motionDirectory.entries.empty());
  filter_motion_clips();motionError=std::move(error);
 }
 static void setup_motion_model(const ResourceNode& n){
@@ -1194,8 +1198,8 @@ static std::string motion_caption(){
   auto caw=mayhem::pmcFinisherTitle(motion_bank_name(),e,motionRoles,motionTitles);
   caption+=" | Roster finisher: "+(roster.empty()?"Unavailable":roster)+" | CAW finisher: "+(caw.empty()?"Unavailable":caw)+" | "+mayhem::pmcTitleComparison(roster,caw);
  }
- auto moveType=mayhem::classifyPmcMoveType(motion_bank_name(),e,motionMetadata);
- if(moveType!=mayhem::PmcMoveType::Unknown)caption+=" | Move type: "+std::string(mayhem::pmcMoveTypeNames[size_t(moveType)])+" (candidate)";
+ caption+=" | Move types: "+mayhem::pmcMoveTypeLabel(mayhem::pmcMoveTypeMask(motion_bank_name(),e,motionMetadata))+" (candidate)";
+ caption+=" | Participants: "+std::string(mayhem::pmcParticipantNames[size_t(mayhem::classifyPmcParticipants(motion_bank_name(),e,motionMetadata))]);
  if(e.hasId&&e.id<motionMetadata.size()&&lower_asset(motion_bank_name())!="fluff.pmc"){
   const auto& m=motionMetadata[e.id];
   caption+=" | Native class "+std::to_string(m.actionClass);
@@ -1628,6 +1632,10 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  motionType=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,210,220,220,h,(HMENU)49,nullptr,nullptr);
  for(auto name:mayhem::pmcMoveTypeNames)SendMessageA(motionType,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
  SendMessageA(motionType,CB_SETCURSEL,0,0);
+ SendMessageA(motionType,CB_SETDROPPEDWIDTH,250,0);
+ motionParticipants=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,790,210,250,220,h,(HMENU)50,nullptr,nullptr);
+ for(auto name:mayhem::pmcParticipantNames)SendMessageA(motionParticipants,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
+ SendMessageA(motionParticipants,CB_SETCURSEL,0,0);
  motionCategory=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,696,184,150,260,h,(HMENU)47,nullptr,nullptr);
  for(auto name:mayhem::pmcCategoryNames)SendMessageA(motionCategory,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
  SendMessageA(motionCategory,CB_SETCURSEL,0,0);
@@ -1645,7 +1653,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  }return 0;
  case WM_COMMAND: switch(LOWORD(w)){
  case 41:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){select_motion_bank();preview(selected);}break;
- case 49:case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){filter_motion_clips();preview(selected);}break;
+ case 50:case 49:case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){filter_motion_clips();preview(selected);}break;
  case 42:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){select_motion_clip();preview(selected);}break;
  case 43:if(activeMotion&&camera_active()&&activeMotion->duration>1){
   if(motionPlaying)stop_motion();else{motionStarted=GetTickCount64();motionStartTick=motionTick;motionPlaying=true;SetWindowTextA(motionPlay,"Pause PMC");if(!SetTimer(h,3,15,nullptr))stop_motion();}

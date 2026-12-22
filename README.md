@@ -216,6 +216,15 @@ Retail audit: 56 roster titles, 52 CAW titles, 16 exact matches and 36 differenc
 
 [Native class and title evidence, complete verified family list and reproduction instructions](research/2026-12-22-pmc-submission-types.md).
 
+### 2026-12-22 — Participants and expanded PMC move types
+
+The skeletal previewer now combines three independent dropdowns: animation role, move type, and participants. Filter for default opponent, conditional-only opponent, opponent response, no recorded partner, or unknown. All 51 class-18 taunt metadata rows have no recorded partner, but not all solo animations are taunts.
+
+The move-type dropdown now includes overlapping WIP tags for grapples, punches, kicks, strikes, running, ground attacks/grapples, aerial, corner/turnbuckle, climbing, top-rope attacks/grapples, rope, apron, ring entry/exit, Irish whip, reversals/counters, weapons and ring environment. Exact retail ID/label/class matches support the candidate tags, not gameplay accessibility. Submission/sleeper and original roster/CAW titles remain intact.
+
+Retail audit: 3,407 of 5,556 animation records have at least one move tag (2,149 unclassified), including 485 corner/turnbuckle records. 5,548 decode successfully, with the same eight known rejected records. See [native participant trace, category counts, and regression coverage](research/2026-12-22-pmc-expanded-filters.md).
+
+
 ### 2026-12-22 — Experimental rainbow electrocution effect and independent filtering (user confirmed)
 
 The 3D preview now includes an optional **Colour wash (experimental)** effect, a simulated recreation of the rainbow-like recolouring observed when wrestlers are electrocuted by the taser in WCW Mayhem. This is a deliberately approximated animated colour effect, not a recovered implementation of the original PS1 effect. The original texture assets are preserved.
