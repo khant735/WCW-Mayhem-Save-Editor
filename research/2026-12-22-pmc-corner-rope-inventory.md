@@ -35,3 +35,7 @@ Scanned numbered PMC directories in the extracted retail DATA.BIG archive. IDs c
 | RUNSPOT | 557 | 18 |
 
 Class 17 is strong evidence of a dedicated apron family, but apron-labelled records also occur in classes 1 and 4. Class 0 is shared by corner climbing, rope interactions and locomotion. Class 18 includes RUNSPOT, so RUN alone is not sufficient evidence of a running attack. Avoid substring ROP matching DROP labels (e.g. BAKDROP, LEGDROP). Use independent, overlapping move-type tags with explicit evidence levels; preserve role classification. Presence in a bank does not prove gameplay accessibility. This inventory does not implement viewer filters or establish native handler behavior.
+
+## Participant metadata audit
+
+All 570 retail wrestler.pch metadata rows (0x823c, stride 28) were counted using default response u16 at +14 and response flag at +25, prioritizing the response flag. 151 are flagged responses, 222 non-response rows have a default partner ID below 570, and 197 non-response rows have default ID 0xffff. All 51 class-18 rows fall in the last group. This supports taunt identification but does not prove solo execution: conditional response fields and native gameplay handlers may select other partners. A participant filter should distinguish no default partner, default partner, response and unknown; do not equate default partner presence with synchronized contact. Viewer implementation and tests remain outstanding.
