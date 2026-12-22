@@ -15,9 +15,12 @@ static bool listRecords=false;
 static PmcMetadataTable metadata;
 static PmcRosterRoles roles;
 static PmcTitles titles;
+static Bytes stats;
+static PmcRosterTitles rosterTitles;
+static void joinStats(){rosterTitles.clear();if(!stats.empty()&&!roles.empty())try{rosterTitles=inspectPmcRosterTitles(stats,roles);}catch(const std::exception& e){std::cout<<"Roster titles unavailable: "<<e.what()<<"\n";}}
 static void readMetadata(std::span<const uint8_t> b){
- try{metadata=inspectPmcMetadata(b);roles=inspectPmcRosterRoles(b);std::cout<<"PCH metadata rows="<<metadata.size()<<" roster roles="<<roles.size()<<"\n";}
- catch(const std::exception& e){metadata.clear();roles.clear();std::cout<<"PCH metadata unavailable: "<<e.what()<<"\n";}
+ try{metadata=inspectPmcMetadata(b);roles=inspectPmcRosterRoles(b);joinStats();std::cout<<"PCH metadata rows="<<metadata.size()<<" roster roles="<<roles.size()<<"\n";}
+ catch(const std::exception& e){metadata.clear();roles.clear();rosterTitles.clear();std::cout<<"PCH metadata unavailable: "<<e.what()<<"\n";}
 }
 static void bankReport(const std::string& name,std::span<const uint8_t> b,const PmcProfile& profile,Totals& total){
  ++total.banks;
@@ -27,7 +30,9 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
   for(size_t i=0;i<d.entries.size();++i){const auto& e=d.entries[i];auto c=classifyPmc(name,e,metadata,roles);++categories[size_t(c.category)];
    if(listRecords){
     std::cout<<name<<" row="<<i+1<<" id="<<(e.hasId?std::to_string(e.id):"-")<<" label="<<e.label<<" category="<<pmcCategoryNames[size_t(c.category)]<<" ["<<c.evidence<<"]";
-    auto title=pmcFinisherTitle(name,e,roles,titles);if(!title.empty())std::cout<<" CAW title="<<title;
+    auto title=pmcFinisherTitle(name,e,roles,titles);
+    if(c.category==PmcCategory::Finisher){auto roster=pmcRosterFinisherTitle(name,e,roles,rosterTitles);std::cout<<" roster title="<<roster<<" CAW title="<<title<<" ["<<pmcTitleComparison(roster,title)<<"]";}
+    auto moveType=classifyPmcMoveType(name,e,metadata);std::cout<<" move_type="<<pmcMoveTypeNames[size_t(moveType)];
     if(e.valid&&e.hasId&&e.id<metadata.size()&&pmcBankStem(name)!="fluff"){
      const auto& m=metadata[e.id];std::cout<<" action_class="<<m.actionClass<<" response_role="<<m.responseRole<<" response IDs=";
      for(int id:m.responses)std::cout<<id<<",";
@@ -47,17 +52,18 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
  }catch(const std::exception& ex){++total.failures;std::cout<<name<<" rejected: "<<ex.what()<<"\n";}
 }
 static void dataReport(std::span<const uint8_t> b,const PmcProfile& profile,Totals& total){
- auto entries=big_entries(b,true);metadata.clear();roles.clear();
+ auto entries=big_entries(b,true);metadata.clear();roles.clear();rosterTitles.clear();
  for(auto e:entries)if(obj_lower(e.name)=="wrestler.pch")readMetadata(b.subspan(e.offset,e.size));
  for(auto e:entries)if(obj_lower(e.name).ends_with(".pmc"))bankReport(e.name,b.subspan(e.offset,e.size),profile,total);
 }
 int main(int argc,char**argv){try{
- if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
+ if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
  PmcProfile profile;Totals total;
  for(int i=1;i<argc;++i){
   std::filesystem::path path(argv[i]);auto ext=obj_lower(path.extension().string());
   if(path=="--list"){listRecords=true;continue;}
   if(path=="--fluff"){if(++i==argc)throw std::runtime_error("Missing FLUFF argument");titles=inspectPmcFinisherTitles(readFile(argv[i]));std::cout<<"CAW title keys="<<titles.size()<<"\n";continue;}
+  if(path=="--stats"){if(++i==argc)throw std::runtime_error("Missing stats argument");stats=readFile(argv[i]);joinStats();continue;}
   if(path=="--pch"){if(++i==argc)throw std::runtime_error("Missing PCH argument");readMetadata(readFile(argv[i]));continue;}
   if(path=="--exe"){if(++i==argc)throw std::runtime_error("Missing executable argument");profile=pmcProfileFromExe(readFile(argv[i]));continue;}
   if(ext==".pmc")bankReport(path.filename().string(),readFile(path),profile,total);
@@ -66,6 +72,7 @@ int main(int argc,char**argv){try{
    PSXDisc d(path);if(d.prototype)throw std::runtime_error("Prototype PMC profile not validated");
    profile=pmcProfileFromExe(d.read("SLUS_009.63"));
    titles.clear();try{titles=inspectPmcFinisherTitles(d.read("FLUFF.OVR"));}catch(const std::exception&){}
+   stats.clear();try{auto front=d.read("FE_MAIN.BIG");for(auto e:big_entries(front,true))if(obj_lower(e.name)=="stats.psx"){stats.assign(front.begin()+e.offset,front.begin()+e.offset+e.size);break;}}catch(const std::exception&){}
    auto b=d.read("DATA.BIG");dataReport(b,profile,total);
   }else throw std::runtime_error("Use a PMC bank, DATA.BIG or disc image");
  }

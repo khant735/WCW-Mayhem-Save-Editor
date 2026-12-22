@@ -37,6 +37,40 @@ int main(){try{
  check(pmcFilteredEntries("BB_pw.pmc",d,PmcCategory::Finisher,meta,roles)==std::vector<size_t>{0});
  PmcTitles titles{{43,"Test title"}};check(pmcFinisherTitle("BB_pw",d.entries[0],roles,titles)=="Test title");
  check(pmcFinisherTitle("XX_pw",d.entries[0],roles,titles).empty());
+ // Source-independent synthetic roster order and bounded string table.
+ PmcRosterRoles statsRoles;
+ constexpr std::array<const char*,56> codes{"mg","aw","aa","bb","bw","bl","bd","be","bt","bh","mb","cg","cb","cj","ch","dm","dp","di","dd","eg","eb","em","go","hh","ho","jh","jg","ka","kz","kk","kn","bk","ko","lp","lx","ll","lj","ns","pi","ps","mm","ra","rm","rf","rs","sa","sh","sn","ss","sg","so","sm","sy","ws","st","wr"};
+ std::vector<uint8_t> stats(452);put(stats,0,112);
+ for(unsigned i=0;i<112;++i){
+  put(stats,4+i*4,unsigned(stats.size()));
+  std::string value=i%2?"Roster "+std::to_string(i/2):"Town";
+  stats.insert(stats.end(),value.begin(),value.end());stats.push_back(0);
+  if(i%2){PmcRosterRole role;role.rosterIndex=i/2;role.finisher=379;statsRoles.emplace(std::string(codes[i/2])+"_pw",role);}
+ }
+ auto rt=inspectPmcRosterTitles(stats,statsRoles);
+ check(rt.size()==56&&rt.at("st_pw")=="Roster 54"&&rt.at("bb_pw")=="Roster 3");
+ check(pmcRosterFinisherTitle("BB_pw.pmc",d.entries[0],statsRoles,rt)=="Roster 3");
+ check(pmcRosterFinisherTitle("BB_pw.pmc",d.entries[1],statsRoles,rt).empty());
+ check(pmcTitleComparison("same","same")=="Titles match"&&pmcTitleComparison("A","B")=="Titles differ (literal text)");
+ check(pmcTitleComparison("A","")=="Title comparison unavailable");
+ auto malformed=stats;put(malformed,8,451);bool badStats=false;try{inspectPmcRosterTitles(malformed,statsRoles);}catch(...){badStats=true;}check(badStats);
+ statsRoles["st_pw"].rosterIndex=53;badStats=false;try{inspectPmcRosterTitles(stats,statsRoles);}catch(...){badStats=true;}check(badStats);
+ PmcMetadataTable holdMeta(570);
+ auto family=[&](int attacker,int victim,int cls){holdMeta[attacker].actionClass=holdMeta[victim].actionClass=cls;holdMeta[attacker].responses[0]=victim;holdMeta[victim].responseRole=true;};
+ family(368,369,10);family(470,469,8);family(450,449,8);
+ PmcDirectory holds;
+ auto hold=[&](unsigned id,std::string label){PmcEntry e;e.valid=e.hasId=true;e.id=id;e.label=label;holds.entries.push_back(e);};
+ hold(368,"LEGLOKS");hold(369,"LEGLOKS");hold(470,"SLPHOLD");hold(469,"SLPHOLD");hold(450,"DDTINV");hold(450,"FAKE");
+ PmcRosterRoles holdRoles{{"st_pw",{368,{-1,-1},39,54}}};
+ check(classifyPmc("st_pw",holds.entries[0],holdMeta,holdRoles).category==PmcCategory::Finisher);
+ check(pmcFilteredEntries("st_pw",holds,PmcCategory::Finisher,holdMeta,holdRoles,PmcMoveType::Submission)==std::vector<size_t>{0});
+ check(pmcFilteredEntries("st_pw",holds,PmcCategory::Reaction,holdMeta,holdRoles,PmcMoveType::Submission)==(std::vector<size_t>{1,3}));
+ check(pmcFilteredEntries("st_pw",holds,PmcCategory::All,holdMeta,holdRoles,PmcMoveType::Sleeper)==(std::vector<size_t>{2,3}));
+ check(pmcFilteredEntries("st_pw",holds,PmcCategory::All,holdMeta,holdRoles,PmcMoveType::Submission)==(std::vector<size_t>{0,1,2,3}));
+ check(classifyPmcMoveType("st_pw",holds.entries[4],holdMeta)==PmcMoveType::Other);
+ check(classifyPmcMoveType("st_pw",holds.entries[5],holdMeta)==PmcMoveType::Unknown);
+ check(classifyPmcMoveType("fluff",holds.entries[0],holdMeta)==PmcMoveType::Unknown);
+ holdMeta[369].responseRole=false;check(classifyPmcMoveType("st_pw",holds.entries[0],holdMeta)==PmcMoveType::Unknown);
  constexpr size_t ovbase=0x800b08e0,ot=0x382f8;
  std::vector<uint8_t> overlay(ot+52*12+32);
  put(overlay,0x800c94c0-ovbase,0x24488bd8);put(overlay,0x800c9570-ovbase,0x8445003c);put(overlay,0x800c9574-ovbase,0x84620008);

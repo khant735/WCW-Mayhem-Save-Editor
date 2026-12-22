@@ -206,6 +206,16 @@ All 17,849 ticks across the supplied banks produced bounded, changing poses on t
 
 See the [PMC decoder and research](research/2026-12-22-pmc-motion-preview.md), [synthetic regression tests](native-cpp/pmc_motion_test.cpp), and [Windows native build](https://github.com/khant735/WCW-Mayhem-Save-Editor/actions/workflows/windows-native.yml).
 
+### 2026-12-22 — PMC submission and sleeper filters
+
+The previewer now separates animation role (including equipped finisher, taunt and opponent response) from move type. Submission holds includes sleepers; Sleeper holds isolates that subset. Both filters can be combined. The retail metadata class byte influences native gameplay, but class 8 also contains the inverted DDT, so a submission is identified only by a corroborated PMC family, ID and response relationship. Unknown types stay unclassified.
+
+Roster-screen titles are read from FE_MAIN.BIG/stats.psx independently of the CAW title table in FLUFF.OVR. The original literal texts are shown separately, with missing keys and differences identified. For example, Sting's equipped ID 223 (MLTDWN) has roster title SCORPION DEATH LOCK and CAW title MELTDOWN; the title difference is not itself a native move assignment.
+
+Retail audit: 56 roster titles, 52 CAW titles, 16 exact matches and 36 differences; 124 submission and 18 sleeper bank records (including responses). The existing motion decoder and static geometry are preserved. Signature slots and hold/escape state remain unverified.
+
+[Native class and title evidence, complete verified family list and reproduction instructions](research/2026-12-22-pmc-submission-types.md).
+
 ### 2026-12-22 — Experimental rainbow electrocution effect and independent filtering (user confirmed)
 
 The 3D preview now includes an optional **Colour wash (experimental)** effect, a simulated recreation of the rainbow-like recolouring observed when wrestlers are electrocuted by the taser in WCW Mayhem. This is a deliberately approximated animated colour effect, not a recovered implementation of the original PS1 effect. The original texture assets are preserved.

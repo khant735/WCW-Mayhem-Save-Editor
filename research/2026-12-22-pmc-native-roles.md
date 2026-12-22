@@ -17,7 +17,7 @@ All 56 assigned finisher IDs are present in their associated banks. 52 match CAW
 | Goldberg | JACKHAMMER | PWRSLAM | 222 | 221 |
 | Lex Luger | GORILLA PRESS | GORILLA | 214 | 213 |
 
-The CAW menu is not necessarily the roster-screen biography. FE_MAIN.BIG/stats.psx was not supplied, so its separate signature/biography titles and their exact animation slots remain unverified. No invented title is substituted for an absent key. Same animation ID on another wrestler does not imply the same assigned role.
+The CAW menu is not necessarily the roster-screen biography. At the time of this trace FE_MAIN.BIG/stats.psx had not been supplied. See the [subsequent roster-title and move-type trace](2026-12-22-pmc-submission-types.md) for the recovered biography titles. Separate signature assignments remain unverified. No invented title is substituted for an absent key. Same animation ID on another wrestler does not imply the same assigned role.
 
 ## Taunts and other roles
 

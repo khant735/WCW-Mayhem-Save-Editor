@@ -60,6 +60,7 @@ struct PmcRosterRole {
  int finisher=-1;
  std::array<int,2> taunts{-1,-1};
  unsigned titleKey{};
+ size_t rosterIndex{};
 };
 using PmcRosterRoles=std::map<std::string,PmcRosterRole>;
 using PmcTitles=std::map<unsigned,std::string>;
@@ -71,7 +72,7 @@ inline PmcRosterRoles inspectPmcRosterRoles(std::span<const uint8_t> p){
  for(size_t i=0;i<count;++i){
   size_t q=12+i*508;std::string code{char(p[q+0x1f8]),char(p[q+0x1f9])};code=obj_lower(code);
   if(code.size()!=2||!std::all_of(code.begin(),code.end(),[](char c){return c>='a'&&c<='z';}))continue;
-  PmcRosterRole r;r.finisher=pmc_s16(p,q+0x1ec);r.taunts={pmc_s16(p,q+0x1e8),pmc_s16(p,q+0x1ea)};r.titleKey=pmc_u16(p,q+0x1f2);
+  PmcRosterRole r;r.finisher=pmc_s16(p,q+0x1ec);r.taunts={pmc_s16(p,q+0x1e8),pmc_s16(p,q+0x1ea)};r.titleKey=pmc_u16(p,q+0x1f2);r.rosterIndex=i;
   out.emplace(code+"_pw",r);
  }
  return out;
@@ -96,6 +97,65 @@ inline std::string pmcFinisherTitle(const std::string& bank,const PmcEntry& e,co
  auto it=roles.find(pmcBankStem(bank));
  if(!e.valid||!e.hasId||it==roles.end()||it->second.finisher!=int(e.id))return {};
  auto title=titles.find(it->second.titleKey);return title==titles.end()?std::string{}:title->second;
+}
+// stats.psx uses 112 LE offsets, interleaved hometown / advertised finisher.
+using PmcRosterTitles=std::map<std::string,std::string>;
+inline PmcRosterTitles inspectPmcRosterTitles(std::span<const uint8_t> p,const PmcRosterRoles& roles){
+ constexpr size_t count=112,header=4+count*4;
+ pmc_require(p.size()>=header&&pmc_u32(p,0)==count&&pmc_u32(p,4)==header,"PMC stats: invalid retail header");
+ // Verified USA roster/PCH order; do not join reordered or partial character tables.
+ constexpr std::array<std::string_view,56> codes{"mg","aw","aa","bb","bw","bl","bd","be","bt","bh","mb","cg","cb","cj","ch","dm","dp","di","dd","eg","eb","em","go","hh","ho","jh","jg","ka","kz","kk","kn","bk","ko","lp","lx","ll","lj","ns","pi","ps","mm","ra","rm","rf","rs","sa","sh","sn","ss","sg","so","sm","sy","ws","st","wr"};
+ pmc_require(roles.size()==codes.size(),"PMC stats: missing retail roster");
+ PmcRosterTitles out;
+ for(size_t i=0;i<count;++i){
+  size_t start=pmc_u32(p,4+i*4),end=i+1<count?pmc_u32(p,8+i*4):p.size();
+  pmc_require(start>=header&&start<end&&end<=p.size()&&end-start<=128&&p[end-1]==0,"PMC stats: invalid string range");
+  pmc_require(end-start>1&&std::all_of(p.begin()+start,p.begin()+end-1,[](uint8_t c){return c>=32&&c<127;}),"PMC stats: invalid text");
+  if(i%2==1){
+   auto bank=std::string(codes[i/2])+"_pw";auto it=roles.find(bank);
+   pmc_require(it!=roles.end()&&it->second.rosterIndex==i/2,"PMC stats: roster order mismatch");
+   out.emplace(bank,std::string(p.begin()+start,p.begin()+end-1));
+  }
+ }
+ return out;
+}
+inline std::string pmcRosterFinisherTitle(const std::string& bank,const PmcEntry& e,const PmcRosterRoles& roles,const PmcRosterTitles& titles){
+ auto key=pmcBankStem(bank);auto it=roles.find(key);
+ if(!e.valid||!e.hasId||it==roles.end()||it->second.finisher!=int(e.id))return {};
+ auto title=titles.find(key);return title==titles.end()?std::string{}:title->second;
+}
+inline std::string pmcTitleComparison(const std::string& roster,const std::string& caw){
+ if(roster.empty()||caw.empty())return "Title comparison unavailable";
+ return roster==caw?"Titles match":"Titles differ (literal text)";
+}
+enum class PmcMoveType {All, Submission, Sleeper, Other, Unknown};
+inline constexpr std::array<const char*,5> pmcMoveTypeNames{"All move types","Submission holds","Sleeper holds","Other known moves","Unclassified type"};
+// Verified retail ID/label/class/response combinations; type names are
+// interpretations of the animation family, not names for whole native classes.
+inline PmcMoveType classifyPmcMoveType(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& metadata){
+ if(!e.valid||!e.hasId||pmcBankStem(bank)=="fluff"||e.id>=metadata.size())return PmcMoveType::Unknown;
+ struct Family {unsigned attacker,victim;int cls;std::string_view a,b;PmcMoveType type;};
+ constexpr auto sub=PmcMoveType::Submission,slp=PmcMoveType::Sleeper,other=PmcMoveType::Other;
+ constexpr std::array<Family,13> families{{
+  {323,322,9,"boscrab","boscrab",sub},{329,328,9,"cripfac","cripfac",sub},
+  {335,336,9,"legloki","legloki",sub},{349,348,10,"boscrab","boscrab",sub},
+  {361,362,10,"leglokf","leglokf",sub},{363,364,10,"leglokc","leglokc",sub},
+  {365,366,10,"liontam","liontam",sub},{368,369,10,"legloks","legloks",sub},
+  {418,419,14,"armbarb","armbarb",sub},{470,469,8,"slphold","slphold",slp},
+  {499,500,6,"sleepr","sleepr_",slp},{450,449,8,"ddtinv","ddtinv_",other},
+  {223,224,1,"mltdwn","mltdwn_",other}
+ }};
+ auto label=obj_lower(e.label);
+ for(const auto& f:families){
+  if(f.attacker>=metadata.size()||f.victim>=metadata.size())continue;
+  const auto& a=metadata[f.attacker];const auto& b=metadata[f.victim];
+  if(a.actionClass!=f.cls||b.actionClass!=f.cls||a.responseRole||!b.responseRole||a.responses[0]!=int(f.victim))continue;
+  if((e.id==f.attacker&&label==f.a)||(e.id==f.victim&&label==f.b))return f.type;
+ }
+ return PmcMoveType::Unknown;
+}
+inline bool pmcMatchesMoveType(PmcMoveType type,PmcMoveType filter){
+ return filter==PmcMoveType::All||filter==type||(filter==PmcMoveType::Submission&&type==PmcMoveType::Sleeper);
 }
 // Strict comparison: default response, same bank, unique ID on both sides,
 // opponent-role flag and identical native durations. No spatial alignment claim.
@@ -137,6 +197,7 @@ inline PmcClassification classifyPmc(const std::string& bank,const PmcEntry& e,c
  if(role!=roles.end()&&std::find(role->second.taunts.begin(),role->second.taunts.end(),int(e.id))!=role->second.taunts.end())return {PmcCategory::Taunt,"native PCH assigned taunt"};
  if(e.id<metadata.size()&&metadata[e.id].actionClass==18)return {PmcCategory::Taunt,"native PCH action class 18"};
  if(e.id<metadata.size()&&metadata[e.id].responseRole)return {PmcCategory::Reaction,"native PCH response flag"};
+ if(auto t=classifyPmcMoveType(bank,e,metadata);t==PmcMoveType::Submission||t==PmcMoveType::Sleeper||t==PmcMoveType::Other)return {PmcCategory::Move,"native response + PMC move-family candidate"};
  // Signature assignment not yet verified: do not guess from names.
  if(prefix("taunt")||oneOf({"getsum"}))return {PmcCategory::Taunt,"PMC label (candidate)"};
  if(prefix("idle")||oneOf({"feidle","tbsitid"}))return {PmcCategory::Idle,"PMC label (candidate)"};
@@ -153,9 +214,9 @@ inline PmcClassification classifyPmc(const std::string& bank,const PmcEntry& e,c
   return {PmcCategory::Move,"PMC label (candidate; attacker/victim not proven)"};
  return {};
 }
-inline std::vector<size_t> pmcFilteredEntries(const std::string& bank,const PmcDirectory& d,PmcCategory c,const PmcMetadataTable& metadata={},const PmcRosterRoles& roles={}){
+inline std::vector<size_t> pmcFilteredEntries(const std::string& bank,const PmcDirectory& d,PmcCategory c,const PmcMetadataTable& metadata={},const PmcRosterRoles& roles={},PmcMoveType type=PmcMoveType::All){
  std::vector<size_t> rows;
- for(size_t i=0;i<d.entries.size();++i)if(c==PmcCategory::All||classifyPmc(bank,d.entries[i],metadata,roles).category==c)rows.push_back(i);
+ for(size_t i=0;i<d.entries.size();++i)if((c==PmcCategory::All||classifyPmc(bank,d.entries[i],metadata,roles).category==c)&&pmcMatchesMoveType(classifyPmcMoveType(bank,d.entries[i],metadata),type))rows.push_back(i);
  return rows;
 }
 }
