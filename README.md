@@ -172,6 +172,14 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-23 — Revision-specific roster idles and native fixed-point PMC transforms
+
+Skeletal wrestler previews now automatically select and play **FEIDLE1 (retail, local ID 0)** or **FEIDLE2 (July prototype, local ID 1)** from the mounted disc's identical fluff.pmc bank. The Goldberg reference recordings 223819 (retail) and 223622 (prototype) show the predominantly forward-facing retail stance and the prototype's sideways/down/up head motion; local textured renders reproduce these broad pose differences. Both animations remain manually selectable, and the wrestler's gameplay bank, bind pose, pause, stepping, filters, optional root travel and existing renderers remain available.
+
+The preview now uses native Q12 angle interpolation, rounded integer sine/cosine, the separate root X–Z–Y and non-root X–Y–Z matrix paths, fixed-point hierarchy composition and integer anchor transforms. The elapsed-time playback clock targets 30 ticks/s; FEIDLE1 is 175 ticks (5.833 s) and FEIDLE2 is 165 ticks (5.500 s). The native matrix and interpolation routines in both executables matched 1,000 local matrices, 1,000 root matrices and 1,000 interpolation vectors each, with all sine/cosine entries verified. Both revisions passed 1,360 Goldberg idle pose checks and 29,670 wrestler-bank pose checks each.
+
+See [the revision-specific idle and transform research](research/2026-12-23-pmc-roster-idle-transforms.md) and [the executable audit](tools/verify_pmc_matrices.py). In-game selector sequencing in the prototype, mirroring, transitions, exact root placement, paired-move contact alignment and pixel-perfect pose/timing parity remain unverified; the FEIDLE2 female-pose theory is not established. The older preview instructions below describe their historical behavior.
+
 ### 2026-12-23 — Prototype native PMC decoder verification
 
 The uploaded July PSX.EXE confirms the native unpacker, normal/mirrored 20-channel lookup tables, 336 base rotation scale and 564-ID loader bound. Unlike retail, the July interpolation routines do not contain the four special move-ID scale overrides; only joint 1 uses 364. The viewer now selects the verified July profile by guarded native instruction checks rather than relying on the earlier experimental probe. Retail gameplay scaling and its 570-slot namespace remain intact.
@@ -187,7 +195,7 @@ The unavailable animation dropdown was caused by an explicit retail-only guard i
 
 The initial compatibility preview decoded 5,542 of 5,550 prototype records versus 5,548 of 5,556 retail. The subsequent executable verification above supersedes that limitation: all records now decode, with alternate/legacy playback explicitly labelled. All 56 prototype skeletal roster models passed 29,670 sampled-pose checks across 4,945 own-bank clips. For Goldberg use GO_psx.p3o (skeletal), not BG_psx.p3o (static); masked Rey is not present in this prototype.
 
-Open the prototype CCD/IMG or disc image, select a skeletal wrestler under MOTEX.BIG, choose a PMC record and click **Play PMC**. Bind pose remains the initial view. See [prototype PMC research and validation](research/2026-12-23-prototype-pmc-preview.md), [record audit](native-cpp/pmc_audit.cpp), [actual-model pose audit](native-cpp/pmc_pose_audit.cpp), [codec regressions](native-cpp/pmc_motion_test.cpp) and [catalogue regressions](native-cpp/pmc_catalog_test.cpp). Windows in-app visual verification remains outstanding.
+Open the prototype CCD/IMG or disc image, select a skeletal wrestler under MOTEX.BIG, choose a PMC record and click **Play PMC**. Bind pose was the initial view at this stage; the newer revision-specific idle update supersedes this. See [prototype PMC research and validation](research/2026-12-23-prototype-pmc-preview.md), [record audit](native-cpp/pmc_audit.cpp), [actual-model pose audit](native-cpp/pmc_pose_audit.cpp), [codec regressions](native-cpp/pmc_motion_test.cpp) and [catalogue regressions](native-cpp/pmc_catalog_test.cpp). Windows in-app visual verification remains outstanding.
 
 
 ### 2026-12-23 — Classic Nitro and Mayhem arena geometry comparison
@@ -244,7 +252,7 @@ Regression coverage: [resolution and downsample test](native-cpp/p3o_resolution_
 
 ### 2026-12-23 — Wrestler PMC ownership and filtered texture seams
 
-Retail wrestler models now select their own gameplay PMC bank by default, using the mounted disc's roster-code/model-selector join. Goldberg uses GO rather than BG, Stevie Ray uses SY rather than SR, both Rey Mysterio models use RM, and the two Sting models retain separate WS/ST banks. DATA.BIG groups wrestler PMC banks by roster identity and leaves shared/unassociated banks separate; BA, LM and SR remain unassigned by the native loader. All banks, including fluff.pmc with FEIDLE1/FEIDLE2, remain manually selectable. Bind pose is still the initial view.
+Retail wrestler models now select their own gameplay PMC bank by default, using the mounted disc's roster-code/model-selector join. Goldberg uses GO rather than BG, Stevie Ray uses SY rather than SR, both Rey Mysterio models use RM, and the two Sting models retain separate WS/ST banks. DATA.BIG groups wrestler PMC banks by roster identity and leaves shared/unassociated banks separate; BA, LM and SR remain unassigned by the native loader. All banks, including fluff.pmc with FEIDLE1/FEIDLE2, remain manually selectable. Bind pose was the initial view at this stage; superseded by the revision-specific idle update.
 
 The two user screenshots showed bright centre-body joins with bilinear/bicubic filtering. The preview now isolates UV-connected wrestler texture regions, aligns filtered integer UVs to texel centres, clamps filter taps to the region, and builds mips from each region rather than neighbouring atlas art. The software, Vulkan, OpenGL and DirectX paths share the same region preparation. Nearest filtering, nonskeletal/static models, original TIM/PTL/P3O bytes, OBJ exports and PMC pose decoding are unchanged.
 
@@ -278,7 +286,7 @@ The alternate anim01 mode 2 shift is also corrected using 26 matching source tim
 
 The native 3D preview now has experimental Mayhem-specific skeletal animation playback directly from the mounted retail disc's DATA.BIG. The three supplied banks (base_pw.pmc, BB_pw.pmc and anim01.pmc) contain **297 decoded records and 5,512 keyframes**, with zero rejected records. The supplied USA executable confirmed the 20-channel identity map and initial scale of 336. The compact anim01 bank stores a timeline but no per-record animation ID; named banks retain labels and stored IDs.
 
-**Try it:** Open the retail disc, select Bam Bam Bigelow's BB_psx.p3o within MOTEX.BIG, choose BB_pw.pmc (automatically selected by the 23 December update), then choose an animation record and click **Play PMC**. Try the general base_pw.pmc and anim01.pmc banks as well. Previous/next buttons step one tick, and Bind pose (static) returns to the V6 pose. Root travel (WIP) is optional and off by default. Playback uses a provisional 30 ticks/s clock; the existing renderer, camera and texture options remain available.
+**Try it:** Open the retail disc, select Bam Bam Bigelow's BB_psx.p3o within MOTEX.BIG, choose BB_pw.pmc (marked as the wrestler match), then choose an animation record and click **Play PMC**. Try the general base_pw.pmc and anim01.pmc banks as well. Previous/next buttons step one tick, and Bind pose (static) returns to the V6 pose. Root travel (WIP) is optional and off by default. Playback uses a provisional 30 ticks/s clock; the existing renderer, camera and texture options remain available.
 
 All 17,849 ticks across the supplied banks produced bounded, changing poses on the supplied BB model, including optional root travel. The actual appearance, exact native transforms, root placement, paired wrestling moves, prototype and remaining banks still require verification. This is not a claim that all animations look correct yet. OBJ export remains static, and original disc data is unchanged.
 

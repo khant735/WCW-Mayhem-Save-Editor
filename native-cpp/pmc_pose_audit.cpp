@@ -1,4 +1,4 @@
-// Optional real-asset probe: requires user-supplied July prototype archives.
+// Optional real-asset probe: requires user-supplied archives.
 // Reports counts only; never modifies or exports game data.
 #include "pmc_catalog.hpp"
 #include "big_core.hpp"
@@ -11,11 +11,32 @@ static Bytes file(const char* p){
  return Bytes(std::istreambuf_iterator<char>(f),{});
 }
 int main(int argc,char** argv){try{
- if(argc!=3&&argc!=4){std::cerr<<"Usage: MayhemPmcPoseAudit <prototype DATA.BIG> <prototype MOTEX.BIG> [PSX.EXE]\n";return 2;}
- auto d=file(argv[1]),m=file(argv[2]);auto p=argc==4?pmcProfileFromPrototypeExe(file(argv[3])):pmcPrototypePreviewProfile();std::map<std::string,BigEntry> models;
+ bool retail=argc>1&&std::string_view(argv[1])=="--retail";
+ if(retail){++argv;--argc;}
+ if(argc!=3&&argc!=4){std::cerr<<"Usage: MayhemPmcPoseAudit [--retail] <DATA.BIG> <MOTEX.BIG> [executable]\n";return 2;}
+ auto d=file(argv[1]),m=file(argv[2]);auto p=retail?(argc==4?pmcProfileFromExe(file(argv[3])):PmcProfile{}):(argc==4?pmcProfileFromPrototypeExe(file(argv[3])):pmcPrototypePreviewProfile());std::map<std::string,BigEntry> models;
  auto span=[](const Bytes& b,const BigEntry&e){return std::span<const uint8_t>(b).subspan(e.offset,e.size);};
  for(auto e:big_entries(m,true))models.emplace(obj_lower(e.name),e);
  size_t modelCount=0,records=0,poses=0,failed=0,changed=0;
+ // Exercise both local FE IDs, including every integer tick of each
+ // Goldberg idle and nonzero Q12 interpolation between keys.
+ for(auto e:big_entries(d,true))if(obj_lower(e.name)=="fluff.pmc"){
+  auto bank=span(d,e),rawBytes=span(m,models.at("go_psx.p3o"));
+  auto raw=decodeObjP3O(rawBytes,false),bind=decodeObjP3O(rawBytes,true);
+  auto layout=decodeP3OLayout(rawBytes);auto dir=inspectPmcBank(bank,e.name,p);
+  auto selected=pmcRosterIdleRow(dir,p.prototype);if(!selected)throw std::runtime_error("default roster idle missing");
+  std::cout<<"default="<<dir.entries[*selected].label<<"\n";
+  for(auto& row:dir.entries){
+   auto clip=decodePmcClip(bank,row,p);size_t checks=0;
+   for(unsigned tick=0;tick<clip.duration;++tick)for(double frac:{0.,.5}){
+    auto a=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick+frac));
+    auto b=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick+frac),samplePmcRoot(clip,tick+frac));
+    if(a.vertices.size()!=bind.vertices.size()||b.vertices.size()!=bind.vertices.size()||a.faces.size()!=bind.faces.size())throw std::runtime_error("FE pose topology changed");
+    checks+=2;
+   }
+   std::cout<<row.label<<" "<<clip.duration<<" ticks, "<<checks<<" poses\n";
+  }
+ }
  for(auto e:big_entries(d,true)){
   auto name=obj_lower(e.name);if(pmcBankAssociation(name)!="retail wrestler bank")continue;
   // GO is the skeletal prototype Goldberg model; BG is static (one group).

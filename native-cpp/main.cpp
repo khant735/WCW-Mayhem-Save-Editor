@@ -177,10 +177,15 @@ static size_t motionJointOffset=0;
 static unsigned motionTick=0,motionStartTick=0;
 static ULONGLONG motionStarted=0;
 static std::string motionProfileNote,motionError;
-static constexpr unsigned motionPreviewFPS=30;
+
 static void stop_motion(){
  if(win)KillTimer(win,3);motionPlaying=false;
  if(motionPlay)SetWindowTextA(motionPlay,"Play PMC");
+}
+static void start_motion(){
+ if(!activeMotion||activeMotion->duration<=1)return;
+ motionStarted=GetTickCount64();motionStartTick=motionTick;motionPlaying=true;
+ SetWindowTextA(motionPlay,"Pause PMC");if(!SetTimer(win,3,10,nullptr))stop_motion();
 }
 static void motion_buttons(){
  const bool ready=activeMotion.has_value();
@@ -1191,7 +1196,7 @@ static void load_motion_catalog(){
  try{
   if(disc->prototype){
    motionProfile=mayhem::pmcProfileFromPrototypeExe(disc->read("PSX.EXE"));
-   motionProfileNote="July prototype native decoder / channel maps verified; pose interpolation (WIP)";
+   motionProfileNote="July prototype native decoder / channel maps verified; Q12 pose preview (WIP)";
   }else{
    motionProfile=mayhem::pmcProfileFromExe(disc->read("SLUS_009.63"));
    motionProfileNote=motionProfile.scaleFromExecutable?"Retail executable channel map and scale":"Retail channel map; verified retail default scale";
@@ -1257,6 +1262,7 @@ static void select_motion_bank(){
  EnableWindow(motionCategory,!motionDirectory.entries.empty());EnableWindow(motionType,!motionDirectory.entries.empty());EnableWindow(motionParticipants,!motionDirectory.entries.empty());
  filter_motion_clips();motionError=std::move(error);
 }
+static void select_motion_clip();
 static void setup_motion_model(const ResourceNode& n){
  if(!bindModel||!bindModel->skeletalPose)return;
  load_motion_catalog();
@@ -1274,8 +1280,20 @@ static void setup_motion_model(const ResourceNode& n){
   if(lower_asset(e.name)=="fluff.pmc")rosterIdle=int(i+1);
   if(lower_asset(e.name)=="base_pw.pmc")baseBank=int(i+1);
  }
- SendMessageA(motionBank,CB_SETCURSEL,suggested?suggested:(rosterIdle?rosterIdle:baseBank),0);EnableWindow(motionBank,!motionBanks.empty());
+ SendMessageA(motionBank,CB_SETCURSEL,rosterIdle?rosterIdle:(suggested?suggested:baseBank),0);EnableWindow(motionBank,!motionBanks.empty());
  select_motion_bank();
+ if(rosterIdle){
+  if(auto row=mayhem::pmcRosterIdleRow(motionDirectory,motionProfile.prototype)){
+   auto it=std::find(motionVisibleEntries.begin(),motionVisibleEntries.end(),*row);
+   if(it!=motionVisibleEntries.end()){
+    SendMessageA(motionClip,CB_SETCURSEL,1+std::distance(motionVisibleEntries.begin(),it),0);
+    select_motion_clip();start_motion();return;
+   }
+  }
+  // Missing/invalid default: retain the previous gameplay-bank fallback.
+  SendMessageA(motionBank,CB_SETCURSEL,suggested?suggested:baseBank,0);
+  select_motion_bank();
+ }
 }
 static void select_motion_clip(){
  stop_motion();activeMotion.reset();pairedMotion.reset();motionTick=0;motionError.clear();
@@ -1489,7 +1507,7 @@ static void preview(ResourceNode* n){
   modelReport=std::string(activeMotion?(preview_root_motion()?"PMC experimental root travel":"PMC experimental in-place pose"):model.skeletalPose?"V6 wrestler identity pose (candidate)":"Static/local coordinates")+" | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.faces.size())+" faces | "+std::to_string(mapped)+" linked PTL faces.\nBind-pose OBJ export remains unchanged. Exact PS1 UV, CLUT and PMC transform behavior remain WIP.";
   if(bindModel->skeletalPose){
    modelReport+="\nPMC profile: "+motionProfileNote;
-   if(activeMotion)modelReport+="\n"+motion_caption()+" | frame "+std::to_string(motionTick+1)+"/"+std::to_string(activeMotion->duration)+" | "+std::to_string(activeMotion->keys.size())+" keyframes | experimental 30 ticks/s | "+(preview_root_motion()?"relative raw XYZ root travel":"root displacement omitted");
+   if(activeMotion)modelReport+="\n"+motion_caption()+" | frame "+std::to_string(motionTick+1)+"/"+std::to_string(activeMotion->duration)+" | "+std::to_string(activeMotion->keys.size())+" keyframes | 30 ticks/s Q12 pose preview | "+(preview_root_motion()?"relative raw XYZ root travel":"root displacement omitted");
    if(!motionError.empty())modelReport+="\nPMC unavailable: "+motionError;
   }
   modelReport+="\nRenderer: "+model_backend_name()+"\n"+model_sampling_label(sampling)+"\nRequested "+requestedPlan.requested.label()+"; allocated "+actualPlan.internal.label()+"; output "+actualPlan.output.label();
@@ -1886,7 +1904,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?308:282)){hide_gpu();hide_diagnostics();}else preview(selected);}return 0;}
  case WM_TIMER:if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&activeMotion&&camera_active()&&!IsIconic(h)){
   auto elapsed=GetTickCount64()-motionStarted;
-  unsigned tick=unsigned((motionStartTick+elapsed*motionPreviewFPS/1000)%uint64_t(activeMotion->duration));
+  unsigned tick=mayhem::pmcPlaybackTick(motionStartTick,elapsed,activeMotion->duration);
   if(tick!=motionTick){motionTick=tick;preview(selected);}
  }return 0;
  case WM_COMMAND: switch(LOWORD(w)){
@@ -1894,7 +1912,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case 50:case 49:case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){filter_motion_clips();preview(selected);}break;
  case 42:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){select_motion_clip();preview(selected);}break;
  case 43:if(activeMotion&&camera_active()&&activeMotion->duration>1){
-  if(motionPlaying)stop_motion();else{motionStarted=GetTickCount64();motionStartTick=motionTick;motionPlaying=true;SetWindowTextA(motionPlay,"Pause PMC");if(!SetTimer(h,3,10,nullptr))stop_motion();}
+  if(motionPlaying)stop_motion();else start_motion();
  }break;
  case 44:case 45:if(activeMotion&&camera_active()){
   stop_motion();unsigned count=activeMotion->duration;motionTick=(motionTick+count+(LOWORD(w)==44?count-1:1))%count;preview(selected);

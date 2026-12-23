@@ -34,7 +34,7 @@ int main(){try{
   auto signedClip=decodePmcClip(negative,dir.entries[0]);
   need(signedClip.keys[0][8][0]==-336+int(46603u>>shift),"signed base plus unsigned delta");
 
-  need(samplePmc(clip,5)[8][0]==(clip.keys[0][8][0]+clip.keys[1][8][0])*.5,"interpolation");
+  need(samplePmc(clip,5)[8][0]==std::floor((clip.keys[0][8][0]+clip.keys[1][8][0])*.5),"interpolation");
   need(samplePmcRoot(clip,5)==std::array<double,3>{10,5,-15},"root key interpolation");
   if(!kind)need(dir.entries[0].label=="TEST","record label");
   auto p=PmcProfile{};std::swap(p.channel[8],p.channel[9]);
@@ -97,8 +97,22 @@ int main(){try{
  // Compact directory with a numbered footer must not be confused with anim01.
  auto numbered=bank();numbered[2]=1;
  need(inspectPmc(numbered).entries[0].hasId,"numbered compact footer");
- auto wrap=decodePmcClip(bank(),inspectPmc(bank()).entries[0]);wrap.keys[0][8][0]=4090;wrap.keys[1][8][0]=6;
- need(samplePmc(wrap,5)[8][0]==4096,"shortest angular interpolation");
+ auto wrap=decodePmcClip(bank(),inspectPmc(bank()).entries[0]);wrap.keys[0][8][0]=-6;wrap.keys[1][8][0]=6;
+ need(samplePmc(wrap,5)[8][0]==0,"signed angular interpolation");
+ wrap.keys[0][8][0]=-2040;wrap.keys[1][8][0]=2040;
+ need(samplePmc(wrap,5)[8][0]==2048,"native opposite-sign wrap");
+ wrap.keys[0][8][0]=-10;wrap.keys[1][8][0]=5;
+ need(samplePmc(wrap,5)[8][0]==-3,"native signed floor");
+ need(pmcPlaybackTick(0,999,175)==29&&pmcPlaybackTick(0,1000,175)==30&&pmcPlaybackTick(174,34,175)==0,"30 Hz playback");
+ PmcDirectory fe;PmcEntry first;first.valid=first.hasId=true;first.label="FEIDLE1";first.id=0;auto second=first;second.label="FEIDLE2";second.id=1;
+ fe.entries={second,first};
+ need(pmcRosterIdleRow(fe,false)==1&&pmcRosterIdleRow(fe,true)==0,"revision default by label and ID");
+ fe.entries[0].valid=false;need(!pmcRosterIdleRow(fe,true),"missing idle fallback");
+ need(pmcRotation({0,0,0},false)==PoseMat{{{4096,0,0},{0,4096,0},{0,0,4096}}},"Q12 identity");
+ need(pmcRotation({1024,1024,0},false)==pmcRotation({1024,1024,0},true),"zero Z order equivalence");
+ need(pmcRotation({123,-456,789},false)==PoseMat{{{1105,-3939,-197},{2932,955,-2695},{2637,587,3078}}},"native GPF matrix fixture");
+ need(pmcRotation({123,-456,789},true)==PoseMat{{{1105,-3376,-2041},{3833,1419,-271},{930,-1837,3540}}},"native root matrix fixture");
+ need(pmcRotation({1024,1024,1024},false)!=pmcRotation({1024,1024,1024},true),"root XZY distinct from XYZ");
  ObjModel raw;raw.vertices.resize(19);for(size_t i=0;i<19;++i)raw.groups.push_back({i,1});
  wcw::Bytes joints(404);put(joints,0,20,4);
  const std::array<int,20> parents{11,-1,4,9,19,3,2,6,1,1,8,19,14,18,19,13,12,16,1,10};

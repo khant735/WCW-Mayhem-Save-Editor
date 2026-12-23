@@ -142,6 +142,24 @@ inline bool pmcSpecialScale(const PmcEntry& entry,const PmcProfile& profile){
  // Neither July interpolation branch performs the retail move-ID override.
  return entry.hasId&&!profile.prototype&&(entry.id==376||entry.id==377||entry.id==503||entry.id==504);
 }
+// FE IDs belong to fluff.pmc, not the gameplay namespace. Match both the
+// local ID and directory label, never apply an ID-only fallback.
+inline std::optional<size_t> pmcRosterIdleRow(const PmcDirectory& directory,bool prototype){
+ const unsigned id=prototype?1u:0u;
+ const std::string_view label=prototype?"FEIDLE2":"FEIDLE1";
+ for(size_t i=0;i<directory.entries.size();++i){
+  const auto& e=directory.entries[i];
+  if(e.valid&&e.hasId&&e.id==id&&e.label==label)return i;
+ }
+ return std::nullopt;
+}
+inline constexpr unsigned pmcPreviewFPS=30;
+inline unsigned pmcPlaybackTick(unsigned start,uint64_t milliseconds,unsigned duration){
+ pmc_require(duration!=0,"PMC: zero duration");
+ // Split before multiplying to avoid overflow even for a long-running clock.
+ return unsigned((uint64_t(start)%duration+(milliseconds/1000%duration)*pmcPreviewFPS+
+                  (milliseconds%1000)*pmcPreviewFPS/1000)%duration);
+}
 using PmcAngles=std::array<std::array<double,3>,20>; // PSX angle units (4096/revolution)
 struct PmcClip {
  unsigned id{},duration{},mode{};
@@ -232,10 +250,14 @@ inline PmcAngles samplePmc(const PmcClip& clip,double tick) {
  if(hi==clip.ticks.end())return clip.keys.back();
  size_t j=size_t(hi-clip.ticks.begin()),i=j-1;
  if(tick==*hi)return clip.keys[j];
- double f=(tick-clip.ticks[i])/double(clip.ticks[j]-clip.ticks[i]);PmcAngles out{};
+ // Native Q12 weight (retail 5572C–55790, July equivalent); the
+ // signed halfword wrap is performed only across opposite signs.
+ int weight=int((uint64_t(tick*4096)-uint64_t(clip.ticks[i])*4096)/(clip.ticks[j]-clip.ticks[i]));
+ PmcAngles out{};
  for(unsigned bone=0;bone<20;++bone)for(unsigned a=0;a<3;++a){
-  double x=clip.keys[i][bone][a],y=clip.keys[j][bone][a];
-  out[bone][a]=x+std::remainder(y-x,4096.)*f;
+  int x=int(clip.keys[i][bone][a]),y=int(clip.keys[j][bone][a]);
+  if(std::abs(x-y)>2048){if(x<0)x+=4096;else if(y<0)y+=4096;}
+  out[bone][a]=std::bit_cast<int16_t>(uint16_t((x*(4096-weight)+y*weight)>>12));
  }
  return out;
 }
@@ -253,24 +275,50 @@ inline std::array<double,3> samplePmcRoot(const PmcClip& clip,double tick) {
  for(unsigned a=0;a<3;++a)out[a]=clip.rootKeys[left][a]*(1-f)+clip.rootKeys[right][a]*f-clip.rootKeys.front()[a];
  return out;
 }
-// Preview-only forward kinematics for the existing V6 rigid groups. Separate
-// parent-side and child-side offsets are transformed in their own spaces.
-// Float rotations are deliberately not an exact PS1 GTE implementation.
+// Native rotation routines use signed Q12 matrix coefficients, arithmetic
+// shifts and integer anchor transforms. Keep original mesh coordinates.
 using PoseVec=std::array<double,3>;
-using PoseMat=std::array<PoseVec,3>;
+using PoseMat=std::array<std::array<int,3>,3>;
 inline PoseVec poseAdd(PoseVec a,const PoseVec& b){for(unsigned i=0;i<3;++i)a[i]+=b[i];return a;}
+inline int pmcQ12(int64_t v){return int(v>>12);}
+inline int pmcQMul(int a,int b){return pmcQ12(int64_t(a)*b);}
 inline PoseVec poseMul(const PoseMat& m,const PoseVec& v){
- PoseVec out{};for(unsigned i=0;i<3;++i)for(unsigned j=0;j<3;++j)out[i]+=m[i][j]*v[j];return out;
+ PoseVec out{};
+ for(unsigned i=0;i<3;++i){int64_t sum=0;for(unsigned j=0;j<3;++j)sum+=int64_t(m[i][j])*int64_t(v[j]);out[i]=pmcQ12(sum);}
+ return out;
 }
 inline PoseMat poseMatMul(const PoseMat& a,const PoseMat& b){
- PoseMat m{};for(unsigned i=0;i<3;++i)for(unsigned j=0;j<3;++j)for(unsigned k=0;k<3;++k)m[i][j]+=a[i][k]*b[k][j];return m;
+ PoseMat m{};for(unsigned i=0;i<3;++i)for(unsigned j=0;j<3;++j){
+  int64_t sum=0;for(unsigned k=0;k<3;++k)sum+=int64_t(a[i][k])*b[k][j];
+  m[i][j]=std::clamp(pmcQ12(sum),-32768,32767);
+ }return m;
+}
+inline std::array<int,2> pmcSinCos(double angle){
+ pmc_require(std::isfinite(angle)&&angle>=-32768&&angle<=32767,"PMC: invalid angle");
+ // Both executables' 4096-entry packed sin/cos tables exactly equal
+ // round(4096*sin/cos(2*pi*i/4096)); generate rather than distribute.
+ static const auto table=[]{
+  std::array<std::array<int,2>,4096> t{};
+  for(unsigned i=0;i<t.size();++i){
+   double v=i*(6.283185307179586476925286766559/4096.);
+   t[i]={int(std::lround(4096*std::sin(v))),int(std::lround(4096*std::cos(v)))};
+  }return t;
+ }();
+ return table[unsigned(int(angle))&4095];
 }
 inline PoseMat pmcRotation(PoseVec angle,bool root){
- constexpr double radians=6.283185307179586476925286766559/4096.;
- double x=angle[0]*radians,y=angle[1]*radians,z=angle[2]*radians;
- double cx=std::cos(x),sx=std::sin(x),cy=std::cos(y),sy=std::sin(y),cz=std::cos(z),sz=std::sin(z);
- PoseMat rx{{{1.,0.,0.},{0.,cx,-sx},{0.,sx,cx}}},ry{{{cy,0.,sy},{0.,1.,0.},{-sy,0.,cy}}},rz{{{cz,-sz,0.},{sz,cz,0.},{0.,0.,1.}}};
- return root?poseMatMul(ry,poseMatMul(rz,rx)):poseMatMul(rz,poseMatMul(ry,rx));
+ const auto [sx,cx]=pmcSinCos(angle[0]);const auto [sy,cy]=pmcSinCos(angle[1]);const auto [sz,cz]=pmcSinCos(angle[2]);
+ if(root){
+  // Native root helper calls X, then Z, then Y; pre-multiply each.
+  PoseMat rx{{{4096,0,0},{0,cx,-sx},{0,sx,cx}}},ry{{{cy,0,sy},{0,4096,0},{-sy,0,cy}}},rz{{{cz,-sz,0},{sz,cz,0},{0,0,4096}}};
+  return poseMatMul(ry,poseMatMul(rz,rx));
+ }
+ // 8005D1A0 / 80060000: GPF shifts the individual products
+ // before the sums (not a single floating Rz*Ry*Rx multiplication).
+ const int cxsy=pmcQMul(cx,sy),sxsy=pmcQMul(sx,sy);
+ return {{{pmcQMul(cz,cy),pmcQMul(cz,sxsy)-pmcQMul(cx,sz),pmcQMul(cz,cxsy)+pmcQMul(sx,sz)},
+          {pmcQMul(sz,cy),pmcQMul(sz,sxsy)+pmcQMul(cx,cz),pmcQMul(sz,cxsy)-pmcQMul(sx,cz)},
+          {-sy,pmcQMul(cy,sx),pmcQMul(cy,cx)}}};
 }
 inline ObjModel posePmcModel(const ObjModel& raw,std::span<const uint8_t> data,size_t start,const PmcAngles& angles,PoseVec rootTravel={}) {
  constexpr std::array<int,20> parents{11,-1,4,9,19,3,2,6,1,1,8,19,14,18,19,13,12,16,1,10};
@@ -285,7 +333,7 @@ inline ObjModel posePmcModel(const ObjModel& raw,std::span<const uint8_t> data,s
  auto resolve=[&](auto&& self,unsigned j)->void{
   if(done[j])return;
   int parent=parents[j];auto rotation=pmcRotation(angles[j],parent<0);
-  if(parent<0){world[j]=rotation;origin[j]=rootTravel;}
+  if(parent<0){world[j]=rotation;for(unsigned a=0;a<3;++a){pmc_require(std::isfinite(rootTravel[a])&&std::abs(rootTravel[a])<=65536,"PMC: invalid root travel");origin[j][a]=std::floor(rootTravel[a]);}}
   else{
    self(self,unsigned(parent));world[j]=poseMatMul(world[parent],rotation);
    origin[j]=poseAdd(poseAdd(origin[parent],poseMul(world[parent],primary[parent])),poseMul(world[j],secondary[j]));
