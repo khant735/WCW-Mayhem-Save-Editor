@@ -6,6 +6,10 @@ Follow-up to the [retail arena geometry comparison](2026-12-23-classic-nitro-may
 
 The supplied prototype archive is BIGF, 13,305,573 bytes, 452 directory entries, CRC32 `ca687aa7`, MD5 `f9f39beb6756ec3b37cd39c50fbcefce`, SHA-256 `8644da52e841714b7953c700db919ffab39f088ee3100ce25b9f8c5e4b21ec7f`. Compared to the [retail member index](../resources/disc-index/bigf_members.csv), all 452 names occur in retail (454 members total), 368 have identical SHA-256, 84 differ, and two members appear only in the retail index (`mr_psx.p3o` and `mr_psx.ptl`). Case-folded names are unique for these archives/indexes. All six original retail model samples were independently SHA-256 checked against the retail index. Raw retail MOTEX.BIG itself was not available; the four retail PTL hashes are from the verified member index and retail Mayhem H pixels are from the preserved native PNG export.
 
+## Retail-exclusive character assets
+
+The user confirmed that `mr_psx.p3o` is the Masked Rey Mysterio character model and `mr_psx.ptl` is its associated texture package. Both are absent from the supplied prototype MOTEX.BIG directory and present in the retail member index. These are late-development character asset additions, consistent with the previously observed missing or incorrect masked appearance in the prototype. This establishes the addition of the dedicated assets between the two snapshots, not the date of implementation of the character code or unlock logic.
+
 ## Model comparison across versions
 
 | Asset | Prototype offset | Prototype bytes | Retail bytes | Prototype vertices / faces | Retail vertices / faces | Identity |
