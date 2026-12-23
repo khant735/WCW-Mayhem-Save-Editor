@@ -2,6 +2,8 @@
 
 The user's observation that `nitrob.p3o` and `mayhemb.p3o` appear almost identical is supported by the original USA retail assets. These are **not byte-identical meshes**, and Mayhem is more than a simple texture replacement. The strongest evidence is the nearly identical floor footprint, the highly specific vertex reuse, and the exact low-detail entrance polygons with corresponding reskinned material names. The evidence supports a shared design/mesh lineage (likely a modified Classic Nitro design); the direction of derivation is not established by the final assets alone.
 
+> **Raw prototype follow-up (23 December 2026):** [The supplied prototype MOTEX.BIG has now been analyzed directly](2026-12-23-prototype-nitro-mayhem-build-comparison.md). It confirms the derived H counts, proves B/Nitro models are unchanged, and identifies the exact Mayhem L slot permutation. The prototype-derived section below records the original investigation; the follow-up supersedes its earlier access limitation.
+
 ## Source and validation
 
 The six original P3O members previously extracted from `MOTEX.BIG`, and the two PSH members freshly read from the retained original `DATA.BIG`, all match the SHA-256 values in the [USA retail BIGF member index](../resources/disc-index/bigf_members.csv). The parser follows the existing [native P3O decoder](../native-cpp/p3o_obj.hpp) (static/raw XYZ, 0x0163, paired face packets, /4 indices and native triangle/quad counts). The native C++ reader independently reproduced all six vertex, face, group and material counts; the standalone Python comparator checks directory, packet, index and extent bounds. No game archives, models or patches were edited.
@@ -82,7 +84,7 @@ This strict positional byte metric penalizes shifted data and includes header/pa
 
 The previous preserved 22 December retail/prototype model audit includes exported Mayhem H geometry and decoded textures for both USA retail and the earlier disc. In that audit's identified prototype export, Mayhem H has 603 vertex records and 417 polygons versus 495 and 290 for retail. Comparing the prototype OBJ's position/face records directly with the raw retail P3O yields 479 shared XYZ records, 477 shared distinct positions and 272 identical polygon keys. The nine corresponding named decoded RGBA textures from the two previous exports (Mayhem logo1/logo2, girder1/girder2, entrance, boilerplate, metal, WCW text and animated jumbo placeholder) match pixel-for-pixel, despite their different slot order. This is a comparison of prior exports, not of the original prototype binary PTL/P3O members. It supports substantial reworking/simplification of the Mayhem high-detail geometry before retail, not a chronological proof that Nitro was authored first.
 
-The complete prototype disc and raw prototype Nitro/Mayhem B/L/PTL/PSH members were not available for a verified byte-level cross-build comparison. No conclusion is stated for them. A new pass using the original archive pairs can complete that work.
+At the time of this initial pass the raw prototype members were not available. The [raw prototype MOTEX follow-up](2026-12-23-prototype-nitro-mayhem-build-comparison.md) now supplies direct B/H/L and prototype PTL evidence; the original retail Mayhem H PTL and prototype DATA.BIG remain unavailable.
 
 ## Reproduce
 

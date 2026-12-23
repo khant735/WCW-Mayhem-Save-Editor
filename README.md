@@ -186,9 +186,21 @@ The user's observation that `nitrob.p3o` looks almost identical to `mayhemb.p3o`
 
 The B component has been substantially retessellated, whereas all 54 exact shared L polygons retain their original corner-associated UV coordinates with different material names. H retains 49 exact polygon records, 22 with matching UVs, and increases from two to ten geometry groups. Classic Nitro is uniquely similar among all 17 arena families tested; the other 15 non-Mayhem, non-Classic-Nitro arena H/L models share no exact polygon keys with Mayhem. The evidence strongly supports a shared design lineage with geometry edits and retexturing; the original direction of development is not proved.
 
-The H/L PTL index records distinguish texture packages (7 → 9 entries for H, 7 → 7 for L). Both TitanTron PSHs contain ten 64 × 64 frames, but none of their encoded frame records match. Earlier prototype Mayhem H exports show 603 vertices and 417 polygons (retail: 495 and 290); all nine named decoded texture images match retail pixel-for-pixel. Raw prototype archive comparisons and direct H/L TIM-payload/palette comparisons remain outstanding.
+The H/L PTL index records distinguish texture packages (7 → 9 entries for H, 7 → 7 for L). Both TitanTron PSHs contain ten 64 × 64 frames, but none of their encoded frame records match. Earlier prototype Mayhem H exports show 603 vertices and 417 polygons (retail: 495 and 290); all nine named decoded texture images match retail pixel-for-pixel. These earlier export-based observations have now been confirmed and substantially extended using the supplied raw prototype MOTEX.BIG (see below).
 
 See [the detailed geometry, texture and prototype research](research/2026-12-23-classic-nitro-mayhem-arena-comparison.md), [aggregate data and hashes](research/arena-comparison-2026-12-23.json), [read-only comparison tool](tools/compare_arena_assets.py) and [six passing synthetic regression tests](tools/test_compare_arena_assets.py). The original game files, existing patches and renderer were not modified.
+
+#### Raw prototype MOTEX.BIG follow-up — 23 December 2026
+
+The supplied 13,305,573-byte prototype archive contains 452 members, of which 368 are SHA-256-identical to the USA retail index. All three Classic Nitro B/H/L models, both of its H/L texture packages, and the Mayhem B model and L texture package are unchanged across builds. Mayhem H geometry was significantly simplified from **603 vertices / 417 polygons to 495 vertices / 290 polygons** (127 fewer polygons, 30.46%). 272 exact face keys survive; 268 also retain the same corner UVs and material name. Prototype Mayhem H shares 91 exact polygon keys with Classic Nitro compared with 49 in retail, while B and L matching remains unchanged.
+
+![Prototype-to-retail Mayhem geometry reduction and Classic Nitro correspondence](research/images/arena-build-comparison-2026-12-23.png)
+
+**Mayhem L is a material-slot change, not a geometry change:** all 192 vertices, 99 polygons and UV coordinates are unchanged. Exactly 66 bytes differ, exclusively primary texture slot IDs: 2 ↔ 3 and 4 ↔ 5. The same slot permutation appears in Mayhem H's retail exported texture directory order. All nine prototype H TIMs match the corresponding previous retail decoded RGBA images pixel-for-pixel. Mayhem H contains an animated-jumbo placeholder TIM identical to Classic Nitro H; the six other corresponding stage textures have different palettes, indices and rendered pixels.
+
+A significant texture-link clue: Mayhem L's primary IDs agree with the H texture name order on all 85 textured polygons, but with the actual L PTL order on only 53/85 prototype and 19/85 retail. Native loader/link-registry confirmation is still required before altering preview binding logic. This strengthens the shared Classic Nitro design lineage and shows Mayhem-specific H optimization after the prototype, but does not prove which original model was authored first. Raw retail Mayhem H PTL and prototype DATA.BIG are still needed for complete cross-build TIM/palette and animated PSH comparisons.
+
+[Raw prototype research and chronology](research/2026-12-23-prototype-nitro-mayhem-build-comparison.md) · [Aggregate hashes and results](research/arena-build-comparison-2026-12-23.json) · [Read-only cross-build comparator](tools/compare_arena_builds.py) · [Regression tests](tools/test_compare_arena_builds.py). Ten tests passed; game files, renderer and patches are unchanged.
 
 ### 2026-12-23 — Native high-resolution 3D rendering and diagnostics
 

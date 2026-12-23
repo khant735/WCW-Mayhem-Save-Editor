@@ -1,0 +1,2600 @@
+{
+  "classic_nitro_supplementary": {
+    "nitro.p3o": {
+      "identical_to_retail_sha256": true,
+      "prototype": {
+        "bytes": 30593,
+        "crc32": "37476a95",
+        "md5": "020766ede881b067e2da901146d9d4f2",
+        "sha256": "a3ee79010f586bae0ff8bd3afb4bdacbfeec33976d1d82135c6a8a3ae0b672d4"
+      },
+      "retail_index_sha256": "a3ee79010f586bae0ff8bd3afb4bdacbfeec33976d1d82135c6a8a3ae0b672d4"
+    },
+    "nitro.ptl": {
+      "identical_to_retail_sha256": true,
+      "prototype": {
+        "bytes": 32708,
+        "crc32": "483f46db",
+        "md5": "d81228edf2dcd078dc755a5ea31fb70d",
+        "sha256": "797d0baaa7d7fbdecdec637717637e08bd339d7daa01b0596dd06c9a4826ab72"
+      },
+      "retail_index_sha256": "797d0baaa7d7fbdecdec637717637e08bd339d7daa01b0596dd06c9a4826ab72"
+    },
+    "nitrofx.p3o": {
+      "identical_to_retail_sha256": true,
+      "prototype": {
+        "bytes": 2873,
+        "crc32": "0e1c9183",
+        "md5": "7f629b62b267dfba74b76d8ef7fc9198",
+        "sha256": "847c4bc50e6cf6c2d3d486c7652e83d14771f3c4ea7a33ad579de848151e21c9"
+      },
+      "retail_index_sha256": "847c4bc50e6cf6c2d3d486c7652e83d14771f3c4ea7a33ad579de848151e21c9"
+    },
+    "nitrofx.ptl": {
+      "identical_to_retail_sha256": true,
+      "prototype": {
+        "bytes": 3652,
+        "crc32": "e85963ee",
+        "md5": "9112e8e073d9e515492a19aba853d4c4",
+        "sha256": "8efd8997a999da9a4dc38ece88255b68ee2bf7421d821734657a16890b16844a"
+      },
+      "retail_index_sha256": "8efd8997a999da9a4dc38ece88255b68ee2bf7421d821734657a16890b16844a"
+    }
+  },
+  "mayhem_h_prior_retail_png_comparison": [
+    {
+      "name": "maylogo2",
+      "prototype_slot": 0,
+      "retail_export_slot": 0,
+      "same_rgba": true
+    },
+    {
+      "name": "maygirder1",
+      "prototype_slot": 1,
+      "retail_export_slot": 1,
+      "same_rgba": true
+    },
+    {
+      "name": "maygirder2",
+      "prototype_slot": 2,
+      "retail_export_slot": 3,
+      "same_rgba": true
+    },
+    {
+      "name": "mayboilerplate",
+      "prototype_slot": 3,
+      "retail_export_slot": 2,
+      "same_rgba": true
+    },
+    {
+      "name": "Anim_jumbo_may",
+      "prototype_slot": 4,
+      "retail_export_slot": 5,
+      "same_rgba": true
+    },
+    {
+      "name": "mayentrance",
+      "prototype_slot": 5,
+      "retail_export_slot": 4,
+      "same_rgba": true
+    },
+    {
+      "name": "maylogo1",
+      "prototype_slot": 6,
+      "retail_export_slot": 6,
+      "same_rgba": true
+    },
+    {
+      "name": "maymetal",
+      "prototype_slot": 7,
+      "retail_export_slot": 7,
+      "same_rgba": true
+    },
+    {
+      "name": "wcwtext",
+      "prototype_slot": 8,
+      "retail_export_slot": 8,
+      "same_rgba": true
+    }
+  ],
+  "mayhem_l_slot_check": {
+    "prototype": {
+      "high_package_name_matches": 85,
+      "low_package_name_matches": 53,
+      "textured_faces": 85
+    },
+    "retail": {
+      "high_export_name_matches": 85,
+      "low_package_name_matches": 19,
+      "textured_faces": 85
+    }
+  },
+  "models": {
+    "mayhemb.p3o": {
+      "binary": {
+        "denominator": 2009,
+        "equal_offsets": 2009,
+        "percent": 100.0
+      },
+      "geometry": {
+        "a_only_faces": 0,
+        "b_only_faces": 0,
+        "exact_faces": 32,
+        "shared_group_xyz_multisets": 1,
+        "shared_textured_geometry": 0,
+        "shared_textured_geometry_and_uv": 0,
+        "shared_textured_geometry_uv_material_name": 0,
+        "shared_textured_geometry_uv_numeric_ids": 0,
+        "shared_unique_xyz": 37,
+        "shared_untextured_geometry": 32,
+        "shared_untextured_geometry_and_packet_bytes": 32,
+        "shared_xyz_records": 39
+      },
+      "identical": true,
+      "prototype": {
+        "bounds": [
+          [
+            -4236,
+            4236
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1914,
+            5120
+          ]
+        ],
+        "bytes": 2009,
+        "crc32": "0922027c",
+        "faces": 32,
+        "groups": 1,
+        "groups_vertex_counts": [
+          39
+        ],
+        "material_face_counts": {
+          "untextured": 32
+        },
+        "materials": [],
+        "md5": "b27ee3a2ebd5bf5e46953b070e88c31f",
+        "primary_secondary_material_pairs": {},
+        "quads": 11,
+        "sha256": "7efca65ed735d9988f62a90673cd18e54de290847d248bf1128cc25d300ddd7b",
+        "triangles": 21,
+        "unique_xyz": 37,
+        "untextured": 32,
+        "vertices": 39
+      },
+      "retail": {
+        "bounds": [
+          [
+            -4236,
+            4236
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1914,
+            5120
+          ]
+        ],
+        "bytes": 2009,
+        "crc32": "0922027c",
+        "faces": 32,
+        "groups": 1,
+        "groups_vertex_counts": [
+          39
+        ],
+        "material_face_counts": {
+          "untextured": 32
+        },
+        "materials": [],
+        "md5": "b27ee3a2ebd5bf5e46953b070e88c31f",
+        "primary_secondary_material_pairs": {},
+        "quads": 11,
+        "sha256": "7efca65ed735d9988f62a90673cd18e54de290847d248bf1128cc25d300ddd7b",
+        "triangles": 21,
+        "unique_xyz": 37,
+        "untextured": 32,
+        "vertices": 39
+      }
+    },
+    "mayhemh.p3o": {
+      "binary": {
+        "denominator": 50557,
+        "equal_offsets": 10279,
+        "percent": 20.3315
+      },
+      "geometry": {
+        "a_only_faces": 145,
+        "b_only_faces": 18,
+        "exact_faces": 272,
+        "shared_group_xyz_multisets": 4,
+        "shared_textured_geometry": 272,
+        "shared_textured_geometry_and_uv": 268,
+        "shared_textured_geometry_uv_material_name": 268,
+        "shared_textured_geometry_uv_numeric_ids": 203,
+        "shared_unique_xyz": 477,
+        "shared_untextured_geometry": 0,
+        "shared_untextured_geometry_and_packet_bytes": 0,
+        "shared_xyz_records": 479
+      },
+      "identical": false,
+      "prototype": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 50557,
+        "crc32": "cf36b616",
+        "faces": 417,
+        "groups": 10,
+        "groups_vertex_counts": [
+          19,
+          4,
+          4,
+          248,
+          88,
+          56,
+          60,
+          60,
+          8,
+          56
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_may": 2,
+          "mayboilerplate": 19,
+          "mayentrance": 48,
+          "maygirder1": 70,
+          "maygirder2": 24,
+          "maylogo1": 1,
+          "maylogo2": 25,
+          "maymetal": 223,
+          "wcwtext": 5
+        },
+        "materials": [
+          "maymetal",
+          "Anim_jumbo_may",
+          "mayboilerplate",
+          "wcwtext",
+          "mayentrance",
+          "maygirder1",
+          "maygirder2",
+          "maylogo1",
+          "maylogo2"
+        ],
+        "md5": "49b8ddd1f16465511a1c626754716a8a",
+        "primary_secondary_material_pairs": {
+          "0/8": 25,
+          "1/5": 70,
+          "2/6": 24,
+          "3/2": 19,
+          "4/1": 2,
+          "5/4": 48,
+          "6/7": 1,
+          "7/0": 223,
+          "8/3": 5
+        },
+        "quads": 363,
+        "sha256": "c4f6e6080d1b8bd8cd58620984208dde5832c6b83213fac4c7d089115c4ccc41",
+        "triangles": 54,
+        "unique_xyz": 600,
+        "untextured": 0,
+        "vertices": 603
+      },
+      "retail": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 35517,
+        "crc32": "f2f51153",
+        "faces": 290,
+        "groups": 10,
+        "groups_vertex_counts": [
+          19,
+          4,
+          4,
+          177,
+          75,
+          49,
+          57,
+          56,
+          8,
+          46
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_may": 2,
+          "mayboilerplate": 17,
+          "mayentrance": 48,
+          "maygirder1": 29,
+          "maygirder2": 12,
+          "maylogo1": 1,
+          "maylogo2": 15,
+          "maymetal": 161,
+          "wcwtext": 5
+        },
+        "materials": [
+          "maymetal",
+          "Anim_jumbo_may",
+          "mayboilerplate",
+          "wcwtext",
+          "mayentrance",
+          "maygirder1",
+          "maygirder2",
+          "maylogo1",
+          "maylogo2"
+        ],
+        "md5": "14a305e9bd934e96e36f9ac2f1dca6ec",
+        "primary_secondary_material_pairs": {
+          "0/8": 15,
+          "1/5": 29,
+          "2/2": 17,
+          "3/6": 12,
+          "4/4": 48,
+          "5/1": 2,
+          "6/7": 1,
+          "7/0": 161,
+          "8/3": 5
+        },
+        "quads": 238,
+        "sha256": "fe682280e3bd9081a9134fc76e7646235ab63ed79d57517dae6ebaad923dd68c",
+        "triangles": 52,
+        "unique_xyz": 493,
+        "untextured": 0,
+        "vertices": 495
+      }
+    },
+    "mayheml.p3o": {
+      "binary": {
+        "denominator": 12013,
+        "equal_offsets": 11947,
+        "percent": 99.4506
+      },
+      "geometry": {
+        "a_only_faces": 0,
+        "b_only_faces": 0,
+        "exact_faces": 99,
+        "shared_group_xyz_multisets": 3,
+        "shared_textured_geometry": 85,
+        "shared_textured_geometry_and_uv": 85,
+        "shared_textured_geometry_uv_material_name": 85,
+        "shared_textured_geometry_uv_numeric_ids": 19,
+        "shared_unique_xyz": 189,
+        "shared_untextured_geometry": 14,
+        "shared_untextured_geometry_and_packet_bytes": 14,
+        "shared_xyz_records": 192
+      },
+      "identical": false,
+      "prototype": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 12013,
+        "crc32": "55492683",
+        "faces": 99,
+        "groups": 3,
+        "groups_vertex_counts": [
+          4,
+          4,
+          184
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_may": 2,
+          "mayboilerplate": 22,
+          "mayentrance": 12,
+          "maygirder1": 16,
+          "maygirder2": 30,
+          "maylogo1": 1,
+          "maylogo2": 2,
+          "untextured": 14
+        },
+        "materials": [
+          "mayentrance",
+          "Anim_jumbo_may",
+          "maygirder1",
+          "maylogo2",
+          "maylogo1",
+          "maygirder2",
+          "mayboilerplate"
+        ],
+        "md5": "50c1b5dd46b1c64e355115a2f39bcac6",
+        "primary_secondary_material_pairs": {
+          "0/3": 2,
+          "1/2": 16,
+          "2/5": 30,
+          "3/6": 22,
+          "4/1": 2,
+          "5/0": 12,
+          "6/4": 1
+        },
+        "quads": 97,
+        "sha256": "5ec78417617b2187129a28e48763b431ac6ecc34cf3d7fc9aae63ad3a57f8a0b",
+        "triangles": 2,
+        "unique_xyz": 189,
+        "untextured": 14,
+        "vertices": 192
+      },
+      "retail": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 12013,
+        "crc32": "2cabab80",
+        "faces": 99,
+        "groups": 3,
+        "groups_vertex_counts": [
+          4,
+          4,
+          184
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_may": 2,
+          "mayboilerplate": 22,
+          "mayentrance": 12,
+          "maygirder1": 16,
+          "maygirder2": 30,
+          "maylogo1": 1,
+          "maylogo2": 2,
+          "untextured": 14
+        },
+        "materials": [
+          "mayentrance",
+          "Anim_jumbo_may",
+          "maygirder1",
+          "maylogo2",
+          "maylogo1",
+          "maygirder2",
+          "mayboilerplate"
+        ],
+        "md5": "f13f24d5c036532cc90212b433612230",
+        "primary_secondary_material_pairs": {
+          "0/3": 2,
+          "1/2": 16,
+          "2/6": 22,
+          "3/5": 30,
+          "4/0": 12,
+          "5/1": 2,
+          "6/4": 1
+        },
+        "quads": 97,
+        "sha256": "92bff430bae73a786173610104f16ffdccf171c0e58900c8f09aa52802b874f6",
+        "triangles": 2,
+        "unique_xyz": 189,
+        "untextured": 14,
+        "vertices": 192
+      },
+      "slot_only": {
+        "changed_bytes": 66,
+        "changed_offsets": [
+          2444,
+          2496,
+          2808,
+          2860,
+          2912,
+          2964,
+          3016,
+          3068,
+          3120,
+          3172,
+          3224,
+          3276,
+          3328,
+          3380,
+          3432,
+          3484,
+          3536,
+          3588,
+          3640,
+          3744,
+          3796,
+          3848,
+          3900,
+          3952,
+          4004,
+          4056,
+          4108,
+          4212,
+          4264,
+          4316,
+          4368,
+          4420,
+          4472,
+          4524,
+          4576,
+          4628,
+          4680,
+          4732,
+          4784,
+          4836,
+          4888,
+          4940,
+          4992,
+          5044,
+          5096,
+          5304,
+          5564,
+          5876,
+          5928,
+          5980,
+          6032,
+          6084,
+          6136,
+          6188,
+          6240,
+          6292,
+          6344,
+          6396,
+          6448,
+          6500,
+          6552,
+          6604,
+          6656,
+          6708,
+          6760,
+          6800
+        ],
+        "only_primary_slot_bytes": true,
+        "slot_changes": [
+          {
+            "faces": 30,
+            "material": "maygirder2",
+            "new": 3,
+            "old": 2
+          },
+          {
+            "faces": 22,
+            "material": "mayboilerplate",
+            "new": 2,
+            "old": 3
+          },
+          {
+            "faces": 2,
+            "material": "Anim_jumbo_may",
+            "new": 5,
+            "old": 4
+          },
+          {
+            "faces": 12,
+            "material": "mayentrance",
+            "new": 4,
+            "old": 5
+          }
+        ]
+      }
+    },
+    "nitrob.p3o": {
+      "binary": {
+        "denominator": 5329,
+        "equal_offsets": 5329,
+        "percent": 100.0
+      },
+      "geometry": {
+        "a_only_faces": 0,
+        "b_only_faces": 0,
+        "exact_faces": 86,
+        "shared_group_xyz_multisets": 1,
+        "shared_textured_geometry": 0,
+        "shared_textured_geometry_and_uv": 0,
+        "shared_textured_geometry_uv_material_name": 0,
+        "shared_textured_geometry_uv_numeric_ids": 0,
+        "shared_unique_xyz": 93,
+        "shared_untextured_geometry": 86,
+        "shared_untextured_geometry_and_packet_bytes": 86,
+        "shared_xyz_records": 93
+      },
+      "identical": true,
+      "prototype": {
+        "bounds": [
+          [
+            -4236,
+            4236
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1914,
+            5120
+          ]
+        ],
+        "bytes": 5329,
+        "crc32": "767ae95d",
+        "faces": 86,
+        "groups": 1,
+        "groups_vertex_counts": [
+          93
+        ],
+        "material_face_counts": {
+          "untextured": 86
+        },
+        "materials": [],
+        "md5": "f0ce7cd9f7ea31fbefed2057331de443",
+        "primary_secondary_material_pairs": {},
+        "quads": 48,
+        "sha256": "7090a067f97304148442fd49ac8997bd183e6e0c1a03cd37df23cae156e1b676",
+        "triangles": 38,
+        "unique_xyz": 93,
+        "untextured": 86,
+        "vertices": 93
+      },
+      "retail": {
+        "bounds": [
+          [
+            -4236,
+            4236
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1914,
+            5120
+          ]
+        ],
+        "bytes": 5329,
+        "crc32": "767ae95d",
+        "faces": 86,
+        "groups": 1,
+        "groups_vertex_counts": [
+          93
+        ],
+        "material_face_counts": {
+          "untextured": 86
+        },
+        "materials": [],
+        "md5": "f0ce7cd9f7ea31fbefed2057331de443",
+        "primary_secondary_material_pairs": {},
+        "quads": 48,
+        "sha256": "7090a067f97304148442fd49ac8997bd183e6e0c1a03cd37df23cae156e1b676",
+        "triangles": 38,
+        "unique_xyz": 93,
+        "untextured": 86,
+        "vertices": 93
+      }
+    },
+    "nitroh.p3o": {
+      "binary": {
+        "denominator": 32493,
+        "equal_offsets": 32493,
+        "percent": 100.0
+      },
+      "geometry": {
+        "a_only_faces": 0,
+        "b_only_faces": 0,
+        "exact_faces": 262,
+        "shared_group_xyz_multisets": 2,
+        "shared_textured_geometry": 262,
+        "shared_textured_geometry_and_uv": 262,
+        "shared_textured_geometry_uv_material_name": 262,
+        "shared_textured_geometry_uv_numeric_ids": 262,
+        "shared_unique_xyz": 429,
+        "shared_untextured_geometry": 0,
+        "shared_untextured_geometry_and_packet_bytes": 0,
+        "shared_xyz_records": 429
+      },
+      "identical": true,
+      "prototype": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 32493,
+        "crc32": "f8dfca82",
+        "faces": 262,
+        "groups": 2,
+        "groups_vertex_counts": [
+          33,
+          396
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_nit": 2,
+          "ntboilerplate": 64,
+          "ntentrance": 12,
+          "ntgirder1": 32,
+          "ntgirder2": 149,
+          "ntlogo1": 1,
+          "ntlogo2": 2
+        },
+        "materials": [
+          "ntgirder2",
+          "Anim_jumbo_nit",
+          "ntboilerplate",
+          "ntlogo2",
+          "ntlogo1",
+          "ntentrance",
+          "ntgirder1"
+        ],
+        "md5": "c5e0e7cbab2ba392b231d34d1b20c744",
+        "primary_secondary_material_pairs": {
+          "0/0": 149,
+          "1/3": 2,
+          "2/6": 32,
+          "3/1": 2,
+          "4/2": 64,
+          "5/5": 12,
+          "6/4": 1
+        },
+        "quads": 242,
+        "sha256": "b7bef656399550026fbc03f21b71f96a1c0b67ef138ab988d6f869af47fffdad",
+        "triangles": 20,
+        "unique_xyz": 429,
+        "untextured": 0,
+        "vertices": 429
+      },
+      "retail": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 32493,
+        "crc32": "f8dfca82",
+        "faces": 262,
+        "groups": 2,
+        "groups_vertex_counts": [
+          33,
+          396
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_nit": 2,
+          "ntboilerplate": 64,
+          "ntentrance": 12,
+          "ntgirder1": 32,
+          "ntgirder2": 149,
+          "ntlogo1": 1,
+          "ntlogo2": 2
+        },
+        "materials": [
+          "ntgirder2",
+          "Anim_jumbo_nit",
+          "ntboilerplate",
+          "ntlogo2",
+          "ntlogo1",
+          "ntentrance",
+          "ntgirder1"
+        ],
+        "md5": "c5e0e7cbab2ba392b231d34d1b20c744",
+        "primary_secondary_material_pairs": {
+          "0/0": 149,
+          "1/3": 2,
+          "2/6": 32,
+          "3/1": 2,
+          "4/2": 64,
+          "5/5": 12,
+          "6/4": 1
+        },
+        "quads": 242,
+        "sha256": "b7bef656399550026fbc03f21b71f96a1c0b67ef138ab988d6f869af47fffdad",
+        "triangles": 20,
+        "unique_xyz": 429,
+        "untextured": 0,
+        "vertices": 429
+      }
+    },
+    "nitrol.p3o": {
+      "binary": {
+        "denominator": 10877,
+        "equal_offsets": 10877,
+        "percent": 100.0
+      },
+      "geometry": {
+        "a_only_faces": 0,
+        "b_only_faces": 0,
+        "exact_faces": 84,
+        "shared_group_xyz_multisets": 2,
+        "shared_textured_geometry": 84,
+        "shared_textured_geometry_and_uv": 84,
+        "shared_textured_geometry_uv_material_name": 84,
+        "shared_textured_geometry_uv_numeric_ids": 84,
+        "shared_unique_xyz": 170,
+        "shared_untextured_geometry": 0,
+        "shared_untextured_geometry_and_packet_bytes": 0,
+        "shared_xyz_records": 171
+      },
+      "identical": true,
+      "prototype": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 10877,
+        "crc32": "81980dfe",
+        "faces": 84,
+        "groups": 2,
+        "groups_vertex_counts": [
+          22,
+          149
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_nitl": 2,
+          "ntboilerplatel": 33,
+          "ntentrancel": 10,
+          "ntgirder1l": 12,
+          "ntgirder2l": 24,
+          "ntlogo1l": 1,
+          "ntlogo2l": 2
+        },
+        "materials": [
+          "ntentrancel",
+          "Anim_jumbo_nitl",
+          "ntboilerplatel",
+          "ntgirder1l",
+          "ntlogo2l",
+          "ntlogo1l",
+          "ntgirder2l"
+        ],
+        "md5": "eca8bc70500fe85ddc0112c5198b3efc",
+        "primary_secondary_material_pairs": {
+          "0/4": 2,
+          "1/3": 12,
+          "2/2": 33,
+          "3/6": 24,
+          "4/0": 10,
+          "5/1": 2,
+          "6/5": 1
+        },
+        "quads": 80,
+        "sha256": "ee2bf5f9ee4c8d0a5f7688c529c2d2786eb66f3dc1afbe21106d01c176829a88",
+        "triangles": 4,
+        "unique_xyz": 170,
+        "untextured": 0,
+        "vertices": 171
+      },
+      "retail": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 10877,
+        "crc32": "81980dfe",
+        "faces": 84,
+        "groups": 2,
+        "groups_vertex_counts": [
+          22,
+          149
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_nitl": 2,
+          "ntboilerplatel": 33,
+          "ntentrancel": 10,
+          "ntgirder1l": 12,
+          "ntgirder2l": 24,
+          "ntlogo1l": 1,
+          "ntlogo2l": 2
+        },
+        "materials": [
+          "ntentrancel",
+          "Anim_jumbo_nitl",
+          "ntboilerplatel",
+          "ntgirder1l",
+          "ntlogo2l",
+          "ntlogo1l",
+          "ntgirder2l"
+        ],
+        "md5": "eca8bc70500fe85ddc0112c5198b3efc",
+        "primary_secondary_material_pairs": {
+          "0/4": 2,
+          "1/3": 12,
+          "2/2": 33,
+          "3/6": 24,
+          "4/0": 10,
+          "5/1": 2,
+          "6/5": 1
+        },
+        "quads": 80,
+        "sha256": "ee2bf5f9ee4c8d0a5f7688c529c2d2786eb66f3dc1afbe21106d01c176829a88",
+        "triangles": 4,
+        "unique_xyz": 170,
+        "untextured": 0,
+        "vertices": 171
+      }
+    }
+  },
+  "prototype_archive": {
+    "bytes": 13305573,
+    "crc32": "ca687aa7",
+    "md5": "f9f39beb6756ec3b37cd39c50fbcefce",
+    "members": 452,
+    "sha256": "8644da52e841714b7953c700db919ffab39f088ee3100ce25b9f8c5e4b21ec7f"
+  },
+  "prototype_internal_h_l_tim_matches": {
+    "mayhem": 7,
+    "nitro": 6
+  },
+  "prototype_nitro_vs_mayhem": {
+    "b_floor_overlap": [
+      {
+        "grid": 4096,
+        "mayhem_pixels": 9858008,
+        "nitro_pixels": 9872209,
+        "overlap_percent": 99.856152,
+        "shared_pixels": 9858008,
+        "union_pixels": 9872209
+      }
+    ],
+    "comparisons": {
+      "b": {
+        "a_only_faces": 83,
+        "b_only_faces": 29,
+        "denominator": 5329,
+        "equal_offsets": 739,
+        "exact_faces": 3,
+        "percent": 13.8675,
+        "shared_group_xyz_multisets": 0,
+        "shared_textured_geometry": 0,
+        "shared_textured_geometry_and_uv": 0,
+        "shared_textured_geometry_uv_material_name": 0,
+        "shared_textured_geometry_uv_numeric_ids": 0,
+        "shared_unique_xyz": 34,
+        "shared_untextured_geometry": 3,
+        "shared_untextured_geometry_and_packet_bytes": 3,
+        "shared_xyz_records": 34
+      },
+      "h": {
+        "a_only_faces": 171,
+        "b_only_faces": 326,
+        "denominator": 50557,
+        "equal_offsets": 9269,
+        "exact_faces": 91,
+        "percent": 18.3338,
+        "shared_group_xyz_multisets": 0,
+        "shared_textured_geometry": 91,
+        "shared_textured_geometry_and_uv": 38,
+        "shared_textured_geometry_uv_material_name": 0,
+        "shared_textured_geometry_uv_numeric_ids": 0,
+        "shared_unique_xyz": 215,
+        "shared_untextured_geometry": 0,
+        "shared_untextured_geometry_and_packet_bytes": 0,
+        "shared_xyz_records": 215
+      },
+      "l": {
+        "a_only_faces": 30,
+        "b_only_faces": 45,
+        "denominator": 12013,
+        "equal_offsets": 4461,
+        "exact_faces": 54,
+        "percent": 37.1348,
+        "shared_group_xyz_multisets": 0,
+        "shared_textured_geometry": 54,
+        "shared_textured_geometry_and_uv": 54,
+        "shared_textured_geometry_uv_material_name": 0,
+        "shared_textured_geometry_uv_numeric_ids": 0,
+        "shared_unique_xyz": 142,
+        "shared_untextured_geometry": 0,
+        "shared_untextured_geometry_and_packet_bytes": 0,
+        "shared_xyz_records": 142
+      }
+    },
+    "controls": {
+      "b": {
+        "ambashb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 18
+        },
+        "bshbeacb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 19
+        },
+        "fallbrab.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 19
+        },
+        "haloweeb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 16
+        },
+        "nitrob.p3o": {
+          "exact_faces": 3,
+          "shared_unique_xyz": 34
+        },
+        "nnitrob.p3o": {
+          "exact_faces": 1,
+          "shared_unique_xyz": 20
+        },
+        "roadwilb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 18
+        },
+        "saturdab.p3o": {
+          "exact_faces": 1,
+          "shared_unique_xyz": 19
+        },
+        "slamborb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 19
+        },
+        "souledob.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 14
+        },
+        "stampedb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 14
+        },
+        "starcadb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 19
+        },
+        "suprbrwb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 12
+        },
+        "thunderb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 12
+        },
+        "uncensrb.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 12
+        },
+        "ww3b.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 14
+        }
+      },
+      "h": {
+        "ambashh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "bshbeach.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "fallbrah.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "haloweeh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "nitroh.p3o": {
+          "exact_faces": 91,
+          "shared_unique_xyz": 215
+        },
+        "nnitroh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "roadwilh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "saturdah.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "slamborh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "souledoh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "stampedh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "starcadh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "suprbrwh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "thunderh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "uncensrh.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "ww3h.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        }
+      },
+      "l": {
+        "ambashl.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "bshbeacl.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "fallbral.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "haloweel.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 1
+        },
+        "nitrol.p3o": {
+          "exact_faces": 54,
+          "shared_unique_xyz": 142
+        },
+        "nnitrol.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "roadwill.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "saturdal.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 1
+        },
+        "slamborl.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 1
+        },
+        "souledol.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "stampedl.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 1
+        },
+        "starcadl.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "suprbrwl.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 1
+        },
+        "thunderl.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        },
+        "uncensrl.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 1
+        },
+        "ww3l.p3o": {
+          "exact_faces": 0,
+          "shared_unique_xyz": 0
+        }
+      }
+    },
+    "cross_detail_exact_faces": {
+      "b": {
+        "b": 3,
+        "h": 0,
+        "l": 0
+      },
+      "h": {
+        "b": 0,
+        "h": 91,
+        "l": 34
+      },
+      "l": {
+        "b": 0,
+        "h": 20,
+        "l": 54
+      }
+    },
+    "models": {
+      "mayhemb.p3o": {
+        "bounds": [
+          [
+            -4236,
+            4236
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1914,
+            5120
+          ]
+        ],
+        "bytes": 2009,
+        "crc32": "0922027c",
+        "faces": 32,
+        "groups": 1,
+        "groups_vertex_counts": [
+          39
+        ],
+        "material_face_counts": {
+          "untextured": 32
+        },
+        "materials": [],
+        "md5": "b27ee3a2ebd5bf5e46953b070e88c31f",
+        "primary_secondary_material_pairs": {},
+        "quads": 11,
+        "sha256": "7efca65ed735d9988f62a90673cd18e54de290847d248bf1128cc25d300ddd7b",
+        "triangles": 21,
+        "unique_xyz": 37,
+        "untextured": 32,
+        "vertices": 39
+      },
+      "mayhemh.p3o": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 50557,
+        "crc32": "cf36b616",
+        "faces": 417,
+        "groups": 10,
+        "groups_vertex_counts": [
+          19,
+          4,
+          4,
+          248,
+          88,
+          56,
+          60,
+          60,
+          8,
+          56
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_may": 2,
+          "mayboilerplate": 19,
+          "mayentrance": 48,
+          "maygirder1": 70,
+          "maygirder2": 24,
+          "maylogo1": 1,
+          "maylogo2": 25,
+          "maymetal": 223,
+          "wcwtext": 5
+        },
+        "materials": [
+          "maymetal",
+          "Anim_jumbo_may",
+          "mayboilerplate",
+          "wcwtext",
+          "mayentrance",
+          "maygirder1",
+          "maygirder2",
+          "maylogo1",
+          "maylogo2"
+        ],
+        "md5": "49b8ddd1f16465511a1c626754716a8a",
+        "primary_secondary_material_pairs": {
+          "0/8": 25,
+          "1/5": 70,
+          "2/6": 24,
+          "3/2": 19,
+          "4/1": 2,
+          "5/4": 48,
+          "6/7": 1,
+          "7/0": 223,
+          "8/3": 5
+        },
+        "quads": 363,
+        "sha256": "c4f6e6080d1b8bd8cd58620984208dde5832c6b83213fac4c7d089115c4ccc41",
+        "triangles": 54,
+        "unique_xyz": 600,
+        "untextured": 0,
+        "vertices": 603
+      },
+      "mayheml.p3o": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 12013,
+        "crc32": "55492683",
+        "faces": 99,
+        "groups": 3,
+        "groups_vertex_counts": [
+          4,
+          4,
+          184
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_may": 2,
+          "mayboilerplate": 22,
+          "mayentrance": 12,
+          "maygirder1": 16,
+          "maygirder2": 30,
+          "maylogo1": 1,
+          "maylogo2": 2,
+          "untextured": 14
+        },
+        "materials": [
+          "mayentrance",
+          "Anim_jumbo_may",
+          "maygirder1",
+          "maylogo2",
+          "maylogo1",
+          "maygirder2",
+          "mayboilerplate"
+        ],
+        "md5": "50c1b5dd46b1c64e355115a2f39bcac6",
+        "primary_secondary_material_pairs": {
+          "0/3": 2,
+          "1/2": 16,
+          "2/5": 30,
+          "3/6": 22,
+          "4/1": 2,
+          "5/0": 12,
+          "6/4": 1
+        },
+        "quads": 97,
+        "sha256": "5ec78417617b2187129a28e48763b431ac6ecc34cf3d7fc9aae63ad3a57f8a0b",
+        "triangles": 2,
+        "unique_xyz": 189,
+        "untextured": 14,
+        "vertices": 192
+      },
+      "nitrob.p3o": {
+        "bounds": [
+          [
+            -4236,
+            4236
+          ],
+          [
+            0,
+            0
+          ],
+          [
+            -1914,
+            5120
+          ]
+        ],
+        "bytes": 5329,
+        "crc32": "767ae95d",
+        "faces": 86,
+        "groups": 1,
+        "groups_vertex_counts": [
+          93
+        ],
+        "material_face_counts": {
+          "untextured": 86
+        },
+        "materials": [],
+        "md5": "f0ce7cd9f7ea31fbefed2057331de443",
+        "primary_secondary_material_pairs": {},
+        "quads": 48,
+        "sha256": "7090a067f97304148442fd49ac8997bd183e6e0c1a03cd37df23cae156e1b676",
+        "triangles": 38,
+        "unique_xyz": 93,
+        "untextured": 86,
+        "vertices": 93
+      },
+      "nitroh.p3o": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 32493,
+        "crc32": "f8dfca82",
+        "faces": 262,
+        "groups": 2,
+        "groups_vertex_counts": [
+          33,
+          396
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_nit": 2,
+          "ntboilerplate": 64,
+          "ntentrance": 12,
+          "ntgirder1": 32,
+          "ntgirder2": 149,
+          "ntlogo1": 1,
+          "ntlogo2": 2
+        },
+        "materials": [
+          "ntgirder2",
+          "Anim_jumbo_nit",
+          "ntboilerplate",
+          "ntlogo2",
+          "ntlogo1",
+          "ntentrance",
+          "ntgirder1"
+        ],
+        "md5": "c5e0e7cbab2ba392b231d34d1b20c744",
+        "primary_secondary_material_pairs": {
+          "0/0": 149,
+          "1/3": 2,
+          "2/6": 32,
+          "3/1": 2,
+          "4/2": 64,
+          "5/5": 12,
+          "6/4": 1
+        },
+        "quads": 242,
+        "sha256": "b7bef656399550026fbc03f21b71f96a1c0b67ef138ab988d6f869af47fffdad",
+        "triangles": 20,
+        "unique_xyz": 429,
+        "untextured": 0,
+        "vertices": 429
+      },
+      "nitrol.p3o": {
+        "bounds": [
+          [
+            -1927,
+            1927
+          ],
+          [
+            1,
+            1661
+          ],
+          [
+            2036,
+            5111
+          ]
+        ],
+        "bytes": 10877,
+        "crc32": "81980dfe",
+        "faces": 84,
+        "groups": 2,
+        "groups_vertex_counts": [
+          22,
+          149
+        ],
+        "material_face_counts": {
+          "Anim_jumbo_nitl": 2,
+          "ntboilerplatel": 33,
+          "ntentrancel": 10,
+          "ntgirder1l": 12,
+          "ntgirder2l": 24,
+          "ntlogo1l": 1,
+          "ntlogo2l": 2
+        },
+        "materials": [
+          "ntentrancel",
+          "Anim_jumbo_nitl",
+          "ntboilerplatel",
+          "ntgirder1l",
+          "ntlogo2l",
+          "ntlogo1l",
+          "ntgirder2l"
+        ],
+        "md5": "eca8bc70500fe85ddc0112c5198b3efc",
+        "primary_secondary_material_pairs": {
+          "0/4": 2,
+          "1/3": 12,
+          "2/2": 33,
+          "3/6": 24,
+          "4/0": 10,
+          "5/1": 2,
+          "6/5": 1
+        },
+        "quads": 80,
+        "sha256": "ee2bf5f9ee4c8d0a5f7688c529c2d2786eb66f3dc1afbe21106d01c176829a88",
+        "triangles": 4,
+        "unique_xyz": 170,
+        "untextured": 0,
+        "vertices": 171
+      }
+    },
+    "ptl": {
+      "h": {
+        "binary": {
+          "denominator": 40004,
+          "equal_offsets": 290,
+          "percent": 0.7249
+        },
+        "mayhem": {
+          "bytes": 40004,
+          "crc32": "aa5aa045",
+          "entries": [
+            {
+              "bytes": 4640,
+              "name": "maylogo2",
+              "sha256": "969731d9589a8a65154558cac7f78b6a2dcd1c9951976bfb802aee47c22a5e35"
+            },
+            {
+              "bytes": 4640,
+              "name": "maygirder1",
+              "sha256": "a39c7089a5fb1f5e429fff86dc71bfa98049c8e6c413c4119d7b9c2cae6f0587"
+            },
+            {
+              "bytes": 4640,
+              "name": "maygirder2",
+              "sha256": "2bd76164ac45bbc0800783b92dd9a2ad6260ba7c550b510d3b6c6d87bad0058a"
+            },
+            {
+              "bytes": 4640,
+              "name": "mayboilerplate",
+              "sha256": "7bb0e5cba54109710a4b02629d1e3547e2b6b8e65609f45a9e7d7a513fd945a8"
+            },
+            {
+              "bytes": 4640,
+              "name": "Anim_jumbo_may",
+              "sha256": "4b697210019a2bf74f3701b2e38e302743a3c75ad2d86e06c47c610ec67eee5a"
+            },
+            {
+              "bytes": 4640,
+              "name": "mayentrance",
+              "sha256": "607d4a2cae5aeac7c4e52a1444ca3c4009f2fb42be405a13ea8d87c022c3d15b"
+            },
+            {
+              "bytes": 4640,
+              "name": "maylogo1",
+              "sha256": "084a31e5e28cd14ba5fbdb8f8259553a208418e7baeaaad3fc69a36887c8ce62"
+            },
+            {
+              "bytes": 4640,
+              "name": "maymetal",
+              "sha256": "65fa884527922a56adcd59c63dfba668770a8f121869b3f0aa68f8aa2fbfd561"
+            },
+            {
+              "bytes": 2592,
+              "name": "wcwtext",
+              "sha256": "bb8ea6836c98616b1213c752e8fffa89754166e89e485d56396e53db8515cac0"
+            }
+          ],
+          "md5": "b057a8b889c9e0895457d13981d3ee53",
+          "sha256": "2a7625ca1f7dda6f265e59a8d4ddfe98091185aea817536f1e4b66382a968df0"
+        },
+        "nitro": {
+          "bytes": 32708,
+          "crc32": "ad8ffc95",
+          "entries": [
+            {
+              "bytes": 4640,
+              "name": "ntgirder2",
+              "sha256": "8fb9f9e01c66dd3f17756187bb42595a40f59655484f6253381aee95891673ed"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntlogo2",
+              "sha256": "fe05197e16d468164b00475471c288b9ac86f27e155617b8cbf6b72d76c680d7"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntgirder1",
+              "sha256": "44fbb6039c5c758afbf847d6805a42ee2f2591d5920c3cdfdaa331268f254e2a"
+            },
+            {
+              "bytes": 4640,
+              "name": "Anim_jumbo_nit",
+              "sha256": "4b697210019a2bf74f3701b2e38e302743a3c75ad2d86e06c47c610ec67eee5a"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntboilerplate",
+              "sha256": "42593fc9e80184df2ae0d0ab6787e79ffc149255319e624cc7fed9c1ff4b288e"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntentrance",
+              "sha256": "61cfa5d7e64fa4f607dfc155462d4f994e913a00aafc536a961a9921c9ab8144"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntlogo1",
+              "sha256": "c197d438bffa4c19c116b5ac479b6d69c3683d472fdaf973f718cc47eee4dcee"
+            }
+          ],
+          "md5": "38a0f8d4afebc951c3c046abdb39cb77",
+          "sha256": "8b891345ceb474972aec8658210dbf916f05b18c9425175f6629775233393fc7"
+        },
+        "shared_tim_records": 1
+      },
+      "l": {
+        "binary": {
+          "denominator": 32708,
+          "equal_offsets": 599,
+          "percent": 1.8314
+        },
+        "mayhem": {
+          "bytes": 32708,
+          "crc32": "e8aa5e52",
+          "entries": [
+            {
+              "bytes": 4640,
+              "name": "maylogo2",
+              "sha256": "969731d9589a8a65154558cac7f78b6a2dcd1c9951976bfb802aee47c22a5e35"
+            },
+            {
+              "bytes": 4640,
+              "name": "maygirder1",
+              "sha256": "a39c7089a5fb1f5e429fff86dc71bfa98049c8e6c413c4119d7b9c2cae6f0587"
+            },
+            {
+              "bytes": 4640,
+              "name": "Anim_jumbo_may",
+              "sha256": "4b697210019a2bf74f3701b2e38e302743a3c75ad2d86e06c47c610ec67eee5a"
+            },
+            {
+              "bytes": 4640,
+              "name": "mayboilerplate",
+              "sha256": "7bb0e5cba54109710a4b02629d1e3547e2b6b8e65609f45a9e7d7a513fd945a8"
+            },
+            {
+              "bytes": 4640,
+              "name": "maygirder2",
+              "sha256": "2bd76164ac45bbc0800783b92dd9a2ad6260ba7c550b510d3b6c6d87bad0058a"
+            },
+            {
+              "bytes": 4640,
+              "name": "mayentrance",
+              "sha256": "607d4a2cae5aeac7c4e52a1444ca3c4009f2fb42be405a13ea8d87c022c3d15b"
+            },
+            {
+              "bytes": 4640,
+              "name": "maylogo1",
+              "sha256": "084a31e5e28cd14ba5fbdb8f8259553a208418e7baeaaad3fc69a36887c8ce62"
+            }
+          ],
+          "md5": "74d99e84d5924275589d9a7d97e6c1fc",
+          "sha256": "74431833ab2efeb99a666e70c8a808d707d39feb411ef016db010dfa40b4be1c"
+        },
+        "nitro": {
+          "bytes": 32708,
+          "crc32": "0bbade90",
+          "entries": [
+            {
+              "bytes": 4640,
+              "name": "ntlogo2l",
+              "sha256": "fe05197e16d468164b00475471c288b9ac86f27e155617b8cbf6b72d76c680d7"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntgirder1l",
+              "sha256": "44fbb6039c5c758afbf847d6805a42ee2f2591d5920c3cdfdaa331268f254e2a"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntboilerplatel",
+              "sha256": "42593fc9e80184df2ae0d0ab6787e79ffc149255319e624cc7fed9c1ff4b288e"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntgirder2l",
+              "sha256": "8fb9f9e01c66dd3f17756187bb42595a40f59655484f6253381aee95891673ed"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntentrancel",
+              "sha256": "61cfa5d7e64fa4f607dfc155462d4f994e913a00aafc536a961a9921c9ab8144"
+            },
+            {
+              "bytes": 4640,
+              "name": "Anim_jumbo_nitl",
+              "sha256": "1fb2f572e6d9c22f94e85cb0e1d07dd6bf02d38e0bf365e669f14eb389af1a6d"
+            },
+            {
+              "bytes": 4640,
+              "name": "ntlogo1l",
+              "sha256": "c197d438bffa4c19c116b5ac479b6d69c3683d472fdaf973f718cc47eee4dcee"
+            }
+          ],
+          "md5": "de1bb7df32153191434e513cac4bbf60",
+          "sha256": "d32f7ea059454c381aefd8ed3676c61228ff665523ea6efb3f063fc4f5ce6f09"
+        },
+        "shared_tim_records": 0
+      }
+    }
+  },
+  "ptl": {
+    "mayhemh.ptl": {
+      "identical_to_retail_sha256": false,
+      "prototype": {
+        "bytes": 40004,
+        "crc32": "aa5aa045",
+        "md5": "b057a8b889c9e0895457d13981d3ee53",
+        "sha256": "2a7625ca1f7dda6f265e59a8d4ddfe98091185aea817536f1e4b66382a968df0"
+      },
+      "prototype_textures": [
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "5b34263d0ecf2653a8a40b744efeaed0b372a40b1aac415475ea673bebfce2da",
+          "name": "maylogo2",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "f556dbbb304e03b649c8a7b043b0c0df1f1eb30887d682fb085ec1c4c0d1e8b8",
+          "sha256": "969731d9589a8a65154558cac7f78b6a2dcd1c9951976bfb802aee47c22a5e35",
+          "slot": 0,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 128,
+          "indices_sha256": "f805e5a62e99d49eb0d375dc97cbbafe0f5c7d80cbf0b3d72c2361f163ccdf31",
+          "name": "maygirder1",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "30b35c5d75e957afce80fd09d9a6455b5f3a7b240d77e289ce13bab5dbfdde54",
+          "sha256": "a39c7089a5fb1f5e429fff86dc71bfa98049c8e6c413c4119d7b9c2cae6f0587",
+          "slot": 1,
+          "width": 32
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "5943089874280455aa40eafe1b00bd90b55acad443ff68aced0d044eebd96d06",
+          "name": "maygirder2",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "9417ced577d98903d89f81f9356be18c51a3ef3e3e10b432fafec5f5720c3620",
+          "sha256": "2bd76164ac45bbc0800783b92dd9a2ad6260ba7c550b510d3b6c6d87bad0058a",
+          "slot": 2,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "850d9250b9f22f92b0d6968ae924e79747794901229c8a858bf82d1bf31de9cc",
+          "name": "mayboilerplate",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "4c6d56f409f070399953057b070ac2d5c9b6fbbcdfe34cc4985e8f2821045c98",
+          "sha256": "7bb0e5cba54109710a4b02629d1e3547e2b6b8e65609f45a9e7d7a513fd945a8",
+          "slot": 3,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "727f93404df4ef24912cc570c39d06bfbf1377e48c5868b77532a699f2be067b",
+          "name": "Anim_jumbo_may",
+          "palette_sha256": "e4efaf2c928852fbd1ebdd85d9c0bd90740c08f4b04e10f64dca63c6049b5ab9",
+          "rgba_sha256": "c0b3255bb9a5536a8f9c6216b341eb3f5091e977b503e2c69275445c1329c3b5",
+          "sha256": "4b697210019a2bf74f3701b2e38e302743a3c75ad2d86e06c47c610ec67eee5a",
+          "slot": 4,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "523418e7ec97d635a23a9ae7b056426837eb1cae439f0071f3cbc1945be9e2b7",
+          "name": "mayentrance",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "663687e766b8c9a26c6421db85105f90dc6f6f360e4d6164b46d6413b37a6a7f",
+          "sha256": "607d4a2cae5aeac7c4e52a1444ca3c4009f2fb42be405a13ea8d87c022c3d15b",
+          "slot": 5,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "77fe47f221ca56ecdbef03cdc70c09977d283ab8dc401e9a11a2dbef06cf58af",
+          "name": "maylogo1",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "f00be066bdb3b50f709ff83893674604e41caec66be47515403d74febd38d5cd",
+          "sha256": "084a31e5e28cd14ba5fbdb8f8259553a208418e7baeaaad3fc69a36887c8ce62",
+          "slot": 6,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "f7ca431646a42c4d0132ee192e2073d406e438f5a332abc3538dc848d885518f",
+          "name": "maymetal",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "2f01d9aa25611b80a81f7c15c1728b0eaff5bfc7b978c6f69502f9c9784a952e",
+          "sha256": "65fa884527922a56adcd59c63dfba668770a8f121869b3f0aa68f8aa2fbfd561",
+          "slot": 7,
+          "width": 64
+        },
+        {
+          "bytes": 2592,
+          "height": 128,
+          "indices_sha256": "ba577f5e352baf3646426f777806ace0624f179fa4b9f39c13e5ea824d331fee",
+          "name": "wcwtext",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "241ece78a86ff63980b7a2f28278c3ebbf374d6c37c7d59b4fca81823e7d0e07",
+          "sha256": "bb8ea6836c98616b1213c752e8fffa89754166e89e485d56396e53db8515cac0",
+          "slot": 8,
+          "width": 16
+        }
+      ],
+      "retail_index": {
+        "first8_hex": "090029506d61796c",
+        "parent_offset": "3876376",
+        "path": "MOTEX.BIG/mayhemh.ptl",
+        "sha256": "fbe4ed3746db7f1a8063ac1db194cf23b82f46ff64f5234e81927bfdcce883ba",
+        "signature": "unclassified",
+        "size": "40004"
+      }
+    },
+    "mayheml.ptl": {
+      "identical_to_retail_sha256": true,
+      "prototype": {
+        "bytes": 32708,
+        "crc32": "e8aa5e52",
+        "md5": "74d99e84d5924275589d9a7d97e6c1fc",
+        "sha256": "74431833ab2efeb99a666e70c8a808d707d39feb411ef016db010dfa40b4be1c"
+      },
+      "prototype_textures": [
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "5b34263d0ecf2653a8a40b744efeaed0b372a40b1aac415475ea673bebfce2da",
+          "name": "maylogo2",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "f556dbbb304e03b649c8a7b043b0c0df1f1eb30887d682fb085ec1c4c0d1e8b8",
+          "sha256": "969731d9589a8a65154558cac7f78b6a2dcd1c9951976bfb802aee47c22a5e35",
+          "slot": 0,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 128,
+          "indices_sha256": "f805e5a62e99d49eb0d375dc97cbbafe0f5c7d80cbf0b3d72c2361f163ccdf31",
+          "name": "maygirder1",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "30b35c5d75e957afce80fd09d9a6455b5f3a7b240d77e289ce13bab5dbfdde54",
+          "sha256": "a39c7089a5fb1f5e429fff86dc71bfa98049c8e6c413c4119d7b9c2cae6f0587",
+          "slot": 1,
+          "width": 32
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "727f93404df4ef24912cc570c39d06bfbf1377e48c5868b77532a699f2be067b",
+          "name": "Anim_jumbo_may",
+          "palette_sha256": "e4efaf2c928852fbd1ebdd85d9c0bd90740c08f4b04e10f64dca63c6049b5ab9",
+          "rgba_sha256": "c0b3255bb9a5536a8f9c6216b341eb3f5091e977b503e2c69275445c1329c3b5",
+          "sha256": "4b697210019a2bf74f3701b2e38e302743a3c75ad2d86e06c47c610ec67eee5a",
+          "slot": 2,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "850d9250b9f22f92b0d6968ae924e79747794901229c8a858bf82d1bf31de9cc",
+          "name": "mayboilerplate",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "4c6d56f409f070399953057b070ac2d5c9b6fbbcdfe34cc4985e8f2821045c98",
+          "sha256": "7bb0e5cba54109710a4b02629d1e3547e2b6b8e65609f45a9e7d7a513fd945a8",
+          "slot": 3,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "5943089874280455aa40eafe1b00bd90b55acad443ff68aced0d044eebd96d06",
+          "name": "maygirder2",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "9417ced577d98903d89f81f9356be18c51a3ef3e3e10b432fafec5f5720c3620",
+          "sha256": "2bd76164ac45bbc0800783b92dd9a2ad6260ba7c550b510d3b6c6d87bad0058a",
+          "slot": 4,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "523418e7ec97d635a23a9ae7b056426837eb1cae439f0071f3cbc1945be9e2b7",
+          "name": "mayentrance",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "663687e766b8c9a26c6421db85105f90dc6f6f360e4d6164b46d6413b37a6a7f",
+          "sha256": "607d4a2cae5aeac7c4e52a1444ca3c4009f2fb42be405a13ea8d87c022c3d15b",
+          "slot": 5,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "77fe47f221ca56ecdbef03cdc70c09977d283ab8dc401e9a11a2dbef06cf58af",
+          "name": "maylogo1",
+          "palette_sha256": "2802ae7ff4ba3c8b145a96b5378f07819a8005775f3ecf1d9db68afaf28382af",
+          "rgba_sha256": "f00be066bdb3b50f709ff83893674604e41caec66be47515403d74febd38d5cd",
+          "sha256": "084a31e5e28cd14ba5fbdb8f8259553a208418e7baeaaad3fc69a36887c8ce62",
+          "slot": 6,
+          "width": 64
+        }
+      ],
+      "retail_index": {
+        "first8_hex": "070029506d61796c",
+        "parent_offset": "3916384",
+        "path": "MOTEX.BIG/mayheml.ptl",
+        "sha256": "74431833ab2efeb99a666e70c8a808d707d39feb411ef016db010dfa40b4be1c",
+        "signature": "unclassified",
+        "size": "32708"
+      },
+      "retail_slots": {
+        "Anim_jumbo_may": 2,
+        "mayboilerplate": 3,
+        "mayentrance": 5,
+        "maygirder1": 1,
+        "maygirder2": 4,
+        "maylogo1": 6,
+        "maylogo2": 0
+      },
+      "retail_texture_comparison": [
+        {
+          "a": "Anim_jumbo_may",
+          "b": "Anim_jumbo_may",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "mayboilerplate",
+          "b": "mayboilerplate",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "mayentrance",
+          "b": "mayentrance",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "maygirder1",
+          "b": "maygirder1",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "maygirder2",
+          "b": "maygirder2",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "maylogo1",
+          "b": "maylogo1",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "maylogo2",
+          "b": "maylogo2",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        }
+      ]
+    },
+    "nitroh.ptl": {
+      "identical_to_retail_sha256": true,
+      "prototype": {
+        "bytes": 32708,
+        "crc32": "ad8ffc95",
+        "md5": "38a0f8d4afebc951c3c046abdb39cb77",
+        "sha256": "8b891345ceb474972aec8658210dbf916f05b18c9425175f6629775233393fc7"
+      },
+      "prototype_textures": [
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "168d4ec9ae9fb45f5fa30091aee9418c6fa3cd75c4a8b380c2fcc23445e2354f",
+          "name": "ntgirder2",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "6db1aa8d4fde67480d60e777a00c243cd9561e459be9d65c130a03ebf25f05da",
+          "sha256": "8fb9f9e01c66dd3f17756187bb42595a40f59655484f6253381aee95891673ed",
+          "slot": 0,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "1f8e8b8f3d9ea2329754592dff0c5ec1a6cdb23f42b0e78ff1b844da9d26c54e",
+          "name": "ntlogo2",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "5c69f1528286adbb6599183b3a4d47903ab7f458c8838d44b3bc6f1e1664d7c8",
+          "sha256": "fe05197e16d468164b00475471c288b9ac86f27e155617b8cbf6b72d76c680d7",
+          "slot": 1,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 128,
+          "indices_sha256": "fb162deeaddf73e0c5e5c7f1ad98c4a297a51c5267ae82114a8f03546bee60ef",
+          "name": "ntgirder1",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "d8cdc7759a21f977307b14e7a31900128f7e3a058ee3d632d7969ac9784632b1",
+          "sha256": "44fbb6039c5c758afbf847d6805a42ee2f2591d5920c3cdfdaa331268f254e2a",
+          "slot": 2,
+          "width": 32
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "727f93404df4ef24912cc570c39d06bfbf1377e48c5868b77532a699f2be067b",
+          "name": "Anim_jumbo_nit",
+          "palette_sha256": "e4efaf2c928852fbd1ebdd85d9c0bd90740c08f4b04e10f64dca63c6049b5ab9",
+          "rgba_sha256": "c0b3255bb9a5536a8f9c6216b341eb3f5091e977b503e2c69275445c1329c3b5",
+          "sha256": "4b697210019a2bf74f3701b2e38e302743a3c75ad2d86e06c47c610ec67eee5a",
+          "slot": 3,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "47f19d083e3805a7e5ae817575732f3700950e5161c27b0b323575425d54df20",
+          "name": "ntboilerplate",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "afb47e84b1f38049be77e7311cec59447466dc9f787f89ab002e254d21ee9966",
+          "sha256": "42593fc9e80184df2ae0d0ab6787e79ffc149255319e624cc7fed9c1ff4b288e",
+          "slot": 4,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "0b714ea125dd3ce53b9bcf6e88ebe35d9f261f1e1224713d1408f3725ff137f2",
+          "name": "ntentrance",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "ec973180f6b2bc027a851718d1fa6b0b9842fe44062d07392eaf2d0f50bc2abe",
+          "sha256": "61cfa5d7e64fa4f607dfc155462d4f994e913a00aafc536a961a9921c9ab8144",
+          "slot": 5,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "2fd6e12197056cfaf246ed2fc1231dd11d5434073ba733c191dfae8fff8aaa01",
+          "name": "ntlogo1",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "2c4974ae3131f3b45972d17113a40d06d9dc94115da20f11facfd8e71f04efa6",
+          "sha256": "c197d438bffa4c19c116b5ac479b6d69c3683d472fdaf973f718cc47eee4dcee",
+          "slot": 6,
+          "width": 64
+        }
+      ],
+      "retail_index": {
+        "first8_hex": "070029506e746769",
+        "parent_offset": "4262184",
+        "path": "MOTEX.BIG/nitroh.ptl",
+        "sha256": "8b891345ceb474972aec8658210dbf916f05b18c9425175f6629775233393fc7",
+        "signature": "unclassified",
+        "size": "32708"
+      },
+      "retail_slots": {
+        "Anim_jumbo_nit": 3,
+        "ntboilerplate": 4,
+        "ntentrance": 5,
+        "ntgirder1": 2,
+        "ntgirder2": 0,
+        "ntlogo1": 6,
+        "ntlogo2": 1
+      },
+      "retail_texture_comparison": [
+        {
+          "a": "Anim_jumbo_nit",
+          "b": "Anim_jumbo_nit",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntboilerplate",
+          "b": "ntboilerplate",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntentrance",
+          "b": "ntentrance",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntgirder1",
+          "b": "ntgirder1",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntgirder2",
+          "b": "ntgirder2",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntlogo1",
+          "b": "ntlogo1",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntlogo2",
+          "b": "ntlogo2",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        }
+      ]
+    },
+    "nitrol.ptl": {
+      "identical_to_retail_sha256": true,
+      "prototype": {
+        "bytes": 32708,
+        "crc32": "0bbade90",
+        "md5": "de1bb7df32153191434e513cac4bbf60",
+        "sha256": "d32f7ea059454c381aefd8ed3676c61228ff665523ea6efb3f063fc4f5ce6f09"
+      },
+      "prototype_textures": [
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "1f8e8b8f3d9ea2329754592dff0c5ec1a6cdb23f42b0e78ff1b844da9d26c54e",
+          "name": "ntlogo2l",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "5c69f1528286adbb6599183b3a4d47903ab7f458c8838d44b3bc6f1e1664d7c8",
+          "sha256": "fe05197e16d468164b00475471c288b9ac86f27e155617b8cbf6b72d76c680d7",
+          "slot": 0,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 128,
+          "indices_sha256": "fb162deeaddf73e0c5e5c7f1ad98c4a297a51c5267ae82114a8f03546bee60ef",
+          "name": "ntgirder1l",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "d8cdc7759a21f977307b14e7a31900128f7e3a058ee3d632d7969ac9784632b1",
+          "sha256": "44fbb6039c5c758afbf847d6805a42ee2f2591d5920c3cdfdaa331268f254e2a",
+          "slot": 1,
+          "width": 32
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "47f19d083e3805a7e5ae817575732f3700950e5161c27b0b323575425d54df20",
+          "name": "ntboilerplatel",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "afb47e84b1f38049be77e7311cec59447466dc9f787f89ab002e254d21ee9966",
+          "sha256": "42593fc9e80184df2ae0d0ab6787e79ffc149255319e624cc7fed9c1ff4b288e",
+          "slot": 2,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "168d4ec9ae9fb45f5fa30091aee9418c6fa3cd75c4a8b380c2fcc23445e2354f",
+          "name": "ntgirder2l",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "6db1aa8d4fde67480d60e777a00c243cd9561e459be9d65c130a03ebf25f05da",
+          "sha256": "8fb9f9e01c66dd3f17756187bb42595a40f59655484f6253381aee95891673ed",
+          "slot": 3,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "0b714ea125dd3ce53b9bcf6e88ebe35d9f261f1e1224713d1408f3725ff137f2",
+          "name": "ntentrancel",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "ec973180f6b2bc027a851718d1fa6b0b9842fe44062d07392eaf2d0f50bc2abe",
+          "sha256": "61cfa5d7e64fa4f607dfc155462d4f994e913a00aafc536a961a9921c9ab8144",
+          "slot": 4,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "55b9b96396bb8cfc9cbcd1c0f3335a6d3587dd0a860f0e3de5e2e3c3670d00f4",
+          "name": "Anim_jumbo_nitl",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "e7cdc9d61f103ce5121914b12f16172bc10dc0e7d56cbb92ae9aee2ed76d740d",
+          "sha256": "1fb2f572e6d9c22f94e85cb0e1d07dd6bf02d38e0bf365e669f14eb389af1a6d",
+          "slot": 5,
+          "width": 64
+        },
+        {
+          "bytes": 4640,
+          "height": 64,
+          "indices_sha256": "2fd6e12197056cfaf246ed2fc1231dd11d5434073ba733c191dfae8fff8aaa01",
+          "name": "ntlogo1l",
+          "palette_sha256": "c3b7a265a7df6d67abcf2db80f8fb90fe162a9e2624926746c1a6b5e7b651c1f",
+          "rgba_sha256": "2c4974ae3131f3b45972d17113a40d06d9dc94115da20f11facfd8e71f04efa6",
+          "sha256": "c197d438bffa4c19c116b5ac479b6d69c3683d472fdaf973f718cc47eee4dcee",
+          "slot": 6,
+          "width": 64
+        }
+      ],
+      "retail_index": {
+        "first8_hex": "070029506e746c6f",
+        "parent_offset": "4294896",
+        "path": "MOTEX.BIG/nitrol.ptl",
+        "sha256": "d32f7ea059454c381aefd8ed3676c61228ff665523ea6efb3f063fc4f5ce6f09",
+        "signature": "unclassified",
+        "size": "32708"
+      },
+      "retail_slots": {
+        "Anim_jumbo_nitl": 5,
+        "ntboilerplatel": 2,
+        "ntentrancel": 4,
+        "ntgirder1l": 1,
+        "ntgirder2l": 3,
+        "ntlogo1l": 6,
+        "ntlogo2l": 0
+      },
+      "retail_texture_comparison": [
+        {
+          "a": "Anim_jumbo_nitl",
+          "b": "Anim_jumbo_nitl",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntboilerplatel",
+          "b": "ntboilerplatel",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntentrancel",
+          "b": "ntentrancel",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntgirder1l",
+          "b": "ntgirder1l",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntgirder2l",
+          "b": "ntgirder2l",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntlogo1l",
+          "b": "ntlogo1l",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        },
+        {
+          "a": "ntlogo2l",
+          "b": "ntlogo2l",
+          "equal_rgba_pixels": 4096,
+          "same_indices": true,
+          "same_palette": true,
+          "same_rgba": true,
+          "same_tim": true,
+          "total_pixels": 4096
+        }
+      ]
+    }
+  },
+  "retail_index": {
+    "common": 452,
+    "identical": 368,
+    "members": 454,
+    "prototype_only": [],
+    "retail_only": [
+      "mr_psx.p3o",
+      "mr_psx.ptl"
+    ]
+  },
+  "textures": {
+    "h": [
+      {
+        "a": "ntlogo1",
+        "b": "maylogo1",
+        "equal_rgba_pixels": 6,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntlogo2",
+        "b": "maylogo2",
+        "equal_rgba_pixels": 2,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntgirder1",
+        "b": "maygirder1",
+        "equal_rgba_pixels": 380,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntgirder2",
+        "b": "maygirder2",
+        "equal_rgba_pixels": 177,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntboilerplate",
+        "b": "mayboilerplate",
+        "equal_rgba_pixels": 443,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntentrance",
+        "b": "mayentrance",
+        "equal_rgba_pixels": 70,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "Anim_jumbo_nit",
+        "b": "Anim_jumbo_may",
+        "equal_rgba_pixels": 4096,
+        "same_indices": true,
+        "same_palette": true,
+        "same_rgba": true,
+        "same_tim": true,
+        "total_pixels": 4096
+      }
+    ],
+    "l": [
+      {
+        "a": "ntlogo1l",
+        "b": "maylogo1",
+        "equal_rgba_pixels": 6,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntlogo2l",
+        "b": "maylogo2",
+        "equal_rgba_pixels": 2,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntgirder1l",
+        "b": "maygirder1",
+        "equal_rgba_pixels": 380,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntgirder2l",
+        "b": "maygirder2",
+        "equal_rgba_pixels": 177,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntboilerplatel",
+        "b": "mayboilerplate",
+        "equal_rgba_pixels": 443,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "ntentrancel",
+        "b": "mayentrance",
+        "equal_rgba_pixels": 70,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      },
+      {
+        "a": "Anim_jumbo_nitl",
+        "b": "Anim_jumbo_may",
+        "equal_rgba_pixels": 1,
+        "same_indices": false,
+        "same_palette": false,
+        "same_rgba": false,
+        "same_tim": false,
+        "total_pixels": 4096
+      }
+    ]
+  }
+}
