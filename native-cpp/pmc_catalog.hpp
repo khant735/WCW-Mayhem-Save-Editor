@@ -61,9 +61,21 @@ inline bool pmcPrototypeGameplayBank(const std::string& bank){
  auto a=pmcBankAssociation(bank);
  return a=="retail wrestler bank"||a=="shared gameplay"||a=="weapons"||a=="reversal bank (name)";
 }
+inline bool pmcLegacyBank(const std::string& bank){
+ auto s=pmcBankStem(bank);return s=="ba_pw"||s=="lm_pw"||s=="sr_pw";
+}
+inline bool pmcAlternateBank(const std::string& bank){
+ auto s=pmcBankStem(bank);return s=="anim01"||s=="animfe";
+}
+inline PmcDirectory inspectPmcBank(std::span<const uint8_t> bytes,const std::string& bank,const PmcProfile& profile){
+ // Native loader limits are not the same as a structural record ID limit.
+ // The three unused legacy banks have four well-formed IDs 571..573.
+ auto limit=pmcLegacyBank(bank)?574u:(profile.prototype&&pmcPrototypeGameplayBank(bank)?564u:570u);
+ return inspectPmc(bytes,limit);
+}
 inline const PmcMetadataTable& pmcMetadataForBank(const std::string& bank,const PmcMetadataTable& metadata,bool prototype){
  static const PmcMetadataTable empty;
- return prototype&&(!pmcPrototypeGameplayBank(bank)||metadata.size()!=564)?empty:metadata;
+ return pmcLegacyBank(bank)||pmcAlternateBank(bank)||(prototype&&(!pmcPrototypeGameplayBank(bank)||metadata.size()!=564))?empty:metadata;
 }
 // Translate retail semantic-rule IDs, NOT displayed IDs or native responses.
 // The six inserted retail slots are 68..73; the observed payload matches

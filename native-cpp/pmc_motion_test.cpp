@@ -58,27 +58,42 @@ int main(){try{
  need(profile.fromExecutable&&profile.scaleFromExecutable&&profile.channel[0]==19&&profile.scale==336,"executable profile");
  exe[addr(0x8008f3a0)]=18;fails([&]{pmcProfileFromExe(exe);});
  exe[addr(0x8008f3a0)]=19;exe[addr(0x80055bd4)]^=1;fails([&]{pmcProfileFromExe(exe);});
- // Relocated prototype lookup fixtures (synthetic MIPS words and data).
- wcw::Bytes proto(2048+4096);std::copy(magic.begin(),magic.end(),proto.begin());
- put(proto,0x18,0x80014000,4);put(proto,0x1c,4096,4);
- auto words=[&](size_t off,std::initializer_list<uint32_t> v){for(auto w:v){put(proto,2048+off,w,4);off+=4;}};
- words(0x100,{0x24460006,0x94c4000a,0x94d8000c,0x94d9000e,0,0,0,0,0,0x90a20156,0,0x240300ff,0x10430005,0x240f000b,0x240300fe,0x14430002,0x240f000c,0x240f000a});
- words(0x200,{0x3c028001,0x24424700,0x02402021,0x00002821,0xafa200a4});
- words(0x300,{0x24020001,0x12020004,0x3c028001,0x8c424740,0x08000000,0,0x2402016c});
- for(unsigned j=0;j<20;++j)proto[2048+0x700+j]=uint8_t(19-j);
- put(proto,2048+0x740,340,4);
+ // Synthetic July address/operand fixtures, no executable or game bytes embedded.
+ wcw::Bytes proto(2048+0x90000);std::copy(magic.begin(),magic.end(),proto.begin());
+ put(proto,0x18,0x80010000,4);put(proto,0x1c,0x90000,4);
+ auto words=[&](size_t a,std::initializer_list<uint32_t> v){for(auto w:v){put(proto,addr(a),w,4);a+=4;}};
+ words(0x80048bf4,{0x92630156,0x240200ff,0x1062000a,0x2412ffff});
+ words(0x80048c34,{0x24020001,0x12020004,0x3c028009,0x8c42f764,0x08012315,0xae82fe14,0x2402016c});
+ words(0x8005824c,{0x3c028009,0x245e37a0,0x02402021,0x00002821});
+ words(0x800582b0,{0x10400002,0x3c028009,0x245e37b4});
+ words(0x800584e8,{0x3c028009,0x245e37a0,0x0000b021});
+ words(0x80058580,{0x24090001,0x12290004,0x3c028009,0x8c42f764,0x08016168,0xaec2fe14,0x2402016c});
+ words(0x8005874c,{0x24020001,0x12220004,0x3c028009,0x8c42f764,0x080161db,0x3c09800a,0x2402016c});
+ words(0x80058b74,{0x24460006,0x94c4000a,0x94d8000c,0x94d9000e,0x00981021});
+ words(0x80058ba0,{0x240300ff,0x10430005,0x240f000b,0x240300fe,0x14430002,0x240f000c,0x240f000a});
+ words(0x80058bd8,{0x24030000,0x3463b60b,0x00430018});
+ words(0x80058c8c,{0x30c80007,0x24090008,0x01284823,0x000610c2});
+ words(0x800571a0,{0x2c420234});
+ words(0x800573b4,{0x2c420234});
+ for(unsigned j=0;j<20;++j){proto[addr(0x800937a0)+j]=uint8_t(j);proto[addr(0x800937b4)+j]=uint8_t(19-j);}
+ put(proto,addr(0x8008f764),336,4);
  auto pp=pmcProfileFromPrototypeExe(proto);
- need(pp.prototype&&pp.fromExecutable&&pp.scaleFromExecutable&&pp.scale==340&&pp.channel[0]==19,"relocated lookup");
- auto conflicting=proto;words(0x400,{0x3c028001,0x24424710,0x02402021,0x00002821,0xafa200a4});
- fails([&]{pmcProfileFromPrototypeExe(proto);});proto=conflicting;
- proto[2048+0x700]=18;fails([&]{pmcProfileFromPrototypeExe(proto);});proto=conflicting;
- proto[2048+0x100]^=1;fails([&]{pmcProfileFromPrototypeExe(proto);});
+ need(pp.prototype&&pp.fromExecutable&&pp.scaleFromExecutable&&pp.mirrorFromExecutable&&pp.scale==336&&pp.channel[0]==0&&pp.mirrorChannel[0]==19,"July native lookup");
+ proto[addr(0x800937b4)]=18;fails([&]{pmcProfileFromPrototypeExe(proto);});proto[addr(0x800937b4)]=19;
+ proto[addr(0x80058580)]^=1;fails([&]{pmcProfileFromPrototypeExe(proto);});proto[addr(0x80058580)]^=1;
+ proto[addr(0x800571a0)]^=1;fails([&]{pmcProfileFromPrototypeExe(proto);});proto[addr(0x800571a0)]^=1;
  auto fallback=pmcPrototypePreviewProfile();
  need(fallback.prototype&&!fallback.fromExecutable&&fallback.scale==336&&fallback.channel[19]==19,"prototype preview fallback");
- PmcEntry special;special.hasId=true;special.id=370;special.label="TOEHOLD";
- need(pmcSpecialScale(special,fallback)&&!pmcSpecialScale(special,PmcProfile{}),"prototype special scale ID");
- special.label="QCKPNCH";need(!pmcSpecialScale(special,fallback),"unassociated label");
- special.id=376;need(!pmcSpecialScale(special,fallback)&&pmcSpecialScale(special,PmcProfile{}),"retail special scale unchanged");
+ PmcEntry special;special.hasId=true;special.id=376;special.label="TOEHOLD";
+ need(!pmcSpecialScale(special,pp)&&pmcSpecialScale(special,PmcProfile{}),"July has no retail move-ID override");
+ special.id=370;need(!pmcSpecialScale(special,pp)&&!pmcSpecialScale(special,fallback),"July no shifted move-ID override");
+ // Numbered compact mode 1 follows the native decoder default shift 12.
+ auto compact=bank(0,1);compact[2]=1;auto cd=inspectPmc(compact);
+ need(cd.entries[0].valid&&cd.entries[0].compact&&cd.entries[0].hasId,"numbered compact mode 1");
+ need(decodePmcClip(compact,cd.entries[0],pp).keys[0][8][0]==(46603u>>12),"numbered compact shift");
+ auto legacy=bank(0,0);auto ld=inspectPmc(legacy);put(legacy,ld.entries[0].offset+ld.entries[0].footer,573);
+ need(!inspectPmc(legacy).entries[0].valid&&inspectPmc(legacy,574).entries[0].valid,"legacy namespace explicit");
+ need(decodePmcClip(legacy,inspectPmc(legacy,574).entries[0],pp).id==573,"legacy ID kept");
  // Compact directory with a numbered footer must not be confused with anim01.
  auto numbered=bank();numbered[2]=1;
  need(inspectPmc(numbered).entries[0].hasId,"numbered compact footer");

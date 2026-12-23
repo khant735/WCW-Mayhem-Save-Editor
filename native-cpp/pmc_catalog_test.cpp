@@ -92,7 +92,9 @@ int main(){try{
  check(classifyPmcParticipants("st_pw",protoHold,protoMeta)==PmcParticipants::DefaultPartner);
  check(pmcMetadataForBank("ST_pw.pmc",protoMeta,true).size()==564);
  for(auto name:{"BA_pw.pmc","LM_pw.pmc","SR_pw.pmc","fluff.pmc","anim01.pmc"})check(pmcMetadataForBank(name,protoMeta,true).empty());
- check(pmcMetadataForBank("BA_pw.pmc",holdMeta,false).size()==570);
+ check(pmcMetadataForBank("BA_pw.pmc",holdMeta,false).empty());
+ check(pmcMetadataForBank("animfe.pmc",holdMeta,false).empty());
+ check(pmcMetadataForBank("BB_pw.pmc",holdMeta,false).size()==570);
  check(pmcMetadataForBank("ST_pw.pmc",holdMeta,true).empty());
  // All three filters intersect; a same-ID alternate label cannot acquire a semantic tag.
  check(pmcFilteredEntries("st_pw",holds,PmcCategory::Finisher,holdMeta,holdRoles,PmcMoveType::Submission,PmcParticipants::DefaultPartner)==std::vector<size_t>{0});

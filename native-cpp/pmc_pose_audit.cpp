@@ -11,8 +11,8 @@ static Bytes file(const char* p){
  return Bytes(std::istreambuf_iterator<char>(f),{});
 }
 int main(int argc,char** argv){try{
- if(argc!=3){std::cerr<<"Usage: MayhemPmcPoseAudit <prototype DATA.BIG> <prototype MOTEX.BIG>\n";return 2;}
- auto d=file(argv[1]),m=file(argv[2]);auto p=pmcPrototypePreviewProfile();std::map<std::string,BigEntry> models;
+ if(argc!=3&&argc!=4){std::cerr<<"Usage: MayhemPmcPoseAudit <prototype DATA.BIG> <prototype MOTEX.BIG> [PSX.EXE]\n";return 2;}
+ auto d=file(argv[1]),m=file(argv[2]);auto p=argc==4?pmcProfileFromPrototypeExe(file(argv[3])):pmcPrototypePreviewProfile();std::map<std::string,BigEntry> models;
  auto span=[](const Bytes& b,const BigEntry&e){return std::span<const uint8_t>(b).subspan(e.offset,e.size);};
  for(auto e:big_entries(m,true))models.emplace(obj_lower(e.name),e);
  size_t modelCount=0,records=0,poses=0,failed=0,changed=0;
@@ -28,7 +28,7 @@ int main(int argc,char** argv){try{
    auto raw=decodeObjP3O(rawBytes,false),bind=decodeObjP3O(rawBytes,true);
    auto layout=decodeP3OLayout(rawBytes);if(!bind.skeletalPose)throw std::runtime_error("no skeleton");
    ++modelCount;
-   auto dir=inspectPmc(bank);
+   auto dir=inspectPmcBank(bank,name,p);
    for(auto& row:dir.entries)try{
     auto clip=decodePmcClip(bank,row,p);++records;
     auto ticks=std::array<unsigned,3>{0,clip.duration/2,clip.duration-1};

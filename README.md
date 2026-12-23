@@ -172,11 +172,20 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-23 — Prototype native PMC decoder verification
+
+The uploaded July PSX.EXE confirms the native unpacker, normal/mirrored 20-channel lookup tables, 336 base rotation scale and 564-ID loader bound. Unlike retail, the July interpolation routines do not contain the four special move-ID scale overrides; only joint 1 uses 364. The viewer now selects the verified July profile by guarded native instruction checks rather than relying on the earlier experimental probe. Retail gameplay scaling and its 570-slot namespace remain intact.
+
+All **5,550 prototype and 5,556 retail PMC records** now decode. Four legacy BA/LM/SR records retain their original IDs 571–573 without being assigned gameplay metadata; four numbered compact animfe records use the native unpacker's default shift 12, with their original loader path still unverified. The executable unpackers agreed with 13,800 angle-component comparisons per revision across ten actual clips, including all eight recovered records. All 56 prototype skeletal roster models passed 29,670 sampled pose checks again using the verified profile.
+
+The six added retail base-bank records are FRSTHIT (68–70), FRHDHIT (71), BKHITV (72), and BKHDHIT (73), all class 0. Both native 56-entry wrestler prefix and model selectors match between revisions. The mirrored channel lookup is verified and retained in the profile; the existing preview still uses the normal permutation (original mirroring signs and interpolation remain WIP). See [native executable trace and recovered records](research/2026-12-23-prototype-pmc-native-verification.md) and [reproducible instruction-level audit](tools/verify_prototype_pmc.py).
+
+
 ### 2026-12-23 — July prototype PMC animation selection and playback (WIP)
 
 The unavailable animation dropdown was caused by an explicit retail-only guard in the native browser, not missing animation assets. The July prototype now loads its own 67 PMC banks from DATA.BIG, including FEIDLE1/FEIDLE2, and exposes the same skeletal-model bank/record selector, 30 ticks/s playback, stepping, category/move-type/participant filters and candidate paired poses as retail. Its 564-slot PCH is distinct from retail's 570-slot table: DBLXHND is prototype ID 373, retail ID 379. The viewer retains native IDs and response assignments and translates only verified semantic-rule candidates.
 
-The prototype uses relocated executable lookup matching when available, otherwise an explicitly labelled compatibility preview (identity channel map, scale 336). The original prototype executable was not available for the offline validation. The audit decoded 5,542 of 5,550 prototype records versus 5,548 of 5,556 retail; both retain the same eight exceptions. All 56 prototype skeletal roster models passed 29,670 sampled-pose checks across 4,945 own-bank clips. For Goldberg use GO_psx.p3o (skeletal), not BG_psx.p3o (static); masked Rey is not present in this prototype.
+The initial compatibility preview decoded 5,542 of 5,550 prototype records versus 5,548 of 5,556 retail. The subsequent executable verification above supersedes that limitation: all records now decode, with alternate/legacy playback explicitly labelled. All 56 prototype skeletal roster models passed 29,670 sampled-pose checks across 4,945 own-bank clips. For Goldberg use GO_psx.p3o (skeletal), not BG_psx.p3o (static); masked Rey is not present in this prototype.
 
 Open the prototype CCD/IMG or disc image, select a skeletal wrestler under MOTEX.BIG, choose a PMC record and click **Play PMC**. Bind pose remains the initial view. See [prototype PMC research and validation](research/2026-12-23-prototype-pmc-preview.md), [record audit](native-cpp/pmc_audit.cpp), [actual-model pose audit](native-cpp/pmc_pose_audit.cpp), [codec regressions](native-cpp/pmc_motion_test.cpp) and [catalogue regressions](native-cpp/pmc_catalog_test.cpp). Windows in-app visual verification remains outstanding.
 

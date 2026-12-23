@@ -1,5 +1,7 @@
 # July 1999 prototype PMC animation preview — 23 December 2026
 
+**Historical first pass:** the uploaded executable subsequently confirmed the July decoder, corrected the special-scale hypothesis and recovered the eight rejected records. See [native verification](2026-12-23-prototype-pmc-native-verification.md). The original first-pass measurements below are retained for chronology.
+
 ## Why the dropdown was unavailable
 
 The asset browser correctly recognizes the July prototype from the disc root (PSX.EXE rather than SLUS_009.63, with CAW.BIG, FE_SHAPE.BIG and FE_TITLE.BIG). CloneCD CCD/IMG mounting is already supported. The fault was downstream: `load_motion_catalog()` in main.cpp returned on `disc->prototype` before reading DATA.BIG, leaving the bank vector empty and disabling the bank/record controls. The command-line audit also explicitly rejected prototype discs. This was a deliberate earlier research limitation, not missing animation files.

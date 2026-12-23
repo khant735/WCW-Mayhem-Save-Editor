@@ -26,7 +26,7 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
  ++total.banks;
  const auto& bankMetadata=pmcMetadataForBank(name,metadata,profile.prototype);
  try{
-  auto d=inspectPmc(b);size_t good=0,bad=0,keys=0;std::set<unsigned> ids;unsigned minTick=255,maxTick=0;
+  auto d=inspectPmcBank(b,name,profile);size_t good=0,bad=0,keys=0;std::set<unsigned> ids;unsigned minTick=255,maxTick=0;
   total.entries+=d.entries.size();std::array<size_t,pmcCategoryNames.size()> categories{};
   for(size_t i=0;i<d.entries.size();++i){const auto& e=d.entries[i];auto c=classifyPmc(name,e,bankMetadata,roles);++categories[size_t(c.category)];
    if(listRecords){

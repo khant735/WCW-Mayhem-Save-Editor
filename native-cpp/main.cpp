@@ -1191,7 +1191,7 @@ static void load_motion_catalog(){
  try{
   if(disc->prototype){
    motionProfile=mayhem::pmcProfileFromPrototypeExe(disc->read("PSX.EXE"));
-   motionProfileNote="Prototype executable lookup match; shared codec / pose (WIP)";
+   motionProfileNote="July prototype native decoder / channel maps verified; pose interpolation (WIP)";
   }else{
    motionProfile=mayhem::pmcProfileFromExe(disc->read("SLUS_009.63"));
    motionProfileNote=motionProfile.scaleFromExecutable?"Retail executable channel map and scale":"Retail channel map; verified retail default scale";
@@ -1230,6 +1230,8 @@ static void filter_motion_clips(){
   const auto& e=motionDirectory.entries[j];std::string label;
   if(e.valid)label=e.hasId?((e.label.empty()?"Record":e.label)+std::string(" | ID ")+std::to_string(e.id)+" (#"+std::to_string(j+1)+")"):"Record "+std::to_string(j+1)+" (no ID)";
   else label="Unavailable record "+std::to_string(j+1);
+  if(e.valid&&mayhem::pmcLegacyBank(bank))label+=" [legacy]";
+  if(e.valid&&mayhem::pmcAlternateBank(bank))label+=" [alternate preview]";
   auto c=mayhem::classifyPmc(bank,e,metadata,motionRoles);
   label+=" | "+std::string(mayhem::pmcCategoryNames[size_t(c.category)]);
   if(std::string_view(c.evidence).find("candidate")!=std::string_view::npos)label+=" (?)";
@@ -1251,7 +1253,7 @@ static void filter_motion_clips(){
 static void select_motion_bank(){
  motionDirectory={};SendMessageA(motionCategory,CB_SETCURSEL,0,0);SendMessageA(motionType,CB_SETCURSEL,0,0);SendMessageA(motionParticipants,CB_SETCURSEL,0,0);
  auto bytes=motion_bank_bytes();std::string error;
- if(!bytes.empty())try{motionDirectory=mayhem::inspectPmc(bytes);}catch(const std::exception& e){error=e.what();}
+ if(!bytes.empty())try{motionDirectory=mayhem::inspectPmcBank(bytes,motion_bank_name(),motionProfile);}catch(const std::exception& e){error=e.what();}
  EnableWindow(motionCategory,!motionDirectory.entries.empty());EnableWindow(motionType,!motionDirectory.entries.empty());EnableWindow(motionParticipants,!motionDirectory.entries.empty());
  filter_motion_clips();motionError=std::move(error);
 }
@@ -1299,6 +1301,8 @@ static std::string motion_caption(){
  const auto& metadata=mayhem::pmcMetadataForBank(motion_bank_name(),motionMetadata,motionProfile.prototype);
  auto c=mayhem::classifyPmc(motion_bank_name(),e,metadata,motionRoles);
  std::string caption=e.hasId?(e.label.empty()?"PMC":e.label)+std::string(" ID ")+std::to_string(e.id):"PMC record "+std::to_string(index+1);
+ if(mayhem::pmcLegacyBank(motion_bank_name()))caption+=" | Legacy bank; not a native gameplay assignment";
+ if(mayhem::pmcAlternateBank(motion_bank_name()))caption+=" | Alternate bank preview (loader unverified)";
  caption+=" | "+std::string(mayhem::pmcCategoryNames[size_t(c.category)])+" ("+c.evidence+")";
  if(c.category==mayhem::PmcCategory::Finisher){
   auto roster=mayhem::pmcRosterFinisherTitle(motion_bank_name(),e,motionRoles,motionRosterTitles);
