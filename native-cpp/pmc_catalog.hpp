@@ -43,7 +43,7 @@ inline std::string pmcBankStem(std::string bank){
 }
 inline std::string pmcBankAssociation(const std::string& bank){
  const auto s=pmcBankStem(bank);
- if(s=="ba_pw"||s=="lm_pw")return "not in retail wrestler loader table";
+ if(s=="ba_pw"||s=="lm_pw"||s=="sr_pw")return "not in retail wrestler loader table";
  if(s=="fluff")return "front-end / roster";
  if(s=="base_pw")return "shared gameplay";
  if(s=="wpn_pw")return "weapons";
@@ -54,6 +54,18 @@ inline std::string pmcBankAssociation(const std::string& bank){
  if(s.size()==5&&s.ends_with("_pw")&&prefixes.find(" "+s.substr(0,2)+" ")!=std::string_view::npos)
   return "retail wrestler bank";
  return {};
+}
+// Native selector joins model names to PCH bank codes. A verified alias
+// wins over filename inference; only known retail banks may be suggested.
+inline std::string pmcModelBank(std::string model,const std::map<std::string,std::string>& native={}){
+ model=obj_lower(std::move(model));
+ if(auto it=native.find(model);it!=native.end())return it->second;
+ if(model.size()!=10||!model.ends_with("_psx.p3o"))return {};
+ auto code=model.substr(0,2);
+ if(code=="bg")code="go";
+ if(code=="sr")code="sy";
+ auto bank=code+"_pw.pmc";
+ return pmcBankAssociation(bank)=="retail wrestler bank"?bank:std::string{};
 }
 // Native CAW preset title key is distinct from the gameplay animation ID.
 struct PmcRosterRole {

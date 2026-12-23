@@ -9,7 +9,8 @@ layout(set=0,binding=1,std430) readonly buffer Texels { uint rgba[]; };
 layout(push_constant) uniform Options { uint filterMode; uint wash; float phase; uint sampling; } options;
 int wrapPixel(int x,int n) { return ((x%n)+n)%n; }
 vec4 texel(uvec4 slot,ivec2 p) {
-    uint x=uint(wrapPixel(p.x,int(slot.y))),y=uint(wrapPixel(p.y,int(slot.z)));
+    bool bounded=(slot.w&0x80000000u)!=0u;
+    uint x=uint(bounded?clamp(p.x,0,int(slot.y)-1):wrapPixel(p.x,int(slot.y))),y=uint(bounded?clamp(p.y,0,int(slot.z)-1):wrapPixel(p.y,int(slot.z)));
     return unpackUnorm4x8(rgba[slot.x+y*slot.y+x]);
 }
 float kernel(float x) {
@@ -48,8 +49,8 @@ vec4 sampleFootprint(uvec4 slot,vec2 dx,vec2 dy){
     float major=sqrt(max(0.0,lambda)),minor=sqrt(max(0.0,(a+c-delta)*0.5));
     vec2 axis=abs(b)>1e-8?normalize(vec2(b,lambda-a)):(c>a?vec2(0,1):vec2(1,0));
     uint taps=uint(clamp(ceil(major/max(1.0,minor)),1.0,float(cap)));
-    float lod=mip==0u?0.0:clamp(log2(max(1.0,max(minor,major/float(taps)))),0.0,float(slot.w-1u));
-    uint low=uint(floor(lod+(mip==1u?0.5:0.0))),high=mip==2u?min(low+1u,slot.w-1u):low;
+    float lod=mip==0u?0.0:clamp(log2(max(1.0,max(minor,major/float(taps)))),0.0,float((slot.w&0x7fffffffu)-1u));
+    uint low=uint(floor(lod+(mip==1u?0.5:0.0))),high=mip==2u?min(low+1u,(slot.w&0x7fffffffu)-1u):low;
     float blend=high==low?0.0:lod-float(low);
     uvec4 s0=levelSlot(slot,low),s1=levelSlot(slot,high);
     vec2 scale0=vec2(s0.yz)/vec2(slot.yz),scale1=vec2(s1.yz)/vec2(slot.yz);

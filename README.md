@@ -172,11 +172,19 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-23 — Wrestler PMC ownership and filtered texture seams
+
+Retail wrestler models now select their own gameplay PMC bank by default, using the mounted disc's roster-code/model-selector join. Goldberg uses GO rather than BG, Stevie Ray uses SY rather than SR, both Rey Mysterio models use RM, and the two Sting models retain separate WS/ST banks. DATA.BIG groups wrestler PMC banks by roster identity and leaves shared/unassociated banks separate; BA, LM and SR remain unassigned by the native loader. All banks, including fluff.pmc with FEIDLE1/FEIDLE2, remain manually selectable. Bind pose is still the initial view.
+
+The two user screenshots showed bright centre-body joins with bilinear/bicubic filtering. The preview now isolates UV-connected wrestler texture regions, aligns filtered integer UVs to texel centres, clamps filter taps to the region, and builds mips from each region rather than neighbouring atlas art. The software, Vulkan, OpenGL and DirectX paths share the same region preparation. Nearest filtering, nonskeletal/static models, original TIM/PTL/P3O bytes, OBJ exports and PMC pose decoding are unchanged.
+
+A mirrored-torso synthetic regression reproduces the previous bleed and verifies the fix, crop and GPU packing. Exact visual confirmation on the photographed wrestler is still needed. See [prefix and seam research](research/2026-12-23-pmc-prefix-texture-seams.md).
+
 ### 2026-12-22 — Native PMC finisher titles, roster idles and paired comparison (WIP)
 
 The actual retail archive and overlays now identify all **56** equipped finisher animation IDs and **52** matching original Create-A-Wrestler title keys. Native taunt slots and response flags are used for the category filter, rather than speculative PCH text. For example, Goldberg's JACKHAMMER is PWRSLAM ID 222, Diamond Dallas Page's DIAMOND CUTTER is ID 202 and Bam Bam Bigelow's ASBURY PARK is PILDRVR ID 229. Roster biography/signature title linkage and BA/LM identities remain unverified.
 
-For a wrestler model, select **fluff.pmc** (suggested first), choose FEIDLE1 or FEIDLE2, and play or step the animation. Bind pose remains the initial static view. Select the wrestler's gameplay bank and Finisher or Taunts for native assignments. **Compare pair** is available for a unique native default opponent response with identical decoded timing, showing two copies of the selected model on a shared tick for comparison. Native grapple/contact alignment is not yet reproduced.
+For a wrestler model, select **fluff.pmc** (manually selectable; the 23 December update defaults to the wrestler bank), choose FEIDLE1 or FEIDLE2, and play or step the animation. Bind pose remains the initial static view. Select the wrestler's gameplay bank and Finisher or Taunts for native assignments. **Compare pair** is available for a unique native default opponent response with identical decoded timing, showing two copies of the selected model on a shared tick for comparison. Native grapple/contact alignment is not yet reproduced.
 
 Audit: 67 banks, 5,556 rows, 5,548 decoded, eight explicitly rejected. 317 same-duration bank/row response pairs qualify. See [the native role, title and idle trace](research/2026-12-22-pmc-native-roles.md) for offsets, pose checks, limitations and reproduction commands. Corrected decoding and static rendering are preserved.
 
@@ -200,7 +208,7 @@ The alternate anim01 mode 2 shift is also corrected using 26 matching source tim
 
 The native 3D preview now has experimental Mayhem-specific skeletal animation playback directly from the mounted retail disc's DATA.BIG. The three supplied banks (base_pw.pmc, BB_pw.pmc and anim01.pmc) contain **297 decoded records and 5,512 keyframes**, with zero rejected records. The supplied USA executable confirmed the 20-channel identity map and initial scale of 336. The compact anim01 bank stores a timeline but no per-record animation ID; named banks retain labels and stored IDs.
 
-**Try it:** Open the retail disc, select Bam Bam Bigelow's BB_psx.p3o within MOTEX.BIG, choose BB_pw.pmc (suggested by name), then choose an animation record and click **Play PMC**. Try the general base_pw.pmc and anim01.pmc banks as well. Previous/next buttons step one tick, and Bind pose (static) returns to the V6 pose. Root travel (WIP) is optional and off by default. Playback uses a provisional 30 ticks/s clock; the existing renderer, camera and texture options remain available.
+**Try it:** Open the retail disc, select Bam Bam Bigelow's BB_psx.p3o within MOTEX.BIG, choose BB_pw.pmc (automatically selected by the 23 December update), then choose an animation record and click **Play PMC**. Try the general base_pw.pmc and anim01.pmc banks as well. Previous/next buttons step one tick, and Bind pose (static) returns to the V6 pose. Root travel (WIP) is optional and off by default. Playback uses a provisional 30 ticks/s clock; the existing renderer, camera and texture options remain available.
 
 All 17,849 ticks across the supplied banks produced bounded, changing poses on the supplied BB model, including optional root travel. The actual appearance, exact native transforms, root placement, paired wrestling moves, prototype and remaining banks still require verification. This is not a claim that all animations look correct yet. OBJ export remains static, and original disc data is unchanged.
 

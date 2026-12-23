@@ -168,6 +168,7 @@ static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
 static std::map<std::string,std::string> verified_asset_identities;
 static std::map<unsigned,std::string> roster_row_codes, model_slot_names;
+static std::map<std::string,std::string> native_model_banks;
 static bool verified_caw_labels=false;
 static std::string lower_asset(std::string s){for(auto& c:s)if(c>='A'&&c<='Z')c=char(c-'A'+'a');return s;}
 static void load_model_links(){
@@ -346,6 +347,17 @@ static std::string roster_display_raw(const std::string& key,const std::string& 
  return it->second+" ("+label+")";
 }
 static std::string roster_display(const std::string& key,const std::string& label){return expand_wrestler_identity(roster_display_raw(key,label));}
+static std::string pmc_bank_label(const std::string& name){
+ auto stem=mayhem::pmcBankStem(name);
+ auto association=mayhem::pmcBankAssociation(name);
+ if(association=="retail wrestler bank"){
+  auto code=stem.substr(0,2);
+  auto it=roster_names.find(code);
+  auto label=roster_display(code,it==roster_names.end()?std::string{}:it->second);
+  if(!label.empty())return label;
+ }
+ return association.empty()?"Unassociated PMC bank":association;
+}
 // Retail PS1 canvas artwork identified from ring_canvas.png in the repository.
 // mat16 is generic WCW branding, reused by the verified Mayhem restoration;
 // both mat0 and mat17 show the Classic Nitro branding (distinct packages).
@@ -786,6 +798,7 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  }else identity=caw_package_label(n.name);
  caw_descriptions[&n]=identity;
  }
+ if(lower_asset(n.name).ends_with(".pmc"))identity=pmc_bank_label(n.name);
  if(identity.empty())identity=inherited;
  std::string label=n.name+(identity.empty()?"":" ["+identity+"]")+"  "+n.method;
  auto link=model_textures.find(lower_asset(n.name));if(link!=model_textures.end())label+=" [Texture: "+link->second+"]";
@@ -813,6 +826,19 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
    }
   }
  }
+ }else if(parent==TVI_ROOT&&lower_asset(n.name)=="data.big"){
+ auto group=[&](HTREEITEM p,std::string label){
+  TVINSERTSTRUCTA g{};g.hParent=p;g.hInsertAfter=TVI_LAST;g.item.mask=TVIF_TEXT|TVIF_PARAM;g.item.pszText=label.data();g.item.lParam=0;
+  return reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&g)));
+ };
+ HTREEITEM wrestlers=nullptr,shared=nullptr;
+ for(auto& c:n.children){
+  if(!lower_asset(c.name).ends_with(".pmc")){insert(c,item,identity,caw_package);continue;}
+  bool own=mayhem::pmcBankAssociation(c.name)=="retail wrestler bank";
+  auto& dest=own?wrestlers:shared;
+  if(!dest)dest=group(item,own?"Wrestler PMC banks":"Shared / unassociated PMC banks");
+  insert(c,own?group(dest,pmc_bank_label(c.name)):dest,{},caw_package);
+ }
  }else for(auto& c:n.children)insert(c,item,identity,caw_package);
  if(&n==palette_bank()&&palettes_expanded()){
    for(unsigned i=0;i<virtualPalettes.size();++i){
@@ -830,7 +856,7 @@ static void open_disc(){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"PS1 disc images\0*.bin;*.cue;*.iso;*.ccd;*.img\0All files\0*.*\0";f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetOpenFileNameW(&f))return;
  auto next=std::make_unique<PSXDisc>(path);
- TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes})ShowWindow(h,SW_HIDE);disc=std::move(next);reset_motion_catalog();load_roster_names();load_model_links();verified_asset_identities.clear();verified_caw_labels=false;
+ TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes})ShowWindow(h,SW_HIDE);disc=std::move(next);reset_motion_catalog();load_roster_names();load_model_links();verified_asset_identities.clear();native_model_banks.clear();verified_caw_labels=false;
  if(!disc->prototype){
  try{auto exe=disc->read("SLUS_009.63");auto fluff=disc->read("FLUFF.OVR");verified_caw_labels=caw_retail_revision_matches(exe,fluff);}catch(const std::exception&){}
  verified_asset_identities["port0037.tim"]="Stevie Ray (retail portrait)";
@@ -843,12 +869,17 @@ static void open_disc(){
  auto label=roster_names.find(key);
  auto identity=roster_display(key,label==roster_names.end()?std::string{}:label->second);
  if(identity.empty())continue;
+ auto bank=key+"_pw.pmc";
+ if(mayhem::pmcBankAssociation(bank)=="retail wrestler bank"){
+  auto [it,added]=native_model_banks.emplace(model->second,bank);
+  if(!added&&it->second!=bank)it->second.clear(); // ambiguous selector: no automatic choice
+ }
  auto& owner=verified_asset_identities[model->second];
  if(owner.empty())owner=identity;else if(owner!=identity)owner+=" / "+identity;
  ++mapped;
  }
- auto rey=model_slot_names.find(0);if(rey!=model_slot_names.end())verified_asset_identities[rey->second]="Rey Mysterio Jr. (masked)";
- auto unmasked=model_slot_names.find(16);if(unmasked!=model_slot_names.end())verified_asset_identities[unmasked->second]="Rey Mysterio Jr. (unmasked)";
+ auto rey=model_slot_names.find(0);if(rey!=model_slot_names.end()){verified_asset_identities[rey->second]="Rey Mysterio Jr. (masked)";native_model_banks[rey->second]="rm_pw.pmc";}
+ auto unmasked=model_slot_names.find(16);if(unmasked!=model_slot_names.end()){verified_asset_identities[unmasked->second]="Rey Mysterio Jr. (unmasked)";native_model_banks[unmasked->second]="rm_pw.pmc";}
  roster_diagnostic="Retail selectors: "+std::to_string(mapped)+"/56";
  }else roster_diagnostic+=" | Retail selector anchors unmatched";
  }catch(const std::exception&){roster_diagnostic+=" | Retail selector unavailable";}
@@ -1155,18 +1186,16 @@ static void setup_motion_model(const ResourceNode& n){
  motionJointOffset=layout.sections[4];localModel=mayhem::decodeObjP3O(n.original,false);
  SendMessageA(motionBank,CB_RESETCONTENT,0,0);
  SendMessageA(motionBank,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Choose PMC bank"));
- auto stem=lower_asset(std::filesystem::path(n.name).stem().string());
- if(stem.ends_with("_psx"))stem.resize(stem.size()-4);
- auto candidate=stem+"_pw.pmc";int suggested=0,rosterIdle=0;
+ auto candidate=mayhem::pmcModelBank(n.name,native_model_banks);int suggested=0,rosterIdle=0;
  for(size_t i=0;i<motionBanks.size();++i){
   const auto& e=motionBanks[i];bool match=lower_asset(e.name)==candidate;
-  auto association=mayhem::pmcBankAssociation(e.name);
-  auto label=e.name+(association.empty()?"":" ("+association+")")+(match?" [model name]":"");
+  auto association=pmc_bank_label(e.name);
+  auto label=e.name+(association.empty()?"":" ("+association+")")+(match?" [wrestler match]":"");
   SendMessageA(motionBank,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
   if(match)suggested=int(i+1);
   if(lower_asset(e.name)=="fluff.pmc")rosterIdle=int(i+1);
  }
- SendMessageA(motionBank,CB_SETCURSEL,rosterIdle?rosterIdle:suggested,0);EnableWindow(motionBank,!motionBanks.empty());
+ SendMessageA(motionBank,CB_SETCURSEL,suggested?suggested:rosterIdle,0);EnableWindow(motionBank,!motionBanks.empty());
  select_motion_bank();
 }
 static void select_motion_clip(){

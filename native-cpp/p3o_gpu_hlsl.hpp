@@ -16,7 +16,7 @@ struct VIn { float3 pos:POSITION; float2 uv:TEXCOORD0; float height:TEXCOORD1; u
 struct VOut { float4 pos:SV_Position; float2 uv:TEXCOORD0; float height:TEXCOORD1; nointerpolation uint material:TEXCOORD2; nointerpolation float shade:TEXCOORD3; };
 VOut modelVS(VIn v){VOut o;o.pos=float4(v.pos.x,-v.pos.y,v.pos.z,1);o.uv=v.uv;o.height=v.height;o.material=v.material;o.shade=v.shade;return o;}
 int wrapPixel(int x,int n){return ((x%n)+n)%n;}
-float4 texel(uint4 s,int2 p){uint x=uint(wrapPixel(p.x,int(s.y))),y=uint(wrapPixel(p.y,int(s.z)));uint c=rgba[s.x+y*s.y+x];return float4(c&255,(c>>8)&255,(c>>16)&255,c>>24)/255.0;}
+float4 texel(uint4 s,int2 p){bool bounded=(s.w&0x80000000u)!=0;uint x=uint(bounded?clamp(p.x,0,int(s.y)-1):wrapPixel(p.x,int(s.y))),y=uint(bounded?clamp(p.y,0,int(s.z)-1):wrapPixel(p.y,int(s.z)));uint c=rgba[s.x+y*s.y+x];return float4(c&255,(c>>8)&255,(c>>16)&255,c>>24)/255.0;}
 float kernel(float x){x=abs(x);if(filterMode==1)return max(0,1-x);if(x<1)return (1.5*x-2.5)*x*x+1;if(x<2)return ((-0.5*x+2.5)*x-4)*x+2;return 0;}
 float4 samplePTL(uint4 s,float2 uv){
  if(filterMode==0)return texel(s,int2(floor(uv)));
@@ -36,8 +36,8 @@ float4 sampleFootprint(uint4 slot,float2 uv,float2 dx,float2 dy){
  float major=sqrt(max(0,lambda)),minor=sqrt(max(0,(a+c-delta)*0.5));
  float2 axis=abs(b)>1e-8?normalize(float2(b,lambda-a)):(c>a?float2(0,1):float2(1,0));
  uint taps=uint(clamp(ceil(major/max(1.0,minor)),1.0,float(cap)));
- float lod=mip==0?0:clamp(log2(max(1.0,max(minor,major/float(taps)))),0.0,float(slot.w-1));
- uint low=uint(floor(lod+(mip==1?0.5:0))),high=mip==2?min(low+1,slot.w-1):low;
+ float lod=mip==0?0:clamp(log2(max(1.0,max(minor,major/float(taps)))),0.0,float((slot.w&0x7fffffffu)-1));
+ uint low=uint(floor(lod+(mip==1?0.5:0))),high=mip==2?min(low+1,(slot.w&0x7fffffffu)-1):low;
  float blend=high==low?0:lod-float(low);
  uint4 s0=levelSlot(slot,low),s1=levelSlot(slot,high);
  float2 scale0=float2(s0.yz)/float2(slot.yz),scale1=float2(s1.yz)/float2(slot.yz);

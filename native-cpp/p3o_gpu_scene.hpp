@@ -30,9 +30,15 @@ struct GpuP3OScene {
 // CPU prepares projected positions and a lossless packed PTL storage buffer;
 // the GPU performs rasterization, depth tests, texture sampling and effects.
 // No model or texture is rewritten. A material entry exists even for a hole.
-inline GpuP3OScene makeGpuP3OScene(const ObjModel& model,P3OCamera camera,ObjView view,
- const std::vector<wcw::Image>& textures={},TextureFilter filter=TextureFilter::Nearest,
+inline GpuP3OScene makeGpuP3OScene(const ObjModel& sourceModel,P3OCamera camera,ObjView view,
+ const std::vector<wcw::Image>& sourceTextures={},TextureFilter filter=TextureFilter::Nearest,
  bool wash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr) {
+ std::optional<WrestlerFilterRegions> regions;
+ if(sourceModel.skeletalPose&&view==ObjView::Textured&&filter!=TextureFilter::Nearest){
+  regions=makeWrestlerFilterRegions(sourceModel,sourceTextures);cachedMips=nullptr;
+ }
+ const auto& model=regions?regions->model:sourceModel;
+ const auto& textures=regions?regions->textures:sourceTextures;
  GpuP3OScene scene;
  scene.lines=view==ObjView::Wire;
  scene.options={uint32_t(filter),uint32_t(wash&&view==ObjView::Textured),float(phase),packModelSampling(sampling)};
@@ -51,7 +57,7 @@ inline GpuP3OScene makeGpuP3OScene(const ObjModel& model,P3OCamera camera,ObjVie
     if(cachedMips&&slot<cachedMips->size())chain=&(*cachedMips)[slot];
     else{generated=makeModelMipChain(t);chain=&generated;}
    }
-   scene.materials.push_back({uint32_t(scene.texels.size()),t.width,t.height,1u+(chain?uint32_t(chain->size()):0u)});
+   scene.materials.push_back({uint32_t(scene.texels.size()),t.width,t.height,(1u+(chain?uint32_t(chain->size()):0u))|(regions&&regions->clamp[slot]?0x80000000u:0u)});
    auto append=[&](const wcw::Image& im){
     if(im.pixels.size()>maxTexels-scene.texels.size())throw std::runtime_error("GPU P3O: texture budget exceeded");
     for(const auto& p:im.pixels)scene.texels.push_back(uint32_t(p[0])|(uint32_t(p[1])<<8)|(uint32_t(p[2])<<16)|(uint32_t(p[3])<<24));
@@ -74,8 +80,9 @@ inline GpuP3OScene makeGpuP3OScene(const ObjModel& model,P3OCamera camera,ObjVie
   auto p=points[f.index[i]];
   // Vulkan positive-height viewport: NDC -1 is the top. Reverse native Z
   // (larger is nearer) to [0,1], leaving margin for a depth clear of 1.
+  const float centre=regions&&mat!=gpuNoMaterial&&regions->clamp[mat]?.5f:0.f;
   scene.vertices.push_back({float(p.x/256.-1),float(p.y/256.-1),
-   float(.05+.90*(hi-p.z)/range),float(f.uv[i][0]),float(f.uv[i][1]),
+   float(.05+.90*(hi-p.z)/range),float(f.uv[i][0])+centre,float(f.uv[i][1])+centre,
    float(model.vertices[f.index[i]][1]),mat,shade});
  };
  for(const auto& f:model.faces) {

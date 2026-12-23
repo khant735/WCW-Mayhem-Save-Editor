@@ -48,5 +48,44 @@ int main(){try{
  size_t drawn=0;for(auto p:mipRaster.pixels)if(p!=wcw::Pixel{24,24,24,255}){need(p==wcw::Pixel{128,128,128,255},"CPU minified model averages checker");++drawn;}
  need(drawn>0&&mipRaster.pixels!=oldRaster.pixels,"CPU render uses mip sampling");
 
+ // Screenshot-shaped regression: two mirrored torso halves meet at the
+ // same UV edge beside a bright atlas strip. Neither mesh nor art is changed.
+ ObjModel torso;torso.skeletalPose=true;
+ torso.vertices={{-100,-100,0},{0,-100,0},{0,100,0},{-100,100,0},{100,-100,0},{100,100,0}};
+ ObjFace left;left.count=4;left.index={0,1,2,3};left.uv={{{5,1},{2,1},{2,4},{5,4}}};
+ ObjFace right=left;right.index={1,4,5,2};right.uv={{{2,1},{5,1},{5,4},{2,4}}};
+ torso.faces={left,right};
+ const wcw::Pixel skin{160,80,40,255},white{255,255,255,255};
+ wcw::Image atlas{8,6,std::vector<wcw::Pixel>(48,white)};
+ for(unsigned y=1;y<=4;++y)for(unsigned x=2;x<=5;++x)atlas.pixels[y*8+x]=skin;
+ const std::vector<wcw::Image> atlasTextures{atlas};
+ auto regions=makeWrestlerFilterRegions(torso,atlasTextures);
+ need(regions.textures.size()==2&&regions.clamp[1]&&regions.textures[1].width==4&&regions.textures[1].height==4,"mirrored UV faces share a cropped island");
+ need(regions.model.vertices==torso.vertices&&regions.model.faces[0].index==left.index&&regions.model.faces[1].index==right.index,"no geometry changes");
+ need(regions.model.faces[0].uv[1]==regions.model.faces[1].uv[0],"mirrored seam shares UV");
+ need(regions.textures[0].pixels==atlas.pixels&&torso.faces[0].uv==left.uv,"original atlas and UV remain untouched");
+ auto croppedMips=makeModelMipChain(regions.textures[1]);
+ for(const auto& im:croppedMips)for(auto colour:im.pixels)need(colour==skin,"no atlas contamination in mip chain");
+ auto staticTorso=torso;staticTorso.skeletalPose=false;
+ for(auto mode:{TextureFilter::Bilinear,TextureFilter::Bicubic}){
+  auto old=renderObjP3O(staticTorso,{0,0,1},ObjView::Textured,atlasTextures,mode);
+  auto fixed=renderObjP3O(torso,{0,0,1},ObjView::Textured,atlasTextures,mode);
+  size_t covered=0,bleed=0;
+  for(size_t i=0;i<fixed.pixels.size();++i)if(fixed.pixels[i]!=wcw::Pixel{24,24,24,255}){
+   need(fixed.pixels[i]==skin,"mirrored torso no bright seam");
+   ++covered;if(old.pixels[i]!=skin)++bleed;
+  }
+  need(covered>1000&&bleed>0,"old sampler reproduces atlas seam");
+  auto gpu=makeGpuP3OScene(torso,{0,0,1},ObjView::Textured,atlasTextures,mode,false,0,aniso);
+  need(gpu.materials.size()==2&&gpu.materials[1].levels==(0x80000000u|3u),"GPU region flag and isolated mips");
+  need(gpu.vertices[1].u==.5f&&gpu.vertices[6].u==.5f,"GPU mirrored texel centres");
+  need(gpu.texels[gpu.materials[1].offset]==0xff2850a0u,"GPU cropped texels");
+  for(double u:{-1.0,.5,3.5,5.0})need(sampleModelMip(regions.textures[1],croppedMips,u,2,mode,aniso,as,true)==skin,"bounded anisotropic sampling");
+ }
+ auto raw=makeGpuP3OScene(torso,{0,0,1},ObjView::Textured,atlasTextures);
+ need(raw.materials.size()==1&&raw.vertices[1].u==2&&raw.materials[0].levels==1,"nearest unchanged");
+ auto repeated=torso;repeated.faces[0].uv[0][0]=32;
+ auto fallback=makeWrestlerFilterRegions(repeated,atlasTextures);
+ need(fallback.textures.size()==1,"intentional repeat island not cropped");
  std::cout<<"Mipmaps, alpha, footprint, anisotropy, trilinear blend and GPU packing passed\n";return 0;
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 1;}}

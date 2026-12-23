@@ -1,14 +1,21 @@
 #pragma once
 #include "p3o_obj.hpp"
-#include "p3o_sampling.hpp"
+#include "p3o_filter_regions.hpp"
+#include <optional>
 namespace mayhem {
 enum class ObjView {Wire,Solid,Textured};
 // Shared decoded faces and PTL slot order with OBJ export. Orthographic,
 // double-sided depth-tested rasterization, with PS1 pixel UV coordinates.
-inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mode,
- const std::vector<wcw::Image>& textures={},TextureFilter filter=TextureFilter::Nearest,
+inline wcw::Image renderObjP3O(const ObjModel& sourceModel,P3OCamera camera,ObjView mode,
+ const std::vector<wcw::Image>& sourceTextures={},TextureFilter filter=TextureFilter::Nearest,
  bool colourWash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr,int W=512,int H=512){
  if(!validModelSampling(sampling))throw std::runtime_error("Invalid model sampling options");
+ std::optional<WrestlerFilterRegions> regions;
+ if(sourceModel.skeletalPose&&mode==ObjView::Textured&&filter!=TextureFilter::Nearest){
+  regions=makeWrestlerFilterRegions(sourceModel,sourceTextures);cachedMips=nullptr;
+ }
+ const auto& model=regions?regions->model:sourceModel;
+ const auto& textures=regions?regions->textures:sourceTextures;
  std::vector<ModelMipChain> generated;
  if(mode==ObjView::Textured&&sampling.mip!=MipFilter::Off&&!cachedMips){generated=makeModelMipChains(textures);cachedMips=&generated;}
  const ModelMipChain emptyMip;
@@ -62,7 +69,9 @@ inline wcw::Image renderObjP3O(const ObjModel& model,P3OCamera camera,ObjView mo
     if(tex){
      double tx=u*f.uv[0][0]+v*f.uv[k][0]+w*f.uv[k+1][0];
      double ty=u*f.uv[0][1]+v*f.uv[k][1]+w*f.uv[k+1][1];
-     color=sampleModelMip(*tex,*chain,tx,ty,filter,sampling,footprint);
+     const bool clampEdges=regions&&regions->clamp[f.material];
+     // PS1 integer UV indices correspond to texel centres on filtered islands.
+     color=sampleModelMip(*tex,*chain,tx+(clampEdges?.5:0),ty+(clampEdges?.5:0),filter,sampling,footprint,clampEdges);
      const bool rawNearest=filter==TextureFilter::Nearest&&sampling.mip==MipFilter::Off&&sampling.anisotropy==1;
      if(rawNearest ? !color[3] : color[3]<128)continue;
      if(colourWash)color=modelColourWash(color,phase,u*model.vertices[f.index[0]][1]+v*model.vertices[f.index[k]][1]+w*model.vertices[f.index[k+1]][1]);

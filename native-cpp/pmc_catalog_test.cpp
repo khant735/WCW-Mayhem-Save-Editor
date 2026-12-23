@@ -18,8 +18,16 @@ int main(){try{
  check(pmcFilteredEntries("BB_pw.pmc",d,PmcCategory::Unknown)==(std::vector<size_t>{6,7}));
  check(pmcFilteredEntries("fluff.pmc",d,PmcCategory::Idle).size()==7);
  check(pmcFilteredEntries("BB_pw.pmc",d,PmcCategory::Finisher).empty());
- check(pmcBankAssociation("BA_pw.pmc")==pmcBankAssociation("LM_pw.pmc"));
+ check(pmcBankAssociation("BA_pw.pmc")==pmcBankAssociation("LM_pw.pmc")&&pmcBankAssociation("SR_pw.pmc")==pmcBankAssociation("LM_pw.pmc"));
  check(pmcBankAssociation("BB_pw.pmc")=="retail wrestler bank");
+ check(pmcModelBank("BB_psx.p3o")=="bb_pw.pmc");
+ check(pmcModelBank("BG_psx.p3o")=="go_pw.pmc");
+ check(pmcModelBank("SR_psx.p3o")=="sy_pw.pmc");
+ check(pmcModelBank("ST_psx.p3o")=="st_pw.pmc"&&pmcModelBank("WS_psx.p3o")=="ws_pw.pmc");
+ check(pmcModelBank("BA_psx.p3o").empty()&&pmcModelBank("LM_psx.p3o").empty());
+ check(pmcModelBank("WF_psx.p3o").empty()&&pmcModelBank("BB_psx.ptl").empty());
+ check(pmcModelBank("XX_psx.p3o",{{"xx_psx.p3o","rm_pw.pmc"}})=="rm_pw.pmc");
+ check(pmcModelBank("BB_psx.p3o",{{"bb_psx.p3o",""}}).empty());
  // Synthetic native PCH, including roster move roles and opponent flag.
  size_t block=12+508,table=block+12,base=table+2*28+4;
  std::vector<uint8_t> p(base+32);

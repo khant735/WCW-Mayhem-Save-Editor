@@ -7,8 +7,8 @@ enum class TextureFilter { Nearest, Bilinear, Bicubic };
 // Native PS1 pixel UVs: retain the existing floor convention for nearest.
 // Filter around texel centres; wrap within the individual decoded TIM.
 // Interpolate premultiplied RGBA so transparent texels cannot tint neighbours.
-inline wcw::Pixel sampleModelTexture(const wcw::Image& t,double u,double v,TextureFilter mode){
- auto wrap=[](int x,unsigned n){int r=x%int(n);return unsigned(r<0?r+int(n):r);};
+inline wcw::Pixel sampleModelTexture(const wcw::Image& t,double u,double v,TextureFilter mode,bool clampEdges=false){
+ auto wrap=[&](int x,unsigned n){if(clampEdges)return unsigned(std::clamp(x,0,int(n)-1));int r=x%int(n);return unsigned(r<0?r+int(n):r);};
  auto at=[&](int x,int y){return t.pixels[size_t(wrap(y,t.height))*t.width+wrap(x,t.width)];};
  if(mode==TextureFilter::Nearest)return at(int(std::floor(u)),int(std::floor(v)));
  u-=.5;v-=.5;int x=int(std::floor(u)),y=int(std::floor(v));
@@ -93,13 +93,13 @@ inline ModelFootprint modelFootprint(double ux,double vx,double uy,double vy,Mod
  f.lod=options.mip==MipFilter::Off?0:std::log2(std::max({1.,minor,major/f.taps}));
  return f;
 }
-inline wcw::Pixel sampleModelMip(const wcw::Image& base,const ModelMipChain& chain,double u,double v,TextureFilter filter,ModelSampling options,ModelFootprint f){
- if(options.mip==MipFilter::Off&&options.anisotropy==1)return sampleModelTexture(base,u,v,filter);
+inline wcw::Pixel sampleModelMip(const wcw::Image& base,const ModelMipChain& chain,double u,double v,TextureFilter filter,ModelSampling options,ModelFootprint f,bool clampEdges=false){
+ if(options.mip==MipFilter::Off&&options.anisotropy==1)return sampleModelTexture(base,u,v,filter,clampEdges);
  double lod=std::clamp(f.lod,0.,double(chain.size()));
  unsigned low=unsigned(options.mip==MipFilter::NearestLevel?std::floor(lod+.5):std::floor(lod));
  unsigned high=options.mip==MipFilter::BlendLevels?std::min(low+1,unsigned(chain.size())):low;
  double blend=high==low?0.:lod-low;
- auto at=[&](unsigned level,double x,double y){const auto& t=level?chain[level-1]:base;return sampleModelTexture(t,x*t.width/base.width,y*t.height/base.height,filter);};
+ auto at=[&](unsigned level,double x,double y){const auto& t=level?chain[level-1]:base;return sampleModelTexture(t,x*t.width/base.width,y*t.height/base.height,filter,clampEdges);};
  std::array<double,4> sum{};
  for(unsigned i=0;i<f.taps;++i){
   double offset=f.taps==1?0.:((i+.5)/f.taps-.5)*f.span;
