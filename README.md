@@ -172,6 +172,15 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-23 — July prototype PMC animation selection and playback (WIP)
+
+The unavailable animation dropdown was caused by an explicit retail-only guard in the native browser, not missing animation assets. The July prototype now loads its own 67 PMC banks from DATA.BIG, including FEIDLE1/FEIDLE2, and exposes the same skeletal-model bank/record selector, 30 ticks/s playback, stepping, category/move-type/participant filters and candidate paired poses as retail. Its 564-slot PCH is distinct from retail's 570-slot table: DBLXHND is prototype ID 373, retail ID 379. The viewer retains native IDs and response assignments and translates only verified semantic-rule candidates.
+
+The prototype uses relocated executable lookup matching when available, otherwise an explicitly labelled compatibility preview (identity channel map, scale 336). The original prototype executable was not available for the offline validation. The audit decoded 5,542 of 5,550 prototype records versus 5,548 of 5,556 retail; both retain the same eight exceptions. All 56 prototype skeletal roster models passed 29,670 sampled-pose checks across 4,945 own-bank clips. For Goldberg use GO_psx.p3o (skeletal), not BG_psx.p3o (static); masked Rey is not present in this prototype.
+
+Open the prototype CCD/IMG or disc image, select a skeletal wrestler under MOTEX.BIG, choose a PMC record and click **Play PMC**. Bind pose remains the initial view. See [prototype PMC research and validation](research/2026-12-23-prototype-pmc-preview.md), [record audit](native-cpp/pmc_audit.cpp), [actual-model pose audit](native-cpp/pmc_pose_audit.cpp), [codec regressions](native-cpp/pmc_motion_test.cpp) and [catalogue regressions](native-cpp/pmc_catalog_test.cpp). Windows in-app visual verification remains outstanding.
+
+
 ### 2026-12-23 — Classic Nitro and Mayhem arena geometry comparison
 
 The user's observation that `nitrob.p3o` looks almost identical to `mayhemb.p3o` is supported by the original USA retail assets. The two B models have the same outer bounds, lie entirely at Y = 0 and contain **no textured face packets or named materials**. Their planar surface footprints overlap by approximately **99.856%** at a 4096 × 4096 sampling grid, even though Mayhem uses significantly fewer polygons.

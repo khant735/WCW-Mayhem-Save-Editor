@@ -78,6 +78,22 @@ int main(){try{
  check(classifyPmcMoveType("st_pw",holds.entries[4],holdMeta)==PmcMoveType::Other);
  check(classifyPmcMoveType("st_pw",holds.entries[5],holdMeta)==PmcMoveType::Unknown);
  check(classifyPmcMoveType("fluff",holds.entries[0],holdMeta)==PmcMoveType::Unknown);
+ // Prototype PCH IDs stay native while retail move-family rules translate.
+ PmcMetadataTable protoMeta(564);
+ protoMeta[362].actionClass=protoMeta[363].actionClass=10;
+ protoMeta[362].responses[0]=363;protoMeta[363].responseRole=true;
+ auto protoHold=holds.entries[0];protoHold.id=362;
+ check(classifyPmcMoveType("st_pw",protoHold,protoMeta)==PmcMoveType::Submission);
+ check(pmcMoveTypeMask("st_pw",protoHold,protoMeta)&pmcTypeBit(PmcMoveType::Submission));
+ check(pmcNativeRuleId(67,protoMeta)==67&&!pmcNativeRuleId(68,protoMeta)&&!pmcNativeRuleId(73,protoMeta)&&pmcNativeRuleId(74,protoMeta)==68);
+ check(pmcNativeRuleId(379,protoMeta)==373&&pmcNativeRuleId(379,holdMeta)==379);
+ auto protoVictim=holds.entries[1];protoVictim.id=363;PmcDirectory protoDir;protoDir.entries={protoHold,protoVictim};
+ check(pmcPairedRow(protoDir,0,protoMeta)==1);
+ check(classifyPmcParticipants("st_pw",protoHold,protoMeta)==PmcParticipants::DefaultPartner);
+ check(pmcMetadataForBank("ST_pw.pmc",protoMeta,true).size()==564);
+ for(auto name:{"BA_pw.pmc","LM_pw.pmc","SR_pw.pmc","fluff.pmc","anim01.pmc"})check(pmcMetadataForBank(name,protoMeta,true).empty());
+ check(pmcMetadataForBank("BA_pw.pmc",holdMeta,false).size()==570);
+ check(pmcMetadataForBank("ST_pw.pmc",holdMeta,true).empty());
  // All three filters intersect; a same-ID alternate label cannot acquire a semantic tag.
  check(pmcFilteredEntries("st_pw",holds,PmcCategory::Finisher,holdMeta,holdRoles,PmcMoveType::Submission,PmcParticipants::DefaultPartner)==std::vector<size_t>{0});
  check(pmcFilteredEntries("st_pw",holds,PmcCategory::Finisher,holdMeta,holdRoles,PmcMoveType::Submission,PmcParticipants::Response).empty());

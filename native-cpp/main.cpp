@@ -419,6 +419,7 @@ static std::string pmc_bank_label(const std::string& name){
   auto label=roster_display(code,it==roster_names.end()?std::string{}:it->second);
   if(!label.empty())return label;
  }
+ if(disc&&disc->prototype&&association=="not in retail wrestler loader table")return "Legacy bank; prototype assignment unverified";
  return association.empty()?"Unassociated PMC bank":association;
 }
 // Retail PS1 canvas artwork identified from ring_canvas.png in the repository.
@@ -952,7 +953,7 @@ static void open_disc(){
  auto exe=disc->read("PSX.EXE");constexpr std::size_t table=0x838d8;
  unsigned mapped=0;
  if(exe.size()>=table+56&&roster_row_codes.size()==56){
- std::map<std::string,std::string> candidate;
+ std::map<std::string,std::string> candidate,bankCandidate;
  for(const auto& [row,key]:roster_row_codes){
  if(row>=56)continue;
  auto model=model_slot_names.find(exe[table+row]);if(model==model_slot_names.end())continue;
@@ -962,9 +963,12 @@ static void open_disc(){
  auto label=roster_names.find(key);
  auto identity=roster_display(key,label==roster_names.end()?std::string{}:label->second);
  if(identity.empty())identity=key;
- candidate[model->second]=identity;++mapped;
+ candidate[model->second]=identity;
+ auto bank=key+"_pw.pmc";
+ if(mayhem::pmcPrototypeGameplayBank(bank)) {auto [it,added]=bankCandidate.emplace(model->second,bank);if(!added&&it->second!=bank)it->second.clear();}
+ ++mapped;
  }
- if(mapped==56)verified_asset_identities.insert(candidate.begin(),candidate.end());
+ if(mapped==56){verified_asset_identities.insert(candidate.begin(),candidate.end());native_model_banks=std::move(bankCandidate);}
  }
  roster_diagnostic="Prototype selectors: "+std::to_string(mapped)+"/56"+(mapped==56?"":" (not applied)");
  }catch(const std::exception&){roster_diagnostic="Prototype selector unavailable";}
@@ -1162,17 +1166,17 @@ static void load_model_preview_textures(const ResourceNode& model){
   break;
  }
 }
-// List all PMC banks on the mounted retail disc without modifying it. Model
+// List PMC banks on the mounted disc without modifying it. Model
 // names are suggestions only; the user can inspect any bank/record explicitly.
 static void load_motion_catalog(){
  if(motionCatalogLoaded)return;
  motionCatalogLoaded=true;
- if(!disc||disc->prototype){motionProfileNote="Retail PMC only; prototype codec not verified.";return;}
+ if(!disc){motionProfileNote="No mounted disc.";return;}
  try{
   motionData=disc->read("DATA.BIG");
   for(auto e:big_entries(motionData,true)){
    if(lower_asset(e.name).ends_with(".pmc"))motionBanks.push_back(e);
-   if(lower_asset(e.name)=="wrestler.pch")try{auto bytes=std::span<const uint8_t>(motionData).subspan(e.offset,e.size);motionMetadata=mayhem::inspectPmcMetadata(bytes);motionRoles=mayhem::inspectPmcRosterRoles(bytes);}catch(const std::exception&){motionMetadata.clear();motionRoles.clear();}
+   if(lower_asset(e.name)=="wrestler.pch")try{auto bytes=std::span<const uint8_t>(motionData).subspan(e.offset,e.size);motionMetadata=mayhem::inspectPmcMetadata(bytes);motionRoles=mayhem::inspectPmcRosterRoles(bytes);if(disc->prototype&&(motionMetadata.size()!=564||motionRoles.size()!=56)){motionMetadata.clear();motionRoles.clear();}}catch(const std::exception&){motionMetadata.clear();motionRoles.clear();}
   }
   std::sort(motionBanks.begin(),motionBanks.end(),[](const auto& a,const auto& b){return lower_asset(a.name)<lower_asset(b.name);});
  }catch(const std::exception& e){motionProfileNote=e.what();motionData.clear();motionBanks.clear();return;}
@@ -1185,9 +1189,17 @@ static void load_motion_catalog(){
  }catch(const std::exception&){motionRosterTitles.clear();}
 
  try{
-  motionProfile=mayhem::pmcProfileFromExe(disc->read("SLUS_009.63"));
-  motionProfileNote=motionProfile.scaleFromExecutable?"Retail executable channel map and scale":"Retail channel map; verified retail default scale";
- }catch(const std::exception& e){motionProfile={};motionProfileNote=std::string("Verified retail default map and scale; executable not confirmed: ")+e.what();}
+  if(disc->prototype){
+   motionProfile=mayhem::pmcProfileFromPrototypeExe(disc->read("PSX.EXE"));
+   motionProfileNote="Prototype executable lookup match; shared codec / pose (WIP)";
+  }else{
+   motionProfile=mayhem::pmcProfileFromExe(disc->read("SLUS_009.63"));
+   motionProfileNote=motionProfile.scaleFromExecutable?"Retail executable channel map and scale":"Retail channel map; verified retail default scale";
+  }
+ }catch(const std::exception& e){
+  if(disc->prototype){motionProfile=mayhem::pmcPrototypePreviewProfile();motionProfileNote=std::string("Prototype compatibility preview (WIP): identity map / scale 336; executable not confirmed: ")+e.what();}
+  else{motionProfile={};motionProfileNote=std::string("Verified retail default map and scale; executable not confirmed: ")+e.what();}
+ }
 
 }
 static std::span<const uint8_t> motion_bank_bytes(){
@@ -1206,23 +1218,24 @@ static void filter_motion_clips(){
  auto category=SendMessageA(motionCategory,CB_GETCURSEL,0,0);
  auto filter=category>=0&&size_t(category)<mayhem::pmcCategoryNames.size()?mayhem::PmcCategory(category):mayhem::PmcCategory::All;
  auto bank=motion_bank_name();
+ const auto& metadata=mayhem::pmcMetadataForBank(bank,motionMetadata,motionProfile.prototype);
  auto typeIndex=SendMessageA(motionType,CB_GETCURSEL,0,0);
  auto type=typeIndex>=0&&size_t(typeIndex)<mayhem::pmcMoveTypeNames.size()?mayhem::PmcMoveType(typeIndex):mayhem::PmcMoveType::All;
  auto participantIndex=SendMessageA(motionParticipants,CB_GETCURSEL,0,0);
  auto participants=participantIndex>=0&&size_t(participantIndex)<mayhem::pmcParticipantNames.size()?mayhem::PmcParticipants(participantIndex):mayhem::PmcParticipants::All;
- motionVisibleEntries=mayhem::pmcFilteredEntries(bank,motionDirectory,filter,motionMetadata,motionRoles,type,participants);
+ motionVisibleEntries=mayhem::pmcFilteredEntries(bank,motionDirectory,filter,metadata,motionRoles,type,participants);
  SendMessageA(motionClip,CB_RESETCONTENT,0,0);
  SendMessageA(motionClip,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Bind pose (static)"));
  for(auto j:motionVisibleEntries){
   const auto& e=motionDirectory.entries[j];std::string label;
   if(e.valid)label=e.hasId?((e.label.empty()?"Record":e.label)+std::string(" | ID ")+std::to_string(e.id)+" (#"+std::to_string(j+1)+")"):"Record "+std::to_string(j+1)+" (no ID)";
   else label="Unavailable record "+std::to_string(j+1);
-  auto c=mayhem::classifyPmc(bank,e,motionMetadata,motionRoles);
+  auto c=mayhem::classifyPmc(bank,e,metadata,motionRoles);
   label+=" | "+std::string(mayhem::pmcCategoryNames[size_t(c.category)]);
   if(std::string_view(c.evidence).find("candidate")!=std::string_view::npos)label+=" (?)";
-  auto tags=mayhem::pmcMoveTypeMask(bank,e,motionMetadata);
+  auto tags=mayhem::pmcMoveTypeMask(bank,e,metadata);
   label+=" | "+mayhem::pmcMoveTypeLabel(tags);
-  label+=" | "+std::string(mayhem::pmcParticipantNames[size_t(mayhem::classifyPmcParticipants(bank,e,motionMetadata))]);
+  label+=" | "+std::string(mayhem::pmcParticipantNames[size_t(mayhem::classifyPmcParticipants(bank,e,metadata))]);
   if(c.category==mayhem::PmcCategory::Finisher){
    auto roster=mayhem::pmcRosterFinisherTitle(bank,e,motionRoles,motionRosterTitles);
    auto caw=mayhem::pmcFinisherTitle(bank,e,motionRoles,motionTitles);
@@ -1249,7 +1262,7 @@ static void setup_motion_model(const ResourceNode& n){
  motionJointOffset=layout.sections[4];localModel=mayhem::decodeObjP3O(n.original,false);
  SendMessageA(motionBank,CB_RESETCONTENT,0,0);
  SendMessageA(motionBank,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Choose PMC bank"));
- auto candidate=mayhem::pmcModelBank(n.name,native_model_banks);int suggested=0,rosterIdle=0;
+ auto candidate=mayhem::pmcModelBank(n.name,native_model_banks);int suggested=0,rosterIdle=0,baseBank=0;
  for(size_t i=0;i<motionBanks.size();++i){
   const auto& e=motionBanks[i];bool match=lower_asset(e.name)==candidate;
   auto association=pmc_bank_label(e.name);
@@ -1257,8 +1270,9 @@ static void setup_motion_model(const ResourceNode& n){
   SendMessageA(motionBank,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
   if(match)suggested=int(i+1);
   if(lower_asset(e.name)=="fluff.pmc")rosterIdle=int(i+1);
+  if(lower_asset(e.name)=="base_pw.pmc")baseBank=int(i+1);
  }
- SendMessageA(motionBank,CB_SETCURSEL,suggested?suggested:rosterIdle,0);EnableWindow(motionBank,!motionBanks.empty());
+ SendMessageA(motionBank,CB_SETCURSEL,suggested?suggested:(rosterIdle?rosterIdle:baseBank),0);EnableWindow(motionBank,!motionBanks.empty());
  select_motion_bank();
 }
 static void select_motion_clip(){
@@ -1269,7 +1283,7 @@ static void select_motion_clip(){
   const auto& e=motionDirectory.entries[motionVisibleEntries[size_t(index-1)]];
   if(!e.valid)throw std::runtime_error(e.error);
   activeMotion=mayhem::decodePmcClip(motion_bank_bytes(),e,motionProfile);
-  if(lower_asset(motion_bank_name())!="fluff.pmc")if(auto row=mayhem::pmcPairedRow(motionDirectory,motionVisibleEntries[size_t(index-1)],motionMetadata)){
+  if(lower_asset(motion_bank_name())!="fluff.pmc")if(auto row=mayhem::pmcPairedRow(motionDirectory,motionVisibleEntries[size_t(index-1)],mayhem::pmcMetadataForBank(motion_bank_name(),motionMetadata,motionProfile.prototype))){
    try{auto pair=mayhem::decodePmcClip(motion_bank_bytes(),motionDirectory.entries[*row],motionProfile);
     if(pair.duration==activeMotion->duration)pairedMotion=std::move(pair);
    }catch(const std::exception&){}
@@ -1282,7 +1296,8 @@ static std::string motion_caption(){
  auto row=SendMessageA(motionClip,CB_GETCURSEL,0,0);
  if(row<=0||size_t(row)>motionVisibleEntries.size())return "PMC";
  auto index=motionVisibleEntries[size_t(row-1)];const auto& e=motionDirectory.entries[index];
- auto c=mayhem::classifyPmc(motion_bank_name(),e,motionMetadata,motionRoles);
+ const auto& metadata=mayhem::pmcMetadataForBank(motion_bank_name(),motionMetadata,motionProfile.prototype);
+ auto c=mayhem::classifyPmc(motion_bank_name(),e,metadata,motionRoles);
  std::string caption=e.hasId?(e.label.empty()?"PMC":e.label)+std::string(" ID ")+std::to_string(e.id):"PMC record "+std::to_string(index+1);
  caption+=" | "+std::string(mayhem::pmcCategoryNames[size_t(c.category)])+" ("+c.evidence+")";
  if(c.category==mayhem::PmcCategory::Finisher){
@@ -1290,10 +1305,10 @@ static std::string motion_caption(){
   auto caw=mayhem::pmcFinisherTitle(motion_bank_name(),e,motionRoles,motionTitles);
   caption+=" | Roster finisher: "+(roster.empty()?"Unavailable":roster)+" | CAW finisher: "+(caw.empty()?"Unavailable":caw)+" | "+mayhem::pmcTitleComparison(roster,caw);
  }
- caption+=" | Move types: "+mayhem::pmcMoveTypeLabel(mayhem::pmcMoveTypeMask(motion_bank_name(),e,motionMetadata))+" (candidate)";
- caption+=" | Participants: "+std::string(mayhem::pmcParticipantNames[size_t(mayhem::classifyPmcParticipants(motion_bank_name(),e,motionMetadata))]);
- if(e.hasId&&e.id<motionMetadata.size()&&lower_asset(motion_bank_name())!="fluff.pmc"){
-  const auto& m=motionMetadata[e.id];
+ caption+=" | Move types: "+mayhem::pmcMoveTypeLabel(mayhem::pmcMoveTypeMask(motion_bank_name(),e,metadata))+" (candidate)";
+ caption+=" | Participants: "+std::string(mayhem::pmcParticipantNames[size_t(mayhem::classifyPmcParticipants(motion_bank_name(),e,metadata))]);
+ if(e.hasId&&e.id<metadata.size()&&lower_asset(motion_bank_name())!="fluff.pmc"){
+  const auto& m=metadata[e.id];
   caption+=" | Native class "+std::to_string(m.actionClass);
   std::string response;
   for(auto id:m.responses)if(id>=0){if(!response.empty())response+=", ";response+=std::to_string(id);}

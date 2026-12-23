@@ -24,24 +24,25 @@ static void readMetadata(std::span<const uint8_t> b){
 }
 static void bankReport(const std::string& name,std::span<const uint8_t> b,const PmcProfile& profile,Totals& total){
  ++total.banks;
+ const auto& bankMetadata=pmcMetadataForBank(name,metadata,profile.prototype);
  try{
   auto d=inspectPmc(b);size_t good=0,bad=0,keys=0;std::set<unsigned> ids;unsigned minTick=255,maxTick=0;
   total.entries+=d.entries.size();std::array<size_t,pmcCategoryNames.size()> categories{};
-  for(size_t i=0;i<d.entries.size();++i){const auto& e=d.entries[i];auto c=classifyPmc(name,e,metadata,roles);++categories[size_t(c.category)];
+  for(size_t i=0;i<d.entries.size();++i){const auto& e=d.entries[i];auto c=classifyPmc(name,e,bankMetadata,roles);++categories[size_t(c.category)];
    if(listRecords){
     std::cout<<name<<" row="<<i+1<<" id="<<(e.hasId?std::to_string(e.id):"-")<<" label="<<e.label<<" category="<<pmcCategoryNames[size_t(c.category)]<<" ["<<c.evidence<<"]";
     auto title=pmcFinisherTitle(name,e,roles,titles);
     if(c.category==PmcCategory::Finisher){auto roster=pmcRosterFinisherTitle(name,e,roles,rosterTitles);std::cout<<" roster title="<<roster<<" CAW title="<<title<<" ["<<pmcTitleComparison(roster,title)<<"]";}
-    std::cout<<" move_types="<<pmcMoveTypeLabel(pmcMoveTypeMask(name,e,metadata))<<" participants="<<pmcParticipantNames[size_t(classifyPmcParticipants(name,e,metadata))];
-    if(e.valid&&e.hasId&&e.id<metadata.size()&&pmcBankStem(name)!="fluff"){
-     const auto& m=metadata[e.id];std::cout<<" action_class="<<m.actionClass<<" response_role="<<m.responseRole<<" response IDs=";
+    std::cout<<" move_types="<<pmcMoveTypeLabel(pmcMoveTypeMask(name,e,bankMetadata))<<" participants="<<pmcParticipantNames[size_t(classifyPmcParticipants(name,e,bankMetadata))];
+    if(e.valid&&e.hasId&&e.id<bankMetadata.size()&&pmcBankStem(name)!="fluff"){
+     const auto& m=bankMetadata[e.id];std::cout<<" action_class="<<m.actionClass<<" response_role="<<m.responseRole<<" response IDs=";
      for(int id:m.responses)std::cout<<id<<",";
     }
     std::cout<<"\n";
    }try{
     if(!e.valid)throw std::runtime_error(e.error);
     auto clip=decodePmcClip(b,e,profile);++good;if(clip.hasId)ids.insert(clip.id);keys+=clip.keys.size();
-    if(listRecords&&pmcBankStem(name)!="fluff")if(auto row=pmcPairedRow(d,i,metadata)){try{auto response=decodePmcClip(b,d.entries[*row],profile);if(response.duration==clip.duration)std::cout<<name<<" synchronized id="<<e.id<<" response="<<response.id<<" ticks="<<clip.duration<<"\n";}catch(const std::exception&){} }
+    if(listRecords&&pmcBankStem(name)!="fluff")if(auto row=pmcPairedRow(d,i,bankMetadata)){try{auto response=decodePmcClip(b,d.entries[*row],profile);if(response.duration==clip.duration)std::cout<<name<<" synchronized id="<<e.id<<" response="<<response.id<<" ticks="<<clip.duration<<"\n";}catch(const std::exception&){} }
     minTick=std::min(minTick,clip.duration);maxTick=std::max(maxTick,clip.duration);
    }catch(const std::exception& ex){++bad;std::cout<<name<<" row="<<i<<" id="<<e.id<<" rejected: "<<ex.what()<<"\n";}}
   total.decoded+=good;total.failures+=bad;
@@ -57,11 +58,13 @@ static void dataReport(std::span<const uint8_t> b,const PmcProfile& profile,Tota
  for(auto e:entries)if(obj_lower(e.name).ends_with(".pmc"))bankReport(e.name,b.subspan(e.offset,e.size),profile,total);
 }
 int main(int argc,char**argv){try{
- if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
+ if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--prototype] [--prototype-exe PSX.EXE] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
  PmcProfile profile;Totals total;
  for(int i=1;i<argc;++i){
   std::filesystem::path path(argv[i]);auto ext=obj_lower(path.extension().string());
   if(path=="--list"){listRecords=true;continue;}
+  if(path=="--prototype"){profile=pmcPrototypePreviewProfile();continue;}
+  if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");profile=pmcProfileFromPrototypeExe(readFile(argv[i]));continue;}
   if(path=="--fluff"){if(++i==argc)throw std::runtime_error("Missing FLUFF argument");titles=inspectPmcFinisherTitles(readFile(argv[i]));std::cout<<"CAW title keys="<<titles.size()<<"\n";continue;}
   if(path=="--stats"){if(++i==argc)throw std::runtime_error("Missing stats argument");stats=readFile(argv[i]);joinStats();continue;}
   if(path=="--pch"){if(++i==argc)throw std::runtime_error("Missing PCH argument");readMetadata(readFile(argv[i]));continue;}
@@ -69,13 +72,14 @@ int main(int argc,char**argv){try{
   if(ext==".pmc")bankReport(path.filename().string(),readFile(path),profile,total);
   else if(ext==".big"){auto b=readFile(path);dataReport(b,profile,total);}
   else if(ext==".bin"||ext==".cue"||ext==".ccd"||ext==".img"||ext==".iso"){
-   PSXDisc d(path);if(d.prototype)throw std::runtime_error("Prototype PMC profile not validated");
-   profile=pmcProfileFromExe(d.read("SLUS_009.63"));
+   PSXDisc d(path);
+   if(d.prototype)try{profile=pmcProfileFromPrototypeExe(d.read("PSX.EXE"));}catch(const std::exception& e){profile=pmcPrototypePreviewProfile();std::cout<<"Prototype compatibility preview: "<<e.what()<<"\n";}
+   else profile=pmcProfileFromExe(d.read("SLUS_009.63"));
    titles.clear();try{titles=inspectPmcFinisherTitles(d.read("FLUFF.OVR"));}catch(const std::exception&){}
    stats.clear();try{auto front=d.read("FE_MAIN.BIG");for(auto e:big_entries(front,true))if(obj_lower(e.name)=="stats.psx"){stats.assign(front.begin()+e.offset,front.begin()+e.offset+e.size);break;}}catch(const std::exception&){}
    auto b=d.read("DATA.BIG");dataReport(b,profile,total);
   }else throw std::runtime_error("Use a PMC bank, DATA.BIG or disc image");
  }
- std::cout<<"banks="<<total.banks<<" entries="<<total.entries<<" decoded="<<total.decoded<<" rejected="<<total.failures<<" channel_map="<<(profile.fromExecutable?"retail executable":"retail default")<<" scale="<<profile.scale<<(profile.scaleFromExecutable?" (executable)":" (retail default)")<<"\n";
+ std::cout<<"banks="<<total.banks<<" entries="<<total.entries<<" decoded="<<total.decoded<<" rejected="<<total.failures<<" channel_map="<<(profile.prototype?(profile.fromExecutable?"prototype executable lookup":"prototype compatibility default"):(profile.fromExecutable?"retail executable":"retail default"))<<" scale="<<profile.scale<<(profile.scaleFromExecutable?" (executable)":(profile.prototype?" (prototype compatibility default)":" (retail default)"))<<"\n";
  return total.banks&&total.failures==0?0:1;
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 2;}}

@@ -58,6 +58,27 @@ int main(){try{
  need(profile.fromExecutable&&profile.scaleFromExecutable&&profile.channel[0]==19&&profile.scale==336,"executable profile");
  exe[addr(0x8008f3a0)]=18;fails([&]{pmcProfileFromExe(exe);});
  exe[addr(0x8008f3a0)]=19;exe[addr(0x80055bd4)]^=1;fails([&]{pmcProfileFromExe(exe);});
+ // Relocated prototype lookup fixtures (synthetic MIPS words and data).
+ wcw::Bytes proto(2048+4096);std::copy(magic.begin(),magic.end(),proto.begin());
+ put(proto,0x18,0x80014000,4);put(proto,0x1c,4096,4);
+ auto words=[&](size_t off,std::initializer_list<uint32_t> v){for(auto w:v){put(proto,2048+off,w,4);off+=4;}};
+ words(0x100,{0x24460006,0x94c4000a,0x94d8000c,0x94d9000e,0,0,0,0,0,0x90a20156,0,0x240300ff,0x10430005,0x240f000b,0x240300fe,0x14430002,0x240f000c,0x240f000a});
+ words(0x200,{0x3c028001,0x24424700,0x02402021,0x00002821,0xafa200a4});
+ words(0x300,{0x24020001,0x12020004,0x3c028001,0x8c424740,0x08000000,0,0x2402016c});
+ for(unsigned j=0;j<20;++j)proto[2048+0x700+j]=uint8_t(19-j);
+ put(proto,2048+0x740,340,4);
+ auto pp=pmcProfileFromPrototypeExe(proto);
+ need(pp.prototype&&pp.fromExecutable&&pp.scaleFromExecutable&&pp.scale==340&&pp.channel[0]==19,"relocated lookup");
+ auto conflicting=proto;words(0x400,{0x3c028001,0x24424710,0x02402021,0x00002821,0xafa200a4});
+ fails([&]{pmcProfileFromPrototypeExe(proto);});proto=conflicting;
+ proto[2048+0x700]=18;fails([&]{pmcProfileFromPrototypeExe(proto);});proto=conflicting;
+ proto[2048+0x100]^=1;fails([&]{pmcProfileFromPrototypeExe(proto);});
+ auto fallback=pmcPrototypePreviewProfile();
+ need(fallback.prototype&&!fallback.fromExecutable&&fallback.scale==336&&fallback.channel[19]==19,"prototype preview fallback");
+ PmcEntry special;special.hasId=true;special.id=370;special.label="TOEHOLD";
+ need(pmcSpecialScale(special,fallback)&&!pmcSpecialScale(special,PmcProfile{}),"prototype special scale ID");
+ special.label="QCKPNCH";need(!pmcSpecialScale(special,fallback),"unassociated label");
+ special.id=376;need(!pmcSpecialScale(special,fallback)&&pmcSpecialScale(special,PmcProfile{}),"retail special scale unchanged");
  // Compact directory with a numbered footer must not be confused with anim01.
  auto numbered=bank();numbered[2]=1;
  need(inspectPmc(numbered).entries[0].hasId,"numbered compact footer");

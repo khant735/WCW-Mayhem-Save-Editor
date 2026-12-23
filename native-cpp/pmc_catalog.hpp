@@ -33,7 +33,7 @@ inline PmcMetadataTable inspectPmcMetadata(std::span<const uint8_t> p) {
   m.actionClass=p[q+9];m.responseRole=p[q+25]!=0;
   constexpr std::array<size_t,5> fields{14,16,18,20,26};
   for(size_t j=0;j<fields.size();++j){
-   int id=pmc_s16(p,q+fields[j]);if(id>=0&&id<570&&size_t(id)!=i)m.responses[j]=id;
+   int id=pmc_s16(p,q+fields[j]);if(id>=0&&size_t(id)<n&&size_t(id)!=i)m.responses[j]=id;
   }
  }
  return out;
@@ -54,6 +54,25 @@ inline std::string pmcBankAssociation(const std::string& bank){
  if(s.size()==5&&s.ends_with("_pw")&&prefixes.find(" "+s.substr(0,2)+" ")!=std::string_view::npos)
   return "retail wrestler bank";
  return {};
+}
+// July prototype PCH uses 564 native IDs. Three legacy banks are
+// byte-identical to retail and are not proven to use the active ID namespace.
+inline bool pmcPrototypeGameplayBank(const std::string& bank){
+ auto a=pmcBankAssociation(bank);
+ return a=="retail wrestler bank"||a=="shared gameplay"||a=="weapons"||a=="reversal bank (name)";
+}
+inline const PmcMetadataTable& pmcMetadataForBank(const std::string& bank,const PmcMetadataTable& metadata,bool prototype){
+ static const PmcMetadataTable empty;
+ return prototype&&(!pmcPrototypeGameplayBank(bank)||metadata.size()!=564)?empty:metadata;
+}
+// Translate retail semantic-rule IDs, NOT displayed IDs or native responses.
+// The six inserted retail slots are 68..73; the observed payload matches
+// are unchanged through 67 and shifted by +6 from prototype 68 onwards.
+inline std::optional<unsigned> pmcNativeRuleId(unsigned retailId,const PmcMetadataTable& m){
+ if(m.size()!=564)return retailId;
+ if(retailId<68)return retailId;
+ if(retailId<74)return {};
+ return retailId-6;
 }
 // Native selector joins model names to PCH bank codes. A verified alias
 // wins over filename inference; only known retail banks may be suggested.
@@ -159,10 +178,11 @@ inline PmcMoveType classifyPmcMoveType(const std::string& bank,const PmcEntry& e
  }};
  auto label=obj_lower(e.label);
  for(const auto& f:families){
-  if(f.attacker>=metadata.size()||f.victim>=metadata.size())continue;
-  const auto& a=metadata[f.attacker];const auto& b=metadata[f.victim];
-  if(a.actionClass!=f.cls||b.actionClass!=f.cls||a.responseRole||!b.responseRole||a.responses[0]!=int(f.victim))continue;
-  if((e.id==f.attacker&&label==f.a)||(e.id==f.victim&&label==f.b))return f.type;
+  auto attacker=pmcNativeRuleId(f.attacker,metadata),victim=pmcNativeRuleId(f.victim,metadata);
+  if(!attacker||!victim||*attacker>=metadata.size()||*victim>=metadata.size())continue;
+  const auto& a=metadata[*attacker];const auto& b=metadata[*victim];
+  if(a.actionClass!=f.cls||b.actionClass!=f.cls||a.responseRole||!b.responseRole||a.responses[0]!=int(*victim))continue;
+  if((e.id==*attacker&&label==f.a)||(e.id==*victim&&label==f.b))return f.type;
  }
  return PmcMoveType::Unknown;
 }
@@ -182,7 +202,7 @@ inline uint32_t pmcMoveTypeMask(const std::string& bank,const PmcEntry& e,const 
 #include "pmc_move_families.inc"
  };
  auto label=obj_lower(e.label);auto cls=m[e.id].actionClass;
- for(const auto& r:rules)if(r.id==e.id&&r.label==label&&r.cls==cls){
+ for(const auto& r:rules)if(pmcNativeRuleId(r.id,m)==e.id&&r.label==label&&r.cls==cls){
   auto tags=r.tags;
   if(cls==15&&pmcBankStem(bank)!="wpn_pw")tags&=~pmcTypeBit(PmcMoveType::Weapon);
   mask|=tags;
@@ -241,7 +261,7 @@ inline PmcClassification classifyPmc(const std::string& bank,const PmcEntry& e,c
  // New semantic labels remain candidates; do not override assigned roles or native response flags.
  const auto types=pmcMoveTypeMask(bank,e,metadata);
  if(e.id<metadata.size()&&metadata[e.id].actionClass>0&&metadata[e.id].actionClass!=17&&(types&(pmcTypeBit(PmcMoveType::Grapple)|pmcTypeBit(PmcMoveType::Strike)|pmcTypeBit(PmcMoveType::GroundAttack)|pmcTypeBit(PmcMoveType::Aerial)|pmcTypeBit(PmcMoveType::GroundGrapple))))
-  return {PmcCategory::Move,"retail ID/label/class candidate"};
+  return {PmcCategory::Move,"ID/label/class candidate"};
  // Signature assignment not yet verified: do not guess from names.
  if(prefix("taunt")||oneOf({"getsum"}))return {PmcCategory::Taunt,"PMC label (candidate)"};
  if(prefix("idle")||oneOf({"feidle","tbsitid"}))return {PmcCategory::Idle,"PMC label (candidate)"};

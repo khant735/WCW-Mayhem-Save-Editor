@@ -4,6 +4,7 @@
 #include "p3o_obj.hpp"
 #include <bit>
 #include <optional>
+#include <set>
 namespace mayhem {
 inline uint16_t pmc_u16(std::span<const uint8_t> b,size_t p) {
  if(p>b.size()||b.size()-p<2)throw std::runtime_error("PMC: truncated halfword");
@@ -76,6 +77,7 @@ struct PmcProfile {
  int scale=336;
  bool fromExecutable=false;
  bool scaleFromExecutable=false;
+ bool prototype=false;
  PmcProfile(){for(unsigned j=0;j<20;++j)channel[j]=j;}
 };
 inline PmcProfile pmcProfileFromExe(std::span<const uint8_t> exe) {
@@ -97,6 +99,57 @@ inline PmcProfile pmcProfileFromExe(std::span<const uint8_t> exe) {
  auto scale=pmc_u32(exe,address(0x8008b344,4));
  if(scale>0&&scale<=4096){p.scale=int(scale);p.scaleFromExecutable=true;}
  p.fromExecutable=true;return p;
+}
+// The prototype moved code and data; do not read retail absolute addresses.
+// Recognize invariant instruction sequences, resolve their relocated LUI +
+// signed-low operands, and reject ambiguous matches. This is a conservative
+// compatibility probe, not a claim that every prototype decoder is identical.
+inline PmcProfile pmcProfileFromPrototypeExe(std::span<const uint8_t> exe){
+ pmc_require(exe.size()>=2048&&std::string(exe.begin(),exe.begin()+8)=="PS-X EXE","PMC: unsupported executable");
+ size_t load=pmc_u32(exe,0x18),extent=pmc_u32(exe,0x1c);
+ pmc_require(extent<=exe.size()-2048&&extent>=64,"PMC: invalid executable extent");
+ auto code=exe.subspan(2048,extent);
+ auto at=[&](size_t a,size_t n){
+  pmc_require(a>=load&&a-load<=extent&&n<=extent-(a-load),"PMC: prototype lookup outside text");
+  return a-load;
+ };
+ auto address=[](uint32_t hi,uint32_t lo){return uint32_t((hi&0xffffu)<<16)+uint32_t(int32_t(std::bit_cast<int16_t>(uint16_t(lo))));};
+ std::set<uint32_t> maps,scales;
+ bool decoder=false;
+ for(size_t q=0;q+84<=code.size();q+=4){
+  auto w=[&](size_t i){return pmc_u32(code,q+i*4);};
+  // 20-channel descriptor unpacker, quantization branches and delay slots.
+  if(w(0)==0x24460006&&w(1)==0x94c4000a&&w(2)==0x94d8000c&&w(3)==0x94d9000e&&
+     w(9)==0x90a20156&&w(11)==0x240300ff&&w(12)==0x10430005&&w(13)==0x240f000b&&
+     w(14)==0x240300fe&&w(15)==0x14430002&&w(16)==0x240f000c&&w(17)==0x240f000a)decoder=true;
+  // Map reference from the animation interpolation path; only addresses vary.
+  if((w(0)&0xffff0000)==0x3c020000&&(w(1)&0xffff0000)==0x24420000&&
+     w(2)==0x02402021&&w(3)==0x00002821&&w(4)==0xafa200a4)
+   maps.insert(address(w(0),w(1)));
+  if((w(0)&0xffff0000)==0x3c020000&&(w(1)&0xffff0000)==0x24420000&&
+     w(2)==0xafa200a4&&w(3)==0x0000b021&&w(4)==0x02c0a821&&w(5)==0x02c08821)
+   maps.insert(address(w(0),w(1)));
+  // Base scale load plus special joint constant in the descriptor loader.
+  if(w(0)==0x24020001&&w(1)==0x12020004&&(w(2)&0xffff0000)==0x3c020000&&
+     (w(3)&0xffff0000)==0x8c420000&&(w(4)&0xfc000000)==0x08000000&&w(6)==0x2402016c)
+   scales.insert(address(w(2),w(3)));
+ }
+ pmc_require(decoder&&maps.size()==1&&scales.size()==1,"PMC: relocated prototype decoder/lookups not uniquely matched");
+ PmcProfile p;p.prototype=true;
+ size_t map=at(*maps.begin(),20);std::array<bool,20> seen{};
+ for(unsigned j=0;j<20;++j){unsigned v=code[map+j];pmc_require(v<20&&!seen[v],"PMC: invalid prototype channel map");p.channel[j]=v;seen[v]=true;}
+ auto scale=pmc_u32(code,at(*scales.begin(),4));pmc_require(scale>0&&scale<=4096,"PMC: invalid prototype scale");
+ p.scale=int(scale);p.fromExecutable=p.scaleFromExecutable=true;return p;
+}
+inline PmcProfile pmcPrototypePreviewProfile(){PmcProfile p;p.prototype=true;return p;}
+inline bool pmcSpecialScale(const PmcEntry& entry,const PmcProfile& profile){
+ if(!entry.hasId)return false;
+ if(!profile.prototype)return entry.id==376||entry.id==377||entry.id==503||entry.id==504;
+ // Exact matching payloads identify the shifted gameplay IDs. Require the
+ // matching family label too: old, unassociated banks retain other ID sets.
+ auto label=obj_lower(entry.label);
+ return ((entry.id==370||entry.id==371)&&label=="toehold")||
+        ((entry.id==497||entry.id==498)&&label=="thrtlft");
 }
 using PmcAngles=std::array<std::array<double,3>,20>; // PSX angle units (4096/revolution)
 struct PmcClip {
@@ -145,6 +198,7 @@ inline PmcClip decodePmcClip(std::span<const uint8_t> bank,const PmcEntry& entry
  pmc_require(rootStream>=header&&rootStream<=footer&&size_t(n)*6<=footer-rootStream,"PMC: root track truncated");
  for(unsigned i=0;i<n;++i)clip.rootKeys.push_back({double(pmc_s16(b,rootStream+i*6)),double(pmc_s16(b,rootStream+i*6+2)),double(pmc_s16(b,rootStream+i*6+4))});
  std::array<bool,20> seen{};
+ const bool specialScale=pmcSpecialScale(entry,profile);
  pmc_require(profile.scale>0&&profile.scale<=4096,"PMC: invalid rotation scale");
  for(unsigned joint=0;joint<20;++joint){
   unsigned channel=profile.channel[joint];pmc_require(channel<20&&!seen[channel],"PMC: invalid channel permutation");seen[channel]=true;
@@ -160,7 +214,7 @@ inline PmcClip decodePmcClip(std::span<const uint8_t> bank,const PmcEntry& entry
    pmc_require(stream>=header&&stream<=rootStream,"PMC: packed stream outside data");
    pmc_require(size_t(stride)*n<=(rootStream-stream)*8,"PMC: packed stream truncated");
   }
-  const unsigned scale=(joint==1||(clip.hasId&&(clip.id==376||clip.id==377||clip.id==503||clip.id==504)))?364:unsigned(profile.scale);
+  const unsigned scale=(joint==1||specialScale)?364:unsigned(profile.scale);
   for(unsigned i=0;i<n;++i){
    size_t bit=size_t(i)*stride;
    auto packed=stride?b.subspan(stream,footer-stream):std::span<const uint8_t>{};

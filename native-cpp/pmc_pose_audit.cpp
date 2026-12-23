@@ -1,0 +1,42 @@
+// Optional real-asset probe: requires user-supplied July prototype archives.
+// Reports counts only; never modifies or exports game data.
+#include "pmc_catalog.hpp"
+#include "big_core.hpp"
+#include <fstream>
+#include <iostream>
+using namespace mayhem;
+using namespace wcw;
+static Bytes file(const char* p){
+ std::ifstream f(p,std::ios::binary);if(!f)throw std::runtime_error("Cannot open archive");
+ return Bytes(std::istreambuf_iterator<char>(f),{});
+}
+int main(int argc,char** argv){try{
+ if(argc!=3){std::cerr<<"Usage: MayhemPmcPoseAudit <prototype DATA.BIG> <prototype MOTEX.BIG>\n";return 2;}
+ auto d=file(argv[1]),m=file(argv[2]);auto p=pmcPrototypePreviewProfile();std::map<std::string,BigEntry> models;
+ auto span=[](const Bytes& b,const BigEntry&e){return std::span<const uint8_t>(b).subspan(e.offset,e.size);};
+ for(auto e:big_entries(m,true))models.emplace(obj_lower(e.name),e);
+ size_t modelCount=0,records=0,poses=0,failed=0,changed=0;
+ for(auto e:big_entries(d,true)){
+  auto name=obj_lower(e.name);if(pmcBankAssociation(name)!="retail wrestler bank")continue;
+  // GO is the skeletal prototype Goldberg model; BG is static (one group).
+  // Prototype Stevie Ray uses SR geometry, SY gameplay bank.
+  auto code=name.substr(0,2);if(code=="sy")code="sr";
+  auto mi=models.find(code+"_psx.p3o");
+  if(mi==models.end()){std::cout<<name<<" missing model\n";++failed;continue;}
+  try{
+   auto rawBytes=span(m,mi->second),bank=span(d,e);
+   auto raw=decodeObjP3O(rawBytes,false),bind=decodeObjP3O(rawBytes,true);
+   auto layout=decodeP3OLayout(rawBytes);if(!bind.skeletalPose)throw std::runtime_error("no skeleton");
+   ++modelCount;
+   auto dir=inspectPmc(bank);
+   for(auto& row:dir.entries)try{
+    auto clip=decodePmcClip(bank,row,p);++records;
+    auto ticks=std::array<unsigned,3>{0,clip.duration/2,clip.duration-1};
+    bool motion=false;
+    for(auto tick:ticks){auto a=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick));auto b=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick),samplePmcRoot(clip,tick));if(a.vertices.size()!=bind.vertices.size()||b.vertices.size()!=bind.vertices.size()||a.faces.size()!=bind.faces.size())throw std::runtime_error("mesh topology changed");motion|=a.vertices!=bind.vertices;poses+=2;}
+    changed+=motion;
+   }catch(std::exception& ex){std::cout<<name<<" "<<row.id<<" "<<ex.what()<<"\n";++failed;}
+  }catch(std::exception& ex){std::cout<<name<<" model "<<ex.what()<<"\n";++failed;}
+ }
+ std::cout<<"models="<<modelCount<<" clips="<<records<<" poses="<<poses<<" nonbind="<<changed<<" failures="<<failed<<"\n";return failed||!modelCount||!records?1:0;
+}catch(const std::exception& ex){std::cerr<<ex.what()<<"\n";return 2;}}
