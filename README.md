@@ -172,6 +172,14 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-23 — Weapon and prop PMC / PMO previews
+
+The original weapon motions are split between **wpn_pw.pmc** (wrestler motion) and **wpn1_pw.pmo** (rigid prop rotation). Retail and July prototype each have 26 matched weapon tracks, seven wrestler response-only records, and one additional PMO championship belt track matched to VICPOSE in base_pw.pmc. IDs shift by six; the motion data are unchanged.
+
+Mount the disc and select **bat.p3o**, **bat2.p3o**, **chair.p3o** or **tt_belt.p3o** in Props / Weapons to preview standalone rotations. Select a wrestler and wpn_pw.pmc (or VICPOSE in base_pw.pmc for the belt) to preview the prop alongside the actor, synchronized at 30 ticks/s. Toggle **Show prop** to inspect the wrestler alone. The native PMO angular decoder, X–Z–Y fixed-point rotation and joint 7/17 midpoint rule inform the preview; the retail model slot is resolved through the disc's LINKINFO when available. Existing manual playback, renderers, filters and bind-pose OBJ export are retained.
+
+Both original archives passed 27/27 PMO tracks, 2,048 synchronized pose checks each, and the scalar decoder matched all 65,536 inputs in each executable. All 18 prop model/texture pairs were audited; only belt geometry differs between revisions. See [the full weapon/prop research and animation comparison tables](research/2026-12-23-pmc-weapon-props.md). Attachment remains a model-space approximation; exact per-prop state dispatch, dropping/throwing, opponent contact and prototype overlay mapping remain unverified.
+
 ### 2026-12-23 — Revision-specific roster idles and native fixed-point PMC transforms
 
 Skeletal wrestler previews now automatically select and play **FEIDLE1 (retail, local ID 0)** or **FEIDLE2 (July prototype, local ID 1)** from the mounted disc's identical fluff.pmc bank. The Goldberg reference recordings 223819 (retail) and 223622 (prototype) show the predominantly forward-facing retail stance and the prototype's sideways/down/up head motion; local textured renders reproduce these broad pose differences. Both animations remain manually selectable, and the wrestler's gameplay bank, bind pose, pause, stepping, filters, optional root travel and existing renderers remain available.

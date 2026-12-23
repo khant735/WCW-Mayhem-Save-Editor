@@ -320,7 +320,7 @@ inline PoseMat pmcRotation(PoseVec angle,bool root){
           {pmcQMul(sz,cy),pmcQMul(sz,sxsy)+pmcQMul(cx,cz),pmcQMul(sz,cxsy)-pmcQMul(sx,cz)},
           {-sy,pmcQMul(cy,sx),pmcQMul(cy,cx)}}};
 }
-inline ObjModel posePmcModel(const ObjModel& raw,std::span<const uint8_t> data,size_t start,const PmcAngles& angles,PoseVec rootTravel={}) {
+inline ObjModel posePmcModel(const ObjModel& raw,std::span<const uint8_t> data,size_t start,const PmcAngles& angles,PoseVec rootTravel={},std::array<PoseVec,20>* jointOrigins=nullptr) {
  constexpr std::array<int,20> parents{11,-1,4,9,19,3,2,6,1,1,8,19,14,18,19,13,12,16,1,10};
  pmc_require(!raw.skeletalPose&&raw.groups.size()==19&&start<=data.size()&&data.size()-start>=404&&pmc_u32(data,start)==20,"PMC: incompatible model joint table");
  std::array<PoseVec,20> primary{},secondary{},origin{};std::array<PoseMat,20> world{};
@@ -341,6 +341,7 @@ inline ObjModel posePmcModel(const ObjModel& raw,std::span<const uint8_t> data,s
   done[j]=true;
  };
  for(unsigned j=0;j<20;++j)resolve(resolve,j);
+ if(jointOrigins)*jointOrigins=origin;
  auto out=raw;
  for(unsigned g=0;g<19;++g){
   auto group=raw.groups[g];unsigned j=g+(g>=11);
