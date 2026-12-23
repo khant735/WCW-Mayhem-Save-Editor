@@ -1,0 +1,941 @@
+{
+  "b_floor_overlap": [
+    {
+      "grid": 1024,
+      "mayhem_pixels": 617023,
+      "nitro_pixels": 617909,
+      "overlap_percent": 99.856613,
+      "shared_pixels": 617023,
+      "union_pixels": 617909
+    },
+    {
+      "grid": 2048,
+      "mayhem_pixels": 2465810,
+      "nitro_pixels": 2469360,
+      "overlap_percent": 99.856238,
+      "shared_pixels": 2465810,
+      "union_pixels": 2469360
+    },
+    {
+      "grid": 4096,
+      "mayhem_pixels": 9858008,
+      "nitro_pixels": 9872209,
+      "overlap_percent": 99.856152,
+      "shared_pixels": 9858008,
+      "union_pixels": 9872209
+    }
+  ],
+  "comparisons": {
+    "b": {
+      "a_only_faces": 83,
+      "b_only_faces": 29,
+      "denominator": 5329,
+      "equal_offsets": 739,
+      "exact_faces": 3,
+      "percent": 13.8675,
+      "shared_group_xyz_multisets": 0,
+      "shared_textured_geometry": 0,
+      "shared_textured_geometry_and_uv": 0,
+      "shared_textured_geometry_uv_material_name": 0,
+      "shared_textured_geometry_uv_numeric_ids": 0,
+      "shared_unique_xyz": 34,
+      "shared_untextured_geometry": 3,
+      "shared_untextured_geometry_and_packet_bytes": 3,
+      "shared_xyz_records": 34
+    },
+    "h": {
+      "a_only_faces": 213,
+      "b_only_faces": 241,
+      "denominator": 35517,
+      "equal_offsets": 9081,
+      "exact_faces": 49,
+      "percent": 25.568,
+      "shared_group_xyz_multisets": 0,
+      "shared_textured_geometry": 49,
+      "shared_textured_geometry_and_uv": 22,
+      "shared_textured_geometry_uv_material_name": 0,
+      "shared_textured_geometry_uv_numeric_ids": 0,
+      "shared_unique_xyz": 156,
+      "shared_untextured_geometry": 0,
+      "shared_untextured_geometry_and_packet_bytes": 0,
+      "shared_xyz_records": 156
+    },
+    "l": {
+      "a_only_faces": 30,
+      "b_only_faces": 45,
+      "denominator": 12013,
+      "equal_offsets": 4474,
+      "exact_faces": 54,
+      "percent": 37.243,
+      "shared_group_xyz_multisets": 0,
+      "shared_textured_geometry": 54,
+      "shared_textured_geometry_and_uv": 54,
+      "shared_textured_geometry_uv_material_name": 0,
+      "shared_textured_geometry_uv_numeric_ids": 10,
+      "shared_unique_xyz": 142,
+      "shared_untextured_geometry": 0,
+      "shared_untextured_geometry_and_packet_bytes": 0,
+      "shared_xyz_records": 142
+    }
+  },
+  "controls": {
+    "b": {
+      "ambashb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 18
+      },
+      "bshbeacb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 19
+      },
+      "fallbrab.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 19
+      },
+      "haloweeb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 16
+      },
+      "nitrob.p3o": {
+        "exact_faces": 3,
+        "shared_unique_xyz": 34
+      },
+      "nnitrob.p3o": {
+        "exact_faces": 1,
+        "shared_unique_xyz": 20
+      },
+      "roadwilb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 18
+      },
+      "saturdab.p3o": {
+        "exact_faces": 1,
+        "shared_unique_xyz": 19
+      },
+      "slamborb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 19
+      },
+      "souledob.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 14
+      },
+      "stampedb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 14
+      },
+      "starcadb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 19
+      },
+      "suprbrwb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 12
+      },
+      "thunderb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 12
+      },
+      "uncensrb.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 12
+      },
+      "ww3b.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 14
+      }
+    },
+    "h": {
+      "ambashh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "bshbeach.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "fallbrah.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "haloweeh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "nitroh.p3o": {
+        "exact_faces": 49,
+        "shared_unique_xyz": 156
+      },
+      "nnitroh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "roadwilh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "saturdah.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "slamborh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "souledoh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "stampedh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "starcadh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "suprbrwh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "thunderh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "uncensrh.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "ww3h.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      }
+    },
+    "l": {
+      "ambashl.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "bshbeacl.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "fallbral.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "haloweel.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 1
+      },
+      "nitrol.p3o": {
+        "exact_faces": 54,
+        "shared_unique_xyz": 142
+      },
+      "nnitrol.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "roadwill.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "saturdal.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 1
+      },
+      "slamborl.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 1
+      },
+      "souledol.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "stampedl.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 1
+      },
+      "starcadl.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "suprbrwl.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 1
+      },
+      "thunderl.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      },
+      "uncensrl.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 1
+      },
+      "ww3l.p3o": {
+        "exact_faces": 0,
+        "shared_unique_xyz": 0
+      }
+    }
+  },
+  "cross_detail_exact_faces": {
+    "b": {
+      "b": 3,
+      "h": 0,
+      "l": 0
+    },
+    "h": {
+      "b": 0,
+      "h": 49,
+      "l": 34
+    },
+    "l": {
+      "b": 0,
+      "h": 7,
+      "l": 54
+    }
+  },
+  "models": {
+    "mayhemb.p3o": {
+      "bounds": [
+        [
+          -4236,
+          4236
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -1914,
+          5120
+        ]
+      ],
+      "bytes": 2009,
+      "crc32": "0922027c",
+      "faces": 32,
+      "groups": 1,
+      "groups_vertex_counts": [
+        39
+      ],
+      "material_face_counts": {
+        "untextured": 32
+      },
+      "materials": [],
+      "md5": "b27ee3a2ebd5bf5e46953b070e88c31f",
+      "primary_secondary_material_pairs": {},
+      "quads": 11,
+      "sha256": "7efca65ed735d9988f62a90673cd18e54de290847d248bf1128cc25d300ddd7b",
+      "triangles": 21,
+      "unique_xyz": 37,
+      "untextured": 32,
+      "vertices": 39
+    },
+    "mayhemh.p3o": {
+      "bounds": [
+        [
+          -1927,
+          1927
+        ],
+        [
+          1,
+          1661
+        ],
+        [
+          2036,
+          5111
+        ]
+      ],
+      "bytes": 35517,
+      "crc32": "f2f51153",
+      "faces": 290,
+      "groups": 10,
+      "groups_vertex_counts": [
+        19,
+        4,
+        4,
+        177,
+        75,
+        49,
+        57,
+        56,
+        8,
+        46
+      ],
+      "material_face_counts": {
+        "Anim_jumbo_may": 2,
+        "mayboilerplate": 17,
+        "mayentrance": 48,
+        "maygirder1": 29,
+        "maygirder2": 12,
+        "maylogo1": 1,
+        "maylogo2": 15,
+        "maymetal": 161,
+        "wcwtext": 5
+      },
+      "materials": [
+        "maymetal",
+        "Anim_jumbo_may",
+        "mayboilerplate",
+        "wcwtext",
+        "mayentrance",
+        "maygirder1",
+        "maygirder2",
+        "maylogo1",
+        "maylogo2"
+      ],
+      "md5": "14a305e9bd934e96e36f9ac2f1dca6ec",
+      "primary_secondary_material_pairs": {
+        "0/8": 15,
+        "1/5": 29,
+        "2/2": 17,
+        "3/6": 12,
+        "4/4": 48,
+        "5/1": 2,
+        "6/7": 1,
+        "7/0": 161,
+        "8/3": 5
+      },
+      "quads": 238,
+      "sha256": "fe682280e3bd9081a9134fc76e7646235ab63ed79d57517dae6ebaad923dd68c",
+      "triangles": 52,
+      "unique_xyz": 493,
+      "untextured": 0,
+      "vertices": 495
+    },
+    "mayheml.p3o": {
+      "bounds": [
+        [
+          -1927,
+          1927
+        ],
+        [
+          1,
+          1661
+        ],
+        [
+          2036,
+          5111
+        ]
+      ],
+      "bytes": 12013,
+      "crc32": "2cabab80",
+      "faces": 99,
+      "groups": 3,
+      "groups_vertex_counts": [
+        4,
+        4,
+        184
+      ],
+      "material_face_counts": {
+        "Anim_jumbo_may": 2,
+        "mayboilerplate": 22,
+        "mayentrance": 12,
+        "maygirder1": 16,
+        "maygirder2": 30,
+        "maylogo1": 1,
+        "maylogo2": 2,
+        "untextured": 14
+      },
+      "materials": [
+        "mayentrance",
+        "Anim_jumbo_may",
+        "maygirder1",
+        "maylogo2",
+        "maylogo1",
+        "maygirder2",
+        "mayboilerplate"
+      ],
+      "md5": "f13f24d5c036532cc90212b433612230",
+      "primary_secondary_material_pairs": {
+        "0/3": 2,
+        "1/2": 16,
+        "2/6": 22,
+        "3/5": 30,
+        "4/0": 12,
+        "5/1": 2,
+        "6/4": 1
+      },
+      "quads": 97,
+      "sha256": "92bff430bae73a786173610104f16ffdccf171c0e58900c8f09aa52802b874f6",
+      "triangles": 2,
+      "unique_xyz": 189,
+      "untextured": 14,
+      "vertices": 192
+    },
+    "nitrob.p3o": {
+      "bounds": [
+        [
+          -4236,
+          4236
+        ],
+        [
+          0,
+          0
+        ],
+        [
+          -1914,
+          5120
+        ]
+      ],
+      "bytes": 5329,
+      "crc32": "767ae95d",
+      "faces": 86,
+      "groups": 1,
+      "groups_vertex_counts": [
+        93
+      ],
+      "material_face_counts": {
+        "untextured": 86
+      },
+      "materials": [],
+      "md5": "f0ce7cd9f7ea31fbefed2057331de443",
+      "primary_secondary_material_pairs": {},
+      "quads": 48,
+      "sha256": "7090a067f97304148442fd49ac8997bd183e6e0c1a03cd37df23cae156e1b676",
+      "triangles": 38,
+      "unique_xyz": 93,
+      "untextured": 86,
+      "vertices": 93
+    },
+    "nitroh.p3o": {
+      "bounds": [
+        [
+          -1927,
+          1927
+        ],
+        [
+          1,
+          1661
+        ],
+        [
+          2036,
+          5111
+        ]
+      ],
+      "bytes": 32493,
+      "crc32": "f8dfca82",
+      "faces": 262,
+      "groups": 2,
+      "groups_vertex_counts": [
+        33,
+        396
+      ],
+      "material_face_counts": {
+        "Anim_jumbo_nit": 2,
+        "ntboilerplate": 64,
+        "ntentrance": 12,
+        "ntgirder1": 32,
+        "ntgirder2": 149,
+        "ntlogo1": 1,
+        "ntlogo2": 2
+      },
+      "materials": [
+        "ntgirder2",
+        "Anim_jumbo_nit",
+        "ntboilerplate",
+        "ntlogo2",
+        "ntlogo1",
+        "ntentrance",
+        "ntgirder1"
+      ],
+      "md5": "c5e0e7cbab2ba392b231d34d1b20c744",
+      "primary_secondary_material_pairs": {
+        "0/0": 149,
+        "1/3": 2,
+        "2/6": 32,
+        "3/1": 2,
+        "4/2": 64,
+        "5/5": 12,
+        "6/4": 1
+      },
+      "quads": 242,
+      "sha256": "b7bef656399550026fbc03f21b71f96a1c0b67ef138ab988d6f869af47fffdad",
+      "triangles": 20,
+      "unique_xyz": 429,
+      "untextured": 0,
+      "vertices": 429
+    },
+    "nitrol.p3o": {
+      "bounds": [
+        [
+          -1927,
+          1927
+        ],
+        [
+          1,
+          1661
+        ],
+        [
+          2036,
+          5111
+        ]
+      ],
+      "bytes": 10877,
+      "crc32": "81980dfe",
+      "faces": 84,
+      "groups": 2,
+      "groups_vertex_counts": [
+        22,
+        149
+      ],
+      "material_face_counts": {
+        "Anim_jumbo_nitl": 2,
+        "ntboilerplatel": 33,
+        "ntentrancel": 10,
+        "ntgirder1l": 12,
+        "ntgirder2l": 24,
+        "ntlogo1l": 1,
+        "ntlogo2l": 2
+      },
+      "materials": [
+        "ntentrancel",
+        "Anim_jumbo_nitl",
+        "ntboilerplatel",
+        "ntgirder1l",
+        "ntlogo2l",
+        "ntlogo1l",
+        "ntgirder2l"
+      ],
+      "md5": "eca8bc70500fe85ddc0112c5198b3efc",
+      "primary_secondary_material_pairs": {
+        "0/4": 2,
+        "1/3": 12,
+        "2/2": 33,
+        "3/6": 24,
+        "4/0": 10,
+        "5/1": 2,
+        "6/5": 1
+      },
+      "quads": 80,
+      "sha256": "ee2bf5f9ee4c8d0a5f7688c529c2d2786eb66f3dc1afbe21106d01c176829a88",
+      "triangles": 4,
+      "unique_xyz": 170,
+      "untextured": 0,
+      "vertices": 171
+    }
+  },
+  "prototype_h_derived_obj": {
+    "exact_faces": 272,
+    "faces": 417,
+    "obj_sha256": "3e820a9d186db3ded52dff698ebe1fa7448c18a989ce8d7966809285473f3eae",
+    "shared_unique_xyz": 477,
+    "shared_xyz_records": 479,
+    "vertices": 603
+  },
+  "prototype_h_derived_texture_comparison": {
+    "Anim_jumbo_may.tim.png": {
+      "identical_rgba": true,
+      "prototype_size": [
+        64,
+        64
+      ],
+      "retail_size": [
+        64,
+        64
+      ]
+    },
+    "mayboilerplate.tim.png": {
+      "identical_rgba": true,
+      "prototype_size": [
+        64,
+        64
+      ],
+      "retail_size": [
+        64,
+        64
+      ]
+    },
+    "mayentrance.tim.png": {
+      "identical_rgba": true,
+      "prototype_size": [
+        64,
+        64
+      ],
+      "retail_size": [
+        64,
+        64
+      ]
+    },
+    "maygirder1.tim.png": {
+      "identical_rgba": true,
+      "prototype_size": [
+        32,
+        128
+      ],
+      "retail_size": [
+        32,
+        128
+      ]
+    },
+    "maygirder2.tim.png": {
+      "identical_rgba": true,
+      "prototype_size": [
+        64,
+        64
+      ],
+      "retail_size": [
+        64,
+        64
+      ]
+    },
+    "maylogo1.tim.png": {
+      "identical_rgba": true,
+      "prototype_size": [
+        64,
+        64
+      ],
+      "retail_size": [
+        64,
+        64
+      ]
+    },
+    "maylogo2.tim.png": {
+      "identical_rgba": true,
+      "prototype_size": [
+        64,
+        64
+      ],
+      "retail_size": [
+        64,
+        64
+      ]
+    },
+    "maymetal.tim.png": {
+      "identical_rgba": true,
+      "prototype_size": [
+        64,
+        64
+      ],
+      "retail_size": [
+        64,
+        64
+      ]
+    },
+    "wcwtext.tim.png": {
+      "identical_rgba": true,
+      "prototype_size": [
+        16,
+        128
+      ],
+      "retail_size": [
+        16,
+        128
+      ]
+    }
+  },
+  "psh": {
+    "binary": {
+      "denominator": 39272,
+      "equal_offsets": 291,
+      "percent": 0.741
+    },
+    "mayhem": {
+      "bytes": 39272,
+      "crc32": "f1222e5a",
+      "frames": [
+        {
+          "bytes": 3712,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "d2eb563dae1fa226203d83daa4f1c95157ee4b6a64ef5d048214ca9cbb06e9aa",
+          "tag": "1.bm",
+          "width": 64
+        },
+        {
+          "bytes": 3880,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "47ccfca30f49ef44e12a5891d88a97d2fa1311c096e1346a62b465fde302e98d",
+          "tag": "2.bm",
+          "width": 64
+        },
+        {
+          "bytes": 4056,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "fa7dfe9dd83ce9a14b292f33642d6d10e17965e3b66576c6f69fb5eda9583af2",
+          "tag": "3.bm",
+          "width": 64
+        },
+        {
+          "bytes": 3824,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "46d24fdc6cbf6b7574611c3b6917acab1fa5732abc187537ce0a4a1151caaa31",
+          "tag": "4.bm",
+          "width": 64
+        },
+        {
+          "bytes": 4072,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "c45039d6ab2d46afca6f5f41fe44edaf653bd690189fe8cd4cf38295fbad9137",
+          "tag": "5.bm",
+          "width": 64
+        },
+        {
+          "bytes": 3904,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "ba3f72eccf250037418cceae91326eba4c86b66f98b78bf1f26378654a010ce6",
+          "tag": "6.bm",
+          "width": 64
+        },
+        {
+          "bytes": 3960,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "c0734e95be953c2c31ed269a0adffdca92a72d876f67d402b6e025aafa0c0926",
+          "tag": "7.bm",
+          "width": 64
+        },
+        {
+          "bytes": 4056,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "6d482026d9cf233a71c3d1cfa38e5765a7db227d3efede09b52b0e73c9f69650",
+          "tag": "8.bm",
+          "width": 64
+        },
+        {
+          "bytes": 3880,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "0e211adfaf9e8e2b5f61224b62e32edc79a84993a481a9e9b506b36ad494235d",
+          "tag": "9.bm",
+          "width": 64
+        },
+        {
+          "bytes": 3832,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "1da3f8eeb87bb910c47234357df97bae48a3d6104cd4c675f04703dc9b2661a2",
+          "tag": "10  ",
+          "width": 64
+        }
+      ],
+      "md5": "a64200d5daf73cb875600b2a29822ded",
+      "sha256": "c130abe95cfc055c7e169c96b0e4a3080ad8aab3a2594defaf4e44ab415e5d66"
+    },
+    "nitro": {
+      "bytes": 20984,
+      "crc32": "3f89c970",
+      "frames": [
+        {
+          "bytes": 1568,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "9585e0e3e7fb52fd4940713168b3ca336bb05bfa01b72b6d36191b6c09a6bf0c",
+          "tag": "1.bm",
+          "width": 64
+        },
+        {
+          "bytes": 1880,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "eb1701d5aa8ce9636f175b5b2391fde3f2bc5fcd2936c4281a2d3eb8a706f315",
+          "tag": "2.bm",
+          "width": 64
+        },
+        {
+          "bytes": 2264,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "48df1c5bfa32dac77104e5013e88a7edb88607baa8d4e54571a2a7a38c2e59d1",
+          "tag": "3.bm",
+          "width": 64
+        },
+        {
+          "bytes": 2400,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "641df3f422357257f71eca36cfdd02718fd3bcbae604f19c4082840edbcf6ee7",
+          "tag": "4.bm",
+          "width": 64
+        },
+        {
+          "bytes": 2424,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "e1fc5ada403c91d29995dee3157c8816d88eecd78cea8b12352a1aad781f9382",
+          "tag": "5.bm",
+          "width": 64
+        },
+        {
+          "bytes": 2512,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "6667ba2dfc06c7a36576de33f68f83b54b12ae3121ec4bd923f9c6474594c080",
+          "tag": "6.bm",
+          "width": 64
+        },
+        {
+          "bytes": 2376,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "a27a01001a9b385f1ce53f0d3e5f8d1447fcd629193ea2f059999941909261ae",
+          "tag": "7.bm",
+          "width": 64
+        },
+        {
+          "bytes": 2152,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "054f198a534d61b302b206356958a33084dfbaad55e67854877f32c16265b3e6",
+          "tag": "8.bm",
+          "width": 64
+        },
+        {
+          "bytes": 1712,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "476286c94127dc26c9f9e324eea24396b36c61e052359df4a8bbf8523de26347",
+          "tag": "9.bm",
+          "width": 64
+        },
+        {
+          "bytes": 1600,
+          "height": 64,
+          "mode": "0xc1",
+          "sha256": "c9b5c5c51394d126f905c04cfa76f5e14243768827e1cd9a86b17016f7f68fef",
+          "tag": "10  ",
+          "width": 64
+        }
+      ],
+      "md5": "8f8a93ded31f05a91acda8932b173cd1",
+      "sha256": "8805290677ee26948dfe3cd805c9570f3c6c150ca8357babd2a9ea8d31ce9741"
+    },
+    "shared_frame_records": 0
+  },
+  "ptl_index_only": {
+    "mayhemh.ptl": {
+      "entry_count": 9,
+      "first8_hex": "090029506d61796c",
+      "parent_offset": "3876376",
+      "sha256": "fbe4ed3746db7f1a8063ac1db194cf23b82f46ff64f5234e81927bfdcce883ba",
+      "size": "40004"
+    },
+    "mayheml.ptl": {
+      "entry_count": 7,
+      "first8_hex": "070029506d61796c",
+      "parent_offset": "3916384",
+      "sha256": "74431833ab2efeb99a666e70c8a808d707d39feb411ef016db010dfa40b4be1c",
+      "size": "32708"
+    },
+    "nitroh.ptl": {
+      "entry_count": 7,
+      "first8_hex": "070029506e746769",
+      "parent_offset": "4262184",
+      "sha256": "8b891345ceb474972aec8658210dbf916f05b18c9425175f6629775233393fc7",
+      "size": "32708"
+    },
+    "nitrol.ptl": {
+      "entry_count": 7,
+      "first8_hex": "070029506e746c6f",
+      "parent_offset": "4294896",
+      "sha256": "d32f7ea059454c381aefd8ed3676c61228ff665523ea6efb3f063fc4f5ce6f09",
+      "size": "32708"
+    }
+  }
+}

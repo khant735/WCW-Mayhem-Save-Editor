@@ -172,6 +172,24 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-23 — Classic Nitro and Mayhem arena geometry comparison
+
+The user's observation that `nitrob.p3o` looks almost identical to `mayhemb.p3o` is supported by the original USA retail assets. The two B models have the same outer bounds, lie entirely at Y = 0 and contain **no textured face packets or named materials**. Their planar surface footprints overlap by approximately **99.856%** at a 4096 × 4096 sampling grid, even though Mayhem uses significantly fewer polygons.
+
+| Model component | Classic Nitro vertices / faces | Mayhem vertices / faces | Shared XYZ records | Identical polygon geometry |
+|---|---:|---:|---:|---:|
+| B | 93 / 86 | 39 / 32 | 34 | 3 |
+| H | 429 / 262 | 495 / 290 | 156 | 49 |
+| L | 171 / 84 | 192 / 99 | 142 | 54 |
+
+![Colour-coded aggregate polygon and floor footprint comparison](research/images/arena-comparison-2026-12-23.png)
+
+The B component has been substantially retessellated, whereas all 54 exact shared L polygons retain their original corner-associated UV coordinates with different material names. H retains 49 exact polygon records, 22 with matching UVs, and increases from two to ten geometry groups. Classic Nitro is uniquely similar among all 17 arena families tested; the other 15 non-Mayhem, non-Classic-Nitro arena H/L models share no exact polygon keys with Mayhem. The evidence strongly supports a shared design lineage with geometry edits and retexturing; the original direction of development is not proved.
+
+The H/L PTL index records distinguish texture packages (7 → 9 entries for H, 7 → 7 for L). Both TitanTron PSHs contain ten 64 × 64 frames, but none of their encoded frame records match. Earlier prototype Mayhem H exports show 603 vertices and 417 polygons (retail: 495 and 290); all nine named decoded texture images match retail pixel-for-pixel. Raw prototype archive comparisons and direct H/L TIM-payload/palette comparisons remain outstanding.
+
+See [the detailed geometry, texture and prototype research](research/2026-12-23-classic-nitro-mayhem-arena-comparison.md), [aggregate data and hashes](research/arena-comparison-2026-12-23.json), [read-only comparison tool](tools/compare_arena_assets.py) and [six passing synthetic regression tests](tools/test_compare_arena_assets.py). The original game files, existing patches and renderer were not modified.
+
 ### 2026-12-23 — Native high-resolution 3D rendering and diagnostics
 
 The former GPU presenters rasterized the mesh into a fixed 512 × 512 colour/depth target and stretched that image even in fullscreen. This capped geometric detail independently of the monitor resolution. All four direct GPU paths now allocate the selected internal target, and the software renderer uses the same resolution planner. The application is per-monitor DPI-aware; a 4096 × 2160 DCI display at 300% scaling uses physical pixels for 3D rendering, not the virtualized desktop size. The UI continues to scale in logical pixels.
