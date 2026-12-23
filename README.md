@@ -172,6 +172,26 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-23 — Native high-resolution 3D rendering and diagnostics
+
+The former GPU presenters rasterized the mesh into a fixed 512 × 512 colour/depth target and stretched that image even in fullscreen. This capped geometric detail independently of the monitor resolution. All four direct GPU paths now allocate the selected internal target, and the software renderer uses the same resolution planner. The application is per-monitor DPI-aware; a 4096 × 2160 DCI display at 300% scaling uses physical pixels for 3D rendering, not the virtualized desktop size. The UI continues to scale in logical pixels.
+
+Open **Graphics (F9)** in the model preview or fullscreen:
+
+- **Resolution:** auto physical viewport, 240p, 360p, 480p, 720p, 1080p, 1440p, 4K, 6K, 8K, 12K, 16K, or custom dimensions. Choose monitor, 4:3, 16:9 or DCI 256:135 aspect. Fixed presets use the selected aspect (e.g. 16K DCI is 16384 × 8640). Letterboxing preserves geometry.
+- **SSAA:** off or 1.5×–4× per axis. 4K DCI with 2× supersampling is 8192 × 4320; 4× requests 16384 × 8640. The presentation pass integrates fractional pixel coverage when downsampling, using bounded stratified sampling for reductions above 7×.
+- **Anti-aliasing:** independent 2×/4×/8× native MSAA on Vulkan, OpenGL, DX11 and DX12 when supported; optional FXAA-style directional post-filter on all five renderers. Software uses SSAA/FXAA rather than pretending to have hardware MSAA. You can combine them, but the cost multiplies.
+- **Texture filtering:** Nearest, Bilinear, Bicubic and explicit Trilinear (bilinear plus mip-level blending). The existing anisotropic control and filtered wrestler UV regions remain in use. Original textures, geometry, static bind pose and PMC decoder are unchanged.
+- **VSync:** Vulkan FIFO or immediate/mailbox when available, WGL swap interval, DXGI present interval. Software has no direct swap interval. Windows composition can still synchronize output.
+- **Diagnostics (F10):** off, compact, detailed. Displays renderer/device, actual internal and displayed dimensions, measured present/update cadence, CPU frame duration, requested vs allocated MSAA and resolution, SSAA, FXAA, DPI, target memory estimate, DXGI process local-memory usage/budget where available, and optional Windows GPU-engine/dedicated-memory performance counters. Unavailable counters are labelled unavailable, not fabricated; CPU frame duration is not a GPU timestamp.
+- **F12 / Export PNG:** renders a software reference of the displayed model pose at the actual internal dimensions, with the chosen texture filtering and optional FXAA. This is not GPU framebuffer readback and does not reproduce native MSAA. Large exports require sufficient free RAM and may take time.
+
+PMC playback retains the independent 30 ticks/s elapsed-time clock. A slow renderer skips stale poses rather than slowing the animation. Camera drag updates are coalesced toward 30 FPS; static previews remain event-driven. The colour-wash timer targets approximately 30 FPS. The default is auto, SSAA 1×, MSAA off, FXAA off and VSync on; try DCI 4K with 2× MSAA or 1.5× SSAA before 16K on an RX 580. 16K capability is not a guarantee of 30 FPS.
+
+Target allocations are checked against device dimension/sample capabilities and conservative memory budgets. DX/Vulkan use adapter/heap estimates (DXGI budget where available); OpenGL starts with a 2 GiB target budget. The software rasterizer is limited to 32 Mi pixels interactively. A single-sample 16384 × 8640 GPU colour + depth pair alone estimates 1.05 GiB, excluding driver, swapchain and texture allocations. If necessary the planner reduces MSAA and then resolution; the OSD reports the actual choice. A GPU failure falls back to software and reports the reason. The renderer is still WIP: physical GPU validation on the user's 4K screen is required.
+
+Regression coverage: [resolution and downsample test](native-cpp/p3o_resolution_test.cpp), existing P3O geometry, seam/mip, PMC, and shader tests. Build artifacts are published by the [Windows native build workflow](https://github.com/khant735/WCW-Mayhem-Save-Editor/actions/workflows/windows-native.yml).
+
 ### 2026-12-23 — Wrestler PMC ownership and filtered texture seams
 
 Retail wrestler models now select their own gameplay PMC bank by default, using the mounted disc's roster-code/model-selector join. Goldberg uses GO rather than BG, Stevie Ray uses SY rather than SR, both Rey Mysterio models use RM, and the two Sting models retain separate WS/ST banks. DATA.BIG groups wrestler PMC banks by roster identity and leaves shared/unassociated banks separate; BA, LM and SR remain unassigned by the native loader. All banks, including fluff.pmc with FEIDLE1/FEIDLE2, remain manually selectable. Bind pose is still the initial view.

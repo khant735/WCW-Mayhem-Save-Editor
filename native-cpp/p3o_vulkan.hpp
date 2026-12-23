@@ -12,7 +12,7 @@ namespace mayhem {
 #define MAYHEM_VK_INSTANCE(X) \
  X(DestroyInstance) X(EnumeratePhysicalDevices) X(GetPhysicalDeviceProperties) \
  X(GetPhysicalDeviceQueueFamilyProperties) X(GetPhysicalDeviceMemoryProperties) \
- X(GetPhysicalDeviceFormatProperties) X(EnumerateDeviceExtensionProperties) \
+ X(GetPhysicalDeviceFormatProperties) X(GetPhysicalDeviceImageFormatProperties) X(GetPhysicalDeviceSurfacePresentModesKHR) X(EnumerateDeviceExtensionProperties) \
  X(CreateDevice) X(GetDeviceProcAddr) X(CreateWin32SurfaceKHR) X(DestroySurfaceKHR) \
  X(GetPhysicalDeviceSurfaceSupportKHR) X(GetPhysicalDeviceSurfaceCapabilitiesKHR) \
  X(GetPhysicalDeviceSurfaceFormatsKHR)
@@ -43,7 +43,7 @@ class VulkanP3OPreview {
  VkFormat depthFormat=VK_FORMAT_UNDEFINED;
  struct ImageResource {VkImage image{};VkDeviceMemory memory{};VkImageView view{};};
  struct Buffer {VkBuffer buffer{};VkDeviceMemory memory{};VkDeviceSize capacity{};};
- ImageResource colour,depth;
+ ImageResource colour,msColour,depth;
  Buffer verts,materials,texels;
  VkRenderPass modelPass{},presentPass{};VkFramebuffer modelFB{};
  VkDescriptorSetLayout modelSetLayout{},presentSetLayout{};
@@ -54,7 +54,7 @@ class VulkanP3OPreview {
  std::vector<VkImageView> swapViews;std::vector<VkFramebuffer> swapFBs;
  std::vector<VkSemaphore> rendered;
  VkSemaphore acquired{};VkCommandPool cmdPool{};VkCommandBuffer cmd{};
- static constexpr VkExtent2D modelSize{512,512};
+ VkExtent2D modelSize{};VkSampleCountFlagBits sampleCount=VK_SAMPLE_COUNT_1_BIT;bool syncRequested=true,syncActual=true;
  static void check(VkResult r,const char* operation){if(r!=VK_SUCCESS)throw std::runtime_error(std::string(operation)+" (Vulkan "+std::to_string(int(r))+")");}
  template<class T> static void require(T f,const char* name){if(!f)throw std::runtime_error(std::string("Vulkan function unavailable: ")+name);}
  uint32_t memoryType(uint32_t mask,VkMemoryPropertyFlags flags) {
@@ -69,9 +69,9 @@ class VulkanP3OPreview {
   VkImageViewCreateInfo c{VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO};c.image=image;c.viewType=VK_IMAGE_VIEW_TYPE_2D;c.format=format;
   c.subresourceRange={aspect,0,1,0,1};VkImageView out{};check(vkCreateImageView(device,&c,nullptr,&out),"Create image view");return out;
  }
- void makeImage(ImageResource& r,VkFormat format,VkImageUsageFlags usage,VkImageAspectFlags aspect) {
-  VkImageCreateInfo c{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};c.imageType=VK_IMAGE_TYPE_2D;c.format=format;c.extent={512,512,1};
-  c.mipLevels=1;c.arrayLayers=1;c.samples=VK_SAMPLE_COUNT_1_BIT;c.tiling=VK_IMAGE_TILING_OPTIMAL;c.usage=usage;
+ void makeImage(ImageResource& r,VkFormat format,VkImageUsageFlags usage,VkImageAspectFlags aspect,VkSampleCountFlagBits samples=VK_SAMPLE_COUNT_1_BIT) {
+  VkImageCreateInfo c{VK_STRUCTURE_TYPE_IMAGE_CREATE_INFO};c.imageType=VK_IMAGE_TYPE_2D;c.format=format;c.extent={modelSize.width,modelSize.height,1};
+  c.mipLevels=1;c.arrayLayers=1;c.samples=samples;c.tiling=VK_IMAGE_TILING_OPTIMAL;c.usage=usage;
   c.sharingMode=VK_SHARING_MODE_EXCLUSIVE;c.initialLayout=VK_IMAGE_LAYOUT_UNDEFINED;
   check(vkCreateImage(device,&c,nullptr,&r.image),"Create render image");VkMemoryRequirements req{};vkGetImageMemoryRequirements(device,r.image,&req);
   r.memory=alloc(req,VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT);check(vkBindImageMemory(device,r.image,r.memory,0),"Bind image memory");r.view=view(r.image,format,aspect);
@@ -147,9 +147,7 @@ class VulkanP3OPreview {
   VkCommandBufferAllocateInfo ca{VK_STRUCTURE_TYPE_COMMAND_BUFFER_ALLOCATE_INFO};ca.commandPool=cmdPool;ca.level=VK_COMMAND_BUFFER_LEVEL_PRIMARY;ca.commandBufferCount=1;
   check(vkAllocateCommandBuffers(device,&ca,&cmd),"Allocate command buffer");
   acquired=semaphore();
-  makeImage(colour,VK_FORMAT_R8G8B8A8_UNORM,VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT|VK_IMAGE_USAGE_SAMPLED_BIT,VK_IMAGE_ASPECT_COLOR_BIT);
-  makeImage(depth,depthFormat,VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,VK_IMAGE_ASPECT_DEPTH_BIT);
-  makeLayouts();makeModelPass();
+  makeLayouts();
  }
  VkSemaphore semaphore() {
   VkSemaphoreCreateInfo c{VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO};VkSemaphore s{};check(vkCreateSemaphore(device,&c,nullptr,&s),"Create semaphore");return s;
@@ -167,7 +165,7 @@ class VulkanP3OPreview {
   VkDescriptorSetLayoutBinding b[]={{0,VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,1,VK_SHADER_STAGE_FRAGMENT_BIT,nullptr},{1,VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,1,VK_SHADER_STAGE_FRAGMENT_BIT,nullptr}};
   modelSetLayout=setLayout(b,2);
   VkDescriptorSetLayoutBinding p{0,VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,1,VK_SHADER_STAGE_FRAGMENT_BIT,nullptr};presentSetLayout=setLayout(&p,1);
-  modelLayout=pipelineLayout(modelSetLayout,sizeof(GpuP3OOptions));presentLayout=pipelineLayout(presentSetLayout,4);
+  modelLayout=pipelineLayout(modelSetLayout,sizeof(GpuP3OOptions));presentLayout=pipelineLayout(presentSetLayout,sizeof(RenderDisplayOptions));
   VkDescriptorPoolSize sizes[]={{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER,2},{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,1}};
   VkDescriptorPoolCreateInfo pc{VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO};pc.maxSets=2;pc.poolSizeCount=2;pc.pPoolSizes=sizes;
   check(vkCreateDescriptorPool(device,&pc,nullptr,&pool),"Create descriptor pool");
@@ -177,6 +175,8 @@ class VulkanP3OPreview {
   VkSamplerCreateInfo sm{VK_STRUCTURE_TYPE_SAMPLER_CREATE_INFO};sm.magFilter=sm.minFilter=VK_FILTER_NEAREST;sm.mipmapMode=VK_SAMPLER_MIPMAP_MODE_NEAREST;
   sm.addressModeU=sm.addressModeV=sm.addressModeW=VK_SAMPLER_ADDRESS_MODE_CLAMP_TO_EDGE;sm.maxLod=0;
   check(vkCreateSampler(device,&sm,nullptr,&sampler),"Create display sampler");
+ }
+ void updateResolveDescriptor(){
   VkDescriptorImageInfo ii{sampler,colour.view,VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
   VkWriteDescriptorSet w{VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET};w.dstSet=presentSet;w.dstBinding=0;w.descriptorCount=1;w.descriptorType=VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER;w.pImageInfo=&ii;
   vkUpdateDescriptorSets(device,1,&w,0,nullptr);
@@ -186,18 +186,19 @@ class VulkanP3OPreview {
   VkFramebuffer f{};check(vkCreateFramebuffer(device,&c,nullptr,&f),"Create framebuffer");return f;
  }
  void makeModelPass(){
-  VkAttachmentDescription a[2]{};
-  a[0].format=VK_FORMAT_R8G8B8A8_UNORM;a[0].samples=VK_SAMPLE_COUNT_1_BIT;a[0].loadOp=VK_ATTACHMENT_LOAD_OP_CLEAR;a[0].storeOp=VK_ATTACHMENT_STORE_OP_STORE;
+  VkAttachmentDescription a[3]{};bool ms=sampleCount!=VK_SAMPLE_COUNT_1_BIT;
+  a[0].format=VK_FORMAT_R8G8B8A8_UNORM;a[0].samples=sampleCount;a[0].loadOp=VK_ATTACHMENT_LOAD_OP_CLEAR;a[0].storeOp=VK_ATTACHMENT_STORE_OP_STORE;
   a[0].stencilLoadOp=VK_ATTACHMENT_LOAD_OP_DONT_CARE;a[0].stencilStoreOp=VK_ATTACHMENT_STORE_OP_DONT_CARE;a[0].initialLayout=VK_IMAGE_LAYOUT_UNDEFINED;a[0].finalLayout=VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
   a[1]=a[0];a[1].format=depthFormat;a[1].storeOp=VK_ATTACHMENT_STORE_OP_DONT_CARE;a[1].finalLayout=VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL;
-  VkAttachmentReference cr{0,VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL},dr{1,VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL};
-  VkSubpassDescription sub{};sub.pipelineBindPoint=VK_PIPELINE_BIND_POINT_GRAPHICS;sub.colorAttachmentCount=1;sub.pColorAttachments=&cr;sub.pDepthStencilAttachment=&dr;
+  if(ms){a[2]=a[0];a[2].samples=VK_SAMPLE_COUNT_1_BIT;a[2].loadOp=VK_ATTACHMENT_LOAD_OP_DONT_CARE;a[0].storeOp=VK_ATTACHMENT_STORE_OP_DONT_CARE;a[0].finalLayout=VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL;}
+  VkAttachmentReference cr{0,VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL},dr{1,VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL},resolve{2,VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
+  VkSubpassDescription sub{};sub.pipelineBindPoint=VK_PIPELINE_BIND_POINT_GRAPHICS;sub.colorAttachmentCount=1;sub.pColorAttachments=&cr;sub.pDepthStencilAttachment=&dr;if(ms)sub.pResolveAttachments=&resolve;
   VkSubpassDependency dep[2]{};
   dep[0]={VK_SUBPASS_EXTERNAL,0,VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT|VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT|VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT,VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT|VK_PIPELINE_STAGE_EARLY_FRAGMENT_TESTS_BIT|VK_PIPELINE_STAGE_LATE_FRAGMENT_TESTS_BIT, VK_ACCESS_SHADER_READ_BIT|VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT|VK_ACCESS_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT,0};
   dep[1]={0,VK_SUBPASS_EXTERNAL,VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,VK_ACCESS_SHADER_READ_BIT,0};
-  VkRenderPassCreateInfo c{VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO};c.attachmentCount=2;c.pAttachments=a;c.subpassCount=1;c.pSubpasses=&sub;c.dependencyCount=2;c.pDependencies=dep;
+  VkRenderPassCreateInfo c{VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO};c.attachmentCount=ms?3:2;c.pAttachments=a;c.subpassCount=1;c.pSubpasses=&sub;c.dependencyCount=2;c.pDependencies=dep;
   check(vkCreateRenderPass(device,&c,nullptr,&modelPass),"Create model render pass");
-  VkImageView views[]={colour.view,depth.view};modelFB=framebuffer(modelPass,views,2,modelSize);
+  VkImageView views[]={ms?msColour.view:colour.view,depth.view,colour.view};modelFB=framebuffer(modelPass,views,ms?3:2,modelSize);
   filled=pipeline(false,false);wire=pipeline(false,true);
  }
  template<size_t N> VkShaderModule shader(const uint32_t (&words)[N]){
@@ -219,7 +220,7 @@ class VulkanP3OPreview {
    VkPipelineInputAssemblyStateCreateInfo ia{VK_STRUCTURE_TYPE_PIPELINE_INPUT_ASSEMBLY_STATE_CREATE_INFO};ia.topology=lines?VK_PRIMITIVE_TOPOLOGY_LINE_LIST:VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
    VkPipelineViewportStateCreateInfo vp{VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO};vp.viewportCount=1;vp.scissorCount=1;
    VkPipelineRasterizationStateCreateInfo rs{VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO};rs.polygonMode=VK_POLYGON_MODE_FILL;rs.cullMode=VK_CULL_MODE_NONE;rs.frontFace=VK_FRONT_FACE_COUNTER_CLOCKWISE;rs.lineWidth=1;
-   VkPipelineMultisampleStateCreateInfo ms{VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};ms.rasterizationSamples=VK_SAMPLE_COUNT_1_BIT;
+   VkPipelineMultisampleStateCreateInfo ms{VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO};ms.rasterizationSamples=display?VK_SAMPLE_COUNT_1_BIT:sampleCount;
    VkPipelineDepthStencilStateCreateInfo ds{VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO};ds.depthTestEnable=ds.depthWriteEnable=!display&&!lines;ds.depthCompareOp=VK_COMPARE_OP_LESS;
    VkPipelineColorBlendAttachmentState ba{};ba.colorWriteMask=VK_COLOR_COMPONENT_R_BIT|VK_COLOR_COMPONENT_G_BIT|VK_COLOR_COMPONENT_B_BIT|VK_COLOR_COMPONENT_A_BIT;
    VkPipelineColorBlendStateCreateInfo bs{VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO};bs.attachmentCount=1;bs.pAttachments=&ba;
@@ -228,6 +229,27 @@ class VulkanP3OPreview {
    check(vkCreateGraphicsPipelines(device,VK_NULL_HANDLE,1,&c,nullptr,&out),"Create graphics pipeline");
   }catch(...){if(out)vkDestroyPipeline(device,out,nullptr);if(vs)vkDestroyShaderModule(device,vs,nullptr);if(fs)vkDestroyShaderModule(device,fs,nullptr);throw;}
   vkDestroyShaderModule(device,vs,nullptr);vkDestroyShaderModule(device,fs,nullptr);return out;
+ }
+ void dropModel()noexcept{
+  if(filled)vkDestroyPipeline(device,filled,nullptr);filled={};if(wire)vkDestroyPipeline(device,wire,nullptr);wire={};
+  if(modelFB)vkDestroyFramebuffer(device,modelFB,nullptr);modelFB={};if(modelPass)vkDestroyRenderPass(device,modelPass,nullptr);modelPass={};
+  freeImage(colour);freeImage(msColour);freeImage(depth);modelSize={};
+ }
+ RenderPlan configure(RenderPlan p){
+  VkImageFormatProperties c{},d{};
+  check(vkGetPhysicalDeviceImageFormatProperties(physical,VK_FORMAT_R8G8B8A8_UNORM,VK_IMAGE_TYPE_2D,VK_IMAGE_TILING_OPTIMAL,VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,0,&c),"Query Vulkan colour target");
+  check(vkGetPhysicalDeviceImageFormatProperties(physical,depthFormat,VK_IMAGE_TYPE_2D,VK_IMAGE_TILING_OPTIMAL,VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,0,&d),"Query Vulkan depth target");
+  uint32_t mask=c.sampleCounts&d.sampleCounts&props.limits.framebufferColorSampleCounts&props.limits.framebufferDepthSampleCounts;
+  uint64_t heap=0;for(uint32_t i=0;i<memProps.memoryHeapCount;++i)if(memProps.memoryHeaps[i].flags&VK_MEMORY_HEAP_DEVICE_LOCAL_BIT)heap=std::max<uint64_t>(heap,memProps.memoryHeaps[i].size);
+  uint64_t budget=heap?std::min<uint64_t>(heap*3/4,6ull<<30):defaultGpuTargetBudget;
+  p=constrainRender(p,{std::min({c.maxExtent.width,d.maxExtent.width,props.limits.maxImageDimension2D,props.limits.maxFramebufferWidth,props.limits.maxViewportDimensions[0]}),std::min({c.maxExtent.height,d.maxExtent.height,props.limits.maxImageDimension2D,props.limits.maxFramebufferHeight,props.limits.maxViewportDimensions[1]})},budget,mask|1u);
+  if(modelSize.width==p.internal.w&&modelSize.height==p.internal.h&&sampleCount==p.samples)return p;
+  check(vkDeviceWaitIdle(device),"Wait for Vulkan model resize");dropModel();
+  modelSize={p.internal.w,p.internal.h};sampleCount=static_cast<VkSampleCountFlagBits>(p.samples);
+  makeImage(colour,VK_FORMAT_R8G8B8A8_UNORM,VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT|VK_IMAGE_USAGE_SAMPLED_BIT,VK_IMAGE_ASPECT_COLOR_BIT);
+  if(p.samples>1)makeImage(msColour,VK_FORMAT_R8G8B8A8_UNORM,VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT,VK_IMAGE_ASPECT_COLOR_BIT,sampleCount);
+  makeImage(depth,depthFormat,VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT,VK_IMAGE_ASPECT_DEPTH_BIT,sampleCount);
+  updateResolveDescriptor();makeModelPass();return p;
  }
  void dropSwap() noexcept {
   if(presentPipeline)vkDestroyPipeline(device,presentPipeline,nullptr);presentPipeline={};
@@ -254,6 +276,8 @@ class VulkanP3OPreview {
   for(auto a:{VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR,VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR,VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR})if(caps.supportedCompositeAlpha&a){alpha=a;break;}
   uint32_t num=caps.minImageCount+1;if(caps.maxImageCount)num=std::min(num,caps.maxImageCount);
   VkSwapchainCreateInfoKHR c{VK_STRUCTURE_TYPE_SWAPCHAIN_CREATE_INFO_KHR};c.surface=surface;c.minImageCount=num;c.imageFormat=sf.format;c.imageColorSpace=sf.colorSpace;c.imageExtent=extent;c.imageArrayLayers=1;c.imageUsage=VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;c.imageSharingMode=VK_SHARING_MODE_EXCLUSIVE;c.preTransform=caps.currentTransform;c.compositeAlpha=alpha;c.presentMode=VK_PRESENT_MODE_FIFO_KHR;c.clipped=VK_TRUE;
+  if(!syncRequested){uint32_t count=0;check(vkGetPhysicalDeviceSurfacePresentModesKHR(physical,surface,&count,nullptr),"Query present modes");std::vector<VkPresentModeKHR> modes(count);if(count)check(vkGetPhysicalDeviceSurfacePresentModesKHR(physical,surface,&count,modes.data()),"Get present modes");if(std::find(modes.begin(),modes.end(),VK_PRESENT_MODE_IMMEDIATE_KHR)!=modes.end())c.presentMode=VK_PRESENT_MODE_IMMEDIATE_KHR;else if(std::find(modes.begin(),modes.end(),VK_PRESENT_MODE_MAILBOX_KHR)!=modes.end())c.presentMode=VK_PRESENT_MODE_MAILBOX_KHR;}
+  syncActual=c.presentMode==VK_PRESENT_MODE_FIFO_KHR;
   check(vkCreateSwapchainKHR(device,&c,nullptr,&swap),"Create Vulkan swapchain");
   check(vkGetSwapchainImagesKHR(device,swap,&num,nullptr),"Get swapchain images");std::vector<VkImage> images(num);
   check(vkGetSwapchainImagesKHR(device,swap,&num,images.data()),"Get swapchain images");images.resize(num);
@@ -282,7 +306,7 @@ class VulkanP3OPreview {
   VkViewport vp{0,0,float(size.width),float(size.height),0,1};VkRect2D sc{{0,0},size};
   vkCmdSetViewport(cmd,0,1,&vp);vkCmdSetScissor(cmd,0,1,&sc);
  }
- void record(const GpuP3OScene& g,uint32_t display,uint32_t index){
+ void record(const GpuP3OScene& g,RenderDisplayOptions display,uint32_t index){
   check(vkResetCommandBuffer(cmd,0),"Reset draw command");VkCommandBufferBeginInfo cb{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};cb.flags=VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
   check(vkBeginCommandBuffer(cmd,&cb),"Begin draw command");
   VkClearValue clear[2]{};for(int i=0;i<3;++i)clear[0].color.float32[i]=24.f/255;clear[0].color.float32[3]=1;clear[1].depthStencil={1,0};
@@ -297,7 +321,7 @@ class VulkanP3OPreview {
   beginPass(presentPass,swapFBs.at(index),extent,clear,1);
   vkCmdBindPipeline(cmd,VK_PIPELINE_BIND_POINT_GRAPHICS,presentPipeline);
   vkCmdBindDescriptorSets(cmd,VK_PIPELINE_BIND_POINT_GRAPHICS,presentLayout,0,1,&presentSet,0,nullptr);
-  vkCmdPushConstants(cmd,presentLayout,VK_SHADER_STAGE_FRAGMENT_BIT,0,4,&display);vkCmdDraw(cmd,3,1,0,0);
+  vkCmdPushConstants(cmd,presentLayout,VK_SHADER_STAGE_FRAGMENT_BIT,0,sizeof(display),&display);vkCmdDraw(cmd,3,1,0,0);
   vkCmdEndRenderPass(cmd);check(vkEndCommandBuffer(cmd),"End draw command");
  }
  void close() noexcept {
@@ -305,12 +329,11 @@ class VulkanP3OPreview {
    if(vkDeviceWaitIdle)vkDeviceWaitIdle(device);
    // No resource creation occurs until dispatch loading has completed.
    if(vkDestroySwapchainKHR)dropSwap();
-   if(filled)vkDestroyPipeline(device,filled,nullptr);if(wire)vkDestroyPipeline(device,wire,nullptr);
-   if(modelFB)vkDestroyFramebuffer(device,modelFB,nullptr);if(modelPass)vkDestroyRenderPass(device,modelPass,nullptr);
+   dropModel();
    if(pool)vkDestroyDescriptorPool(device,pool,nullptr);if(sampler)vkDestroySampler(device,sampler,nullptr);
    if(modelLayout)vkDestroyPipelineLayout(device,modelLayout,nullptr);if(presentLayout)vkDestroyPipelineLayout(device,presentLayout,nullptr);
    if(modelSetLayout)vkDestroyDescriptorSetLayout(device,modelSetLayout,nullptr);if(presentSetLayout)vkDestroyDescriptorSetLayout(device,presentSetLayout,nullptr);
-   freeBuffer(verts);freeBuffer(materials);freeBuffer(texels);freeImage(colour);freeImage(depth);
+   freeBuffer(verts);freeBuffer(materials);freeBuffer(texels);
    if(acquired)vkDestroySemaphore(device,acquired,nullptr);if(cmdPool)vkDestroyCommandPool(device,cmdPool,nullptr);
    if(vkDestroyDevice)vkDestroyDevice(device,nullptr);
   }
@@ -322,23 +345,24 @@ public:
  ~VulkanP3OPreview(){close();}
  VulkanP3OPreview(const VulkanP3OPreview&)=delete;VulkanP3OPreview& operator=(const VulkanP3OPreview&)=delete;
  std::string deviceName()const{return props.deviceName;}
- void draw(const GpuP3OScene& scene,uint32_t display,uint32_t w,uint32_t h){
-  if(!w||!h)return;
-  check(vkQueueWaitIdle(queue),"Wait for previous frame");updateBuffers(scene);
-  if(!swap||requestedExtent.width!=w||requestedExtent.height!=h)makeSwap(w,h);
+ bool vsyncEnabled()const{return syncActual;}
+ RenderPlan draw(const GpuP3OScene& scene,uint32_t display,RenderPlan p,bool vsync){
+  unsigned w=p.output.w,h=p.output.h;
+  check(vkQueueWaitIdle(queue),"Wait for previous frame");p=configure(p);updateBuffers(scene);
+  if(!swap||requestedExtent.width!=w||requestedExtent.height!=h||vsync!=syncRequested){syncRequested=vsync;makeSwap(w,h);}
   for(int attempt=0;attempt<2;++attempt){
    uint32_t idx=0;auto r=vkAcquireNextImageKHR(device,swap,1000000000ull,acquired,VK_NULL_HANDLE,&idx);
    if(r==VK_ERROR_OUT_OF_DATE_KHR){makeSwap(w,h);continue;}
    if(r!=VK_SUBOPTIMAL_KHR)check(r,"Acquire Vulkan image");
-   record(scene,display,idx);
+   record(scene,{display,uint32_t(p.fxaa),0,0},idx);
    VkPipelineStageFlags wait=VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
    VkSubmitInfo sub{VK_STRUCTURE_TYPE_SUBMIT_INFO};sub.waitSemaphoreCount=1;sub.pWaitSemaphores=&acquired;sub.pWaitDstStageMask=&wait;sub.commandBufferCount=1;sub.pCommandBuffers=&cmd;sub.signalSemaphoreCount=1;sub.pSignalSemaphores=&rendered[idx];
    check(vkQueueSubmit(queue,1,&sub,VK_NULL_HANDLE),"Submit Vulkan draw");
-   VkPresentInfoKHR p{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};p.waitSemaphoreCount=1;p.pWaitSemaphores=&rendered[idx];p.swapchainCount=1;p.pSwapchains=&swap;p.pImageIndices=&idx;
-   r=vkQueuePresentKHR(queue,&p);
+   VkPresentInfoKHR presentInfo{VK_STRUCTURE_TYPE_PRESENT_INFO_KHR};presentInfo.waitSemaphoreCount=1;presentInfo.pWaitSemaphores=&rendered[idx];presentInfo.swapchainCount=1;presentInfo.pSwapchains=&swap;presentInfo.pImageIndices=&idx;
+   r=vkQueuePresentKHR(queue,&presentInfo);
    if(r==VK_ERROR_OUT_OF_DATE_KHR){makeSwap(w,h);continue;}
    if(r!=VK_SUBOPTIMAL_KHR)check(r,"Present Vulkan image");
-   return;
+   p.output={extent.width,extent.height};return p;
   }
   throw std::runtime_error("Vulkan swapchain could not settle after resize");
  }

@@ -61,13 +61,42 @@ float4 modelPS(VOut v):SV_Target{
 }
 struct POut {float4 pos:SV_Position;float2 uv:TEXCOORD0;};
 POut displayVS(uint id:SV_VertexID){POut o;float2 p=float2((id<<1)&2,id&2);o.uv=p;o.pos=float4(p.x*2-1,1-p.y*2,0,1);return o;}
-float4 tap(int2 p){return modelImage.Load(int3(clamp(p,int2(0,0),int2(511,511)),0));}
-float4 displayPS(POut v):SV_Target{
- float2 s=v.uv*512;if(filterMode==0)return tap(int2(floor(s)));
- float2 centre=s-0.5;int2 base=int2(floor(centre));float4 acc=0;
+float4 tap(int2 p){uint w,h;modelImage.GetDimensions(w,h);return modelImage.Load(int3(clamp(p,int2(0,0),int2(w,h)-1),0));}
+float4 sampleDisplay(float2 source,float2 span){
+ if(max(span.x,span.y)>1.001){
+  float2 stepSize=max(span,1.0);
+  if(max(stepSize.x,stepSize.y)>7.0){
+   float4 sum=0;
+   [loop] for(int j=0;j<8;j++)[loop] for(int i=0;i<8;i++)sum+=tap(int2(floor(source+((float2(i,j)+0.5)/8.0-0.5)*stepSize)));
+   return sum/64.0;
+  }
+  float2 lo=source-stepSize*0.5,hi=source+stepSize*0.5;
+  int2 first=int2(floor(lo)),last=int2(ceil(hi));float4 sum=0;
+  [loop] for(int j=first.y;j<last.y;j++)[loop] for(int i=first.x;i<last.x;i++){
+   float2 p=float2(i,j),weight=max(0.0,min(hi,p+1.0)-max(lo,p));sum+=tap(int2(i,j))*weight.x*weight.y;
+  }
+  return sum/(stepSize.x*stepSize.y);
+ }
+ if(filterMode==0)return tap(int2(floor(source)));
+ float2 centre=source-0.5;int2 base=int2(floor(centre));float4 acc=0;
  int lo=filterMode==2?-1:0,hi=filterMode==2?2:1;
  for(int j=lo;j<=hi;j++)for(int i=lo;i<=hi;i++){int2 p=base+int2(i,j);acc+=tap(p)*kernel(centre.x-p.x)*kernel(centre.y-p.y);}
  return saturate(acc);
+}
+float luma(float4 c){return dot(c.rgb,float3(0.299,0.587,0.114));}
+float4 displayPS(POut v):SV_Target{
+ uint w,h;modelImage.GetDimensions(w,h);float2 source=v.uv*float2(w,h);
+ float2 span=abs(ddx(source))+abs(ddy(source));float4 c=sampleDisplay(source,span);
+ if(wash==0)return c;
+ float nw=luma(sampleDisplay(source+span*float2(-1,-1),span)),ne=luma(sampleDisplay(source+span*float2(1,-1),span));
+ float sw=luma(sampleDisplay(source+span*float2(-1,1),span)),se=luma(sampleDisplay(source+span*float2(1,1),span));
+ float m=luma(c),lo=min(m,min(min(nw,ne),min(sw,se))),hi=max(m,max(max(nw,ne),max(sw,se)));
+ if(hi-lo<max(0.0312,hi*0.125))return c;
+ float2 dir=float2(-(nw+ne-sw-se),nw+sw-ne-se);float reduce=max((nw+ne+sw+se)*0.03125,0.0078125);
+ dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),-8.0,8.0)*span;
+ float4 a=0.5*(sampleDisplay(source-dir/6.0,span)+sampleDisplay(source+dir/6.0,span));
+ float4 b=a*0.5+0.25*(sampleDisplay(source-dir*0.5,span)+sampleDisplay(source+dir*0.5,span));
+ return luma(b)<lo||luma(b)>hi?a:b;
 }
 )HLSL";
 inline ComPtr<ID3DBlob> compileP3OHlsl(const char* entry,const char* profile){

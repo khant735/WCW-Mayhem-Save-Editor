@@ -5,7 +5,8 @@
 namespace mayhem {
 class OpenGLP3OPreview{
  HWND window{};HDC dc{};HGLRC rc{};std::string name;
- GLuint model{},display{},vao{},buffers[4]{},fbo{},colour{},depth{};
+ GLuint model{},display{},vao{},buffers[4]{},fbo{},colour{},depth{},msFbo{},msColour{};
+ RenderSize internal{};unsigned sampleCount=0;bool syncActual=false;
  // The Windows SDK exposes OpenGL 1.1; all modern entry points are loaded
  // per-context from WGL. Define only the small subset we use.
 #define GL_FN(X) \
@@ -16,7 +17,7 @@ class OpenGLP3OPreview{
  X(void,GenBuffers,(GLsizei,GLuint*)) X(void,BindBuffer,(GLenum,GLuint)) X(void,BufferData,(GLenum,ptrdiff_t,const void*,GLenum)) X(void,BindBufferBase,(GLenum,GLuint,GLuint)) X(void,DeleteBuffers,(GLsizei,const GLuint*)) \
  X(void,EnableVertexAttribArray,(GLuint)) X(void,VertexAttribPointer,(GLuint,GLint,GLenum,GLboolean,GLsizei,const void*)) X(void,VertexAttribIPointer,(GLuint,GLint,GLenum,GLsizei,const void*)) \
  X(void,GenFramebuffers,(GLsizei,GLuint*)) X(void,BindFramebuffer,(GLenum,GLuint)) X(void,FramebufferTexture2D,(GLenum,GLenum,GLenum,GLuint,GLint)) X(GLenum,CheckFramebufferStatus,(GLenum)) X(void,DeleteFramebuffers,(GLsizei,const GLuint*)) \
- X(void,GenRenderbuffers,(GLsizei,GLuint*)) X(void,BindRenderbuffer,(GLenum,GLuint)) X(void,RenderbufferStorage,(GLenum,GLenum,GLsizei,GLsizei)) X(void,FramebufferRenderbuffer,(GLenum,GLenum,GLenum,GLuint)) X(void,DeleteRenderbuffers,(GLsizei,const GLuint*)) X(void,ActiveTexture,(GLenum))
+ X(void,GenRenderbuffers,(GLsizei,GLuint*)) X(void,BindRenderbuffer,(GLenum,GLuint)) X(void,RenderbufferStorage,(GLenum,GLenum,GLsizei,GLsizei)) X(void,RenderbufferStorageMultisample,(GLenum,GLsizei,GLenum,GLsizei,GLsizei)) X(void,BlitFramebuffer,(GLint,GLint,GLint,GLint,GLint,GLint,GLint,GLint,GLbitfield,GLenum)) X(void,FramebufferRenderbuffer,(GLenum,GLenum,GLenum,GLuint)) X(void,DeleteRenderbuffers,(GLsizei,const GLuint*)) X(void,ActiveTexture,(GLenum))
 #define DECL(ret,n,args) using Fn##n=ret(APIENTRY*)args;Fn##n n{};
  GL_FN(DECL)
 #undef DECL
@@ -40,16 +41,36 @@ class OpenGLP3OPreview{
   GL_FN(LOAD)
 #undef LOAD
   const auto* gpu=glGetString(GL_RENDERER);name=gpu?reinterpret_cast<const char*>(gpu):"Unknown device";
-  using SwapInterval=BOOL(WINAPI*)(int);auto interval=reinterpret_cast<SwapInterval>(proc("wglSwapIntervalEXT"));if(interval)interval(1);
+  using SwapInterval=BOOL(WINAPI*)(int);auto interval=reinterpret_cast<SwapInterval>(proc("wglSwapIntervalEXT"));if(interval)syncActual=interval(1)!=FALSE;
   model=program(glsource::modelVS,glsource::modelFS);display=program(glsource::displayVS,glsource::displayFS);
   GenVertexArrays(1,&vao);BindVertexArray(vao);GenBuffers(4,buffers);BindBuffer(arrayBuffer,buffers[0]);
   VertexAttribPointer(0,3,GL_FLOAT,FALSE,32,reinterpret_cast<void*>(0));VertexAttribPointer(1,2,GL_FLOAT,FALSE,32,reinterpret_cast<void*>(12));VertexAttribPointer(2,1,GL_FLOAT,FALSE,32,reinterpret_cast<void*>(20));VertexAttribIPointer(3,1,GL_UNSIGNED_INT,32,reinterpret_cast<void*>(24));VertexAttribPointer(4,1,GL_FLOAT,FALSE,32,reinterpret_cast<void*>(28));for(unsigned i=0;i<5;i++)EnableVertexAttribArray(i);
-  GenFramebuffers(1,&fbo);BindFramebuffer(framebuffer,fbo);glGenTextures(1,&colour);glBindTexture(GL_TEXTURE_2D,colour);glTexImage2D(GL_TEXTURE_2D,0,rgba8,512,512,0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);FramebufferTexture2D(framebuffer,colorAttachment,GL_TEXTURE_2D,colour,0);
-  GenRenderbuffers(1,&depth);BindRenderbuffer(renderbuffer,depth);RenderbufferStorage(renderbuffer,depth24,512,512);FramebufferRenderbuffer(framebuffer,depthAttachment,renderbuffer,depth);check(CheckFramebufferStatus(framebuffer)==complete,"OpenGL model framebuffer incomplete");
-  BindFramebuffer(framebuffer,0);check(glGetError()==GL_NO_ERROR,"OpenGL initialization failed");
+  GenFramebuffers(1,&fbo);GenFramebuffers(1,&msFbo);glGenTextures(1,&colour);GenRenderbuffers(1,&depth);GenRenderbuffers(1,&msColour);
+  check(glGetError()==GL_NO_ERROR,"OpenGL initialization failed");
+ }
+ RenderPlan configure(RenderPlan p){
+  GLint t=0,r=0,s=0;glGetIntegerv(GL_MAX_TEXTURE_SIZE,&t);glGetIntegerv(0x84E8,&r);glGetIntegerv(0x8D57,&s);
+  unsigned limit=unsigned(std::max(1,std::min(t,r))),mask=1;for(unsigned n:{2u,4u,8u})if(n<=unsigned(std::max(0,s)))mask|=n;
+  p=constrainRender(p,{limit,limit},defaultGpuTargetBudget,mask);
+  if(p.internal==internal&&p.samples==sampleCount)return p;
+  glFinish();internal=p.internal;sampleCount=p.samples;auto w=internal.w,h=internal.h;
+  BindFramebuffer(framebuffer,fbo);glBindTexture(GL_TEXTURE_2D,colour);
+  glTexImage2D(GL_TEXTURE_2D,0,rgba8,w,h,0,GL_RGBA,GL_UNSIGNED_BYTE,nullptr);
+  glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MIN_FILTER,GL_NEAREST);glTexParameteri(GL_TEXTURE_2D,GL_TEXTURE_MAG_FILTER,GL_NEAREST);
+  FramebufferTexture2D(framebuffer,colorAttachment,GL_TEXTURE_2D,colour,0);
+  FramebufferRenderbuffer(framebuffer,depthAttachment,renderbuffer,0);
+  if(sampleCount>1){
+   check(CheckFramebufferStatus(framebuffer)==complete,"OpenGL resolve framebuffer incomplete");
+   BindFramebuffer(framebuffer,msFbo);BindRenderbuffer(renderbuffer,msColour);
+   RenderbufferStorageMultisample(renderbuffer,sampleCount,rgba8,w,h);FramebufferRenderbuffer(framebuffer,colorAttachment,renderbuffer,msColour);
+   BindRenderbuffer(renderbuffer,depth);RenderbufferStorageMultisample(renderbuffer,sampleCount,depth24,w,h);
+  }else{BindRenderbuffer(renderbuffer,msColour);RenderbufferStorage(renderbuffer,rgba8,1,1);BindRenderbuffer(renderbuffer,depth);RenderbufferStorage(renderbuffer,depth24,w,h);}
+  FramebufferRenderbuffer(framebuffer,depthAttachment,renderbuffer,depth);
+  check(CheckFramebufferStatus(framebuffer)==complete&&glGetError()==GL_NO_ERROR,"OpenGL model framebuffer allocation failed");
+  BindFramebuffer(framebuffer,0);return p;
  }
  void cleanup()noexcept{
-  if(rc){if(wglMakeCurrent(dc,rc)){if(model&&DeleteProgram)DeleteProgram(model);if(display&&DeleteProgram)DeleteProgram(display);if(vao&&DeleteVertexArrays)DeleteVertexArrays(1,&vao);if(buffers[0]&&DeleteBuffers)DeleteBuffers(4,buffers);if(fbo&&DeleteFramebuffers)DeleteFramebuffers(1,&fbo);if(depth&&DeleteRenderbuffers)DeleteRenderbuffers(1,&depth);if(colour)glDeleteTextures(1,&colour);}wglMakeCurrent(nullptr,nullptr);wglDeleteContext(rc);}
+  if(rc){if(wglMakeCurrent(dc,rc)){if(model&&DeleteProgram)DeleteProgram(model);if(display&&DeleteProgram)DeleteProgram(display);if(vao&&DeleteVertexArrays)DeleteVertexArrays(1,&vao);if(buffers[0]&&DeleteBuffers)DeleteBuffers(4,buffers);if(fbo&&DeleteFramebuffers)DeleteFramebuffers(1,&fbo);if(msFbo&&DeleteFramebuffers)DeleteFramebuffers(1,&msFbo);if(msColour&&DeleteRenderbuffers)DeleteRenderbuffers(1,&msColour);if(depth&&DeleteRenderbuffers)DeleteRenderbuffers(1,&depth);if(colour)glDeleteTextures(1,&colour);}wglMakeCurrent(nullptr,nullptr);wglDeleteContext(rc);}
   if(dc)ReleaseDC(window,dc);
  }
  void upload(GLenum target,GLuint id,const void* data,size_t size){BindBuffer(target,id);BufferData(target,ptrdiff_t(size),data,streamDraw);}
@@ -57,17 +78,21 @@ public:
  explicit OpenGLP3OPreview(HWND h):window(h){try{init();}catch(...){cleanup();throw;}}
  ~OpenGLP3OPreview(){cleanup();}
  std::string deviceName()const{return name;}
- void draw(const GpuP3OScene& g,unsigned filter,unsigned w,unsigned h){
-  check(wglMakeCurrent(dc,rc),"Activate OpenGL preview");BindVertexArray(vao);
+ bool vsyncEnabled()const{return syncActual;}
+ RenderPlan draw(const GpuP3OScene& g,unsigned filter,RenderPlan p,bool vsync){
+  unsigned w=p.output.w,h=p.output.h;
+  check(wglMakeCurrent(dc,rc),"Activate OpenGL preview");p=configure(p);BindVertexArray(vao);
+  using SwapInterval=BOOL(WINAPI*)(int);auto interval=reinterpret_cast<SwapInterval>(proc("wglSwapIntervalEXT"));if(interval&&vsync!=syncActual&&interval(vsync?1:0))syncActual=vsync;
   upload(arrayBuffer,buffers[0],g.vertices.data(),g.vertices.size()*sizeof(GpuP3OVertex));
   upload(ssbo,buffers[1],g.materials.data(),g.materials.size()*sizeof(GpuP3OMaterial));BindBufferBase(ssbo,0,buffers[1]);
   upload(ssbo,buffers[2],g.texels.data(),g.texels.size()*4);BindBufferBase(ssbo,1,buffers[2]);
   upload(ubo,buffers[3],&g.options,16);BindBufferBase(ubo,2,buffers[3]);
-  BindFramebuffer(framebuffer,fbo);glViewport(0,0,512,512);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glDepthMask(TRUE);glClearDepth(1);glClearColor(24.f/255,24.f/255,24.f/255,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+  BindFramebuffer(framebuffer,sampleCount>1?msFbo:fbo);glViewport(0,0,internal.w,internal.h);if(sampleCount>1)glEnable(0x809D);else glDisable(0x809D);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glDepthMask(TRUE);glClearDepth(1);glClearColor(24.f/255,24.f/255,24.f/255,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
   if(g.lines){glDisable(GL_DEPTH_TEST);glDepthMask(FALSE);}else{glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LESS);}UseProgram(model);glDrawArrays(g.lines?GL_LINES:GL_TRIANGLES,0,GLsizei(g.vertices.size()));
+  if(sampleCount>1){BindFramebuffer(0x8CA8,msFbo);BindFramebuffer(0x8CA9,fbo);BlitFramebuffer(0,0,internal.w,internal.h,0,0,internal.w,internal.h,GL_COLOR_BUFFER_BIT,GL_NEAREST);}
   BindFramebuffer(framebuffer,0);glViewport(0,0,w,h);glDisable(GL_DEPTH_TEST);glDepthMask(FALSE);glClear(GL_COLOR_BUFFER_BIT);UseProgram(display);ActiveTexture(texture0);glBindTexture(GL_TEXTURE_2D,colour);
-  GpuP3OOptions opts{filter,0,0,0};upload(ubo,buffers[3],&opts,16);BindBufferBase(ubo,2,buffers[3]);glDrawArrays(GL_TRIANGLES,0,3);
-  check(glGetError()==GL_NO_ERROR,"OpenGL draw failed");check(SwapBuffers(dc)!=FALSE,"Present OpenGL preview");
+  RenderDisplayOptions opts{filter,uint32_t(p.fxaa),0,0};upload(ubo,buffers[3],&opts,16);BindBufferBase(ubo,2,buffers[3]);glDrawArrays(GL_TRIANGLES,0,3);
+  check(glGetError()==GL_NO_ERROR,"OpenGL draw failed");check(SwapBuffers(dc)!=FALSE,"Present OpenGL preview");return p;
  }
 #undef GL_FN
 };

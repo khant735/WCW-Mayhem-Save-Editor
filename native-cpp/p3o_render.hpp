@@ -8,7 +8,7 @@ enum class ObjView {Wire,Solid,Textured};
 // double-sided depth-tested rasterization, with PS1 pixel UV coordinates.
 inline wcw::Image renderObjP3O(const ObjModel& sourceModel,P3OCamera camera,ObjView mode,
  const std::vector<wcw::Image>& sourceTextures={},TextureFilter filter=TextureFilter::Nearest,
- bool colourWash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr,int W=512,int H=512){
+ bool colourWash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr,int W=512,int H=512,bool highResExport=false){
  if(!validModelSampling(sampling))throw std::runtime_error("Invalid model sampling options");
  std::optional<WrestlerFilterRegions> regions;
  if(sourceModel.skeletalPose&&mode==ObjView::Textured&&filter!=TextureFilter::Nearest){
@@ -19,8 +19,8 @@ inline wcw::Image renderObjP3O(const ObjModel& sourceModel,P3OCamera camera,ObjV
  std::vector<ModelMipChain> generated;
  if(mode==ObjView::Textured&&sampling.mip!=MipFilter::Off&&!cachedMips){generated=makeModelMipChains(textures);cachedMips=&generated;}
  const ModelMipChain emptyMip;
- W=std::clamp(W,1,8192);H=std::clamp(H,1,8192);
- if(size_t(W)*H>33554432)throw std::runtime_error("Preview resolution exceeds budget");
+ const int limit=highResExport?16384:8192;
+ if(W<1||H<1||W>limit||H>limit||size_t(W)*H>(highResExport?150994944ull:33554432ull))throw std::runtime_error("Preview resolution exceeds budget");
  wcw::Image img{unsigned(W),unsigned(H),std::vector<wcw::Pixel>(size_t(W)*H,{24,24,24,255})};
  P3OLayout layout;layout.vertices=model.vertices;
  auto points=projectP3O(layout,camera,P3OView::Points,model.previewReference);
@@ -59,7 +59,7 @@ inline wcw::Image renderObjP3O(const ObjModel& sourceModel,P3OCamera camera,ObjV
    int x0=std::clamp(int(std::floor(std::min({a.x,b.x,c.x}))),0,W-1),x1=std::clamp(int(std::ceil(std::max({a.x,b.x,c.x}))),0,W-1);
    int y0=std::clamp(int(std::floor(std::min({a.y,b.y,c.y}))),0,H-1),y1=std::clamp(int(std::ceil(std::max({a.y,b.y,c.y}))),0,H-1);
    samples+=size_t(x1-x0+1)*(y1-y0+1);
-   if(samples>100000000)throw std::runtime_error("OBJ preview raster budget exceeded");
+   if(samples>(highResExport?1600000000ull:400000000ull))throw std::runtime_error("OBJ preview raster budget exceeded");
    for(int y=y0;y<=y1;++y)for(int x=x0;x<=x1;++x){
     P3OScreenPoint p{double(x)+.5,double(y)+.5,0};
     double u=cross(b,c,p)/area,v=cross(c,a,p)/area,w=1-u-v;

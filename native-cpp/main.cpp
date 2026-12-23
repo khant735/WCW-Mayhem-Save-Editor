@@ -1,8 +1,13 @@
+#ifndef _WIN32_WINNT
+#define _WIN32_WINNT 0x0A00
+#endif
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
 #include <windows.h>
 #include <commdlg.h>
 #include <commctrl.h>
+#include <pdh.h>
+#include <pdhmsg.h>
 #include <memory>
 #include <map>
 #include <iterator>
@@ -24,6 +29,10 @@
 #include <sstream>
 #include <iomanip>
 #include <cmath>
+#include <chrono>
+#include <deque>
+#include <string_view>
+#include "p3o_display.hpp"
 using namespace wcw;
 static HWND files,tree,status,win,filter,keyToggle,cawFilter,cawCompare,cawPalette,expandPalettes,paletteIndex,paletteTim,paletteCompare;
 static std::array<ResourceNode,caw_palette_count> virtualPalettes;
@@ -41,15 +50,67 @@ static std::vector<unsigned char> bgra;
 static HWND modelMode,modelObj,modelEffect,textureFilter,modelBackend,mipFilter,anisoFilter;
 static bool gpuActive=false;
 static bool previewFullscreen=false;
+static unsigned uiDpi=96;
+static HFONT uiFont{};
+static int ui_px(int n){return MulDiv(n,int(uiDpi),96);}
+static int ui_logical(int n){return MulDiv(n,96,int(uiDpi));}
+static void uiMove(HWND h,int x,int y,int w,int height,BOOL paint){MoveWindow(h,ui_px(x),ui_px(y),ui_px(w),ui_px(height),paint);}
+static HWND uiCreate(LPCSTR cls,LPCSTR title,DWORD style,int x,int y,int w,int h,HWND parent,HMENU id,HINSTANCE instance,LPVOID param){
+ auto child=CreateWindowA(cls,title,style,ui_px(x),ui_px(y),ui_px(w),ui_px(h),parent,id,instance,param);
+ if(child&&uiFont)SendMessageA(child,WM_SETFONT,WPARAM(uiFont),FALSE);return child;
+}
+static void make_ui_font(){uiFont=CreateFontA(-ui_px(13),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,"Segoe UI");}
+static unsigned renderPreset=0,renderAspect=0,ssHalf=2,aaSamples=1,diagnosticMode=1;
+static bool fxaa=false,vsync=true,actualSync=false;
+static mayhem::RenderSize renderCustom{0,0};
+static mayhem::RenderPlan actualPlan{},requestedPlan{};
+static HWND diagnostics{},graphicsButton{};
+static bool haveRender=false;
+static std::string diagnosticText;
+class GpuProcessCounters{
+ PDH_HQUERY query{};PDH_HCOUNTER engine{},memory{};bool attempted=false;
+ std::wstring prefix=L"pid_"+std::to_wstring(GetCurrentProcessId())+L"_";
+ bool read(PDH_HCOUNTER counter,double& value,bool sum){
+  if(!counter)return false;
+  DWORD bytes=0,count=0;auto result=PdhGetFormattedCounterArrayW(counter,PDH_FMT_DOUBLE,&bytes,&count,nullptr);
+  if(result!=PDH_MORE_DATA||!bytes)return false;
+  std::vector<uint64_t> data((bytes+7)/8);auto entries=reinterpret_cast<PDH_FMT_COUNTERVALUE_ITEM_W*>(data.data());
+  if(PdhGetFormattedCounterArrayW(counter,PDH_FMT_DOUBLE,&bytes,&count,entries)!=ERROR_SUCCESS)return false;
+  bool found=false;value=0;
+  for(DWORD i=0;i<count;i++){auto& e=entries[i];if(!e.szName||std::wstring_view(e.szName).starts_with(prefix)==false)continue;
+   if(e.FmtValue.CStatus!=PDH_CSTATUS_VALID_DATA&&e.FmtValue.CStatus!=PDH_CSTATUS_NEW_DATA)continue;
+   double n=e.FmtValue.doubleValue;if(n<0||!std::isfinite(n))continue;value=sum?value+n:std::max(value,n);found=true;
+  }
+  return found;
+ }
+ public:
+ bool engineValid=false,memoryValid=false;double utilization=0,dedicatedBytes=0;
+ void collect(){
+  if(!attempted){attempted=true;if(PdhOpenQueryW(nullptr,0,&query)!=ERROR_SUCCESS)return;
+   if(PdhAddEnglishCounterW(query,L"\\GPU Engine(*)\\Utilization Percentage",0,&engine)!=ERROR_SUCCESS)engine=nullptr;
+   if(PdhAddEnglishCounterW(query,L"\\GPU Process Memory(*)\\Dedicated Usage",0,&memory)!=ERROR_SUCCESS)memory=nullptr;
+  }
+  engineValid=memoryValid=false;if(!query||PdhCollectQueryData(query)!=ERROR_SUCCESS)return;
+  engineValid=read(engine,utilization,false);memoryValid=read(memory,dedicatedBytes,true);
+ }
+ ~GpuProcessCounters(){if(query)PdhCloseQuery(query);}
+};
+static GpuProcessCounters gpuCounters;
+using PreviewClock=std::chrono::steady_clock;
+static PreviewClock::time_point lastPresentation{},lastRenderStart{};
+static std::deque<double> frameIntervals;
+static double lastFrameMs=0;
+static void hide_diagnostics(){haveRender=false;if(diagnostics)ShowWindow(diagnostics,SW_HIDE);frameIntervals.clear();lastPresentation={};}
+
 static WINDOWPLACEMENT savedPlacement{sizeof(WINDOWPLACEMENT)};
 static LONG_PTR savedStyle=0;
 static std::vector<HWND> fullscreenHidden;
 static bool motion_controls_visible();
-static int preview_size(HWND h){RECT r{};GetClientRect(h,&r);return std::min(int(r.right)-(previewFullscreen?0:572),int(r.bottom)-(previewFullscreen?0:motion_controls_visible()?308:282));}
+static int preview_size(HWND h){RECT r{};GetClientRect(h,&r);return std::min(int(r.right)-(previewFullscreen?0:ui_px(572)),int(r.bottom)-(previewFullscreen?0:ui_px(motion_controls_visible()?308:282)));}
 static int preview_width(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?std::max(1,int(r.right)):preview_size(h);}
 static int preview_height(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?std::max(1,int(r.bottom)):preview_size(h);}
-static int preview_x(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:564;}
-static int preview_y(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:motion_controls_visible()?236:210;}
+static int preview_x(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(564);}
+static int preview_y(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(motion_controls_visible()?236:210);}
 static double modelPhase=0;
 static std::string gpuFault;
 #ifdef MAYHEM_DIRECT_VULKAN
@@ -80,7 +141,9 @@ static void reset_gpu(){
 }
 static std::vector<wcw::Image> modelTextureImages;
 static std::vector<mayhem::ModelMipChain> modelMipChains;
+static mayhem::TextureFilter texture_sampler(){int n=int(SendMessageA(textureFilter,CB_GETCURSEL,0,0));return static_cast<mayhem::TextureFilter>(n==3?1:std::clamp(n,0,2));}
 static mayhem::ModelSampling model_sampling(){
+ if(SendMessageA(textureFilter,CB_GETCURSEL,0,0)==3)return {mayhem::MipFilter::BlendLevels,1u<<std::clamp(int(SendMessageA(anisoFilter,CB_GETCURSEL,0,0)),0,4)};
  return {static_cast<mayhem::MipFilter>(std::clamp(int(SendMessageA(mipFilter,CB_GETCURSEL,0,0)),0,2)),
   1u<<std::clamp(int(SendMessageA(anisoFilter,CB_GETCURSEL,0,0)),0,4)};
 }
@@ -161,8 +224,8 @@ static void palette_controls(bool show){
 }
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
-static void redraw_preview(){RECT r{};GetClientRect(win,&r);r.left=564;r.top=132;r.bottom=std::max(r.top,r.bottom-36);InvalidateRect(win,&r,FALSE);}
-static void clear_preview(){hide_gpu();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
+static void redraw_preview(){RECT r{};GetClientRect(win,&r);if(!previewFullscreen){r.left=ui_px(564);r.top=ui_px(132);r.bottom=std::max(r.top,r.bottom-ui_px(36));}InvalidateRect(win,&r,FALSE);}
+static void clear_preview(){hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
@@ -1049,7 +1112,7 @@ static void caw_layout(){
  if(disc&&disc->prototype)SendMessageA(cawCompare,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Compared with retail CAW_PSX.BIG"));
  else for(auto s:{"Compare: prototype CAW_PSX.BIG","Compare: prototype CAW.BIG"})SendMessageA(cawCompare,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
  SendMessageA(cawCompare,CB_SETCURSEL,0,0);EnableWindow(cawCompare,caw_active()&&disc&&!disc->prototype);
- MoveWindow(tree,236,top,320,std::max(0,int(rc.bottom)-top-36),TRUE);
+ uiMove(tree,236,top,320,std::max(0,ui_logical(rc.bottom)-top-36),TRUE);
 }
 static void refresh_caw_tree(){
  if(!caw_active())return;
@@ -1169,7 +1232,7 @@ static void filter_motion_clips(){
   SendMessageA(motionClip,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
  }
  SendMessageA(motionClip,CB_SETCURSEL,0,0);
- EnableWindow(motionClip,!motionVisibleEntries.empty());SendMessageA(motionClip,CB_SETDROPPEDWIDTH,900,0);
+ EnableWindow(motionClip,!motionVisibleEntries.empty());SendMessageA(motionClip,CB_SETDROPPEDWIDTH,ui_px(900),0);
  motion_buttons();
 }
 static void select_motion_bank(){
@@ -1256,18 +1319,29 @@ static mayhem::ObjModel current_motion_model(const ResourceNode& n){
   return *bindModel;
  }
 }
+static mayhem::RenderPlan requested_render(){
+ mayhem::RenderSize panel{unsigned(std::max(1,preview_width(win))),unsigned(std::max(1,preview_height(win)))},aspect=panel;
+ MONITORINFO mi{sizeof(mi)};if(renderAspect==1||(renderAspect==0&&renderPreset>0)){
+  if(GetMonitorInfoA(MonitorFromWindow(win,MONITOR_DEFAULTTONEAREST),&mi))aspect={unsigned(mi.rcMonitor.right-mi.rcMonitor.left),unsigned(mi.rcMonitor.bottom-mi.rcMonitor.top)};
+ }
+ if(renderAspect==2)aspect={4,3};if(renderAspect==3)aspect={16,9};if(renderAspect==4)aspect={256,135};
+ return mayhem::planRender(panel,aspect,renderPreset,renderCustom,ssHalf,aaSamples,fxaa);
+}
+static int render_left(mayhem::RenderSize s){return preview_x(win)+(preview_width(win)-int(s.w))/2;}
+static int render_top(mayhem::RenderSize s){return preview_y(win)+(preview_height(win)-int(s.h))/2;}
 static bool draw_gpu_model(const mayhem::ObjModel& model,mayhem::ObjView mode,mayhem::TextureFilter sampler,bool wash,double phase,mayhem::ModelSampling sampling,const std::vector<mayhem::ModelMipChain>* mips){
  const int backend=int(SendMessageA(modelBackend,CB_GETCURSEL,0,0));
  if(backend<0||backend>=softwareBackend||!gpuFault.empty()){hide_gpu();return false;}
- RECT r{};GetClientRect(win,&r);int size=preview_size(win),width=preview_width(win),height=preview_height(win);
+ RECT r{};GetClientRect(win,&r);int size=preview_size(win),width=int(requestedPlan.output.w),height=int(requestedPlan.output.h);
  if(size<=0||IsIconic(win)){hide_gpu();return false;}
  try{
   // Every API receives a fresh child window after a backend switch. WGL
   // pixel formats are immutable for the lifetime of the window.
-  if(!gpuChild)gpuChild=CreateWindowA("MayhemGpuPreview","",WS_CHILD|WS_CLIPSIBLINGS,preview_x(win),preview_y(win),width,height,win,nullptr,GetModuleHandleA(nullptr),nullptr);
+  if(!gpuChild)gpuChild=CreateWindowA("MayhemGpuPreview","",WS_CHILD|WS_CLIPSIBLINGS,render_left(requestedPlan.output),render_top(requestedPlan.output),width,height,win,nullptr,GetModuleHandleA(nullptr),nullptr);
   if(!gpuChild)throw std::runtime_error("GPU preview child window unavailable");
   RECT childRect{};GetClientRect(gpuChild,&childRect);
-  MoveWindow(gpuChild,preview_x(win),preview_y(win),width,height,FALSE);
+  RECT oldRect{};GetWindowRect(gpuChild,&oldRect);MapWindowPoints(nullptr,win,reinterpret_cast<POINT*>(&oldRect),2);
+  if(oldRect.left!=render_left(requestedPlan.output)||oldRect.top!=render_top(requestedPlan.output)||oldRect.right-oldRect.left!=width||oldRect.bottom-oldRect.top!=height){MoveWindow(gpuChild,render_left(requestedPlan.output),render_top(requestedPlan.output),width,height,FALSE);InvalidateRect(win,&oldRect,FALSE);}
   if(!IsWindowVisible(gpuChild))ShowWindow(gpuChild,SW_SHOWNA);
   auto scene=mayhem::makeGpuP3OScene(model,modelCamera,mode,modelTextureImages,sampler,wash,phase,sampling,mips);
   for(auto& v:scene.vertices){v.x*=float(std::min(width,height))/width;v.y*=float(std::min(width,height))/height;}
@@ -1276,13 +1350,13 @@ static bool draw_gpu_model(const mayhem::ObjModel& model,mayhem::ObjView mode,ma
    case 0:
 #ifdef MAYHEM_DIRECT_VULKAN
     if(!gpu)gpu=std::make_unique<mayhem::VulkanP3OPreview>(gpuChild);
-    gpu->draw(scene,display,width,height);break;
+    actualPlan=gpu->draw(scene,display,requestedPlan,vsync);actualSync=gpu->vsyncEnabled();break;
 #else
     throw std::runtime_error("This build has no Vulkan backend");
 #endif
-   case 1:if(!glGpu)glGpu=std::make_unique<mayhem::OpenGLP3OPreview>(gpuChild);glGpu->draw(scene,display,width,height);break;
-   case 2:if(!dx11Gpu)dx11Gpu=std::make_unique<mayhem::D3D11P3OPreview>(gpuChild);dx11Gpu->draw(scene,display,width,height);break;
-   case 3:if(!dx12Gpu)dx12Gpu=std::make_unique<mayhem::D3D12P3OPreview>(gpuChild);dx12Gpu->draw(scene,display,width,height);break;
+   case 1:if(!glGpu)glGpu=std::make_unique<mayhem::OpenGLP3OPreview>(gpuChild);actualPlan=glGpu->draw(scene,display,requestedPlan,vsync);actualSync=glGpu->vsyncEnabled();break;
+   case 2:if(!dx11Gpu)dx11Gpu=std::make_unique<mayhem::D3D11P3OPreview>(gpuChild);actualPlan=dx11Gpu->draw(scene,display,requestedPlan,vsync);actualSync=vsync;break;
+   case 3:if(!dx12Gpu)dx12Gpu=std::make_unique<mayhem::D3D12P3OPreview>(gpuChild);actualPlan=dx12Gpu->draw(scene,display,requestedPlan,vsync);actualSync=vsync;break;
    default:throw std::runtime_error("Unknown GPU backend");
   }
   gpuActive=true;return true;
@@ -1300,11 +1374,49 @@ static std::string model_backend_name(){
  if(!gpuFault.empty()&&SendMessageA(modelBackend,CB_GETCURSEL,0,0)!=softwareBackend)return "Software fallback: "+gpuFault;
  return "Software renderer";
 }
+static LRESULT CALLBACK diagnostic_proc(HWND h,UINT m,WPARAM w,LPARAM l){
+ if(m==WM_NCHITTEST)return HTTRANSPARENT;
+ if(m==WM_ERASEBKGND)return 1;
+ if(m==WM_PAINT){PAINTSTRUCT p{};auto dc=BeginPaint(h,&p);RECT r{};GetClientRect(h,&r);FillRect(dc,&r,reinterpret_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));
+  SetTextColor(dc,RGB(159,235,181));SetBkMode(dc,TRANSPARENT);auto old=SelectObject(dc,uiFont);r.left+=ui_px(6);r.top+=ui_px(4);
+  DrawTextA(dc,diagnosticText.c_str(),-1,&r,DT_LEFT|DT_NOPREFIX|DT_WORDBREAK);SelectObject(dc,old);EndPaint(h,&p);return 0;}
+ return DefWindowProcA(h,m,w,l);
+}
+static void refresh_diagnostics(){
+ if(!diagnostics||!haveRender||!diagnosticMode||IsIconic(win)){if(diagnostics)ShowWindow(diagnostics,SW_HIDE);return;}
+ std::ostringstream out;out<<model_backend_name()<<"\n"<<actualPlan.internal.label()<<" render -> "<<actualPlan.output.label()<<" output";
+ if(actualPlan.limited||actualPlan.samples!=aaSamples)out<<" (limited)";
+ out<<"\n"<<std::fixed<<std::setprecision(1);
+ if(lastPresentation==PreviewClock::time_point{}||PreviewClock::now()-lastPresentation>std::chrono::milliseconds(750)||frameIntervals.empty())out<<"Idle | ";
+ else {double sum=0;for(auto t:frameIntervals)sum+=t;out<<1000.*frameIntervals.size()/sum<<" FPS | ";}
+ out<<lastFrameMs<<" ms CPU frame";
+ if(diagnosticMode==2){
+  out<<"\nBase "<<requestedPlan.base.label()<<" | requested "<<requestedPlan.requested.label()
+     <<"\nSSAA "<<ssHalf/2.0<<"x per axis | MSAA "<<actualPlan.samples<<"x / "<<aaSamples<<"x requested | FXAA "<<(fxaa?"On":"Off")
+     <<"\nVSync "<<(gpuActive?(actualSync?"On / synchronized":"Off / interval 0 or non-FIFO"):"N/A (software)")<<" | DPI "<<uiDpi*100/96<<"% | PMC 30 ticks/s"
+     <<"\nTarget estimate "<<(gpuActive?mayhem::targetBytes(actualPlan.internal,actualPlan.samples):actualPlan.internal.pixels()*12ull)/1048576<<" MiB";
+  uint64_t usage=0,budget=0;
+  if(gpuActive&&((dx11Gpu&&dx11Gpu->videoMemory(usage,budget))||(dx12Gpu&&dx12Gpu->videoMemory(usage,budget))))out<<"\nDXGI local VRAM "<<usage/1048576<<" / "<<budget/1048576<<" MiB (process / budget)";
+  else if(gpuActive&&gpuCounters.memoryValid)out<<"\nPDH process dedicated VRAM "<<gpuCounters.dedicatedBytes/1048576<<" MiB";
+  else out<<"\nVRAM usage: unavailable";
+  if(gpuActive&&gpuCounters.engineValid)out<<"\nBusiest process GPU engine "<<std::clamp(gpuCounters.utilization,0.,100.)<<"% | GPU time: unavailable";
+  else out<<"\nGPU engine utilization / GPU time: unavailable";
+ }
+ diagnosticText=out.str();int w=std::min(int(actualPlan.output.w)-ui_px(10),ui_px(diagnosticMode==2?510:390)),h=std::min(int(actualPlan.output.h)-ui_px(10),ui_px(diagnosticMode==2?210:88));
+ if(w<=0||h<=0){ShowWindow(diagnostics,SW_HIDE);return;}
+ SetWindowPos(diagnostics,HWND_TOP,render_left(actualPlan.output)+ui_px(5),render_top(actualPlan.output)+ui_px(5),w,h,SWP_NOACTIVATE|SWP_SHOWWINDOW);
+ InvalidateRect(diagnostics,nullptr,FALSE);
+}
+static void record_render(PreviewClock::time_point started){
+ auto now=PreviewClock::now();lastFrameMs=std::chrono::duration<double,std::milli>(now-started).count();
+ if(lastPresentation!=PreviewClock::time_point{}){double dt=std::chrono::duration<double,std::milli>(now-lastPresentation).count();if(dt>0&&dt<750){frameIntervals.push_back(dt);if(frameIntervals.size()>60)frameIntervals.pop_front();}else frameIntervals.clear();}
+ lastPresentation=now;haveRender=true;refresh_diagnostics();
+}
 static void preview(ResourceNode* n){
- if(!n||!is_model_name(n->name))hide_gpu();
+ if(!n||!is_model_name(n->name)){hide_gpu();hide_diagnostics();}
  bool changed=n!=selected;
- if(changed){reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");if(n&&is_model_name(n->name))load_model_preview_textures(*n);}frameCount=0;
- image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);MoveWindow(frameLabel,564,model?184:104,std::max(0,int(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&bindModel&&bindModel->skeletalPose);int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
+ if(changed){hide_diagnostics();reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");if(n&&is_model_name(n->name))load_model_preview_textures(*n);}frameCount=0;
+ image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&bindModel&&bindModel->skeletalPose);int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
  info((d==caw_descriptions.end()?asset_label(n->name):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
@@ -1326,25 +1438,34 @@ static void preview(ResourceNode* n){
  info(report.str());return;
  }
  else if(is_model_name(n->name)){
+ if(preview_width(win)<=0||preview_height(win)<=0||IsIconic(win)){hide_gpu();hide_diagnostics();return;}
+ auto started=PreviewClock::now();lastRenderStart=started;
  auto mode=int(SendMessageA(modelMode,CB_GETCURSEL,0,0));
   if(!bindModel){
    bindModel=mayhem::decodeObjP3O(n->original);
    if(bindModel->skeletalPose)try{setup_motion_model(*n);}catch(const std::exception& e){motionError=e.what();}
   }
   show_motion_controls(bindModel->skeletalPose);
-  if(bindModel->skeletalPose&&!previewFullscreen){RECT rc{};GetClientRect(win,&rc);MoveWindow(frameLabel,974,184,std::max(0,int(rc.right)-982),24,TRUE);}
+  if(bindModel->skeletalPose&&!previewFullscreen){RECT rc{};GetClientRect(win,&rc);uiMove(frameLabel,974,184,std::max(0,ui_logical(rc.right)-982),24,TRUE);}
   auto model=current_motion_model(*n);
   displayModel=model;
   EnableWindow(modelEffect,mode==2);
   const bool wash=mode==2&&SendMessageA(modelEffect,CB_GETCURSEL,0,0)==1;
   if(!wash)KillTimer(win,2);
-  auto sampler=static_cast<mayhem::TextureFilter>(std::clamp(int(SendMessageA(textureFilter,CB_GETCURSEL,0,0)),0,2));
+  auto sampler=texture_sampler();
   double phase=std::fmod(double(GetTickCount64())*.001,4.0)*1.5707963267948966;
   modelPhase=phase;
   auto view=mode==0?mayhem::ObjView::Wire:mode==1?mayhem::ObjView::Solid:mayhem::ObjView::Textured;
   auto sampling=model_sampling();
   const auto* mips=view==mayhem::ObjView::Textured?model_mips(sampling):nullptr;
-  if(!draw_gpu_model(model,view,sampler,wash,phase,sampling,mips))image=mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,phase,sampling,mips,previewFullscreen?preview_width(win):512,previewFullscreen?preview_height(win):512);
+  requestedPlan=requested_render();
+  if(!draw_gpu_model(model,view,sampler,wash,phase,sampling,mips)){
+   actualSync=false;actualPlan=mayhem::constrainRender(requestedPlan,{8192,8192},mayhem::softwareTargetBudget,1);
+   image=mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,phase,sampling,mips,int(actualPlan.internal.w),int(actualPlan.internal.h));
+   if(image.width>actualPlan.output.w||image.height>actualPlan.output.h||fxaa)image=mayhem::resolvePreviewImage(image,actualPlan.output);
+   if(fxaa)mayhem::previewFxaa(image);
+  }
+
   size_t mapped=0;for(const auto& f:model.faces)if(f.textured&&f.material<modelTextureImages.size()&&modelTextureImages[f.material].width)++mapped;
   modelReport=std::string(activeMotion?(preview_root_motion()?"PMC experimental root travel":"PMC experimental in-place pose"):model.skeletalPose?"V6 wrestler identity pose (candidate)":"Static/local coordinates")+" | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.faces.size())+" faces | "+std::to_string(mapped)+" linked PTL faces.\nBind-pose OBJ export remains unchanged. Exact PS1 UV, CLUT and PMC transform behavior remain WIP.";
   if(bindModel->skeletalPose){
@@ -1352,7 +1473,7 @@ static void preview(ResourceNode* n){
    if(activeMotion)modelReport+="\n"+motion_caption()+" | frame "+std::to_string(motionTick+1)+"/"+std::to_string(activeMotion->duration)+" | "+std::to_string(activeMotion->keys.size())+" keyframes | experimental 30 ticks/s | "+(preview_root_motion()?"relative raw XYZ root travel":"root displacement omitted");
    if(!motionError.empty())modelReport+="\nPMC unavailable: "+motionError;
   }
-  modelReport+="\nRenderer: "+model_backend_name()+"\n"+model_sampling_label(sampling);
+  modelReport+="\nRenderer: "+model_backend_name()+"\n"+model_sampling_label(sampling)+"\nRequested "+requestedPlan.requested.label()+"; allocated "+actualPlan.internal.label()+"; output "+actualPlan.output.label();
   info(activeMotion?motion_caption():asset_label(n->name)+" | "+model_backend_name()+" | "+(motionError.empty()?modelReport.substr(0,modelReport.find('\n')):motionError));
  }
  else if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
@@ -1397,7 +1518,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception&){}
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
- std::ostringstream label;if(gpuActive)label<<preview_width(win)<<" x "<<preview_height(win)<<" px | "<<model_backend_name();else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(activeMotion){label.str("");label.clear();label<<motionTick+1<<"/"<<activeMotion->duration<<" ticks";}else if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ std::ostringstream label;if(is_model_name(n->name))label<<actualPlan.internal.label()<<" render";else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(activeMotion){label.str("");label.clear();label<<motionTick+1<<"/"<<activeMotion->duration<<" ticks";}else if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  if(pal>=0){auto index=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);palette_colour_info(index==CB_ERR?0:unsigned(index));}
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
@@ -1406,8 +1527,9 @@ static void preview(ResourceNode* n){
  auto blend=[&](unsigned c){return static_cast<unsigned char>((c*p[3]+base*(255-p[3])+127)/255);};
  bgra.push_back(blend(p[2]));bgra.push_back(blend(p[1]));bgra.push_back(blend(p[0]));bgra.push_back(255);
  }
- redraw_preview();
- }catch(const std::exception& e){hide_gpu();KillTimer(win,2);stop_motion();if(is_model_name(n->name))modelReport=e.what();image={};bgra.clear();redraw_preview();info(n->name+" | Preview unavailable: "+e.what());}
+ if(is_model_name(n->name))record_render(lastRenderStart);
+ if(!gpuActive||changed)redraw_preview();
+ }catch(const std::exception& e){hide_gpu();hide_diagnostics();KillTimer(win,2);stop_motion();if(is_model_name(n->name))modelReport=e.what();image={};bgra.clear();redraw_preview();info(n->name+" | Preview unavailable: "+e.what());}
 }
 static void export_name(wchar_t (&path)[32768],const wchar_t* ext=nullptr){
  auto name=std::filesystem::path(selected->name).filename();
@@ -1423,17 +1545,21 @@ static void save(bool png){
  std::wstring types=virtual_palette_index(selected)>=0?L"Virtual raw CLUT":L"Original asset";types.push_back(0);types+=ext.empty()?L"*.*":L"*"+ext;types.push_back(0);types.push_back(0);
  OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=png?L"PNG image\0*.png\0":types.c_str();f.lpstrDefExt=ext.empty()?nullptr:ext.c_str()+1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){
-  if(png&&gpuActive){
+  if(png&&is_model_name(selected->name)){
    // Explicit export only: render a CPU-reference image at the same settings;
    // direct presentation never reads back or rasterizes a CPU frame.
    auto model=displayModel?*displayModel:mayhem::decodeObjP3O(selected->original);
    int mode=int(SendMessageA(modelMode,CB_GETCURSEL,0,0));
    auto view=mode==0?mayhem::ObjView::Wire:mode==1?mayhem::ObjView::Solid:mayhem::ObjView::Textured;
-   auto sampler=static_cast<mayhem::TextureFilter>(std::clamp(int(SendMessageA(textureFilter,CB_GETCURSEL,0,0)),0,2));
+   auto sampler=texture_sampler();
    bool wash=mode==2&&SendMessageA(modelEffect,CB_GETCURSEL,0,0)==1;
    auto sampling=model_sampling();
-   write_payload(path,encode_png(mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,modelPhase,sampling,view==mayhem::ObjView::Textured?model_mips(sampling):nullptr)));
-   info("Export complete | Software reference PNG (displayed pose)");return;
+   auto extent=actualPlan.internal;MEMORYSTATUSEX mem{sizeof(mem)};
+   if(!GlobalMemoryStatusEx(&mem)||extent.pixels()*32ull>mem.ullAvailPhys)throw std::runtime_error("Not enough available RAM for a full-resolution reference PNG");
+   auto shot=mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,modelPhase,sampling,view==mayhem::ObjView::Textured?model_mips(sampling):nullptr,int(extent.w),int(extent.h),true);
+   if(fxaa)mayhem::previewFxaa(shot);
+   write_payload(path,encode_png(shot));
+   info("Export complete | "+extent.label()+" software reference PNG (displayed pose; no GPU MSAA)");return;
   }
   write_payload(path,png?encode_png(image):selected->original);info("Export complete");
  }
@@ -1576,74 +1702,131 @@ static void toggle_fullscreen(HWND h){
  if(!previewFullscreen){
   savedPlacement.length=sizeof(savedPlacement);GetWindowPlacement(h,&savedPlacement);savedStyle=GetWindowLongPtrA(h,GWL_STYLE);
   MONITORINFO mi{sizeof(mi)};if(!GetMonitorInfoA(MonitorFromWindow(h,MONITOR_DEFAULTTONEAREST),&mi))return;
-  fullscreenHidden.clear();for(HWND c=GetWindow(h,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT))if(c!=gpuChild&&IsWindowVisible(c)){fullscreenHidden.push_back(c);ShowWindow(c,SW_HIDE);}
+  fullscreenHidden.clear();for(HWND c=GetWindow(h,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT))if(c!=gpuChild&&c!=diagnostics&&IsWindowVisible(c)){fullscreenHidden.push_back(c);ShowWindow(c,SW_HIDE);}
   previewFullscreen=true;SetWindowLongPtrA(h,GWL_STYLE,(savedStyle&~WS_OVERLAPPEDWINDOW)|WS_POPUP);SetWindowPos(h,HWND_TOP,mi.rcMonitor.left,mi.rcMonitor.top,mi.rcMonitor.right-mi.rcMonitor.left,mi.rcMonitor.bottom-mi.rcMonitor.top,SWP_FRAMECHANGED|SWP_NOOWNERZORDER);
  }else{
   previewFullscreen=false;SetWindowLongPtrA(h,GWL_STYLE,savedStyle);SetWindowPlacement(h,&savedPlacement);SetWindowPos(h,nullptr,0,0,0,0,SWP_NOMOVE|SWP_NOSIZE|SWP_NOZORDER|SWP_FRAMECHANGED);for(auto c:fullscreenHidden)if(IsWindow(c))ShowWindow(c,SW_SHOWNA);fullscreenHidden.clear();
  }
  SetFocus(h);cameraFocus=true;preview(selected);
 }
+static INT_PTR CALLBACK custom_resolution_proc(HWND h,UINT message,WPARAM w,LPARAM){
+ if(message==WM_INITDIALOG){
+  SetWindowTextA(h,"Custom render resolution");SetWindowPos(h,nullptr,0,0,ui_px(320),ui_px(170),SWP_NOMOVE|SWP_NOZORDER);
+  uiCreate("STATIC","Width (pixels)",WS_CHILD|WS_VISIBLE,12,12,136,24,h,nullptr,nullptr,nullptr);
+  uiCreate("EDIT","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_TABSTOP|ES_NUMBER,154,12,125,24,h,(HMENU)101,nullptr,nullptr);
+  uiCreate("STATIC","Height (pixels)",WS_CHILD|WS_VISIBLE,12,42,136,24,h,nullptr,nullptr,nullptr);
+  uiCreate("EDIT","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_TABSTOP|ES_NUMBER,154,42,125,24,h,(HMENU)102,nullptr,nullptr);
+  uiCreate("BUTTON","OK",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,82,80,90,26,h,(HMENU)IDOK,nullptr,nullptr);
+  uiCreate("BUTTON","Cancel",WS_CHILD|WS_VISIBLE|WS_TABSTOP,182,80,90,26,h,(HMENU)IDCANCEL,nullptr,nullptr);
+  auto size=renderCustom.w?renderCustom:requestedPlan.base;SetDlgItemInt(h,101,size.w,FALSE);SetDlgItemInt(h,102,size.h,FALSE);
+  SetFocus(GetDlgItem(h,101));return FALSE;
+ }
+ if(message==WM_COMMAND&&LOWORD(w)==IDOK){
+  BOOL wOk=FALSE,hOk=FALSE;auto width=GetDlgItemInt(h,101,&wOk,FALSE),height=GetDlgItemInt(h,102,&hOk,FALSE);
+  if(!wOk||!hOk||!width||!height||width>mayhem::maxRenderDimension||height>mayhem::maxRenderDimension){MessageBoxA(h,"Enter dimensions between 1 and 16384 pixels.","Invalid resolution",MB_OK|MB_ICONWARNING);return TRUE;}
+  renderCustom={width,height};renderPreset=0;EndDialog(h,IDOK);return TRUE;
+ }
+ if(message==WM_CLOSE||(message==WM_COMMAND&&LOWORD(w)==IDCANCEL)){EndDialog(h,IDCANCEL);return TRUE;}
+ return FALSE;
+}
+static void graphics_menu(HWND h){
+ if(!camera_active())return;
+ HMENU menu=CreatePopupMenu(),res=CreatePopupMenu(),aspect=CreatePopupMenu(),ss=CreatePopupMenu(),ms=CreatePopupMenu(),osd=CreatePopupMenu(),backend=CreatePopupMenu();
+ auto item=[](HMENU m,unsigned id,const char* label,bool checked=false){AppendMenuA(m,MF_STRING|(checked?MF_CHECKED:0),id,label);};
+ auto submenu=[&](HMENU m,const char* label){AppendMenuA(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(m),label);};
+ item(res,1000,"Auto (physical viewport)",!renderPreset&&!renderCustom.w);
+ for(size_t i=0;i<mayhem::resolutionHeights.size();i++)item(res,1001+unsigned(i),mayhem::resolutionLabels[i],renderPreset==mayhem::resolutionHeights[i]&&!renderCustom.w);
+ item(res,1020,"Custom width x height...",renderCustom.w!=0);submenu(res,"Render resolution");
+ const char* aspects[]={"Auto (viewport / monitor for presets)","Monitor native aspect","4:3","16:9","DCI 256:135 (4096 x 2160)"};
+ for(unsigned i=0;i<5;i++)item(aspect,1030+i,aspects[i],renderAspect==i);submenu(aspect,"Aspect ratio");
+ for(auto n:mayhem::supersampleHalves){std::string name=n==2?"Off (1x)":std::to_string(n/2)+(n%2?".5x":".0x");item(ss,1040+n,name.c_str(),ssHalf==n);}submenu(ss,"Supersampling (per axis)");
+ for(unsigned n:{1u,2u,4u,8u}){std::string label=n==1?"Off":std::to_string(n)+"x";item(ms,1050+n,label.c_str(),aaSamples==n);}submenu(ms,"Native MSAA (GPU)");
+ item(menu,1060,"FXAA (post-process)",fxaa);item(menu,1061,"VSync",vsync);
+ const char* backends[]={"Vulkan Direct","OpenGL Direct","DirectX 11 Direct","DirectX 12 Direct","Software"};
+ for(unsigned i=0;i<5;i++)item(backend,1080+i,backends[i],SendMessageA(modelBackend,CB_GETCURSEL,0,0)==i);
+ submenu(backend,"Renderer");
+ item(osd,1070,"Off",diagnosticMode==0);item(osd,1071,"Compact",diagnosticMode==1);item(osd,1072,"Detailed",diagnosticMode==2);submenu(osd,"Diagnostics (F10)");
+ item(menu,1090,"Export full render PNG (F12)");
+ POINT pt{};GetCursorPos(&pt);auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,pt.x,pt.y,0,h,nullptr);DestroyMenu(menu);
+ if(!cmd)return;
+ if(cmd==1090){save(true);return;}
+ if(cmd>=1070&&cmd<=1072){diagnosticMode=cmd-1070;refresh_diagnostics();return;}
+ if(cmd==1000){renderPreset=0;renderCustom={0,0};}
+ else if(cmd>=1001&&cmd<1001+mayhem::resolutionHeights.size()){renderPreset=mayhem::resolutionHeights[cmd-1001];renderCustom={0,0};}
+ else if(cmd==1020){
+  struct alignas(DWORD) Template{DLGTEMPLATE dlg;WORD menu,cls,title;};
+  Template t{};t.dlg.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER;t.dlg.cx=180;t.dlg.cy=95;
+  if(DialogBoxIndirectParamW(GetModuleHandleA(nullptr),&t.dlg,h,custom_resolution_proc,0)!=IDOK)return;
+ }
+ else if(cmd>=1030&&cmd<=1034){renderAspect=cmd-1030;renderCustom={0,0};}
+ else if(cmd>=1042&&cmd<=1048)ssHalf=cmd-1040;
+ else if(cmd>=1051&&cmd<=1058)aaSamples=cmd-1050;
+ else if(cmd==1060)fxaa=!fxaa;else if(cmd==1061)vsync=!vsync;
+ else if(cmd>=1080&&cmd<=1084){SendMessageA(modelBackend,CB_SETCURSEL,cmd-1080,0);reset_gpu();}
+ gpuFault.clear();frameIntervals.clear();lastPresentation={};preview(selected);redraw_preview();
+}
+
 static void camera_limit(){modelCamera.pitch=std::clamp(modelCamera.pitch,-90.,90.);modelCamera.zoom=std::clamp(modelCamera.zoom,.25,8.);modelCamera.panX=std::clamp(modelCamera.panX,-2048.,2048.);modelCamera.panY=std::clamp(modelCamera.panY,-2048.,2048.);modelCamera.panZ=std::clamp(modelCamera.panZ,-4.,4.);modelCamera.yaw=std::fmod(modelCamera.yaw+360.,360.);modelCamera.roll=std::fmod(modelCamera.roll+360.,360.);}
 static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  try{switch(m){
  case WM_CREATE:{
- win=h;auto button=[&](const char* s,int id,int x){CreateWindowA("BUTTON",s,WS_CHILD|WS_VISIBLE,x,8,130,28,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr);};
+ win=h;uiDpi=GetDpiForWindow(h);if(!uiDpi)uiDpi=96;make_ui_font();auto button=[&](const char* s,int id,int x){uiCreate("BUTTON",s,WS_CHILD|WS_VISIBLE,x,8,130,28,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr);};
  button("Open disc",1,8);button("Export raw",2,146);button("Export PNG",3,284);button("Extract tree",4,422);button("Play video",7,560);button("Export MP4",8,698);button("Export animation",15,836);
- CreateWindowA("BUTTON","Audit P3O",WS_CHILD|WS_VISIBLE,974,8,100,28,h,(HMENU)24,nullptr,nullptr);
- files=CreateWindowA("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|LBS_NOTIFY,8,44,220,400,h,(HMENU)5,nullptr,nullptr);
- tree=CreateWindowA(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,44,320,400,h,(HMENU)6,nullptr,nullptr);
- cawFilter=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,44,320,190,h,(HMENU)25,nullptr,nullptr);
+ uiCreate("BUTTON","Audit P3O",WS_CHILD|WS_VISIBLE,974,8,100,28,h,(HMENU)24,nullptr,nullptr);
+ files=uiCreate("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|LBS_NOTIFY,8,44,220,400,h,(HMENU)5,nullptr,nullptr);
+ tree=uiCreate(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,44,320,400,h,(HMENU)6,nullptr,nullptr);
+ cawFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,44,320,190,h,(HMENU)25,nullptr,nullptr);
  for(auto v:{"CAW: All records","CAW: Identical","CAW: Modified","CAW: Build-exclusive scoped keys","CAW: Unidentified menu identity","CAW: Not compared"})SendMessageA(cawFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
  SendMessageA(cawFilter,CB_SETCURSEL,0,0);
- cawCompare=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,70,320,100,h,(HMENU)26,nullptr,nullptr);
- cawPalette=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,96,320,230,h,(HMENU)27,nullptr,nullptr);
+ cawCompare=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,70,320,100,h,(HMENU)26,nullptr,nullptr);
+ cawPalette=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,96,320,230,h,(HMENU)27,nullptr,nullptr);
  SendMessageA(cawPalette,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Preview: embedded CLUT"));
  for(unsigned i=0;i<7;++i){auto v="Preview: external CLUT candidate "+std::to_string(i);SendMessageA(cawPalette,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v.c_str()));}
  SendMessageA(cawPalette,CB_SETCURSEL,0,0);
- expandPalettes=CreateWindowA("BUTTON","Expand all.pal palettes",WS_CHILD|BS_AUTOCHECKBOX,236,123,320,24,h,(HMENU)28,nullptr,nullptr);
- paletteIndex=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,76,280,240,h,(HMENU)29,nullptr,nullptr);
- paletteTim=CreateWindowA("BUTTON","Export TIM",WS_CHILD,850,76,105,24,h,(HMENU)30,nullptr,nullptr);
- paletteCompare=CreateWindowA("BUTTON","Compare TIM...",WS_CHILD,960,76,120,24,h,(HMENU)31,nullptr,nullptr);
- CreateWindowA("STATIC","Display filtering",WS_CHILD|WS_VISIBLE,564,44,100,30,h,nullptr,nullptr,nullptr);
- filter=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,666,44,145,160,h,(HMENU)9,nullptr,nullptr);
+ expandPalettes=uiCreate("BUTTON","Expand all.pal palettes",WS_CHILD|BS_AUTOCHECKBOX,236,123,320,24,h,(HMENU)28,nullptr,nullptr);
+ paletteIndex=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,76,280,240,h,(HMENU)29,nullptr,nullptr);
+ paletteTim=uiCreate("BUTTON","Export TIM",WS_CHILD,850,76,105,24,h,(HMENU)30,nullptr,nullptr);
+ paletteCompare=uiCreate("BUTTON","Compare TIM...",WS_CHILD,960,76,120,24,h,(HMENU)31,nullptr,nullptr);
+ uiCreate("STATIC","Display filtering",WS_CHILD|WS_VISIBLE,564,44,100,30,h,nullptr,nullptr,nullptr);
+ filter=uiCreate("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,666,44,145,160,h,(HMENU)9,nullptr,nullptr);
  for(auto s:{"Nearest neighbour","Bilinear","Bicubic"})SendMessageA(filter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(filter,CB_SETCURSEL,0,0);
- keyToggle=CreateWindowA("BUTTON","Alpha Transparencies On/Off",WS_CHILD|WS_VISIBLE|BS_AUTOCHECKBOX,815,44,250,24,h,(HMENU)10,nullptr,nullptr);SendMessageA(keyToggle,BM_SETCHECK,BST_CHECKED,0);
- playSprite=CreateWindowA("BUTTON","Play sprites",WS_CHILD|WS_VISIBLE,564,76,100,24,h,(HMENU)11,nullptr,nullptr);spriteControls.push_back(playSprite);
- spriteControls.push_back(CreateWindowA("BUTTON","<",WS_CHILD|WS_VISIBLE,668,76,30,24,h,(HMENU)12,nullptr,nullptr));spriteControls.push_back(CreateWindowA("BUTTON",">",WS_CHILD|WS_VISIBLE,702,76,30,24,h,(HMENU)13,nullptr,nullptr));
- spriteControls.push_back(CreateWindowA("STATIC","Playback Speed.",WS_CHILD|WS_VISIBLE,736,80,120,22,h,nullptr,nullptr,nullptr));
- fpsBox=CreateWindowA("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,860,76,80,140,h,(HMENU)14,nullptr,nullptr);for(auto s:{"1x","1.5x","2x"})SendMessageA(fpsBox,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(fpsBox,CB_SETCURSEL,0,0);
+ keyToggle=uiCreate("BUTTON","Alpha Transparencies On/Off",WS_CHILD|WS_VISIBLE|BS_AUTOCHECKBOX,815,44,250,24,h,(HMENU)10,nullptr,nullptr);SendMessageA(keyToggle,BM_SETCHECK,BST_CHECKED,0);
+ playSprite=uiCreate("BUTTON","Play sprites",WS_CHILD|WS_VISIBLE,564,76,100,24,h,(HMENU)11,nullptr,nullptr);spriteControls.push_back(playSprite);
+ spriteControls.push_back(uiCreate("BUTTON","<",WS_CHILD|WS_VISIBLE,668,76,30,24,h,(HMENU)12,nullptr,nullptr));spriteControls.push_back(uiCreate("BUTTON",">",WS_CHILD|WS_VISIBLE,702,76,30,24,h,(HMENU)13,nullptr,nullptr));
+ spriteControls.push_back(uiCreate("STATIC","Playback Speed.",WS_CHILD|WS_VISIBLE,736,80,120,22,h,nullptr,nullptr,nullptr));
+ fpsBox=uiCreate("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,860,76,80,140,h,(HMENU)14,nullptr,nullptr);for(auto s:{"1x","1.5x","2x"})SendMessageA(fpsBox,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(fpsBox,CB_SETCURSEL,0,0);
  spriteControls.push_back(fpsBox);
- modelMode=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,76,173,160,h,(HMENU)16,nullptr,nullptr);
+ modelMode=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,76,173,160,h,(HMENU)16,nullptr,nullptr);
  modelControls.push_back(modelMode);
- modelControls.push_back(CreateWindowA("STATIC","Texture filtering",WS_CHILD,815,44,100,30,h,nullptr,nullptr,nullptr));
- textureFilter=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,920,44,160,160,h,(HMENU)36,nullptr,nullptr);
+ modelControls.push_back(uiCreate("STATIC","Texture filtering",WS_CHILD,815,44,100,30,h,nullptr,nullptr,nullptr));
+ textureFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,920,44,160,160,h,(HMENU)36,nullptr,nullptr);
  modelControls.push_back(textureFilter);
- for(auto s:{"Nearest neighbour","Bilinear","Bicubic"})SendMessageA(textureFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
+ for(auto s:{"Nearest neighbour","Bilinear","Bicubic","Trilinear"})SendMessageA(textureFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
  SendMessageA(textureFilter,CB_SETCURSEL,0,0);
  for(auto s:{"Model wireframe","Untextured model","Textured model"})SendMessageA(modelMode,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));
  SendMessageA(modelMode,CB_SETCURSEL,2,0);
- auto modelButton=[&](const char* name,int id,int x,int width){modelControls.push_back(CreateWindowA("BUTTON",name,WS_CHILD,x,76,width,24,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr));};
+ auto modelButton=[&](const char* name,int id,int x,int width){modelControls.push_back(uiCreate("BUTTON",name,WS_CHILD,x,76,width,24,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr));};
  modelButton("Yaw-",17,741,42);modelButton("Yaw+",18,785,42);
  modelButton("Pitch-",19,829,45);modelButton("Pitch+",20,876,45);
  modelButton("Zoom-",21,923,48);modelButton("Zoom+",22,973,48);
  modelButton("Report",23,1023,58);
- modelControls.push_back(CreateWindowA("BUTTON","Fullscreen (F11)",WS_CHILD,564,0,175,24,h,(HMENU)40,nullptr,nullptr));
- modelObj=CreateWindowA("BUTTON","Export OBJ...",WS_CHILD,564,104,110,24,h,(HMENU)33,nullptr,nullptr);
+ modelControls.push_back(uiCreate("BUTTON","Fullscreen (F11)",WS_CHILD,564,0,175,24,h,(HMENU)40,nullptr,nullptr));
+ modelObj=uiCreate("BUTTON","Export OBJ...",WS_CHILD,564,104,110,24,h,(HMENU)33,nullptr,nullptr);
  modelControls.push_back(modelObj);EnableWindow(modelObj,FALSE);
- modelControls.push_back(CreateWindowA("BUTTON","Reset camera",WS_CHILD,680,104,110,24,h,(HMENU)34,nullptr,nullptr));
- modelEffect=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,796,104,285,100,h,(HMENU)35,nullptr,nullptr);
+ modelControls.push_back(uiCreate("BUTTON","Reset camera",WS_CHILD,680,104,110,24,h,(HMENU)34,nullptr,nullptr));
+ modelEffect=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,796,104,285,100,h,(HMENU)35,nullptr,nullptr);
  modelControls.push_back(modelEffect);
  for(auto v:{"Effect: None","Effect: Colour wash (experimental)"})SendMessageA(modelEffect,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
  SendMessageA(modelEffect,CB_SETCURSEL,0,0);
- mipFilter=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,130,245,130,h,(HMENU)38,nullptr,nullptr);
+ mipFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,130,245,130,h,(HMENU)38,nullptr,nullptr);
  modelControls.push_back(mipFilter);
  for(auto v:{"Mipmaps: Off","Mipmaps: Nearest level","Mipmaps: Blend levels"})SendMessageA(mipFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
  SendMessageA(mipFilter,CB_SETCURSEL,0,0);
- anisoFilter=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,815,130,265,160,h,(HMENU)39,nullptr,nullptr);
+ anisoFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,815,130,265,160,h,(HMENU)39,nullptr,nullptr);
  modelControls.push_back(anisoFilter);
  for(auto v:{"Anisotropic: Off","Anisotropic: 2x","Anisotropic: 4x","Anisotropic: 8x","Anisotropic: 16x"})SendMessageA(anisoFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
  SendMessageA(anisoFilter,CB_SETCURSEL,0,0);
- modelBackend=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,640,175,160,h,(HMENU)37,nullptr,nullptr);
+ modelBackend=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,640,175,160,h,(HMENU)37,nullptr,nullptr);
  modelControls.push_back(modelBackend);
  for(auto v:{"Vulkan Direct (auto)","OpenGL Direct (4.5)","DirectX 11 Direct","DirectX 12 Direct","Software renderer"})SendMessageA(modelBackend,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
 #ifdef MAYHEM_DIRECT_VULKAN
@@ -1651,31 +1834,38 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
 #else
  SendMessageA(modelBackend,CB_SETCURSEL,1,0);
 #endif
- motionBank=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,158,172,260,h,(HMENU)41,nullptr,nullptr);
- motionClip=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,740,158,170,260,h,(HMENU)42,nullptr,nullptr);
- motionPlay=CreateWindowA("BUTTON","Play PMC",WS_CHILD,914,158,80,24,h,(HMENU)43,nullptr,nullptr);
- motionPrev=CreateWindowA("BUTTON","<",WS_CHILD,998,158,38,24,h,(HMENU)44,nullptr,nullptr);
- motionNext=CreateWindowA("BUTTON",">",WS_CHILD,1040,158,38,24,h,(HMENU)45,nullptr,nullptr);
- motionRoot=CreateWindowA("BUTTON","Root travel (WIP)",WS_CHILD|BS_AUTOCHECKBOX,564,184,130,24,h,(HMENU)46,nullptr,nullptr);
- motionPair=CreateWindowA("BUTTON","Compare pair",WS_CHILD|BS_AUTOCHECKBOX,850,184,120,24,h,(HMENU)48,nullptr,nullptr);
- motionType=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,210,220,220,h,(HMENU)49,nullptr,nullptr);
+ motionBank=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,158,172,260,h,(HMENU)41,nullptr,nullptr);
+ motionClip=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,740,158,170,260,h,(HMENU)42,nullptr,nullptr);
+ motionPlay=uiCreate("BUTTON","Play PMC",WS_CHILD,914,158,80,24,h,(HMENU)43,nullptr,nullptr);
+ motionPrev=uiCreate("BUTTON","<",WS_CHILD,998,158,38,24,h,(HMENU)44,nullptr,nullptr);
+ motionNext=uiCreate("BUTTON",">",WS_CHILD,1040,158,38,24,h,(HMENU)45,nullptr,nullptr);
+ motionRoot=uiCreate("BUTTON","Root travel (WIP)",WS_CHILD|BS_AUTOCHECKBOX,564,184,130,24,h,(HMENU)46,nullptr,nullptr);
+ motionPair=uiCreate("BUTTON","Compare pair",WS_CHILD|BS_AUTOCHECKBOX,850,184,120,24,h,(HMENU)48,nullptr,nullptr);
+ motionType=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,210,220,220,h,(HMENU)49,nullptr,nullptr);
  for(auto name:mayhem::pmcMoveTypeNames)SendMessageA(motionType,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
  SendMessageA(motionType,CB_SETCURSEL,0,0);
- SendMessageA(motionType,CB_SETDROPPEDWIDTH,250,0);
- motionParticipants=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,790,210,250,220,h,(HMENU)50,nullptr,nullptr);
+ SendMessageA(motionType,CB_SETDROPPEDWIDTH,ui_px(250),0);
+ motionParticipants=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,790,210,250,220,h,(HMENU)50,nullptr,nullptr);
  for(auto name:mayhem::pmcParticipantNames)SendMessageA(motionParticipants,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
  SendMessageA(motionParticipants,CB_SETCURSEL,0,0);
- motionCategory=CreateWindowA("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,696,184,150,260,h,(HMENU)47,nullptr,nullptr);
+ motionCategory=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,696,184,150,260,h,(HMENU)47,nullptr,nullptr);
  for(auto name:mayhem::pmcCategoryNames)SendMessageA(motionCategory,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
  SendMessageA(motionCategory,CB_SETCURSEL,0,0);
- SendMessageA(motionBank,CB_SETDROPPEDWIDTH,380,0);SendMessageA(motionClip,CB_SETDROPPEDWIDTH,480,0);
+ SendMessageA(motionBank,CB_SETDROPPEDWIDTH,ui_px(380),0);SendMessageA(motionClip,CB_SETDROPPEDWIDTH,ui_px(480),0);
  motion_buttons();
- cameraGuide=CreateWindowA("STATIC","Mouse: left rotate | right pan | middle roll | wheel zoom | middle double-click reset",WS_CHILD,744,640,330,38,h,nullptr,nullptr,nullptr);modelControls.push_back(cameraGuide);
- frameLabel=CreateWindowA("STATIC","",WS_CHILD|WS_VISIBLE,680,104,396,22,h,nullptr,nullptr,nullptr);
- status=CreateWindowA("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
- case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);if(previewFullscreen){if(w!=SIZE_MINIMIZED&&camera_active())preview(selected);return 0;}MoveWindow(GetDlgItem(h,40),564,std::max(210,height-46),175,24,TRUE);int body=std::max(0,height-80);MoveWindow(files,8,44,220,body,TRUE);{int top=caw_tree_top();MoveWindow(tree,236,top,320,std::max(0,height-top-36),TRUE);}{int lx=camera_active()&&bindModel&&bindModel->skeletalPose?974:564;MoveWindow(frameLabel,lx,camera_active()?184:104,std::max(0,width-lx-8),24,TRUE);}MoveWindow(modelBackend,564,std::max(182,height-72),175,160,TRUE);MoveWindow(cameraGuide,744,std::max(182,height-72),std::max(0,width-752),38,TRUE);MoveWindow(status,8,height-30,std::max(0,width-16),24,TRUE);
- if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?308:282))hide_gpu();else preview(selected);}return 0;}
- case WM_TIMER:if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)){preview(selected);}else if(w==3&&motionPlaying&&activeMotion&&camera_active()&&!IsIconic(h)){
+ graphicsButton=uiCreate("BUTTON","Graphics (F9) / OSD (F10)",WS_CHILD,744,640,225,24,h,(HMENU)51,nullptr,nullptr);modelControls.push_back(graphicsButton);
+ cameraGuide=uiCreate("STATIC","Mouse rotate/pan/roll | wheel zoom | F9 graphics | F10 diagnostics",WS_CHILD,744,665,330,38,h,nullptr,nullptr,nullptr);modelControls.push_back(cameraGuide);
+ frameLabel=uiCreate("STATIC","",WS_CHILD|WS_VISIBLE,680,104,396,22,h,nullptr,nullptr,nullptr);
+ diagnostics=CreateWindowA("MayhemDiagnostics","",WS_CHILD|WS_CLIPSIBLINGS,0,0,1,1,h,nullptr,GetModuleHandleA(nullptr),nullptr);SetTimer(h,5,500,nullptr);
+ status=uiCreate("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
+ case WM_DPICHANGED:{
+  unsigned old=uiDpi;uiDpi=HIWORD(w);if(!uiDpi)uiDpi=old;auto oldFont=uiFont;make_ui_font();
+  for(HWND c=GetWindow(h,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT))if(c!=gpuChild&&c!=diagnostics){RECT r{};GetWindowRect(c,&r);MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&r),2);char cls[32]{};GetClassNameA(c,cls,32);int height=r.bottom-r.top;if(!lstrcmpiA(cls,"ComboBox"))height=MulDiv(260,int(old),96);MoveWindow(c,MulDiv(r.left,int(uiDpi),int(old)),MulDiv(r.top,int(uiDpi),int(old)),MulDiv(r.right-r.left,int(uiDpi),int(old)),MulDiv(height,int(uiDpi),int(old)),TRUE);SendMessageA(c,WM_SETFONT,WPARAM(uiFont),TRUE);}
+  if(oldFont)DeleteObject(oldFont);auto r=reinterpret_cast<RECT*>(l);SetWindowPos(h,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);return 0;
+ }
+ case WM_SIZE:{int width=ui_logical(LOWORD(l)),height=ui_logical(HIWORD(l));if(previewFullscreen){if(w!=SIZE_MINIMIZED&&camera_active())preview(selected);return 0;}uiMove(GetDlgItem(h,40),564,std::max(210,height-46),175,24,TRUE);int body=std::max(0,height-80);uiMove(files,8,44,220,body,TRUE);{int top=caw_tree_top();uiMove(tree,236,top,320,std::max(0,height-top-36),TRUE);}{int lx=camera_active()&&bindModel&&bindModel->skeletalPose?974:564;uiMove(frameLabel,lx,camera_active()?184:104,std::max(0,width-lx-8),24,TRUE);}uiMove(modelBackend,564,std::max(182,height-72),175,160,TRUE);uiMove(graphicsButton,744,std::max(182,height-72),225,24,TRUE);uiMove(cameraGuide,974,std::max(182,height-72),std::max(0,width-982),38,TRUE);uiMove(status,8,height-30,std::max(0,width-16),24,TRUE);
+ if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?308:282)){hide_gpu();hide_diagnostics();}else preview(selected);}return 0;}
+ case WM_TIMER:if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&activeMotion&&camera_active()&&!IsIconic(h)){
   auto elapsed=GetTickCount64()-motionStarted;
   unsigned tick=unsigned((motionStartTick+elapsed*motionPreviewFPS/1000)%uint64_t(activeMotion->duration));
   if(tick!=motionTick){motionTick=tick;preview(selected);}
@@ -1685,20 +1875,21 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case 50:case 49:case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){filter_motion_clips();preview(selected);}break;
  case 42:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&bindModel&&bindModel->skeletalPose){select_motion_clip();preview(selected);}break;
  case 43:if(activeMotion&&camera_active()&&activeMotion->duration>1){
-  if(motionPlaying)stop_motion();else{motionStarted=GetTickCount64();motionStartTick=motionTick;motionPlaying=true;SetWindowTextA(motionPlay,"Pause PMC");if(!SetTimer(h,3,15,nullptr))stop_motion();}
+  if(motionPlaying)stop_motion();else{motionStarted=GetTickCount64();motionStartTick=motionTick;motionPlaying=true;SetWindowTextA(motionPlay,"Pause PMC");if(!SetTimer(h,3,10,nullptr))stop_motion();}
  }break;
  case 44:case 45:if(activeMotion&&camera_active()){
   stop_motion();unsigned count=activeMotion->duration;motionTick=(motionTick+count+(LOWORD(w)==44?count-1:1))%count;preview(selected);
  }break;
  case 48:case 46:if(activeMotion&&camera_active())preview(selected);break;
  case 40:toggle_fullscreen(h);break;
+ case 51:graphics_menu(h);break;
  case 37:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()){
  gpuFault.clear();reset_gpu();
  preview(selected);
  }break;
  case 38:case 39:case 36:if(HIWORD(w)==CBN_SELCHANGE&&camera_active())preview(selected);break;
  case 35:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()){
-  if(SendMessageA(modelEffect,CB_GETCURSEL,0,0)==1)SetTimer(h,2,100,nullptr);else KillTimer(h,2);
+  if(SendMessageA(modelEffect,CB_GETCURSEL,0,0)==1)SetTimer(h,2,34,nullptr);else KillTimer(h,2);
   preview(selected);
  }break;
  case 16:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()){
@@ -1726,11 +1917,11 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case 27:if(HIWORD(w)==CBN_SELCHANGE&&selected)preview(selected);break;
  case 24:audit_p3o();break;
  case 23:if(!modelReport.empty())MessageBoxA(h,modelReport.c_str(),"P3O layout probe (Ctrl+C copies report)",MB_OK|MB_ICONINFORMATION);break;
- case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE){if(camera_active()&&gpuActive)preview(selected);else redraw_preview();}break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
+ case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE){if(camera_active())preview(selected);else redraw_preview();}break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
  case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA)preview(reinterpret_cast<ResourceNode*>(reinterpret_cast<NMTREEVIEWA*>(l)->itemNew.lParam));return 0;}
  case WM_KILLFOCUS:cameraFocus=false;break;
  case WM_CAPTURECHANGED:cameraDrag=0;break;
- case WM_KEYDOWN:if(w==VK_F11&&camera_active()){if(!(l&(1L<<30)))toggle_fullscreen(h);return 0;}if(w==VK_ESCAPE&&previewFullscreen){toggle_fullscreen(h);return 0;}if(cameraFocus&&camera_active()){
+ case WM_KEYDOWN:if(w==VK_F12&&camera_active()){if(!(l&(1L<<30)))save(true);return 0;}if(w==VK_F9&&camera_active()){if(!(l&(1L<<30)))graphics_menu(h);return 0;}if(w==VK_F10&&camera_active()){if(!(l&(1L<<30))){diagnosticMode=(diagnosticMode+1)%3;refresh_diagnostics();}return 0;}if(w==VK_F11&&camera_active()){if(!(l&(1L<<30)))toggle_fullscreen(h);return 0;}if(w==VK_ESCAPE&&previewFullscreen){toggle_fullscreen(h);return 0;}if(cameraFocus&&camera_active()){
  bool shift=(GetKeyState(VK_SHIFT)&0x8000)!=0;
  switch(w){
  case VK_LEFT:if(shift)modelCamera.panX-=16;else modelCamera.yaw-=5;break;
@@ -1744,7 +1935,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case VK_HOME:modelCamera={};break;default:return DefWindowProcA(h,m,w,l);
  }camera_limit();preview(selected);return 0;}break;
  case WM_MOUSEWHEEL:{POINT pt{short(LOWORD(l)),short(HIWORD(l))};ScreenToClient(h,&pt);if(camera_hit(h,pt.x,pt.y)){SetFocus(h);cameraFocus=true;modelCamera.zoom*=std::pow(1.15,double(short(HIWORD(w)))/WHEEL_DELTA);camera_limit();preview(selected);return 0;}break;}
- case WM_MOUSEMOVE:if(cameraDrag&&camera_active()){POINT pt{short(LOWORD(l)),short(HIWORD(l))};int dx=pt.x-cameraLast.x,dy=pt.y-cameraLast.y;cameraLast=pt;if(dx||dy){if(cameraDrag==WM_LBUTTONDOWN){modelCamera.yaw+=dx*.5;modelCamera.pitch+=dy*.5;}else if(cameraDrag==WM_RBUTTONDOWN){modelCamera.panX+=dx;modelCamera.panY+=dy;}else modelCamera.roll+=dx*.5;camera_limit();preview(selected);}return 0;}break;
+ case WM_MOUSEMOVE:if(cameraDrag&&camera_active()){POINT pt{short(LOWORD(l)),short(HIWORD(l))};double dx=double(pt.x-cameraLast.x)*96/uiDpi,dy=double(pt.y-cameraLast.y)*96/uiDpi;cameraLast=pt;if(dx||dy){if(cameraDrag==WM_LBUTTONDOWN){modelCamera.yaw+=dx*.5;modelCamera.pitch+=dy*.5;}else if(cameraDrag==WM_RBUTTONDOWN){modelCamera.panX+=dx;modelCamera.panY+=dy;}else modelCamera.roll+=dx*.5;camera_limit();if(PreviewClock::now()-lastRenderStart>=std::chrono::milliseconds(33))preview(selected);else SetTimer(h,6,34,nullptr);}return 0;}break;
  case WM_LBUTTONUP:case WM_RBUTTONUP:case WM_MBUTTONUP:if(cameraDrag){cameraDrag=0;ReleaseCapture();return 0;}break;
  case WM_LBUTTONDBLCLK:if(camera_hit(h,short(LOWORD(l)),short(HIWORD(l)))){toggle_fullscreen(h);return 0;}break;
  case WM_MBUTTONDBLCLK:if(camera_hit(h,short(LOWORD(l)),short(HIWORD(l)))){modelCamera={};preview(selected);return 0;}break;
@@ -1752,32 +1943,36 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  if(camera_hit(h,short(LOWORD(l)),short(HIWORD(l)))){SetFocus(h);cameraFocus=true;cameraDrag=m;cameraLast={short(LOWORD(l)),short(HIWORD(l))};SetCapture(h);return 0;}
  if(m!=WM_LBUTTONDOWN)break;
  if(virtual_palette_index(selected)<0||bgra.empty())break;
- RECT r{};GetClientRect(h,&r);int size=std::min(int(r.right)-572,int(r.bottom)-178);
+ RECT r{};GetClientRect(h,&r);int size=std::min(int(r.right)-ui_px(572),int(r.bottom)-ui_px(178));
  // Swatches use the same square, nearest-neighbour rendering bounds as WM_PAINT.
- int x=int(short(LOWORD(l)))-564,y=int(short(HIWORD(l)))-132;
+ int x=int(short(LOWORD(l)))-ui_px(564),y=int(short(HIWORD(l)))-ui_px(132);
  if(size>0&&x>=0&&y>=0&&x<size&&y<size)palette_colour_info(unsigned(y*16/size*16+x*16/size));
  return 0;
  }
  case WM_PAINT:{PAINTSTRUCT p;auto target=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);int pw=std::max(1,int(r.right)),ph=std::max(1,int(r.bottom));auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,pw,ph);if(!dc||!bitmap){if(dc)DeleteDC(dc);if(bitmap)DeleteObject(bitmap);EndPaint(h,&p);return 0;}auto old=SelectObject(dc,bitmap);if(previewFullscreen){auto brush=CreateSolidBrush(RGB(24,24,24));FillRect(dc,&r,brush);DeleteObject(brush);}else FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
- int previewTop=camera_active()?preview_y(h):132;int reserve=camera_active()?(motion_controls_visible()?308:282):178;int left=previewFullscreen?preview_x(h):564;int availW=previewFullscreen?preview_width(h):int(r.right)-572;int availH=previewFullscreen?preview_height(h):int(r.bottom)-reserve;
+ int previewTop=camera_active()?preview_y(h):ui_px(132);int reserve=ui_px(camera_active()?(motion_controls_visible()?308:282):178);int left=previewFullscreen?preview_x(h):ui_px(564);int availW=previewFullscreen?preview_width(h):int(r.right)-ui_px(572);int availH=previewFullscreen?preview_height(h):int(r.bottom)-reserve;
  if(!bgra.empty()&&availW>0&&availH>0){double scale=std::min(double(availW)/image.width,double(availH)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=(virtual_palette_index(selected)>=0)?0:int(SendMessageA(filter,CB_GETCURSEL,0,0));
- if(mode>0){auto pixels=scaled_preview(dw,dh,mode);bi.bmiHeader.biWidth=dw;bi.bmiHeader.biHeight=-dh;StretchDIBits(dc,left,previewTop,dw,dh,0,0,dw,dh,pixels.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}
+ if(camera_active()){dw=int(actualPlan.output.w);dh=int(actualPlan.output.h);left=render_left(actualPlan.output);previewTop=render_top(actualPlan.output);}
+ if(mode>0&&(dw!=int(image.width)||dh!=int(image.height))){auto pixels=scaled_preview(dw,dh,mode);bi.bmiHeader.biWidth=dw;bi.bmiHeader.biHeight=-dh;StretchDIBits(dc,left,previewTop,dw,dh,0,0,dw,dh,pixels.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}
  else StretchDIBits(dc,left,previewTop,dw,dh,0,0,image.width,image.height,bgra.data(),&bi,DIB_RGB_COLORS,SRCCOPY);
  if(virtual_palette_index(selected)>=0){auto i=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);if(i>=0&&i<256&&dw>=48&&dh>=48){
- RECT mark{564+LONG(i%16)*dw/16,132+LONG(i/16)*dh/16,564+LONG(i%16+1)*dw/16,132+LONG(i/16+1)*dh/16};
+ RECT mark{left+LONG(i%16)*dw/16,previewTop+LONG(i/16)*dh/16,left+LONG(i%16+1)*dw/16,previewTop+LONG(i/16+1)*dh/16};
  FrameRect(dc,&mark,reinterpret_cast<HBRUSH>(GetStockObject(BLACK_BRUSH)));InflateRect(&mark,-1,-1);
  FrameRect(dc,&mark,reinterpret_cast<HBRUSH>(GetStockObject(WHITE_BRUSH)));
  }}}
  BitBlt(target,p.rcPaint.left,p.rcPaint.top,p.rcPaint.right-p.rcPaint.left,p.rcPaint.bottom-p.rcPaint.top,dc,p.rcPaint.left,p.rcPaint.top,SRCCOPY);SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);EndPaint(h,&p);return 0;}
- case WM_DESTROY:KillTimer(h,1);KillTimer(h,2);reset_gpu();
+ case WM_DESTROY:KillTimer(h,1);KillTimer(h,2);KillTimer(h,5);KillTimer(h,6);reset_gpu();if(uiFont)DeleteObject(uiFont);
  PostQuitMessage(0);return 0;
  }}catch(const std::exception& e){error(e);return 0;}return DefWindowProcA(h,m,w,l);
 }
 int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int show){
+ SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);uiDpi=GetDpiForSystem();if(!uiDpi)uiDpi=96;
  INITCOMMONCONTROLSEX c{sizeof(c),ICC_TREEVIEW_CLASSES};InitCommonControlsEx(&c);
  WNDCLASSA child{};child.style=CS_OWNDC;child.lpfnWndProc=gpu_child_proc;child.hInstance=instance;child.lpszClassName="MayhemGpuPreview";child.hCursor=LoadCursor(nullptr,IDC_ARROW);RegisterClassA(&child);
+ WNDCLASSA osd{};osd.lpfnWndProc=diagnostic_proc;osd.hInstance=instance;osd.lpszClassName="MayhemDiagnostics";RegisterClassA(&osd);
  WNDCLASSA wc{};wc.style=CS_DBLCLKS;wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
- auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,1100,720,nullptr,nullptr,instance,nullptr);if(!h)return 1;ShowWindow(h,show);MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
+ RECT work{};SystemParametersInfoA(SPI_GETWORKAREA,0,&work,0);int initialW=std::min(ui_px(1100),int(work.right-work.left)),initialH=std::min(ui_px(720),int(work.bottom-work.top));
+ auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,nullptr,instance,nullptr);if(!h)return 1;ShowWindow(h,show);MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
 
 

@@ -9,7 +9,7 @@ inline void png_chunk(Bytes& out,const char* type,std::span<const std::uint8_t> 
     png_be(out,static_cast<std::uint32_t>(data.size()));auto start=out.size();for(int i=0;i<4;++i)out.push_back(type[i]);out.insert(out.end(),data.begin(),data.end());auto crc=png_crc(std::span<const std::uint8_t>(out).subspan(start));png_be(out,crc);
 }
 inline Bytes encode_png(const Image& im){
-    if(!im.width||!im.height||im.width>8192||im.height>8192||im.pixels.size()!=std::size_t(im.width)*im.height)throw std::runtime_error("Invalid PNG dimensions");
+    if(!im.width||!im.height||im.width>16384||im.height>16384||std::uint64_t(im.width)*im.height>150994944ull||im.pixels.size()!=std::size_t(im.width)*im.height)throw std::runtime_error("Invalid PNG dimensions");
     Bytes raw;raw.reserve((std::size_t(im.width)*4+1)*im.height);
     for(unsigned y=0;y<im.height;++y){raw.push_back(0);for(unsigned x=0;x<im.width;++x){auto p=im.pixels[std::size_t(y)*im.width+x];raw.insert(raw.end(),p.begin(),p.end());}}
     Bytes z{0x78,0x01};std::uint32_t a=1,b=0;

@@ -1,5 +1,6 @@
 #pragma once
 #include "p3o_render.hpp"
+#include "p3o_resolution.hpp"
 #include <cstddef>
 #include <type_traits>
 
