@@ -14,7 +14,21 @@ int main(int argc,char** argv){
  bool rejected=false;try{caw_overlay(d,s,2,3,3,4);}catch(const std::runtime_error&){rejected=true;}check(rejected,"Invalid rows accepted");
  check(caw_composition_recipe("caw:ref")&&!caw_composition_recipe("caw:none")&&!caw_composition_recipe("ref"),"Preset IDs");
  check(std::size(caw_composition_recipes)==12,"Preset count");
- for(auto& r:caw_composition_recipes){check(r.palette==1&&r.prototype_reference,"Replay flags");check(r.groups[1].layers.size()==0,"Hairless base");}
+ for(unsigned b=0;b<3;++b)for(unsigned h=0;h<8;++h){
+  auto id=caw_variant_key("caw:ref",b,h);auto v=caw_variant(id);
+  check(v&&v->body==b&&v->hair==h&&caw_composition_recipe(id)==caw_composition_recipe("caw:ref"),"Variant key roundtrip");
+ }
+ check(!caw_composition_recipe("caw:ref@3-0")&&!caw_composition_recipe("caw:ref@1-8"),"Invalid variant accepted");
+
+ for(auto& r:caw_composition_recipes){
+  check(r.palette==1&&r.prototype_reference,"Replay flags");check(r.groups[1].layers.size()==0,"Hairless base");
+  auto i=caw_recipe_index(r);
+  check(caw_hair_recipes[i][0][0].crc==r.groups[0].crc,"Bald recipe differs");
+  for(unsigned h=0;h<8;++h){
+   check(caw_hair_available(r,h,false)&&caw_hair_available(r,h,true)==(h!=5),"Hair revision gate");
+   check(caw_hair_recipes[i][h][1].layers.size()==(h<2?0:1),"Hair material recipe");
+  }
+ }
  if(argc==5){
   auto r=read(argv[1]),p=read(argv[2]),rm=read(argv[3]),pm=read(argv[4]);
   TraversalBudget rb,pb;auto retail=resource_tree("CAW_PSX.BIG",r,rb),proto=resource_tree("CAW_PSX.BIG",p,pb);
@@ -24,15 +38,25 @@ int main(int argc,char** argv){
    if(std::string_view(recipe.key)=="ref"){
     check(std::all_of(a[0].image.pixels.begin(),a[0].image.pixels.end(),[](auto pixel){return pixel[3]!=0;}),"REF face alpha: active skin CLUT required");
    }
-   for(auto* motex:{&rm,&pm}){
-    TraversalBudget budget;auto ptl=resource_tree("AT_psx.ptl",member(*motex,"at_psx.ptl"),budget);
-    for(unsigned body=0;body<3;++body){
-     auto m=mayhem::decodeObjP3O(member(*motex,caw_model_name(body,0)));
-     auto images=caw_bind_composition(m,ptl,a);
-     check(images.size()==11&&images[10].pixels.empty(),"Incorrect PTL slot count");
+   for(unsigned hair=0;hair<8;++hair){
+    auto rplanes=caw_compose_preset(retail,recipe,hair);
+    for(unsigned rev=0;rev<2;++rev){
+     if(!caw_hair_available(recipe,hair,rev==1)){
+      bool rejected=false;try{caw_compose_preset(proto,recipe,hair);}catch(const std::runtime_error&){rejected=true;}
+      check(rejected,"Unverified prototype hairstyle accepted");continue;
+     }
+     auto planes=rev?caw_compose_preset(proto,recipe,hair):rplanes;
+     for(unsigned g=0;g<11;++g)check(planes[g].indices==rplanes[g].indices&&planes[g].image.pixels==rplanes[g].image.pixels,"Hair replay differs");
+     auto& motex=rev?pm:rm;
+     TraversalBudget budget;auto ptl=resource_tree("AT_psx.ptl",member(motex,"at_psx.ptl"),budget);
+     for(unsigned body=0;body<3;++body){
+      auto m=mayhem::decodeObjP3O(member(motex,caw_model_name(body,hair)));
+      auto images=caw_bind_composition(m,ptl,planes);
+      check(images.size()==11&&images[10].pixels.empty()==(hair<2),"Incorrect hair PTL slot");
+     }
     }
    }
-   std::cout<<recipe.key<<": 10 native index planes matched in each revision; all 3 body maps passed\n";
+   std::cout<<recipe.key<<": 24 retail and 21 prototype body/hair maps passed\n";
   }
   auto bad=retail;bad.original[0]^=1;rejected=false;
   try{caw_compose_preset(bad,caw_composition_recipes[0]);}catch(const std::runtime_error&){rejected=true;}

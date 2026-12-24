@@ -195,6 +195,7 @@ struct SceneAsset {
 static std::map<std::string,SceneAsset> sceneAssets;
 static std::unique_ptr<ResourceNode> sceneCawArchive;
 static std::vector<ResourceNode> sceneCawPreviews;
+static std::map<std::string,HTREEITEM> sceneCawItems;
 static SceneAsset& scene_asset(const std::string& name);
 static void populate_caw_previews();
 static bool sceneCawChecked=false;
@@ -203,7 +204,7 @@ static std::map<std::pair<std::string,size_t>,std::shared_ptr<const mayhem::PmcC
 static std::map<std::string,mayhem::PmcSceneMaterialRange> sceneTextureSlots;
 static mayhem::GpuP3OMaterialCache sceneMaterialCache;
 static void invalidate_scene(){sceneDirty=true;sceneTextureSlots.clear();sceneMaterialCache.clear();}
-static void reset_scene(){sceneSlots=mayhem::pmcSceneDefaults();sceneAutoFirst=true;sceneAssets.clear();sceneCawPreviews.clear();sceneCawArchive.reset();sceneCawChecked=false;sceneDirectories.clear();sceneClips.clear();invalidate_scene();}
+static void reset_scene(){sceneSlots=mayhem::pmcSceneDefaults();sceneAutoFirst=true;sceneAssets.clear();sceneCawPreviews.clear();sceneCawItems.clear();sceneCawArchive.reset();sceneCawChecked=false;sceneDirectories.clear();sceneClips.clear();invalidate_scene();}
 
 static std::string motionPropName;
 static bool motion_model_available();
@@ -637,7 +638,8 @@ static std::string environment_identity(const std::string& stem){
 static std::string asset_identity_raw(const std::string& name,bool caw_context){
  if(auto* r=caw_composition_recipe(name)){
   auto label=std::string(r->key);for(auto& c:label)if(c>='a'&&c<='z')c=char(c-'a'+'A');
-  return "CAW "+label+(disc&&disc->prototype?" (Large, retail-reference)":" (Large, composed)");
+  auto v=*caw_variant(name);
+  return "CAW "+label+" ("+std::string(caw_body_names[v.body])+", "+std::string(caw_hair_names[v.hair])+(disc&&disc->prototype?", retail-reference)":", composed)");
  }
  auto hud_stem=lower_asset(std::filesystem::path(name).stem().string());
  if(hud_stem=="hud"||hud_stem.rfind("hud_",0)==0)return "HUD (Heads-Up Display)";
@@ -924,6 +926,7 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  auto link=model_textures.find(lower_asset(n.name));if(link!=model_textures.end())label+=" [Texture: "+link->second+"]";
  TVINSERTSTRUCTA t{};t.hParent=parent;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT|TVIF_PARAM;t.item.pszText=label.data();t.item.lParam=reinterpret_cast<LPARAM>(&n);
  auto item=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
+ if(caw_composition_recipe(n.name))sceneCawItems[n.name]=item;
  if(parent==TVI_ROOT&&lower_asset(n.name)=="motex.big"){
  // Virtual display groups only: preserve ResourceNode ownership and extraction paths.
  auto group=[&](HTREEITEM p,std::string label,ResourceNode* defaultPreview=nullptr){
@@ -952,7 +955,13 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
   }
   if(std::string_view(category)=="Create a Wrestler"&&!sceneCawPreviews.empty()){
    auto previews=group(dest,"Composed CAW templates (virtual previews)");
-   for(auto& model:sceneCawPreviews)insert(model,previews);
+   sceneCawItems.clear();
+   std::map<std::string,HTREEITEM> presets;
+   for(auto& model:sceneCawPreviews){
+    auto base=std::string(caw_preset_id(model.name));auto [it,added]=presets.try_emplace(base,nullptr);
+    if(added)it->second=group(previews,base);
+    insert(model,it->second);
+   }
   }
  }
  }else if(parent==TVI_ROOT&&lower_asset(n.name)=="data.big"){
@@ -1469,16 +1478,16 @@ static SceneAsset& scene_asset(const std::string& name){
  auto key=lower_asset(name);auto i=sceneAssets.find(key);if(i!=sceneAssets.end())return i->second;
  if(!root||lower_asset(root->name)!="motex.big")throw std::runtime_error("Open MOTEX.BIG to select an opponent.");
  const auto* recipe=caw_composition_recipe(key);
- // A fixed appearance does not fix the native body selector. Use Large /
- // bald base as a documented editor default, not an inferred native body.
- const std::string source=recipe?caw_model_name(1,0):key;
+ // The preset and native geometry selectors are independent.
+ const auto variant=caw_variant(key);
+ const std::string source=recipe?caw_model_name(variant->body,variant->hair):key;
  for(const auto& resource:root->children)if(lower_asset(resource.name)==source){
   SceneAsset asset;asset.bind=mayhem::decodeObjP3O(resource.original);
   if(asset.bind.skeletalPose){asset.raw=mayhem::decodeObjP3O(resource.original,false);asset.bytes=resource.original;asset.joints=mayhem::decodeP3OLayout(asset.bytes).sections[4];}
   if(recipe){
    auto* ptl=caw_unique_member(*root,"at_psx.ptl");
    if(!ptl)throw std::runtime_error("CAW shared AT_psx.ptl unavailable");
-   auto composed=caw_compose_preset(scene_caw_archive(),*recipe);
+   auto composed=caw_compose_preset(scene_caw_archive(),*recipe,variant->hair);
    asset.textures=caw_bind_composition(asset.bind,*ptl,composed);
    // The motion path uses the raw model's unchanged native face indices.
    if(asset.raw.faces.size()!=asset.bind.faces.size())throw std::runtime_error("CAW motion material mismatch");
@@ -1493,10 +1502,16 @@ static void populate_caw_previews(){
  sceneCawPreviews.clear();
  if(!root||lower_asset(root->name)!="motex.big")return;
  for(const auto& recipe:caw_composition_recipes)try{
-  ResourceNode view;view.name="caw:"+std::string(recipe.key);
-  const auto& asset=scene_asset(view.name);if(!asset.bind.skeletalPose)continue;
-  view.original=asset.bytes;view.method="Virtual CAW preview (original geometry)";
-  sceneCawPreviews.push_back(std::move(view));
+  const auto base="caw:"+std::string(recipe.key);
+  if(!scene_asset(base).bind.skeletalPose)continue;
+  const bool prototype=caw_revision_crc(scene_caw_archive().original)==0x4f4d5f28u;
+  for(unsigned body=0;body<3;++body)for(unsigned hair=0;hair<8;++hair){
+   if(!caw_hair_available(recipe,hair,prototype))continue;
+   auto* source=caw_unique_member(*root,caw_model_name(body,hair));if(!source)continue;
+   ResourceNode view;view.name=caw_variant_key(base,body,hair);
+   view.original=source->original;view.method="Virtual CAW preview (original geometry)";
+   sceneCawPreviews.push_back(std::move(view));
+  }
  }catch(const std::exception&){}
 }
 static std::span<const uint8_t> scene_bank_bytes(const std::string& name){
@@ -1735,13 +1750,14 @@ static void record_render(PreviewClock::time_point started){
 static void preview(ResourceNode* n){
  if(!n||!is_model_name(n->name)){hide_gpu();hide_diagnostics();}
  bool changed=n!=selected;
- if(changed){hide_diagnostics();reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");if(n&&is_model_name(n->name))load_model_preview_textures(*n);}frameCount=0;
+ if(changed){hide_diagnostics();reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
  image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
  info((d==caw_descriptions.end()?asset_label(n->name):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
  }
  try{
+ if(changed&&is_model_name(n->name)){modelTextureImages.clear();load_model_preview_textures(*n);}
  if(pal>=0){
  image=caw_swatch(n->original);
  bool alt=SendMessageA(cawCompare,CB_GETCURSEL,0,0)==1;
@@ -1794,7 +1810,7 @@ static void preview(ResourceNode* n){
    if(!motionError.empty())modelReport+="\nPMC unavailable: "+motionError;
    if(!motionStandalone)modelReport+="\nScene: "+std::to_string(1+sceneVisibleCount)+" / "+std::to_string(mayhem::pmcSceneCapacity)+" characters | "+std::to_string(sceneAutoCount)+" response tracks | "+std::to_string(sceneStaticCount)+" static/bind | "+std::to_string(sceneUniquePoses)+" distinct character poses | "+std::to_string(sceneTextureSlots.size())+" shared texture sets | "+std::to_string(motionDuration)+" scene ticks"+(sceneNote.empty()?"":" | "+sceneNote);
   }
-  if(caw_composition_recipe(n->name))modelReport+="\nCAW composed textures verified against retail indexed replay; Large/bald geometry is editor default. Raw/OBJ export disabled for this virtual node.";
+  if(caw_composition_recipe(n->name))modelReport+="\nCAW composed textures verified against retail indexed replay. "+asset_identity(n->name)+". Raw/OBJ export disabled for this virtual node.";
   modelReport+="\nRenderer: "+model_backend_name()+"\n"+model_sampling_label(sampling)+"\nRequested "+requestedPlan.requested.label()+"; allocated "+actualPlan.internal.label()+"; output "+actualPlan.output.label();
   info(activeMotion?motion_caption()+" | "+std::to_string(1+sceneVisibleCount)+" character(s)":asset_label(n->name)+" | "+model_backend_name()+" | "+(motionError.empty()?modelReport.substr(0,modelReport.find('\n')):motionError));
  }
@@ -2058,11 +2074,37 @@ struct SceneEditor {
  std::array<mayhem::PmcSceneSlot,mayhem::pmcAdditionalSlots> slots=sceneSlots;
  std::vector<mayhem::PmcSceneRosterEntry> roster;
  size_t current=0;bool autoFirst=sceneAutoFirst;
+ std::string primary=selected?selected->name:"";
 };
-enum { SE_LIST=210,SE_MODEL,SE_MODE,SE_VARIANT,SE_BANK,SE_CLIP,SE_X,SE_Y,SE_Z,SE_YAW,SE_VISIBLE,SE_WEAPON,SE_ROOT,SE_AUTO,SE_FILL,SE_ROSTER,SE_ARRANGE,SE_CLEAR,SE_APPLY,SE_INCLUDE_CAW,SE_DUPLICATES,SE_JOBBERS,SE_DEVELOPERS };
+enum { SE_LIST=210,SE_MODEL,SE_MODE,SE_VARIANT,SE_BANK,SE_CLIP,SE_X,SE_Y,SE_Z,SE_YAW,SE_VISIBLE,SE_WEAPON,SE_ROOT,SE_AUTO,SE_FILL,SE_ROSTER,SE_ARRANGE,SE_CLEAR,SE_APPLY,SE_INCLUDE_CAW,SE_DUPLICATES,SE_JOBBERS,SE_DEVELOPERS,SE_BODY,SE_HAIR,SE_PRIMARY_BODY,SE_PRIMARY_HAIR };
 static int scene_combo(HWND h,int id){return int(SendDlgItemMessageA(h,id,CB_GETCURSEL,0,0));}
 static void scene_add(HWND h,int id,const std::string& label){SendDlgItemMessageA(h,id,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));}
 static void scene_select(HWND h,int id,int row){SendDlgItemMessageA(h,id,CB_SETCURSEL,row,0);}
+static bool scene_variant_exists(std::string_view key){
+ return std::any_of(sceneCawPreviews.begin(),sceneCawPreviews.end(),[&](const auto& n){return n.name==key;});
+}
+static void scene_variant_controls(HWND h,int bodyId,int hairId,std::string_view model){
+ auto* recipe=caw_composition_recipe(model);if(recipe&&!scene_variant_exists(caw_preset_id(model)))recipe=nullptr;
+ EnableWindow(GetDlgItem(h,bodyId),recipe!=nullptr);EnableWindow(GetDlgItem(h,hairId),recipe!=nullptr);
+ SendDlgItemMessageA(h,hairId,CB_RESETCONTENT,0,0);
+ for(unsigned i=0;i<caw_hair_names.size();++i){
+  auto label=std::string(caw_hair_names[i]);
+  if(recipe&&!scene_variant_exists(caw_variant_key(model,1,i)))label+=" (unavailable)";
+  scene_add(h,hairId,label);
+ }
+ auto v=caw_variant(model).value_or(CawGeometry{1,0});
+ scene_select(h,bodyId,int(v.body));scene_select(h,hairId,int(v.hair));
+}
+static bool scene_variant_read(HWND h,int bodyId,int hairId,std::string& model){
+ if(!caw_composition_recipe(model))return true;
+ auto b=scene_combo(h,bodyId),hair=scene_combo(h,hairId);
+ if(b<0||b>=3||hair<0||hair>=8)return false;
+ auto key=caw_variant_key(model,unsigned(b),unsigned(hair));
+ if(!scene_variant_exists(key)){
+  MessageBoxA(h,"This body/hair combination is not verified for the mounted assets.","CAW variant unavailable",MB_OK|MB_ICONINFORMATION);return false;
+ }
+ model=std::move(key);return true;
+}
 static void scene_editor_records(HWND h,size_t selectedRow=SIZE_MAX){
  SendDlgItemMessageA(h,SE_CLIP,CB_RESETCONTENT,0,0);
  auto bank=scene_combo(h,SE_BANK);if(bank<0||size_t(bank)>=motionBanks.size())return;
@@ -2083,7 +2125,7 @@ static void scene_editor_list(HWND h,SceneEditor& ed){
  auto list=GetDlgItem(h,SE_LIST);SendMessageA(list,WM_SETREDRAW,FALSE,0);SendMessageA(list,LB_RESETCONTENT,0,0);
  for(size_t i=0;i<ed.slots.size();++i){
   auto& s=ed.slots[i];std::string name=s.model.empty()?(i==0&&ed.autoFirst?"Auto (when response exists)":"Unused"):asset_label(s.model);
-  if(mayhem::pmcUnresolvedTemplate(s.model)){name="CAW "+s.model.substr(4)+" (assembly unverified)";if(auto r=std::find_if(ed.roster.begin(),ed.roster.end(),[&](const auto& entry){return entry.first==s.model;});r!=ed.roster.end())name=r->second;}
+  if(mayhem::pmcUnresolvedTemplate(s.model)&&!caw_composition_recipe(s.model)){name="CAW "+s.model.substr(4)+" (assembly unverified)";if(auto r=std::find_if(ed.roster.begin(),ed.roster.end(),[&](const auto& entry){return entry.first==s.model;});r!=ed.roster.end())name=r->second;}
   auto label=mayhem::pmcSceneSlotLabel(i)+": "+name+(s.model.empty()||s.visible?"":" (hidden)");
   SendMessageA(list,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
  }
@@ -2091,8 +2133,8 @@ static void scene_editor_list(HWND h,SceneEditor& ed){
 }
 static void scene_editor_load(HWND h,SceneEditor& ed){
  auto& s=ed.slots[ed.current];int model=0;
- for(size_t i=0;i<ed.roster.size();++i)if(ed.roster[i].first==s.model){model=int(i+1);break;}
- scene_select(h,SE_MODEL,model);scene_select(h,SE_MODE,int(s.mode));scene_select(h,SE_VARIANT,int(s.responseVariant));
+ for(size_t i=0;i<ed.roster.size();++i)if(ed.roster[i].first==caw_preset_id(s.model)){model=int(i+1);break;}
+ scene_select(h,SE_MODEL,model);scene_variant_controls(h,SE_BODY,SE_HAIR,s.model);scene_select(h,SE_MODE,int(s.mode));scene_select(h,SE_VARIANT,int(s.responseVariant));
  auto bankName=s.bank.empty()?mayhem::pmcModelBank(s.model,native_model_banks):s.bank;
  int bank=0;for(size_t i=0;i<motionBanks.size();++i)if(lower_asset(motionBanks[i].name)==bankName){bank=int(i);break;}
  scene_select(h,SE_BANK,bank);scene_editor_records(h,s.row);
@@ -2103,7 +2145,7 @@ static void scene_editor_load(HWND h,SceneEditor& ed){
 static bool scene_editor_read(HWND h,SceneEditor& ed){
  auto s=ed.slots[ed.current];int model=scene_combo(h,SE_MODEL),mode=scene_combo(h,SE_MODE),variant=scene_combo(h,SE_VARIANT);
  if(model<0||size_t(model)>ed.roster.size()||mode<0||mode>3||variant<0||variant>4)return false;
- s.model=model?ed.roster[size_t(model-1)].first:"";s.mode=mayhem::PmcSceneMode(mode);s.responseVariant=unsigned(variant);
+ s.model=model?ed.roster[size_t(model-1)].first:"";if(model>0&&ed.roster[size_t(model-1)].available&&!scene_variant_read(h,SE_BODY,SE_HAIR,s.model))return false;s.mode=mayhem::PmcSceneMode(mode);s.responseVariant=unsigned(variant);
  for(int i=0;i<4;++i){BOOL ok=FALSE;int value=int(GetDlgItemInt(h,SE_X+i,&ok,TRUE));int limit=i==3?360:24000;
   if(!ok||value< -limit||value>limit){MessageBoxA(h,"Position must be -24000 to 24000; yaw -360 to 360 degrees.","Invalid scene transform",MB_OK|MB_ICONWARNING);return false;}
   if(i==3)s.yawDegrees=value;else s.position[size_t(i)]=value;
@@ -2121,7 +2163,7 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  auto* ed=reinterpret_cast<SceneEditor*>(GetWindowLongPtrA(h,DWLP_USER));
  if(msg==WM_INITDIALOG){
   ed=reinterpret_cast<SceneEditor*>(l);SetWindowLongPtrA(h,DWLP_USER,reinterpret_cast<LONG_PTR>(ed));
-  SetWindowTextA(h,"Character scene - 67 total slots");SetWindowPos(h,nullptr,0,0,ui_px(735),ui_px(555),SWP_NOMOVE|SWP_NOZORDER);
+  SetWindowTextA(h,"Character scene - 67 total slots");SetWindowPos(h,nullptr,0,0,ui_px(735),ui_px(600),SWP_NOMOVE|SWP_NOZORDER);
   auto make=[&](const char* cls,const char* title,DWORD style,int x,int y,int width,int height,int id=0){return uiCreate(cls,title,WS_CHILD|WS_VISIBLE|style,x,y,width,height,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr);};
   auto label=[&](const char* t,int x,int y,int width){make("STATIC",t,0,x,y,width,22);};
   auto combo=[&](int id,int y){make("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,395,y,310,240,id);};
@@ -2142,6 +2184,9 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
   make("BUTTON","Apply slot",WS_TABSTOP,327,345,112,28,SE_APPLY);
   make("BUTTON","Fill opponents",WS_TABSTOP,445,345,130,28,SE_FILL);
   make("BUTTON","Fill roster",WS_TABSTOP,581,345,124,28,SE_ROSTER);
+  label("CAW body",327,380,73);make("COMBOBOX","",CBS_DROPDOWNLIST|WS_TABSTOP,400,377,112,160,SE_BODY);
+  label("Hair",518,380,38);make("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,558,377,147,240,SE_HAIR);
+  for(auto n:caw_body_names)scene_add(h,SE_BODY,std::string(n));
   make("BUTTON","Auto-arrange",WS_TABSTOP,12,402,145,28,SE_ARRANGE);
   make("BUTTON","Clear all",WS_TABSTOP,165,402,145,28,SE_CLEAR);
   make("BUTTON","Auto first opponent if slot 1 unused",BS_AUTOCHECKBOX|WS_TABSTOP,327,402,378,24,SE_AUTO);
@@ -2149,8 +2194,12 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
   make("BUTTON","Developers",BS_AUTOCHECKBOX|WS_TABSTOP,165,433,145,24,SE_DEVELOPERS);
   make("BUTTON","Include available CAWs",BS_AUTOCHECKBOX|WS_TABSTOP,327,433,205,24,SE_INCLUDE_CAW);
   make("BUTTON","Allow duplicates",BS_AUTOCHECKBOX|WS_TABSTOP,535,433,170,24,SE_DUPLICATES);
-  make("BUTTON","Save scene",BS_DEFPUSHBUTTON|WS_TABSTOP,445,468,124,30,IDOK);
-  make("BUTTON","Cancel",WS_TABSTOP,581,468,124,30,IDCANCEL);
+  label("Primary CAW body",12,470,125);make("COMBOBOX","",CBS_DROPDOWNLIST|WS_TABSTOP,140,467,150,160,SE_PRIMARY_BODY);
+  label("Hair",310,470,55);make("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,365,467,340,240,SE_PRIMARY_HAIR);
+  for(auto n:caw_body_names)scene_add(h,SE_PRIMARY_BODY,std::string(n));
+  scene_variant_controls(h,SE_PRIMARY_BODY,SE_PRIMARY_HAIR,ed->primary);
+  make("BUTTON","Save scene",BS_DEFPUSHBUTTON|WS_TABSTOP,445,510,124,30,IDOK);
+  make("BUTTON","Cancel",WS_TABSTOP,581,510,124,30,IDCANCEL);
   scene_editor_list(h,*ed);scene_editor_load(h,*ed);SetFocus(GetDlgItem(h,SE_LIST));return FALSE;
  }
  if(!ed)return FALSE;
@@ -2164,23 +2213,23 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  }return TRUE;
  case SE_MODE:if(HIWORD(w)==CBN_SELCHANGE)scene_editor_mode(h);return TRUE;
  case SE_MODEL:if(HIWORD(w)==CBN_SELCHANGE){
-  auto model=scene_combo(h,SE_MODEL);if(model>0){auto b=mayhem::pmcModelBank(ed->roster[size_t(model-1)].first,native_model_banks);for(size_t i=0;i<motionBanks.size();++i)if(lower_asset(motionBanks[i].name)==b){scene_select(h,SE_BANK,int(i));scene_editor_records(h);break;}}
+  auto model=scene_combo(h,SE_MODEL);scene_variant_controls(h,SE_BODY,SE_HAIR,model>0?ed->roster[size_t(model-1)].first:"");if(model>0){auto b=mayhem::pmcModelBank(ed->roster[size_t(model-1)].first,native_model_banks);for(size_t i=0;i<motionBanks.size();++i)if(lower_asset(motionBanks[i].name)==b){scene_select(h,SE_BANK,int(i));scene_editor_records(h);break;}}
  }return TRUE;
  case SE_BANK:if(HIWORD(w)==CBN_SELCHANGE)scene_editor_records(h);return TRUE;
  case SE_APPLY:if(scene_editor_read(h,*ed))scene_editor_list(h,*ed);return TRUE;
  case SE_FILL:if(scene_editor_read(h,*ed)){
-  auto chosen=ed->slots[ed->current];if(chosen.model.empty()||std::none_of(ed->roster.begin(),ed->roster.end(),[&](const auto& r){return r.first==chosen.model&&r.available;})){MessageBoxA(h,"Select an available character first.","Fill slots",MB_OK|MB_ICONINFORMATION);return TRUE;}
+  auto chosen=ed->slots[ed->current];if(chosen.model.empty()||std::none_of(ed->roster.begin(),ed->roster.end(),[&](const auto& r){return r.first==caw_preset_id(chosen.model)&&r.available;})){MessageBoxA(h,"Select an available character first.","Fill slots",MB_OK|MB_ICONINFORMATION);return TRUE;}
   for(size_t i=0;i<mayhem::pmcOpponentSlots;++i){auto& s=ed->slots[i];auto pos=s.position;auto yaw=s.yawDegrees;s=chosen;s.position=pos;s.yawDegrees=yaw;}scene_editor_list(h,*ed);scene_editor_load(h,*ed);
  }return TRUE;
  case SE_ROSTER:if(!ed->roster.empty()&&scene_editor_read(h,*ed)){
-  auto filled=mayhem::pmcFillRoster(ed->slots,ed->roster,selected?lower_asset(selected->name):std::string{},{IsDlgButtonChecked(h,SE_INCLUDE_CAW)==BST_CHECKED,IsDlgButtonChecked(h,SE_DUPLICATES)==BST_CHECKED,IsDlgButtonChecked(h,SE_JOBBERS)==BST_CHECKED,IsDlgButtonChecked(h,SE_DEVELOPERS)==BST_CHECKED});
+  auto filled=mayhem::pmcFillRoster(ed->slots,ed->roster,selected?std::string(caw_preset_id(lower_asset(selected->name))):std::string{},{IsDlgButtonChecked(h,SE_INCLUDE_CAW)==BST_CHECKED,IsDlgButtonChecked(h,SE_DUPLICATES)==BST_CHECKED,IsDlgButtonChecked(h,SE_JOBBERS)==BST_CHECKED,IsDlgButtonChecked(h,SE_DEVELOPERS)==BST_CHECKED});
   ed->autoFirst=false;
   if(filled<mayhem::pmcOpponentSlots){auto message=std::to_string(filled)+" eligible characters assigned; remaining opponent slots left unused. Enable duplicates to fill all 59.";MessageBoxA(h,message.c_str(),"Fill roster",MB_OK|MB_ICONINFORMATION);}
   scene_editor_list(h,*ed);scene_editor_load(h,*ed);
  }return TRUE;
  case SE_ARRANGE:if(scene_editor_read(h,*ed)){for(size_t i=0;i<ed->slots.size();++i){ed->slots[i].position=mayhem::pmcSceneGrid(i);ed->slots[i].yawDegrees=mayhem::pmcSlotRole(i)==mayhem::PmcSceneRole::Opponent?180:0;}scene_editor_load(h,*ed);}return TRUE;
  case SE_CLEAR:ed->slots=mayhem::pmcSceneDefaults();ed->autoFirst=false;scene_editor_list(h,*ed);scene_editor_load(h,*ed);return TRUE;
- case IDOK:if(scene_editor_read(h,*ed)){EndDialog(h,IDOK);}return TRUE;
+ case IDOK:if(scene_editor_read(h,*ed)&&scene_variant_read(h,SE_PRIMARY_BODY,SE_PRIMARY_HAIR,ed->primary)){EndDialog(h,IDOK);}return TRUE;
  }
  return FALSE;
 }
@@ -2204,17 +2253,20 @@ static void open_scene_editor(HWND h){
   auto key="caw:"+lower_asset(name);bool available=false;
   if(caw_composition_recipe(key))try{available=scene_asset(key).bind.skeletalPose;}catch(const std::exception&){}
   auto label=std::string("CAW ")+name;
-  label+=available?(disc&&disc->prototype?" (Large, retail-reference)":" (Large, composed)"):" (assembly unavailable)";
+  label+=available?(disc&&disc->prototype?" (retail-reference)":" (composed)"):" (assembly unavailable)";
   editor.roster.push_back({key,label,key,true,available,available});
  }
  // Keep defaults even if a supplied archive is incomplete.
- for(auto& s:editor.slots)if(!s.model.empty()&&std::none_of(editor.roster.begin(),editor.roster.end(),[&](const auto& r){return r.first==s.model;}))editor.roster.push_back({s.model,s.model+" (unavailable)",{},false,false});
+ for(auto& s:editor.slots)if(!s.model.empty()&&std::none_of(editor.roster.begin(),editor.roster.end(),[&](const auto& r){return r.first==caw_preset_id(s.model);}))editor.roster.push_back({s.model,s.model+" (unavailable)",{},false,false});
  std::sort(editor.roster.begin(),editor.roster.end(),[](const auto& a,const auto& b){return a.second<b.second;});
  bool resume=motionPlaying;stop_motion();
  struct alignas(DWORD) Template{DLGTEMPLATE dlg;WORD menu,cls,title;};
  Template t{};t.dlg.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER;t.dlg.cx=400;t.dlg.cy=280;
  if(DialogBoxIndirectParamW(GetModuleHandleA(nullptr),&t.dlg,h,scene_editor_proc,reinterpret_cast<LPARAM>(&editor))==IDOK){
-  sceneSlots=std::move(editor.slots);sceneAutoFirst=editor.autoFirst;invalidate_scene();motion_buttons();preview(selected);
+  sceneSlots=std::move(editor.slots);sceneAutoFirst=editor.autoFirst;invalidate_scene();motion_buttons();
+  auto target=sceneCawItems.find(editor.primary);
+  if(selected&&editor.primary!=selected->name&&target!=sceneCawItems.end())TreeView_SelectItem(tree,target->second);
+  else preview(selected);
  }
  if(resume)start_motion();
 }

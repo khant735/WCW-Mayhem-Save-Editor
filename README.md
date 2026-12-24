@@ -172,6 +172,14 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-24 — Selectable CAW template body types and hairstyles
+
+Composed WASP, BIONIC, INVISIBLE, GRID, MAYHEM, SAMURAI, DEATH, DIABLO, HILLBILLY, NUKE, CICLOPE and REF previews now support independent Small (LU), Large (AT) and Powerful (PO) geometry and native hairstyle selection. Expand a preset under **MOTEX.BIG → Create a Wrestler → Composed CAW templates**, or choose CAW body and Hair in the 67-character scene dialog (including the primary CAW, all 59 opponents, four commentators and three referees). Large/bald remains the default. Fill opponents copies the chosen variant; Fill roster keeps CAWs optional.
+
+The retail native hair setter and compositor were replayed for all eight styles, using the original supplied archives. Close-shaven hair changes the head plane without changing the mesh; numbered hair meshes bind the separate hair material where applicable. All **288 retail configurations** and **252 prototype retail-reference configurations** passed original-file composition and geometry/material checks. Prototype Mohawk is explicitly unavailable: its `hg17` plane is 64 × 96 instead of the required 32 × 64. Both revisions also passed a 67-distinct-CAW animation/scene assembly audit. No original game assets are committed; this is an editor preview, not new in-game functionality. Independent prototype hair-dispatcher verification and interactive visual validation remain WIP.
+
+- [Body/hair selector, native replay, revision limits and verification](research/2026-12-24-caw-body-hair-variants.md)
+
 ### 2026-12-24 — Fully composed CAW template previews and REF scene support
 
 All twelve fixed CAW appearances (WASP, BIONIC, INVISIBLE, GRID, MAYHEM, SAMURAI, DEATH, DIABLO, HILLBILLY, NUKE, CICLOPE and REF) can now be selected from **MOTEX.BIG → Create a Wrestler → Composed CAW templates (virtual previews)** and in any of the 66 additional scene slots. The three referee slots default to REF; enable their Visible checkboxes. The primary character may also be a composed CAW. CAWs remain optional in Fill roster, as do jobbers, developers and duplicates. NONE remains an inherited state rather than a fixed template.
