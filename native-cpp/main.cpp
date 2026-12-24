@@ -6,6 +6,8 @@
 #include <windows.h>
 #include <commdlg.h>
 #include <commctrl.h>
+#include <shellapi.h>
+#include "external_assets.hpp"
 #include <pdh.h>
 #include <pdhmsg.h>
 #include <memory>
@@ -47,6 +49,19 @@ static std::unique_ptr<PSXDisc> disc;
 static std::vector<std::string> visible_files;
 static std::unique_ptr<ResourceNode> root;
 static ResourceNode* selected=nullptr;
+static ExternalWorkspace externalAssets;
+static ExternalTextureRef externalPreview;
+static bool external_active(){return root&&root->name=="External Assets";}
+static std::string external_key(std::string name){return ExternalWorkspace::key(name);}
+static bool external_model_key(std::string_view s){return s.starts_with("external:");}
+static std::string external_slot_key(const std::string& s){return "external:"+external_key(s);}
+static std::string selected_external_key(){if(!external_active()||!selected)return {};auto k=external_key(selected->name);for(auto& n:root->children)if(&n==selected&&externalAssets.files.count(k))return k;return {};}
+static void show_external(const std::string& selectKey={});
+static void external_menu(HWND h);
+static void external_import_drop(HDROP drop);
+static const ResourceNode& scene_caw_archive();
+static std::vector<mayhem::ObjTexture> external_textures(const std::string& key,const mayhem::ObjModel& model);
+
 static Image image{};
 static unsigned frame=0,frameCount=0;static bool playing=false;static HWND playSprite,fpsBox,frameLabel;
 static std::vector<unsigned char> bgra;
@@ -901,7 +916,7 @@ static bool caw_visible(const ResourceNode& n,const std::string& package){
  return std::any_of(n.children.begin(),n.children.end(),[&](const auto& c){return caw_visible(c,p);});
 }
 static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std::string caw_package={}){
- auto identity=resolved_identity(n.name,root&&(root->name=="CAW_DATA.BIG"||caw_archive(root->name)));
+ auto identity=external_active()?std::string{}:resolved_identity(n.name,root&&(root->name=="CAW_DATA.BIG"||caw_archive(root->name)));
  if(caw_active()){
  if(parent!=TVI_ROOT&&!caw_visible(n,caw_package)&& &n!=palette_bank())return;
  if(parent==TVI_ROOT)identity=disc&&disc->prototype?"Prototype CAW archive":"Retail CAW archive";
@@ -920,14 +935,21 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  }else identity=caw_package_label(n.name);
  caw_descriptions[&n]=identity;
  }
- if(lower_asset(n.name).ends_with(".pmc"))identity=pmc_bank_label(n.name);
+ if(!external_active()&&lower_asset(n.name).ends_with(".pmc"))identity=pmc_bank_label(n.name);
  if(identity.empty())identity=inherited;
  std::string label=n.name+(identity.empty()?"":" ["+identity+"]")+"  "+n.method;
- auto link=model_textures.find(lower_asset(n.name));if(link!=model_textures.end())label+=" [Texture: "+link->second+"]";
+ auto link=model_textures.find(lower_asset(n.name));if(!external_active()&&link!=model_textures.end())label+=" [Texture: "+link->second+"]";
  TVINSERTSTRUCTA t{};t.hParent=parent;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT|TVIF_PARAM;t.item.pszText=label.data();t.item.lParam=reinterpret_cast<LPARAM>(&n);
  auto item=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
  if(caw_composition_recipe(n.name))sceneCawItems[n.name]=item;
- if(parent==TVI_ROOT&&lower_asset(n.name)=="motex.big"){
+ if(parent==TVI_ROOT&&external_active()){
+ for(unsigned c=0;c<std::size(external_categories);++c){
+  TVINSERTSTRUCTA t{};t.hParent=item;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT;t.item.pszText=const_cast<char*>(external_categories[c]);
+  auto group=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
+  for(auto& child:n.children)if(externalAssets.files.at(external_key(child.name)).category==c)insert(child,group);
+  TreeView_Expand(tree,group,TVE_EXPAND);
+ }
+ }else if(parent==TVI_ROOT&&lower_asset(n.name)=="motex.big"){
  // Virtual display groups only: preserve ResourceNode ownership and extraction paths.
  auto group=[&](HTREEITEM p,std::string label,ResourceNode* defaultPreview=nullptr){
  TVINSERTSTRUCTA g{};g.hParent=p;g.hInsertAfter=TVI_LAST;g.item.mask=TVIF_TEXT|TVIF_PARAM;g.item.pszText=label.data();g.item.lParam=reinterpret_cast<LPARAM>(defaultPreview);
@@ -1187,6 +1209,7 @@ static void open_disc(){
  }
  SendMessageA(files,LB_RESETCONTENT,0,0);
  visible_files.clear();
+ visible_files.push_back("External Assets");SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>("External Assets"));
  for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first,disc->boot_executable) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FE_PORT.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
  info(std::string(disc->prototype?"Prototype":"US retail")+" | Roster names: "+std::to_string(roster_names.size())+" | Model links: "+std::to_string(model_textures.size())+" | Linked texture identities: "+std::to_string(linked_identities.size())+" | "+roster_diagnostic);
 }
@@ -1208,9 +1231,11 @@ static void refresh_caw_tree(){
  insert(*root,TVI_ROOT);if(old>=0&&virtualPaletteItems[old])TreeView_SelectItem(tree,virtualPaletteItems[old]);else preview(root.get());
 }
 static void load_file(){
- if(!disc)return;
  auto i=SendMessageA(files,LB_GETCURSEL,0,0);if(i==LB_ERR)return;
  if(static_cast<std::size_t>(i)>=visible_files.size())return;
+ if(visible_files[size_t(i)]=="External Assets"){show_external();return;}
+ if(!disc)return;
+ sceneAssets.clear();invalidate_scene();
  auto it=disc->entries.find(visible_files[static_cast<std::size_t>(i)]);
  auto b=disc->read(it->first);TraversalBudget budget;
  auto next=std::make_unique<ResourceNode>();if(movie_name(it->first)){next->name=it->first;next->method="PS1 XA movie";next->original=std::move(b);}else *next=resource_tree(it->first,b,budget);
@@ -1228,6 +1253,146 @@ static void load_file(){
  SendMessageA(cawPalette,CB_SETCURSEL,0,0);
  caw_layout();insert(*root,TVI_ROOT);preview(root.get());
 }
+// External source files remain owned by the user's filesystem. The tree is a
+// disposable copy of validated snapshots; no operation writes to those paths.
+static HTREEITEM external_find_item(HTREEITEM item,const ResourceNode* n){
+ for(;item;item=TreeView_GetNextSibling(tree,item)){
+  TVITEMA t{};t.hItem=item;t.mask=TVIF_PARAM;TreeView_GetItem(tree,&t);
+  if(reinterpret_cast<ResourceNode*>(t.lParam)==n)return item;
+  if(auto found=external_find_item(TreeView_GetChild(tree,item),n))return found;
+ }
+ return nullptr;
+}
+static void show_external(const std::string& selectKey){
+ auto slots=sceneSlots;auto autoFirst=sceneAutoFirst;
+ TreeView_DeleteAllItems(tree);clear_preview();reset_motion_catalog();sceneSlots=std::move(slots);sceneAutoFirst=autoFirst;
+ caw_descriptions.clear();virtualPaletteItems.fill(nullptr);current_caw_crc=0;
+ root=std::make_unique<ResourceNode>();root->name="External Assets";root->method=externalAssets.baseline?"First-import comparison baseline":"Read-only current snapshots";
+ for(auto& [key,f]:externalAssets.files)root->children.push_back(externalAssets.get(key));
+ caw_layout();insert(*root,TVI_ROOT);
+ SendMessageA(files,LB_SETCURSEL,0,0);
+ for(auto& n:root->children)if(external_key(n.name)==selectKey){
+  if(auto item=external_find_item(TreeView_GetRoot(tree),&n))TreeView_SelectItem(tree,item);else preview(&n);
+  return;
+ }
+ preview(root.get());
+}
+static int external_popup(HWND h,const std::vector<std::string>& labels){
+ if(labels.empty())return -1;
+ HMENU m=CreatePopupMenu();for(size_t i=0;i<labels.size();++i)AppendMenuA(m,MF_STRING,UINT_PTR(i+1),labels[i].c_str());
+ POINT pt{};GetCursorPos(&pt);auto id=TrackPopupMenu(m,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,pt.x,pt.y,0,h,nullptr);DestroyMenu(m);
+ return id?int(id-1):-1;
+}
+static int external_category(HWND h){
+ std::vector<std::string> labels;for(auto s:external_categories)labels.emplace_back(s);return external_popup(h,labels);
+}
+static std::vector<std::filesystem::path> external_dialog(HWND h){
+ std::vector<wchar_t> buffer(65536);OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=h;f.lpstrFile=buffer.data();f.nMaxFile=DWORD(buffer.size());
+ f.lpstrFilter=L"Mayhem external assets (.p3o, .ptl, .tim, .shpp, .psh, .pmc, .pmo, .pal)\0*.p3o;*.ptl;*.tim;*.shpp;*.psh;*.pmc;*.pmo;*.pal\0All files\0*.*\0";
+ f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR|OFN_ALLOWMULTISELECT|OFN_EXPLORER;
+ if(!GetOpenFileNameW(&f))return {};
+ auto first=std::wstring(buffer.data());auto* p=buffer.data()+first.size()+1;
+ if(!*p)return {std::filesystem::path(first)};
+ std::vector<std::filesystem::path> result;for(;*p;p+=wcslen(p)+1)result.emplace_back(std::filesystem::path(first)/p);return result;
+}
+static void external_import(const std::vector<std::filesystem::path>& paths,unsigned category){
+ std::string last,errors;size_t imported=0;
+ for(auto& p:paths)try{
+  auto key=externalAssets.add(p,category);if(last.empty()||external_extension(key)==".p3o")last=key;++imported;
+ }catch(const std::exception& e){errors+=p.filename().string()+": "+e.what()+"\n";}
+ if(imported)show_external(last);
+ if(!errors.empty())MessageBoxA(win,errors.c_str(),"External import diagnostics",MB_OK|MB_ICONWARNING);
+}
+static void external_import_drop(HDROP drop){
+ std::vector<std::filesystem::path> paths;auto n=DragQueryFileW(drop,0xffffffff,nullptr,0);
+ for(UINT i=0;i<n&&i<256;++i){auto len=DragQueryFileW(drop,i,nullptr,0);std::wstring p(len+1,L'\0');DragQueryFileW(drop,i,p.data(),len+1);p.resize(len);paths.emplace_back(p);}
+ DragFinish(drop);auto c=external_category(win);if(c>=0)external_import(paths,unsigned(c));
+}
+struct ExternalInput {std::string caption,prompt,value;};
+static INT_PTR CALLBACK external_input_proc(HWND h,UINT m,WPARAM w,LPARAM l){
+ auto* ed=reinterpret_cast<ExternalInput*>(GetWindowLongPtrA(h,DWLP_USER));
+ if(m==WM_INITDIALOG){
+  ed=reinterpret_cast<ExternalInput*>(l);SetWindowLongPtrA(h,DWLP_USER,l);SetWindowTextA(h,ed->caption.c_str());
+  SetWindowPos(h,nullptr,0,0,ui_px(510),ui_px(160),SWP_NOMOVE|SWP_NOZORDER);
+  uiCreate("STATIC",ed->prompt.c_str(),WS_CHILD|WS_VISIBLE,12,10,470,38,h,nullptr,nullptr,nullptr);
+  auto e=uiCreate("EDIT",ed->value.c_str(),WS_CHILD|WS_VISIBLE|WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,12,47,470,26,h,(HMENU)120,nullptr,nullptr);
+  uiCreate("BUTTON","OK",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,284,84,94,28,h,(HMENU)IDOK,nullptr,nullptr);
+  uiCreate("BUTTON","Cancel",WS_CHILD|WS_VISIBLE|WS_TABSTOP,388,84,94,28,h,(HMENU)IDCANCEL,nullptr,nullptr);
+  SetFocus(e);SendMessageA(e,EM_SETSEL,0,-1);return FALSE;
+ }
+ if(m==WM_CLOSE||(m==WM_COMMAND&&LOWORD(w)==IDCANCEL)){EndDialog(h,IDCANCEL);return TRUE;}
+ if(m==WM_COMMAND&&LOWORD(w)==IDOK&&ed){char b[512]{};GetDlgItemTextA(h,120,b,512);ed->value=b;EndDialog(h,IDOK);return TRUE;}
+ return FALSE;
+}
+static std::optional<std::string> external_input(HWND h,std::string caption,std::string prompt,std::string value){
+ ExternalInput ed{std::move(caption),std::move(prompt),std::move(value)};
+ struct alignas(DWORD) Template{DLGTEMPLATE dlg;WORD menu,cls,title;};Template t{};t.dlg.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER;t.dlg.cx=280;t.dlg.cy=90;
+ if(DialogBoxIndirectParamW(GetModuleHandleA(nullptr),&t.dlg,h,external_input_proc,reinterpret_cast<LPARAM>(&ed))==IDOK)return ed.value;return {};
+}
+static std::optional<std::string> external_pick(HWND h,std::initializer_list<std::string_view> extensions,bool none=true){
+ std::vector<std::string> labels,keys;if(none){labels.push_back("Automatic / none");keys.emplace_back();}
+ for(auto& [k,f]:externalAssets.files)if(std::find(extensions.begin(),extensions.end(),external_extension(k))!=extensions.end()){labels.push_back(f.current.name);keys.push_back(k);}
+ if(labels.empty()){info("Import matching external files first.");return {};}
+ auto i=external_popup(h,labels);if(i<0)return {};return keys[size_t(i)];
+}
+static void external_menu(HWND h){
+ std::vector<std::string> commands={"Import files...","Show External Assets","Reload files (keep first-import baseline)","Toggle original / modified comparison","Associate model PTL...","Associate model PMC...","Associate model PMO...","Associate rigid prop model...","Set PMO prop family...","Set material override...","Clear material overrides","Set native CAW recipe...","Select preview CLUT / external palette...","Show external diagnostics","Clear external workspace"};
+ int a=external_popup(h,commands);if(a<0)return;
+ auto key=selected_external_key();bool model=!key.empty()&&external_extension(key)==".p3o";
+ if(a==0){auto c=external_category(h);if(c>=0)external_import(external_dialog(h),unsigned(c));return;}
+ if(a==1){show_external();return;}
+ if(a==2){externalAssets.reload();show_external(key);return;}
+ if(a==3){externalAssets.baseline=!externalAssets.baseline;show_external(key);return;}
+ if(a==14){if(MessageBoxA(h,"Clear imported snapshots and associations? Source files will not be changed.","External Assets",MB_OKCANCEL|MB_ICONQUESTION)==IDOK){externalAssets={};show_external();}return;}
+ if(a==12){
+  if(!external_active()||!selected||is_model_name(selected->name)){info("Select an external TIM, SHPP record/container or palette first.");return;}
+  auto value=external_input(h,"CLUT selection","Enter embedded CLUT index, external palette row (zero-based)","0 0");if(!value)return;
+  std::istringstream in(*value);unsigned clut,row;if(!(in>>clut>>row)||clut>4095||row>4095)throw std::runtime_error("Invalid palette selection");
+  auto pal=external_pick(h,{".pal"});if(!pal)return;externalPreview.clut=clut;externalPreview.paletteRow=row;externalPreview.palette=*pal;preview(selected);return;
+ }
+ if(a==13){
+  std::ostringstream out;out<<"External workspace: "<<externalAssets.files.size()<<" files | "<<(externalAssets.baseline?"first import":"current")<<"\n";
+  for(auto& [k,f]:externalAssets.files){
+   out<<f.current.name<<" | "<<f.current.original.size()<<" bytes | "<<f.current.method<<" | "<<(f.current.original==f.original.original?"unchanged":"modified from first import")<<"\n";
+   if(external_extension(k)==".p3o"){auto i=externalAssets.models.find(k);ExternalModelSettings empty;auto& m=i==externalAssets.models.end()?empty:i->second;
+    out<<"  PTL: "<<externalAssets.association(k,m.ptl,".ptl")<<" | PMC: "<<externalAssets.association(k,m.pmc,".pmc")<<" | PMO: "<<externalAssets.association(k,m.pmo,".pmo")<<" | "<<m.overrides.size()<<" overrides\n";
+   }
+  }
+  MessageBoxA(h,out.str().c_str(),"External asset diagnostics (Ctrl+C copies)",MB_OK|MB_ICONINFORMATION);return;
+ }
+ if(!model){info("Select a top-level external .p3o model first.");return;}
+ auto s=externalAssets.models[key];
+ if(a>=4&&a<=7){
+  auto pick=a==4?external_pick(h,{".ptl"}):a==5?external_pick(h,{".pmc"}):a==6?external_pick(h,{".pmo"}):external_pick(h,{".p3o"});
+  if(!pick)return;
+  if(a==4)s.ptl=*pick;else if(a==5)s.pmc=*pick;else if(a==6)s.pmo=*pick;else s.prop=*pick;
+ }else if(a==8){
+  auto i=external_popup(h,{"Automatic (native filename)","Bat (B)","Chair (C)","Belt (T)"});if(i<0)return;s.propFamily="\0BCT"[i];
+ }else if(a==9){
+  auto pick=external_pick(h,{".tim",".shpp",".psh",".ptl"},false);if(!pick)return;
+  auto v=external_input(h,"Material override","Slot, texture record, embedded CLUT, palette row, indexed CAW overlay (0/1)","0 0 0 0 0");if(!v)return;
+  std::istringstream in(*v);unsigned slot,rec,clut,row,overlay;
+  if(!(in>>slot>>rec>>clut>>row>>overlay)||slot>1023||rec>100000||clut>4095||row>4095||overlay>1)throw std::runtime_error("Invalid override parameters");
+  auto pal=external_pick(h,{".pal"});if(!pal)return;
+  ExternalTextureRef ref{*pick,rec,clut,*pal,row,overlay!=0};
+  if(ref.indexedOverlay&&s.cawPreset.empty())throw std::runtime_error("Select a native CAW recipe before using an indexed overlay");
+  if(!ref.indexedOverlay)external_texture(externalAssets.get(ref.key),ref.record,ref.clut,ref.palette.empty()?nullptr:&externalAssets.get(ref.palette),ref.paletteRow);
+  s.overrides[slot]=std::move(ref);
+ }else if(a==10)s.overrides.clear();
+ else if(a==11){
+  std::vector<std::string> labels={"None (ordinary PTL preview)"};for(auto* r:caw_all_recipes())labels.push_back(r->key);
+  auto i=external_popup(h,labels);if(i<0)return;
+  if(!i)s.cawPreset.clear();else{
+   auto v=external_input(h,"Native CAW composition","Hair index (0-7), working CLUT (1-6; fixed presets require original palette)","0 1");if(!v)return;
+   std::istringstream in(*v);if(!(in>>s.hair>>s.palette)||s.hair>7||s.palette<1||s.palette>6)throw std::runtime_error("Invalid CAW selectors");
+   s.cawPreset="caw:"+labels[size_t(i)];
+  }
+ }
+ auto old=externalAssets.models[key];externalAssets.models[key]=s;
+ try{external_textures(key,mayhem::decodeObjP3O(externalAssets.get(key).original));}catch(...){externalAssets.models[key]=std::move(old);throw;}
+ show_external(key);
+}
+
 static void palette_colour_info(unsigned index){
  int p=virtual_palette_index(selected);if(p<0||index>=256)return;
  auto c=caw_colour(selected->original,index);std::ostringstream out;
@@ -1237,7 +1402,24 @@ static void palette_colour_info(unsigned index){
  else if(c.word==0x8000)out<<" | STP black";
  SetWindowTextA(frameLabel,out.str().c_str());SendMessageA(paletteIndex,CB_SETCURSEL,index,0);redraw_preview();
 }
+static std::vector<mayhem::ObjTexture> external_textures(const std::string& key,const mayhem::ObjModel& model){
+ const ResourceNode* archive=nullptr;std::optional<ResourceNode> ptl;
+ auto it=externalAssets.models.find(key);
+ if(it!=externalAssets.models.end()&&!it->second.cawPreset.empty()){
+  archive=&scene_caw_archive();
+  if(disc&&externalAssets.association(key,it->second.ptl,".ptl").empty()){
+   auto bytes=disc->read("MOTEX.BIG");for(auto e:big_entries(bytes,true))if(lower_asset(e.name)=="at_psx.ptl"){
+    TraversalBudget budget;ptl=resource_tree(e.name,std::span<const uint8_t>(bytes).subspan(e.offset,e.size),budget);break;
+   }
+  }
+ }
+ return external_model_textures(externalAssets,key,model,archive,ptl?&*ptl:nullptr);
+}
 static std::vector<wcw::Image> read_model_preview_textures(const ResourceNode& model){
+ if(external_active()){
+  std::vector<Image> images;for(auto& t:external_textures(external_key(model.name),mayhem::decodeObjP3O(model.original)))images.push_back(std::move(t.image));return images;
+ }
+
  if(caw_composition_recipe(model.name))return scene_asset(model.name).textures;
  std::vector<wcw::Image> images;
  if(!root||lower_asset(root->name)!="motex.big")return images;
@@ -1265,7 +1447,7 @@ static void load_model_preview_textures(const ResourceNode& model){modelTextureI
 static void load_motion_catalog(){
  if(motionCatalogLoaded)return;
  motionCatalogLoaded=true;
- if(!disc){motionProfileNote="No mounted disc.";return;}
+ if(!disc){motionProfileNote="No mounted disc: retail default PMC profile";}else{
  try{
   motionData=disc->read("DATA.BIG");
   for(auto e:big_entries(motionData,true)){
@@ -1274,7 +1456,7 @@ static void load_motion_catalog(){
    if(lower_asset(e.name)=="wrestler.pch")try{auto bytes=std::span<const uint8_t>(motionData).subspan(e.offset,e.size);motionMetadata=mayhem::inspectPmcMetadata(bytes);motionRoles=mayhem::inspectPmcRosterRoles(bytes);if(disc->prototype&&(motionMetadata.size()!=564||motionRoles.size()!=56)){motionMetadata.clear();motionRoles.clear();}}catch(const std::exception&){motionMetadata.clear();motionRoles.clear();}
   }
   std::sort(motionBanks.begin(),motionBanks.end(),[](const auto& a,const auto& b){return lower_asset(a.name)<lower_asset(b.name);});
- }catch(const std::exception& e){motionProfileNote=e.what();motionData.clear();motionBanks.clear();return;}
+ }catch(const std::exception& e){motionProfileNote=e.what();motionData.clear();motionBanks.clear();}
  if(!disc->prototype)try{motionPropSlots=mayhem::pmoRetailModelSlots(disc->read("GAME.OVR"));}catch(const std::exception&){}
  try{motionTitles=mayhem::inspectPmcFinisherTitles(disc->read("FLUFF.OVR"));}catch(const std::exception&){motionTitles.clear();}
  try{
@@ -1297,7 +1479,12 @@ static void load_motion_catalog(){
   else{motionProfile={};motionProfileNote=std::string("Verified retail default map and scale; executable not confirmed: ")+e.what();}
  }
 
+ }
+ for(auto& [key,f]:externalAssets.files)if(external_extension(key)==".pmc"){
+  const auto& b=externalAssets.get(key).original;auto offset=motionData.size();motionData.insert(motionData.end(),b.begin(),b.end());motionBanks.push_back({"external:"+key,offset,b.size()});
+ }
 }
+static std::string external_bank_native(std::string s){return s.starts_with("external:")?s.substr(9):s;}
 static std::span<const uint8_t> motion_bank_bytes(){
  auto index=SendMessageA(motionBank,CB_GETCURSEL,0,0);
  if(index<=0||size_t(index)>motionBanks.size())return {};
@@ -1315,14 +1502,17 @@ static void filter_motion_clips(bool preserveSelection=true){
  auto category=SendMessageA(motionCategory,CB_GETCURSEL,0,0);
  auto filter=category>=0&&size_t(category)<mayhem::pmcCategoryNames.size()?mayhem::PmcCategory(category):mayhem::PmcCategory::All;
  auto bank=motion_bank_name();
- const auto& metadata=mayhem::pmcMetadataForBank(bank,motionMetadata,motionProfile.prototype);
+ static const mayhem::PmcMetadataTable noMetadata;
+ const auto& metadata=bank.starts_with("external:")?noMetadata:mayhem::pmcMetadataForBank(bank,motionMetadata,motionProfile.prototype);
  auto typeIndex=SendMessageA(motionType,CB_GETCURSEL,0,0);
  auto type=typeIndex>=0&&size_t(typeIndex)<mayhem::pmcMoveTypeNames.size()?mayhem::PmcMoveType(typeIndex):mayhem::PmcMoveType::All;
  auto participantIndex=SendMessageA(motionParticipants,CB_GETCURSEL,0,0);
  auto participants=participantIndex>=0&&size_t(participantIndex)<mayhem::pmcParticipantNames.size()?mayhem::PmcParticipants(participantIndex):mayhem::PmcParticipants::All;
  motionVisibleEntries=mayhem::pmcFilteredEntries(bank,motionDirectory,filter,metadata,motionRoles,type,participants);
  if(motionStandalone)std::erase_if(motionVisibleEntries,[&](size_t j){
-  auto p=mayhem::matchingPmo(motionPropRows,lower_asset(bank),motionDirectory.entries[j]);return !p||p->family()!=motionStandalone;
+  const auto* rows=&motionPropRows;std::vector<mayhem::PmoEntry> local;
+  if(external_active()&&selected){auto k=external_key(selected->name);auto i=externalAssets.models.find(k);auto p=externalAssets.association(k,i==externalAssets.models.end()?"":i->second.pmo,".pmo");if(!p.empty()){local=mayhem::inspectPmo(externalAssets.get(p).original);rows=&local;}}
+  auto p=rows==&motionPropRows?mayhem::matchingPmo(*rows,external_bank_native(lower_asset(bank)),motionDirectory.entries[j]):external_matching_pmo(*rows,motionDirectory.entries[j]);return !p||p->family()!=motionStandalone;
  });
  SendMessageA(motionClip,CB_RESETCONTENT,0,0);
  SendMessageA(motionClip,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Bind pose (static)"));
@@ -1361,31 +1551,40 @@ static void filter_motion_clips(bool preserveSelection=true){
 static void select_motion_bank(){
  motionDirectory={};SendMessageA(motionCategory,CB_SETCURSEL,0,0);SendMessageA(motionType,CB_SETCURSEL,0,0);SendMessageA(motionParticipants,CB_SETCURSEL,0,0);
  auto bytes=motion_bank_bytes();std::string error;
- if(!bytes.empty())try{motionDirectory=mayhem::inspectPmcBank(bytes,motion_bank_name(),motionProfile);}catch(const std::exception& e){error=e.what();}
+ if(!bytes.empty())try{motionDirectory=mayhem::inspectPmcBank(bytes,external_bank_native(motion_bank_name()),motionProfile);}catch(const std::exception& e){error=e.what();}
  EnableWindow(motionCategory,!motionDirectory.entries.empty());EnableWindow(motionType,!motionDirectory.entries.empty());EnableWindow(motionParticipants,!motionDirectory.entries.empty());
  filter_motion_clips(false);motionError=std::move(error);
 }
 static void select_motion_clip();
 static void setup_motion_model(const ResourceNode& n){
  if(!bindModel)return;
- if(!bindModel->skeletalPose){motionStandalone=mayhem::pmoModelFamily(lower_asset(n.name));if(!motionStandalone){if(lower_asset(n.name)=="bg_psx.p3o")motionError="Static Goldberg model; select GO_psx.p3o for the animated roster idle";return;}}
+ auto key=external_active()?external_key(n.name):std::string{};
+ auto settings=externalAssets.models.find(key);
+ const ExternalModelSettings* ext=settings==externalAssets.models.end()?nullptr:&settings->second;
+ if(!bindModel->skeletalPose){motionStandalone=ext&&ext->propFamily?ext->propFamily:mayhem::pmoModelFamily(lower_asset(n.name));if(!motionStandalone){if(lower_asset(n.name)=="bg_psx.p3o")motionError="Static Goldberg model; select GO_psx.p3o for the animated roster idle";return;}}
  load_motion_catalog();
- if(motionStandalone&&!motionPropBank){motionStandalone=0;return;}
+ if(motionStandalone&&!motionPropBank&&!(ext&&!ext->pmo.empty())&&externalAssets.matching(key,".pmo").empty()){motionStandalone=0;return;}
  if(!motionStandalone){auto layout=mayhem::decodeP3OLayout(n.original);motionJointOffset=layout.sections[4];localModel=mayhem::decodeObjP3O(n.original,false);}
  SendMessageA(motionBank,CB_RESETCONTENT,0,0);
  SendMessageA(motionBank,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Choose PMC bank"));
  auto candidate=motionStandalone?(motionStandalone=='T'?"base_pw.pmc":"wpn_pw.pmc"):mayhem::pmcModelBank(n.name,native_model_banks);int suggested=0,rosterIdle=0,baseBank=0;
+ if(external_active()){
+  auto bank=externalAssets.association(key,ext?ext->pmc:"",".pmc");
+  if(!bank.empty())candidate="external:"+bank;
+ }
  for(size_t i=0;i<motionBanks.size();++i){
   const auto& e=motionBanks[i];bool match=lower_asset(e.name)==candidate;
   auto association=pmc_bank_label(e.name);
-  auto label=e.name+(association.empty()?"":" ("+association+")")+(match?" [wrestler match]":"");
+  auto display=e.name.starts_with("external:")?externalAssets.get(e.name.substr(9)).name+" [external]":e.name;
+  auto label=display+(association.empty()?"":" ("+association+")")+(match?" [model match]":"");
   SendMessageA(motionBank,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
   if(match)suggested=int(i+1);
   if(!motionStandalone&&lower_asset(e.name)=="fluff.pmc")rosterIdle=int(i+1);
   if(lower_asset(e.name)=="base_pw.pmc")baseBank=int(i+1);
  }
- SendMessageA(motionBank,CB_SETCURSEL,rosterIdle?rosterIdle:(suggested?suggested:baseBank),0);EnableWindow(motionBank,!motionBanks.empty()&&!motionStandalone);
+ SendMessageA(motionBank,CB_SETCURSEL,external_active()&&suggested?suggested:rosterIdle?rosterIdle:(suggested?suggested:baseBank),0);EnableWindow(motionBank,!motionBanks.empty()&&(!motionStandalone||external_active()));
  select_motion_bank();
+ if(external_active()&&suggested)return;
  if(!motionStandalone&&!rosterIdle){motionError="Roster idle bank fluff.pmc not available; select a manual PMC bank";return;}
  if(rosterIdle){
   if(auto row=mayhem::pmcRosterIdleRow(motionDirectory,motionProfile.prototype)){
@@ -1408,7 +1607,25 @@ static void select_motion_clip(){
   const auto& e=motionDirectory.entries[motionVisibleEntries[size_t(index-1)]];
   if(!e.valid)throw std::runtime_error(e.error);
   activeMotion=mayhem::decodePmcClip(motion_bank_bytes(),e,motionProfile);
-  if(motionPropBank)if(auto prop=mayhem::matchingPmo(motionPropRows,lower_asset(motion_bank_name()),e)){
+  bool externalPmo=false;
+  if(external_active()&&selected){
+   auto k=external_key(selected->name);auto i=externalAssets.models.find(k);auto* settings=i==externalAssets.models.end()?nullptr:&i->second;
+   auto p=externalAssets.association(k,settings?settings->pmo:"",".pmo");
+   if(!p.empty()){
+    externalPmo=true;auto& bytes=externalAssets.get(p).original;auto rows=mayhem::inspectPmo(bytes);
+    if(auto prop=external_matching_pmo(rows,e)){
+     activePropMotion=mayhem::decodePmo(bytes,*prop,*activeMotion);
+     if(!motionStandalone&&settings&&!settings->prop.empty()){
+      const auto& n=externalAssets.get(settings->prop);motionPropModel=mayhem::decodeObjP3O(n.original);
+      if(motionPropModel->skeletalPose)throw std::runtime_error("PMO attachment must be rigid");
+      auto textures=external_textures(settings->prop,*motionPropModel);motionPrimaryPropCount=textures.size();
+      for(auto& t:textures)modelTextureImages.push_back(std::move(t.image));modelMipChains.clear();
+      motionPropName=external_slot_key(n.name);SendMessageA(motionPair,BM_SETCHECK,BST_CHECKED,0);
+     }
+    }else motionError="External PMO has no matching native PMC label, ID and family";
+   }
+  }
+  if(!externalPmo&&motionPropBank)if(auto prop=mayhem::matchingPmo(motionPropRows,external_bank_native(lower_asset(motion_bank_name())),e)){
    try{
     activePropMotion=mayhem::decodePmo(std::span<const uint8_t>(motionData).subspan(motionPropBank->offset,motionPropBank->size),*prop,*activeMotion);
     if(!motionStandalone&&root&&lower_asset(root->name)=="motex.big"){
@@ -1430,12 +1647,12 @@ static void select_motion_clip(){
     }
    }catch(const std::exception& ex){clear_motion_prop();motionError=ex.what();}
   }
-  if(!motionStandalone&&!activePropMotion&&lower_asset(motion_bank_name())!="fluff.pmc")if(auto row=mayhem::pmcPairedRow(motionDirectory,motionVisibleEntries[size_t(index-1)],mayhem::pmcMetadataForBank(motion_bank_name(),motionMetadata,motionProfile.prototype))){
+  if(!motionStandalone&&!activePropMotion&&!motion_bank_name().starts_with("external:")&&lower_asset(motion_bank_name())!="fluff.pmc")if(auto row=mayhem::pmcPairedRow(motionDirectory,motionVisibleEntries[size_t(index-1)],mayhem::pmcMetadataForBank(motion_bank_name(),motionMetadata,motionProfile.prototype))){
    try{auto pair=mayhem::decodePmcClip(motion_bank_bytes(),motionDirectory.entries[*row],motionProfile);
     if(pair.duration==activeMotion->duration)pairedMotion=std::move(pair);
    }catch(const std::exception&){}
   }
- }catch(const std::exception& e){motionError=e.what();}
+ }catch(const std::exception& e){motionError=e.what();clear_motion_prop();}
  motionDuration=activeMotion?activeMotion->duration:1;motion_buttons();
 }
 static std::string motion_caption(){
@@ -1485,7 +1702,16 @@ static const ResourceNode& scene_caw_archive(){
 }
 static SceneAsset& scene_asset(const std::string& name){
  auto key=lower_asset(name);auto i=sceneAssets.find(key);if(i!=sceneAssets.end())return i->second;
- if(!root||lower_asset(root->name)!="motex.big")throw std::runtime_error("Open MOTEX.BIG to select an opponent.");
+ if(external_model_key(key)||external_active()){
+  auto k=external_model_key(key)?key.substr(9):key;
+  if(externalAssets.files.count(k)&&external_extension(k)==".p3o"){
+   const auto& n=externalAssets.get(k);SceneAsset asset;asset.bind=mayhem::decodeObjP3O(n.original);
+   if(asset.bind.skeletalPose){asset.raw=mayhem::decodeObjP3O(n.original,false);asset.bytes=n.original;asset.joints=mayhem::decodeP3OLayout(asset.bytes).sections[4];}
+   for(auto& t:external_textures(k,asset.bind))asset.textures.push_back(std::move(t.image));
+   return sceneAssets.emplace(key,std::move(asset)).first->second;
+  }
+ }
+ if(!root||lower_asset(root->name)!="motex.big")throw std::runtime_error("Open MOTEX.BIG or import an external opponent.");
  const auto* recipe=caw_composition_recipe(key);
  // The preset and native geometry selectors are independent.
  const auto variant=caw_variant(key);
@@ -1532,7 +1758,7 @@ static std::span<const uint8_t> scene_bank_bytes(const std::string& name){
 static const mayhem::PmcDirectory& scene_directory(const std::string& name){
  auto i=sceneDirectories.find(name);if(i!=sceneDirectories.end())return i->second;
  auto bytes=scene_bank_bytes(name);if(bytes.empty())throw std::runtime_error("PMC bank unavailable: "+name);
- return sceneDirectories.emplace(name,mayhem::inspectPmcBank(bytes,name,motionProfile)).first->second;
+ return sceneDirectories.emplace(name,mayhem::inspectPmcBank(bytes,external_bank_native(name),motionProfile)).first->second;
 }
 struct SceneClipChoice {std::string bank;size_t row{};std::shared_ptr<const mayhem::PmcClip> clip;bool reaction=false;};
 static SceneClipChoice scene_clip(const std::string& bank,size_t row,bool reaction=false){
@@ -1546,7 +1772,7 @@ static SceneClipChoice scene_clip(const std::string& bank,size_t row,bool reacti
 }
 static SceneClipChoice scene_response(const std::string& model,unsigned variant){
  auto source=lower_asset(motion_bank_name());
- if(!activeMotion||!activeMotion->hasId||source=="fluff.pmc")return {};
+ if(!activeMotion||!activeMotion->hasId||source=="fluff.pmc"||source.starts_with("external:"))return {};
  const auto& metadata=mayhem::pmcMetadataForBank(source,motionMetadata,motionProfile.prototype);
  auto id=mayhem::pmcSceneResponse(metadata,activeMotion->id,variant);if(!id)return {};
  // Native IDs can occur in multiple banks. Prefer source, target's own bank,
@@ -1570,7 +1796,7 @@ static void scene_begin_textures(const ResourceNode& n){
  auto primaryCount=motionBaseTextureCount+motionPrimaryPropCount;
  if(modelTextureImages.size()>primaryCount)modelTextureImages.resize(primaryCount);
  sceneTextureSlots.clear();
- sceneTextureSlots.emplace(lower_asset(n.name),mayhem::PmcSceneMaterialRange{0,unsigned(motionBaseTextureCount)});
+ sceneTextureSlots.emplace(external_active()?external_slot_key(n.name):lower_asset(n.name),mayhem::PmcSceneMaterialRange{0,unsigned(motionBaseTextureCount)});
  if(motionPrimaryPropCount&&!motionPropName.empty())sceneTextureSlots.emplace(lower_asset(motionPropName),mayhem::PmcSceneMaterialRange{unsigned(motionBaseTextureCount),unsigned(motionPrimaryPropCount)});
  modelMipChains.clear();sceneDirty=false;
 }
@@ -1584,6 +1810,7 @@ static std::string scene_prop_model(char family){
  std::string name(mayhem::pmoPreviewModel(family));
  if(motionPropSlots){unsigned type=family=='C'?0:family=='B'?1:13;auto link=model_slot_names.find((*motionPropSlots)[type]);
   if(link!=model_slot_names.end()&&mayhem::pmoModelFamily(link->second)==family)name=link->second;}
+ if(external_active()&&externalAssets.files.count(name))return external_slot_key(name);
  return name;
 }
 static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out){
@@ -1600,7 +1827,7 @@ static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out)
  for(size_t i=0;i<sceneSlots.size();++i){
   auto slot=sceneSlots[i];SceneClipChoice choice;
   try{
-   if(i==0&&slot.model.empty()&&sceneAutoFirst){slot.model=lower_asset(n.name);choice=scene_response(slot.model,0);if(!choice.clip)continue;}
+   if(i==0&&slot.model.empty()&&sceneAutoFirst){slot.model=external_active()?external_slot_key(n.name):lower_asset(n.name);choice=scene_response(slot.model,0);if(!choice.clip)continue;}
    else if(slot.model.empty()||!slot.visible)continue;
    else try{choice=scene_choose(slot);}catch(const std::exception& e){if(sceneNote.empty())sceneNote=mayhem::pmcSceneSlotLabel(i)+" clip unavailable; bind pose: "+e.what();}
    auto& asset=scene_asset(slot.model);
@@ -1622,10 +1849,25 @@ static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out)
    mayhem::appendPmcSceneInstance(out,p->second.model,slot.position,slot.yawDegrees,range);
    ++sceneVisibleCount;if(choice.reaction)++sceneAutoCount;if(!asset.bind.skeletalPose||!choice.clip)++sceneStaticCount;
    if(choice.clip&&asset.bind.skeletalPose&&(choice.reaction||slot.mode==mayhem::PmcSceneMode::Manual||!activeMotion))duration=std::max(duration,choice.clip->duration);
-   if(slot.weapon&&choice.clip&&asset.bind.skeletalPose&&motionPropBank){
+   if(slot.weapon&&choice.clip&&asset.bind.skeletalPose){
     try{
      const auto& entry=scene_directory(choice.bank).entries[choice.row];
-     if(auto row=mayhem::matchingPmo(motionPropRows,choice.bank,entry)){
+     if(external_model_key(slot.model)){
+      auto key=slot.model.substr(9);auto settings=externalAssets.models.find(key);
+      if(settings!=externalAssets.models.end()&&!settings->second.prop.empty()){
+       auto pmoKey=externalAssets.association(key,settings->second.pmo,".pmo");
+       if(!pmoKey.empty()){
+        auto& bytes=externalAssets.get(pmoKey).original;auto rows=mayhem::inspectPmo(bytes);
+        if(auto row=external_matching_pmo(rows,entry)){
+         auto pmo=mayhem::decodePmo(bytes,*row,*choice.clip);auto name=external_slot_key(settings->second.prop);auto& prop=scene_asset(name);
+         auto model=mayhem::posePmoModel(prop.bind,pmo,tick,mayhem::pmoAttachment(p->second.joints,row->family()=='T'));
+         mayhem::appendPmcSceneInstance(out,model,slot.position,slot.yawDegrees,scene_material(name,prop),false);
+        }
+        continue;
+       }
+      }
+     }
+     if(motionPropBank)if(auto row=mayhem::matchingPmo(motionPropRows,external_bank_native(choice.bank),entry)){
       auto pmo=mayhem::decodePmo(std::span<const uint8_t>(motionData).subspan(motionPropBank->offset,motionPropBank->size),*row,*choice.clip);
       auto name=scene_prop_model(row->family());auto& prop=scene_asset(name);
       auto model=mayhem::posePmoModel(prop.bind,pmo,tick,mayhem::pmoAttachment(p->second.joints,row->family()=='T'));
@@ -1761,11 +2003,12 @@ static void record_render(PreviewClock::time_point started){
 static void preview(ResourceNode* n){
  if(!n||!is_model_name(n->name)){hide_gpu();hide_diagnostics();}
  bool changed=n!=selected;
+ if(changed)externalPreview={};
  if(changed){hide_diagnostics();reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
  image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
- info((d==caw_descriptions.end()?asset_label(n->name):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
+ info((d==caw_descriptions.end()?(external_active()?n->name:asset_label(n->name)):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
  }
  try{
  if(changed&&is_model_name(n->name)){modelTextureImages.clear();load_model_preview_textures(*n);}
@@ -1821,9 +2064,15 @@ static void preview(ResourceNode* n){
    if(!motionError.empty())modelReport+="\nPMC unavailable: "+motionError;
    if(!motionStandalone)modelReport+="\nScene: "+std::to_string(1+sceneVisibleCount)+" / "+std::to_string(mayhem::pmcSceneCapacity)+" characters | "+std::to_string(sceneAutoCount)+" response tracks | "+std::to_string(sceneStaticCount)+" static/bind | "+std::to_string(sceneUniquePoses)+" distinct character poses | "+std::to_string(sceneTextureSlots.size())+" shared texture sets | "+std::to_string(motionDuration)+" scene ticks"+(sceneNote.empty()?"":" | "+sceneNote);
   }
+  if(external_active())modelReport+="\nExternal read-only preview | "+std::string(externalAssets.baseline?"first import baseline":"current snapshot")+" | "+std::to_string(motionBaseTextureCount)+" material slots. No original disc write.";
   if(caw_composition_recipe(n->name))modelReport+="\nCAW composed textures verified against retail indexed replay. "+asset_identity(n->name)+(caw_is_reconstructed(n->name)?". Provisional native-selector combination; generic missing parts. Raw export disabled, local OBJ preview export available.":". Raw/OBJ export disabled for this virtual node.");
   modelReport+="\nRenderer: "+model_backend_name()+"\n"+model_sampling_label(sampling)+"\nRequested "+requestedPlan.requested.label()+"; allocated "+actualPlan.internal.label()+"; output "+actualPlan.output.label();
-  info(activeMotion?motion_caption()+" | "+std::to_string(1+sceneVisibleCount)+" character(s)":asset_label(n->name)+" | "+model_backend_name()+" | "+(motionError.empty()?modelReport.substr(0,modelReport.find('\n')):motionError));
+  info(activeMotion?motion_caption()+" | "+std::to_string(1+sceneVisibleCount)+" character(s)":(external_active()?n->name:asset_label(n->name))+" | "+model_backend_name()+" | "+(motionError.empty()?modelReport.substr(0,modelReport.find('\n')):motionError));
+ }
+ else if(external_active()&&(n->shpp_offset||n->method=="SHPP"||n->method=="TIM"||n->method=="Raw RGB555 CLUT"||external_extension(n->name)==".tim")){
+ if(n->method=="SHPP"){frameCount=unsigned(n->children.size());frame%=frameCount;}
+ auto* palette=externalPreview.palette.empty()?nullptr:&externalAssets.get(externalPreview.palette);
+ image=external_texture(*n,n->method=="SHPP"?frame:0,externalPreview.clut,palette,externalPreview.paletteRow);
  }
  else if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
  else if(n->method=="SHPP"){frameCount=unsigned(shpp_offsets(n->original).size()-1);frame%=frameCount;image=decode_shpp(n->original,frame);}
@@ -1895,6 +2144,7 @@ static void save(bool png){
  std::wstring types=virtual_palette_index(selected)>=0?L"Virtual raw CLUT":L"Original asset";types.push_back(0);types+=ext.empty()?L"*.*":L"*"+ext;types.push_back(0);types.push_back(0);
  OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=png?L"PNG image\0*.png\0":types.c_str();f.lpstrDefExt=ext.empty()?nullptr:ext.c_str()+1;f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){
+  if(externalAssets.protects(path))throw std::runtime_error("Refusing to overwrite imported source");
   if(png&&is_model_name(selected->name)){
    // Explicit export only: render a CPU-reference image at the same settings;
    // direct presentation never reads back or rasterizes a CPU frame.
@@ -1915,12 +2165,13 @@ static void save(bool png){
  }
 }
 static void export_obj(){
- if(!selected||!is_model_name(selected->name)){info("Select a P30/P3O model first.");return;}
+ if(!selected||!is_model_name(selected->name)){info("Select a .p3o model first.");return;}
  if(caw_composition_recipe(selected->name)&&!caw_is_reconstructed(selected->name)){info("Virtual native preset: OBJ export remains available for original P3O files only.");return;}
  auto model=mayhem::decodeObjP3O(selected->original);
  std::vector<mayhem::ObjTexture> textures;
  const bool reconstructed=caw_is_reconstructed(selected->name);
- if(reconstructed){
+ if(external_active())textures=external_textures(external_key(selected->name),model);
+ else if(reconstructed){
   auto* ptl=caw_unique_member(*root,"at_psx.ptl");if(!ptl)throw std::runtime_error("CAW shared PTL unavailable");
   textures=caw_obj_textures(*ptl,scene_asset(selected->name).textures);
  }else if(root&&lower_asset(root->name)=="motex.big"){
@@ -1937,6 +2188,7 @@ static void export_obj(){
  f.lpstrFilter=L"Wavefront OBJ\0*.obj\0";f.lpstrDefExt=L"obj";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetSaveFileNameW(&f))return;
  auto target=std::filesystem::path(path);
+ if(externalAssets.protects(target))throw std::runtime_error("Refusing to overwrite imported source");
  if(lower_asset(target.extension().string())!=".obj")throw std::runtime_error("Choose an .obj filename");
  const auto prefix=wcw::safe_component(target.stem().string());
  auto bundle=mayhem::makeObjBundle(model,prefix,textures,target.parent_path());
@@ -1977,6 +2229,7 @@ static void audit_p3o(){
  info(mayhem::p3o_audit_summary(counts)+" | TSV saved");
 }
 static void export_animation(){
+ if(external_active()){info("Use Export PNG for an external texture frame.");return;}
  if(caw_active()&&SendMessageA(cawPalette,CB_GETCURSEL,0,0)>0){info("Animation export uses embedded CLUT; select embedded CLUT first.");return;}
  if(!selected||frameCount<2||selected->method!="SHPP"){info("Select a multi-frame PSH resource.");return;}
  KillTimer(win,1);playing=false;SetWindowTextA(playSprite,"Play sprites");
@@ -2029,6 +2282,7 @@ static void movie(bool play){
 }
 static void extract(){
  if(!selected)return;
+ if(external_active()){info("External files are already local; use Export PNG or OBJ to a new filename.");return;}
  if(caw_composition_recipe(selected->name)){info("Virtual CAW preview is not an original archive member.");return;}
  if(virtual_palette_index(selected)>=0){info("Virtual palette: use Export raw, Export PNG or Export TIM.");return;}
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrTitle=L"Enter a NEW extraction folder name";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
@@ -2155,6 +2409,7 @@ static void scene_editor_load(HWND h,SceneEditor& ed){
  for(size_t i=0;i<ed.roster.size();++i)if(ed.roster[i].first==caw_preset_id(s.model)){model=int(i+1);break;}
  scene_select(h,SE_MODEL,model);scene_variant_controls(h,SE_BODY,SE_HAIR,SE_PALETTE,s.model);scene_select(h,SE_MODE,int(s.mode));scene_select(h,SE_VARIANT,int(s.responseVariant));
  auto bankName=s.bank.empty()?mayhem::pmcModelBank(s.model,native_model_banks):s.bank;
+ if(s.bank.empty()&&external_model_key(s.model)){auto k=s.model.substr(9);auto b=externalAssets.association(k,externalAssets.models[k].pmc,".pmc");if(!b.empty())bankName="external:"+b;}
  int bank=0;for(size_t i=0;i<motionBanks.size();++i)if(lower_asset(motionBanks[i].name)==bankName){bank=int(i);break;}
  scene_select(h,SE_BANK,bank);scene_editor_records(h,s.row);
  SetDlgItemInt(h,SE_X,UINT(int(s.position[0])),TRUE);SetDlgItemInt(h,SE_Y,UINT(int(s.position[1])),TRUE);SetDlgItemInt(h,SE_Z,UINT(int(s.position[2])),TRUE);SetDlgItemInt(h,SE_YAW,UINT(s.yawDegrees),TRUE);
@@ -2236,7 +2491,7 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  }return TRUE;
  case SE_MODE:if(HIWORD(w)==CBN_SELCHANGE)scene_editor_mode(h);return TRUE;
  case SE_MODEL:if(HIWORD(w)==CBN_SELCHANGE){
-  auto model=scene_combo(h,SE_MODEL);scene_variant_controls(h,SE_BODY,SE_HAIR,SE_PALETTE,model>0?ed->roster[size_t(model-1)].first:"");if(model>0){auto b=mayhem::pmcModelBank(ed->roster[size_t(model-1)].first,native_model_banks);for(size_t i=0;i<motionBanks.size();++i)if(lower_asset(motionBanks[i].name)==b){scene_select(h,SE_BANK,int(i));scene_editor_records(h);break;}}
+  auto model=scene_combo(h,SE_MODEL);scene_variant_controls(h,SE_BODY,SE_HAIR,SE_PALETTE,model>0?ed->roster[size_t(model-1)].first:"");if(model>0){auto key=ed->roster[size_t(model-1)].first;auto b=mayhem::pmcModelBank(key,native_model_banks);if(external_model_key(key)){auto k=key.substr(9);auto bank=externalAssets.association(k,externalAssets.models[k].pmc,".pmc");if(!bank.empty())b="external:"+bank;}for(size_t i=0;i<motionBanks.size();++i)if(lower_asset(motionBanks[i].name)==b){scene_select(h,SE_BANK,int(i));scene_editor_records(h);break;}}
  }return TRUE;
  case SE_BANK:if(HIWORD(w)==CBN_SELCHANGE)scene_editor_records(h);return TRUE;
  case SE_APPLY:if(scene_editor_read(h,*ed))scene_editor_list(h,*ed);return TRUE;
@@ -2257,9 +2512,10 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  return FALSE;
 }
 static void open_scene_editor(HWND h){
- if(!selected||!bindModel||!bindModel->skeletalPose||!root||lower_asset(root->name)!="motex.big")return;
+ if(!selected||!bindModel||!bindModel->skeletalPose||!root||(!external_active()&&lower_asset(root->name)!="motex.big"))return;
  SceneEditor editor;
  for(const auto& resource:root->children){
+  if(external_active())break;
   auto name=lower_asset(resource.name);if(!name.ends_with(".p3o"))continue;
   // All full P3O skeletal layouts, plus known wrestler assets with static
   // geometry; no need to impose a synthetic 60-name roster restriction.
@@ -2272,14 +2528,19 @@ static void open_scene_editor(HWND h){
    editor.roster.push_back({name,(identity.empty()?name:identity+" ["+name+"]")+(model.skeletalPose?"":" (static model)"),mayhem::pmcWrestlerIdentity(name),caw,true,model.skeletalPose});
   }catch(const std::exception&){}
  }
- for(const auto* name:{"NONE","WASP","BIONIC","INVISIBLE","GRID","MAYHEM","SAMURAI","DEATH","DIABLO","HILLBILLY","NUKE","CICLOPE","REF"}){
+ for(auto& [key,f]:externalAssets.files)if(external_extension(key)==".p3o"){
+  try{auto model=mayhem::decodeObjP3O(externalAssets.get(key).original);auto id=external_slot_key(key);
+   editor.roster.push_back({id,f.current.name+" [external]",id,true,true,model.skeletalPose});
+  }catch(const std::exception&){}
+ }
+ if(!external_active())for(const auto* name:{"NONE","WASP","BIONIC","INVISIBLE","GRID","MAYHEM","SAMURAI","DEATH","DIABLO","HILLBILLY","NUKE","CICLOPE","REF"}){
   auto key="caw:"+lower_asset(name);bool available=false;
   if(caw_composition_recipe(key))try{available=scene_asset(key).bind.skeletalPose;}catch(const std::exception&){}
   auto label=std::string("CAW ")+name;
   label+=available?(disc&&disc->prototype?" (retail-reference)":" (composed)"):" (assembly unavailable)";
   editor.roster.push_back({key,label,key,true,available,available});
  }
- for(auto& r:caw_reconstructed_recipes){
+ if(!external_active())for(auto& r:caw_reconstructed_recipes){
   auto key="caw:"+std::string(r.key);bool available=false;try{available=scene_asset(key).bind.skeletalPose;}catch(const std::exception&){}
   auto label=std::string(r.key==std::string_view("damian")?"Damian":"Super Calo")+" (reconstructed CAW, provisional)"+(available?"":" (unavailable)");
   editor.roster.push_back({key,label,key,true,available,available});
@@ -2340,9 +2601,11 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  try{switch(m){
  case WM_CREATE:{
  win=h;uiDpi=GetDpiForWindow(h);if(!uiDpi)uiDpi=96;make_ui_font();auto button=[&](const char* s,int id,int x){uiCreate("BUTTON",s,WS_CHILD|WS_VISIBLE,x,8,130,28,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr);};
+ auto menu=CreateMenu();auto external=CreatePopupMenu();AppendMenuA(external,MF_STRING,60,"External Asset Tester...");AppendMenuA(external,MF_STRING,61,"Show External Assets");AppendMenuA(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(external),"External Assets");SetMenu(h,menu);DragAcceptFiles(h,TRUE);
  button("Open disc",1,8);button("Export raw",2,146);button("Export PNG",3,284);button("Extract tree",4,422);button("Play video",7,560);button("Export MP4",8,698);button("Export animation",15,836);
  uiCreate("BUTTON","Audit P3O",WS_CHILD|WS_VISIBLE,974,8,100,28,h,(HMENU)24,nullptr,nullptr);
  files=uiCreate("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|LBS_NOTIFY,8,44,220,400,h,(HMENU)5,nullptr,nullptr);
+ visible_files.push_back("External Assets");SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>("External Assets"));
  tree=uiCreate(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,44,320,400,h,(HMENU)6,nullptr,nullptr);
  cawFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,44,320,190,h,(HMENU)25,nullptr,nullptr);
  for(auto v:{"CAW: All records","CAW: Identical","CAW: Modified","CAW: Build-exclusive scoped keys","CAW: Unidentified menu identity","CAW: Not compared"})SendMessageA(cawFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
@@ -2441,7 +2704,9 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
   unsigned tick=mayhem::pmcPlaybackTick(motionStartTick,elapsed,motionDuration);
   if(tick!=motionTick){motionTick=tick;preview(selected);}
  }return 0;
+ case WM_DROPFILES:external_import_drop(reinterpret_cast<HDROP>(w));return 0;
  case WM_COMMAND: switch(LOWORD(w)){
+ case 60:external_menu(h);break;case 61:show_external();break;
  case 52:open_scene_editor(h);break;
  case 41:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){select_motion_bank();preview(selected);}break;
  case 50:case 49:case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){filter_motion_clips();preview(selected);}break;

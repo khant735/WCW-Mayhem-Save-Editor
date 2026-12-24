@@ -150,6 +150,7 @@ inline ObjBundle makeObjBundle(const ObjModel& model,const std::string& prefix,c
  mtl<<"# Primary packet ID is a PTL slot candidate; alternate packet ID is a model material-name candidate.\n# PS1 page, CLUT and visual mapping remain unverified.\n";
  std::vector<std::string> pngNames;std::set<std::string> reserved;
  for(size_t i=0;i<textures.size();++i){
+  if(textures[i].image.pixels.empty()){pngNames.emplace_back();continue;}
   auto stem=objTextureStem(textures[i].name),name=stem+".png";
   auto data=wcw::encode_png(textures[i].image);
   for(unsigned suffix=2;reserved.contains(obj_lower(name))||
@@ -164,7 +165,7 @@ inline ObjBundle makeObjBundle(const ObjModel& model,const std::string& prefix,c
   // Real cage/ring/Mayhem samples: primary ID indexes the PTL, alternate ID
   // indexes the model name table. Using the primary ID in the model table
   // was wrong whenever the two tables had different order.
-  int match=id<textures.size()?int(id):-1;
+  int match=id<textures.size()&&!textures[id].image.pixels.empty()?int(id):-1;
   matches[id]=match;
   mtl<<"\nnewmtl material_"<<id<<"\nKd 1 1 1\nKa 0 0 0\nillum 1\n";
   if(match>=0){

@@ -172,6 +172,10 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-24 — External Asset Tester
+
+The **External Assets** menu and workspace accept loose .p3o, .ptl, .tim, .shpp, .psh, .pmc, .pmo and .pal files (case-insensitive). Import or drag files into Wrestlers, CAW Parts, Arenas, Backstage Areas and Weapons / Props; same-stem associations and explicit links, indexed CAW overlays, CLUT/material overrides, read-only reload and first-import/current comparison are supported. Uses existing renderer, animation, 67-slot scene and export paths where compatible. PMO requires a matching PMC timeline; arbitrary geometry and game injection are not supported. See [External Asset Tester workflow, format limits and tests](research/2026-12-24-external-asset-tester.md).
+
 ### 2026-12-24 — Reconstructed CAW Wrestlers: Damian and Super Calo
 
 Under **MOTEX.BIG → Create a Wrestler → Composed CAW templates → Reconstructed CAW Wrestlers**, two new provisional CAW combinations use the original named parts from the mounted PSX archives: Damian (11 records) and Super Calo (3 records). These are editor-defined appearances, not recovered original presets or newly playable PS1 roster entries. Generic BARE 1 components fill the unassigned areas (Damian footwear; Super Calo torso, arms and footwear); Large/bald/CLUT 1 is provisional.
