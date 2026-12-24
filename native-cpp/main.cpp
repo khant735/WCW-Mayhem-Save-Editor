@@ -1187,10 +1187,10 @@ static void load_file(){
  current_caw_crc=caw_active()?caw_revision_crc(root->original):0;
  if(auto* bank=palette_bank())virtualPalettes=caw_virtual_palettes(*bank);
  SendMessageA(cawFilter,CB_SETCURSEL,0,0);SendMessageA(cawCompare,CB_SETCURSEL,0,0);
- // Only the audited retail all.pal loader is known to build working palettes.
+ // Only the audited native CAW_PSX.BIG archives have verified working palettes.
  while(SendMessageA(cawPalette,CB_GETCOUNT,0,0)>8)SendMessageA(cawPalette,CB_DELETESTRING,8,0);
- if(current_caw_crc==0xdbc10d70u&&palette_bank())for(unsigned i=0;i<7;++i){
-  auto label="Preview: retail working CLUT "+std::to_string(i);
+ if(caw_verified_working_palettes(current_caw_crc))for(unsigned i=0;i<7;++i){
+  auto label="Preview: native working CLUT "+std::to_string(i);
   SendMessageA(cawPalette,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
  }
  SendMessageA(cawPalette,CB_SETCURSEL,0,0);
@@ -1766,7 +1766,7 @@ static void preview(ResourceNode* n){
  if(choice>0){
  auto b=std::span<const std::uint8_t>(n->original);
  if(!n->shpp_offset){auto offsets=shpp_offsets(b);b=b.subspan(offsets[frame],offsets[frame+1]-offsets[frame]);}
- auto palette=choice>=8?caw_retail_working_palette(*root,unsigned(choice-8)):caw_external_palette(*root,unsigned(choice-1));
+ auto palette=choice>=8?caw_working_palette(*root,unsigned(choice-8)):caw_external_palette(*root,unsigned(choice-1));
  image=caw_palette_preview(shpp_texture(b),palette);
  }
  }
@@ -1786,7 +1786,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception&){}
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
- std::ostringstream label;if(is_model_name(n->name))label<<actualPlan.internal.label()<<" render";else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>=8?" | Retail working CLUT "+std::to_string(choice-8):choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(activeMotion||motionDuration>1){label.str("");label.clear();label<<motionTick+1<<"/"<<motionDuration<<" ticks";}else if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ std::ostringstream label;if(is_model_name(n->name))label<<actualPlan.internal.label()<<" render";else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>=8?" | Native working CLUT "+std::to_string(choice-8):choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(activeMotion||motionDuration>1){label.str("");label.clear();label<<motionTick+1<<"/"<<motionDuration<<" ticks";}else if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  if(pal>=0){auto index=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);palette_colour_info(index==CB_ERR?0:unsigned(index));}
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){

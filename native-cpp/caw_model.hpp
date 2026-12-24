@@ -41,16 +41,17 @@ inline int caw_material_group(std::string_view name){
  for(unsigned i=0;i<caw_material_groups.size();++i)if(k==caw_material_groups[i])return int(i);
  return -1;
 }
-// Direct retail palette-loader operation (0x80057258). This is not
-// the raw palette bank: only colours 2..33 are taken from the selected block.
-// Do not infer that prototype's separate TIM loader behaves identically.
-inline Bytes caw_retail_working_palette(const ResourceNode& archive,unsigned i){
+// Retail 0x80057258 and prototype 0x8005A0C8: copy base CLUT and
+// replace exactly colours 2..33 from the selected raw CLUT. The original
+// sources are all.pal and separate palN.tim files respectively.
+inline Bytes caw_working_palette(const ResourceNode& archive,unsigned i){
  if(i>=7)return {};
- for(const auto& n:archive.children)if(caw_is_palette_bank(n)){
-  Bytes result(n.original.begin(),n.original.begin()+512);
-  std::copy_n(n.original.begin()+i*512+4,64,result.begin()+4);
-  return result;
- }
- return {};
+ auto result=caw_external_palette(archive,0),selected=caw_external_palette(archive,i);
+ if(result.size()!=512||selected.size()!=512)return {};
+ std::copy_n(selected.begin()+4,64,result.begin()+4);
+ return result;
+}
+inline bool caw_verified_working_palettes(unsigned archive_crc){
+ return archive_crc==0xdbc10d70u||archive_crc==0x4f4d5f28u;
 }
 }

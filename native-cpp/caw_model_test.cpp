@@ -33,13 +33,29 @@ int main(int argc,char** argv){
  ResourceNode archive,pal;pal.name="all.pal";pal.original.resize(3584);
  for(unsigned i=0;i<3584;++i)pal.original[i]=uint8_t(i*31+i/512);
  archive.children.push_back(pal);
- auto base=caw_retail_working_palette(archive,0);check(base==Bytes(pal.original.begin(),pal.original.begin()+512),"Base CLUT");
+ auto base=caw_working_palette(archive,0);check(base==Bytes(pal.original.begin(),pal.original.begin()+512),"Base CLUT");
  for(unsigned i=1;i<7;++i){
-  auto p=caw_retail_working_palette(archive,i);check(p.size()==512,"Working palette size");
+  auto p=caw_working_palette(archive,i);check(p.size()==512,"Working palette size");
   for(unsigned j=0;j<512;++j)check(p[j]==pal.original[(j>=4&&j<68?512*i:0)+j],"Palette splice");
  }
- check(caw_retail_working_palette(archive,7).empty()&&archive.children[0].original==pal.original,"Palette input preservation");
- if(argc==6){
+ check(caw_working_palette(archive,7).empty()&&archive.children[0].original==pal.original,"Palette input preservation");
+ // The prototype TIM packaging produces exactly the same working CLUTs.
+ ResourceNode prototype;
+ for(unsigned i=0;i<7;++i){
+  ResourceNode n;n.name="pal"+std::to_string(i)+".tim";
+  n.original=caw_reconstructed_tim(std::span<const uint8_t>(pal.original).subspan(i*512,512));
+  prototype.children.push_back(std::move(n));
+ }
+ for(unsigned i=0;i<7;++i)check(caw_working_palette(prototype,i)==caw_working_palette(archive,i),"Prototype CLUT packaging");
+ check(caw_verified_working_palettes(0xdbc10d70u)&&caw_verified_working_palettes(0x4f4d5f28u)&&!caw_verified_working_palettes(0xb22b51eau),"Archive gate");
+ if(argc==8){
+  TraversalBudget rb,pb;
+  auto ra=resource_tree("CAW_PSX.BIG",read(argv[6]),rb);
+  auto pa=resource_tree("CAW_PSX.BIG",read(argv[7]),pb);
+  for(unsigned i=0;i<7;++i)check(caw_working_palette(ra,i).size()==512&&caw_working_palette(ra,i)==caw_working_palette(pa,i),"Original retail/prototype working CLUTs differ");
+  std::cout<<"All seven original native working CLUTs are identical across revisions.\n";
+ }
+ if(argc==6||argc==8){
   auto r=read(argv[1]),p=read(argv[2]),fs=read(argv[3]);
   auto rt=read(argv[4]),pt=read(argv[5]);
   auto links=member(fs,"linkinfo.pln");
@@ -57,5 +73,5 @@ int main(int argc,char** argv){
   }
   std::cout<<"Both original executable tables, LINKINFO and 42 full P3O models passed (24 selections per revision).\n";
  }
- std::cout<<"CAW native geometry and retail working palette tests passed\n";
+ std::cout<<"CAW native geometry and native working palette tests passed\n";
 }

@@ -63,7 +63,7 @@ revision. Equal vertex counts do not imply equal geometry; the families
 have different vertex-region hashes. The browser now labels the existing
 body/hair source meshes and groups them by native body family.
 
-## Indexed texture composition and palette distinction
+## Indexed texture composition and working palettes
 
 Retail 0x80056A50 selects layers by material group and layer index.
 0x80056BE4–0x80056C54 checks the skin package for the first layer, falling
@@ -82,12 +82,22 @@ raw block (32 RGB555/STP words, indices 2–33). Other words retain palette
 0. The raw blocks are not equivalent to these working CLUTs. In the
 original retail file the number of different bytes outside the copied
 range, compared with block 0, is 432 for blocks 1–5 and 443 for block 6.
-The browser now offers separate "Retail working CLUT" previews on the
-audited retail archive only. Raw palette inspection and exports remain
-unchanged. This is a palette preview, not an assertion that a particular
-texture uses a particular working palette. Prototype raw palette TIMs
-remain separately inspectable; its native palette construction has not
-been confirmed.
+The prototype's native loader at 0x8005A0C8 (format string
+`%spal%d.tim` at 0x80013B50) loads seven separate TIMs, i=0..6.
+0x8005A15C–0x8005A168 copies the first 512-byte CLUT. For i>0,
+0x8005A174–0x8005A180 copies base palette 0; 0x8005A184–0x8005A220
+copies source bytes 4..67 into the destination. Thus both revisions
+use the same palette construction with different source packaging.
+The original retail and prototype CAW_PSX.BIG yield byte-identical
+working CLUTs in all seven cases. A native masked-copy routine
+(retail 0x80056470) also matches prototype 0x8005924C byte-for-byte.
+
+The browser now offers "Native working CLUT" previews on the two audited
+CAW_PSX.BIG archives (retail CRC32 DBC10D70, prototype CRC32 4F4D5F28).
+Raw palette inspection and exports remain unchanged. This is a palette
+preview, not an assertion that a particular texture uses a particular
+working palette. The other prototype CAW.BIG retains raw preview only:
+the native loader references CAW_PSX.BIG.
 
 ## Remaining work
 
@@ -104,10 +114,11 @@ all ordinary scene slots and current animation paths are unchanged.
 
 `MayhemCawModelTest` runs synthetic selector, material and palette tests
 without commercial data. With user-owned files it additionally verifies
-both tables, the link names and all 42 full mesh material sets:
+both tables, the link names and all 42 full mesh material sets. Optional
+CAW_PSX archives verify the seven derived palettes against each other:
 
 ```sh
-MayhemCawModelTest SLUS_009.63 PSX.EXE FILESYS.BIG retail-MOTEX.BIG prototype-MOTEX.BIG
+MayhemCawModelTest SLUS_009.63 PSX.EXE FILESYS.BIG retail-MOTEX.BIG prototype-MOTEX.BIG retail-CAW_PSX.BIG prototype-CAW_PSX.BIG
 ```
 
 No original assets, executable dumps, or composed texture images are
