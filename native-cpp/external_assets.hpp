@@ -62,6 +62,18 @@ struct ExternalWorkspace {
   auto i=files.find(std::string(k));if(i==files.end())throw std::runtime_error("External asset not imported: "+std::string(k));
   return baseline?i->second.original:i->second.current;
  }
+ // Remove only workspace snapshots and references, never the source file.
+ bool remove(const std::string& k){
+  if(!files.erase(k))return false;
+  models.erase(k);
+  for(auto& [name,settings]:models){
+   for(auto* ref:{&settings.ptl,&settings.pmc,&settings.pmo,&settings.prop})if(*ref==k)ref->clear();
+   for(auto it=settings.overrides.begin();it!=settings.overrides.end();){
+    if(it->second.key==k||it->second.palette==k)it=settings.overrides.erase(it);else ++it;
+   }
+  }
+  return true;
+ }
  void reload(){
   // Stage entire update, so an invalid edited file never destroys the last good snapshot.
   std::map<std::string,ResourceNode> next;

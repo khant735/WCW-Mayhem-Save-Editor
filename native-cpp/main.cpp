@@ -32,6 +32,7 @@
 #include "str_probe.hpp"
 #include "caw_composition.hpp"
 #include <sstream>
+#include <cstdio>
 #include <iomanip>
 #include <cmath>
 #include <chrono>
@@ -51,6 +52,17 @@ static std::unique_ptr<ResourceNode> root;
 static ResourceNode* selected=nullptr;
 static ExternalWorkspace externalAssets;
 static ExternalTextureRef externalPreview;
+static HWND externalCategoryCombo{},externalImportButton{},externalReloadButton{},externalRemoveButton{},externalClearButton{},externalOptionsButton{};
+static std::array<HTREEITEM,std::size(external_categories)> externalCategoryItems{};
+static constexpr int externalBaseTop=104;
+enum ExternalCommand { EXT_OPTIONS=60,EXT_SHOW=61,EXT_IMPORT=62,EXT_RELOAD=63,EXT_REMOVE=64,EXT_CLEAR=65,EXT_CATEGORY=66 };
+// Only enabled by the standalone CTest command-line smoke mode.
+static bool externalSmoke=false;
+static std::vector<std::filesystem::path> externalSmokePaths;
+static unsigned externalSmokeContextCommand=0;
+static int externalSmokeOptionChoice=-1;
+static std::string externalSmokeError;
+
 static bool external_active(){return root&&root->name=="External Assets";}
 static std::string external_key(std::string name){return ExternalWorkspace::key(name);}
 static bool external_model_key(std::string_view s){return s.starts_with("external:");}
@@ -58,7 +70,8 @@ static std::string external_slot_key(const std::string& s){return "external:"+ex
 static std::string selected_external_key(){if(!external_active()||!selected)return {};auto k=external_key(selected->name);for(auto& n:root->children)if(&n==selected&&externalAssets.files.count(k))return k;return {};}
 static void show_external(const std::string& selectKey={});
 static void external_menu(HWND h);
-static void external_import_drop(HDROP drop);
+static void external_import_drop(HDROP drop,HWND source);
+static void external_update_controls();
 static const ResourceNode& scene_caw_archive();
 static std::vector<mayhem::ObjTexture> external_textures(const std::string& key,const mayhem::ObjModel& model);
 
@@ -290,7 +303,7 @@ static void palette_controls(bool show){
  if(filter)EnableWindow(filter,!show);if(keyToggle)EnableWindow(keyToggle,!show);
 }
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
-static void error(const std::exception& e){info(e.what());MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
+static void error(const std::exception& e){info(e.what());if(externalSmoke){externalSmokeError=e.what();return;}MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);if(!previewFullscreen){r.left=ui_px(564);r.top=ui_px(132);r.bottom=std::max(r.top,r.bottom-ui_px(36));}InvalidateRect(win,&r,FALSE);}
 static void clear_preview(){hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
@@ -895,7 +908,7 @@ static ResourceNode* palette_bank(){
  for(auto& n:root->children)if(caw_is_palette_bank(n))return &n;
  return nullptr;
 }
-static int caw_tree_top(){return caw_active()?(palette_bank()?150:124):44;}
+static int caw_tree_top(){return externalBaseTop+(caw_active()?(palette_bank()?106:80):0);}
 static bool palettes_expanded(){return palette_bank()&&SendMessageA(expandPalettes,BM_GETCHECK,0,0)==BST_CHECKED;}
 static char caw_state(const ResourceNode& n,const std::string& package){
  bool alternate=disc&&!disc->prototype&&SendMessageA(cawCompare,CB_GETCURSEL,0,0)==1;
@@ -944,8 +957,9 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  if(caw_composition_recipe(n.name))sceneCawItems[n.name]=item;
  if(parent==TVI_ROOT&&external_active()){
  for(unsigned c=0;c<std::size(external_categories);++c){
-  TVINSERTSTRUCTA t{};t.hParent=item;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT;t.item.pszText=const_cast<char*>(external_categories[c]);
+  TVINSERTSTRUCTA t{};t.hParent=item;t.hInsertAfter=TVI_LAST;t.item.mask=TVIF_TEXT|TVIF_PARAM;t.item.lParam=0;t.item.pszText=const_cast<char*>(external_categories[c]);
   auto group=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
+  externalCategoryItems[c]=group;
   for(auto& child:n.children)if(externalAssets.files.at(external_key(child.name)).category==c)insert(child,group);
   TreeView_Expand(tree,group,TVE_EXPAND);
  }
@@ -1025,7 +1039,7 @@ static void open_disc(){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"PS1 disc images\0*.bin;*.cue;*.iso;*.ccd;*.img\0All files\0*.*\0";f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetOpenFileNameW(&f))return;
  auto next=std::make_unique<PSXDisc>(path);
- TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes})ShowWindow(h,SW_HIDE);disc=std::move(next);reset_motion_catalog();load_roster_names();load_model_links();verified_asset_identities.clear();native_model_banks.clear();verified_caw_labels=false;
+ TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes})ShowWindow(h,SW_HIDE);disc=std::move(next);reset_motion_catalog();load_roster_names();load_model_links();verified_asset_identities.clear();native_model_banks.clear();verified_caw_labels=false;
  if(!disc->prototype){
  try{auto exe=disc->read("SLUS_009.63");auto fluff=disc->read("FLUFF.OVR");verified_caw_labels=caw_retail_revision_matches(exe,fluff);}catch(const std::exception&){}
  verified_asset_identities["port0037.tim"]="Stevie Ray (retail portrait)";
@@ -1211,6 +1225,7 @@ static void open_disc(){
  visible_files.clear();
  visible_files.push_back("External Assets");SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>("External Assets"));
  for(auto& e:disc->entries)if(PSXDisc::asset_allowed(e.first,disc->boot_executable) && !(disc->prototype && (e.first=="FE_MAIN.BIG" || e.first=="FE_PORT.BIG" || e.first=="FILESYS.BIG" || e.first=="VCRUISE.XA" || e.first=="VEADOLBY.XA" || e.first=="VHEAVY.XA" || e.first=="VMAYHEM.XA"))){visible_files.push_back(e.first);SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(e.first.c_str()));}
+ external_update_controls();
  info(std::string(disc->prototype?"Prototype":"US retail")+" | Roster names: "+std::to_string(roster_names.size())+" | Model links: "+std::to_string(model_textures.size())+" | Linked texture identities: "+std::to_string(linked_identities.size())+" | "+roster_diagnostic);
 }
 static void preview(ResourceNode* n);
@@ -1239,7 +1254,7 @@ static void load_file(){
  auto it=disc->entries.find(visible_files[static_cast<std::size_t>(i)]);
  auto b=disc->read(it->first);TraversalBudget budget;
  auto next=std::make_unique<ResourceNode>();if(movie_name(it->first)){next->name=it->first;next->method="PS1 XA movie";next->original=std::move(b);}else *next=resource_tree(it->first,b,budget);
- TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();virtualPaletteItems.fill(nullptr);root=std::move(next);
+ TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();caw_descriptions.clear();virtualPaletteItems.fill(nullptr);root=std::move(next);
  populate_caw_previews();
  current_caw_crc=caw_active()?caw_revision_crc(root->original):0;
  if(auto* bank=palette_bank())virtualPalettes=caw_virtual_palettes(*bank);
@@ -1251,10 +1266,28 @@ static void load_file(){
   SendMessageA(cawPalette,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
  }
  SendMessageA(cawPalette,CB_SETCURSEL,0,0);
- caw_layout();insert(*root,TVI_ROOT);preview(root.get());
+ caw_layout();insert(*root,TVI_ROOT);preview(root.get());external_update_controls();
 }
 // External source files remain owned by the user's filesystem. The tree is a
 // disposable copy of validated snapshots; no operation writes to those paths.
+static int external_category_for_item(HTREEITEM item){
+ if(!external_active())return -1;
+ for(;item;item=TreeView_GetParent(tree,item))
+  for(size_t i=0;i<externalCategoryItems.size();++i)if(item==externalCategoryItems[i])return int(i);
+ return -1;
+}
+static unsigned external_current_category(){
+ auto c=SendMessageA(externalCategoryCombo,CB_GETCURSEL,0,0);
+ return c>=0&&size_t(c)<std::size(external_categories)?unsigned(c):0u;
+}
+static void external_update_controls(){
+ if(!externalImportButton)return;
+ EnableWindow(externalImportButton,TRUE);
+ EnableWindow(externalReloadButton,!externalAssets.files.empty());
+ EnableWindow(externalClearButton,!externalAssets.files.empty());
+ EnableWindow(externalRemoveButton,!selected_external_key().empty());
+ EnableWindow(externalOptionsButton,TRUE);
+}
 static HTREEITEM external_find_item(HTREEITEM item,const ResourceNode* n){
  for(;item;item=TreeView_GetNextSibling(tree,item)){
   TVITEMA t{};t.hItem=item;t.mask=TVIF_PARAM;TreeView_GetItem(tree,&t);
@@ -1265,32 +1298,58 @@ static HTREEITEM external_find_item(HTREEITEM item,const ResourceNode* n){
 }
 static void show_external(const std::string& selectKey){
  auto slots=sceneSlots;auto autoFirst=sceneAutoFirst;
- TreeView_DeleteAllItems(tree);clear_preview();reset_motion_catalog();sceneSlots=std::move(slots);sceneAutoFirst=autoFirst;
+ TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();reset_motion_catalog();sceneSlots=std::move(slots);sceneAutoFirst=autoFirst;
  caw_descriptions.clear();virtualPaletteItems.fill(nullptr);current_caw_crc=0;
  root=std::make_unique<ResourceNode>();root->name="External Assets";root->method=externalAssets.baseline?"First-import comparison baseline":"Read-only current snapshots";
  for(auto& [key,f]:externalAssets.files)root->children.push_back(externalAssets.get(key));
  caw_layout();insert(*root,TVI_ROOT);
  SendMessageA(files,LB_SETCURSEL,0,0);
+ external_update_controls();
  for(auto& n:root->children)if(external_key(n.name)==selectKey){
   if(auto item=external_find_item(TreeView_GetRoot(tree),&n))TreeView_SelectItem(tree,item);else preview(&n);
-  return;
+  external_update_controls();return;
  }
- preview(root.get());
+ if(auto group=externalCategoryItems[external_current_category()])TreeView_SelectItem(tree,group);
+ else preview(root.get());
+ info("External Assets: choose a category, then Import external files or drop files here.");
+ external_update_controls();
+}
+// A regular modal list replaces chained TrackPopupMenu calls, which could
+// dismiss immediately when opened from a menu command.
+struct ExternalChoice {const std::vector<std::string>* labels;int value=-1;};
+static INT_PTR CALLBACK external_choice_proc(HWND h,UINT m,WPARAM w,LPARAM l){
+ auto* choice=reinterpret_cast<ExternalChoice*>(GetWindowLongPtrA(h,DWLP_USER));
+ if(m==WM_INITDIALOG){
+  choice=reinterpret_cast<ExternalChoice*>(l);SetWindowLongPtrA(h,DWLP_USER,l);SetWindowTextA(h,"External Asset Tester");
+  SetWindowPos(h,nullptr,0,0,ui_px(480),ui_px(440),SWP_NOMOVE|SWP_NOZORDER);
+  auto list=uiCreate("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|WS_TABSTOP|LBS_NOTIFY,12,12,440,340,h,(HMENU)121,nullptr,nullptr);
+  for(auto& label:*choice->labels)SendMessageA(list,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
+  SendMessageA(list,LB_SETCURSEL,0,0);
+  uiCreate("BUTTON","OK",WS_CHILD|WS_VISIBLE|WS_TABSTOP|BS_DEFPUSHBUTTON,250,362,94,28,h,(HMENU)IDOK,nullptr,nullptr);
+  uiCreate("BUTTON","Cancel",WS_CHILD|WS_VISIBLE|WS_TABSTOP,356,362,94,28,h,(HMENU)IDCANCEL,nullptr,nullptr);
+  SetFocus(list);
+  if(externalSmoke&&externalSmokeOptionChoice>=0){SendMessageA(list,LB_SETCURSEL,externalSmokeOptionChoice,0);externalSmokeOptionChoice=-1;PostMessageA(h,WM_COMMAND,MAKEWPARAM(IDOK,BN_CLICKED),0);}
+  return FALSE;
+ }
+ if(m==WM_CLOSE||(m==WM_COMMAND&&LOWORD(w)==IDCANCEL)){EndDialog(h,IDCANCEL);return TRUE;}
+ if(m==WM_COMMAND&&choice&&(LOWORD(w)==IDOK||(LOWORD(w)==121&&HIWORD(w)==LBN_DBLCLK))){
+  auto v=SendDlgItemMessageA(h,121,LB_GETCURSEL,0,0);if(v!=LB_ERR){choice->value=int(v);EndDialog(h,IDOK);}return TRUE;
+ }
+ return FALSE;
 }
 static int external_popup(HWND h,const std::vector<std::string>& labels){
  if(labels.empty())return -1;
- HMENU m=CreatePopupMenu();for(size_t i=0;i<labels.size();++i)AppendMenuA(m,MF_STRING,UINT_PTR(i+1),labels[i].c_str());
- POINT pt{};GetCursorPos(&pt);auto id=TrackPopupMenu(m,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,pt.x,pt.y,0,h,nullptr);DestroyMenu(m);
- return id?int(id-1):-1;
-}
-static int external_category(HWND h){
- std::vector<std::string> labels;for(auto s:external_categories)labels.emplace_back(s);return external_popup(h,labels);
+ ExternalChoice choice{&labels};
+ struct alignas(DWORD) Template{DLGTEMPLATE dlg;WORD menu,cls,title;};Template t{};t.dlg.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER;t.dlg.cx=260;t.dlg.cy=230;
+ if(DialogBoxIndirectParamW(GetModuleHandleA(nullptr),&t.dlg,h,external_choice_proc,reinterpret_cast<LPARAM>(&choice))==IDOK)return choice.value;
+ return -1;
 }
 static std::vector<std::filesystem::path> external_dialog(HWND h){
+ if(externalSmoke){auto paths=std::move(externalSmokePaths);externalSmokePaths.clear();return paths;}
  std::vector<wchar_t> buffer(65536);OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=h;f.lpstrFile=buffer.data();f.nMaxFile=DWORD(buffer.size());
  f.lpstrFilter=L"Mayhem external assets (.p3o, .ptl, .tim, .shpp, .psh, .pmc, .pmo, .pal)\0*.p3o;*.ptl;*.tim;*.shpp;*.psh;*.pmc;*.pmo;*.pal\0All files\0*.*\0";
  f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR|OFN_ALLOWMULTISELECT|OFN_EXPLORER;
- if(!GetOpenFileNameW(&f))return {};
+ if(!GetOpenFileNameW(&f)){auto err=CommDlgExtendedError();if(err)throw std::runtime_error("External file dialog failed: "+std::to_string(err));return {};}
  auto first=std::wstring(buffer.data());auto* p=buffer.data()+first.size()+1;
  if(!*p)return {std::filesystem::path(first)};
  std::vector<std::filesystem::path> result;for(;*p;p+=wcslen(p)+1)result.emplace_back(std::filesystem::path(first)/p);return result;
@@ -1301,12 +1360,21 @@ static void external_import(const std::vector<std::filesystem::path>& paths,unsi
   auto key=externalAssets.add(p,category);if(last.empty()||external_extension(key)==".p3o")last=key;++imported;
  }catch(const std::exception& e){errors+=p.filename().string()+": "+e.what()+"\n";}
  if(imported)show_external(last);
- if(!errors.empty())MessageBoxA(win,errors.c_str(),"External import diagnostics",MB_OK|MB_ICONWARNING);
+ if(!errors.empty()){if(externalSmoke)externalSmokeError=errors;else MessageBoxA(win,errors.c_str(),"External import diagnostics",MB_OK|MB_ICONWARNING);}
 }
-static void external_import_drop(HDROP drop){
+static void external_import_drop(HDROP drop,HWND source){
+ // DragQueryPoint is relative to the accepting HWND, not always the main window.
+ POINT pt{};bool client=DragQueryPoint(drop,&pt)!=FALSE;
+ unsigned category=external_current_category();
+ if(client&&external_active()){
+  MapWindowPoints(source,tree,&pt,1);RECT rect{};GetClientRect(tree,&rect);
+  if(PtInRect(&rect,pt)){TVHITTESTINFO hit{};hit.pt=pt;TreeView_HitTest(tree,&hit);
+   auto c=external_category_for_item(hit.hItem);if(c>=0)category=unsigned(c);}
+ }
+ struct DropGuard{HDROP handle;~DropGuard(){if(handle)DragFinish(handle);}} guard{drop};
  std::vector<std::filesystem::path> paths;auto n=DragQueryFileW(drop,0xffffffff,nullptr,0);
  for(UINT i=0;i<n&&i<256;++i){auto len=DragQueryFileW(drop,i,nullptr,0);std::wstring p(len+1,L'\0');DragQueryFileW(drop,i,p.data(),len+1);p.resize(len);paths.emplace_back(p);}
- DragFinish(drop);auto c=external_category(win);if(c>=0)external_import(paths,unsigned(c));
+ DragFinish(drop);guard.handle=nullptr;SendMessageA(externalCategoryCombo,CB_SETCURSEL,category,0);external_import(paths,category);
 }
 struct ExternalInput {std::string caption,prompt,value;};
 static INT_PTR CALLBACK external_input_proc(HWND h,UINT m,WPARAM w,LPARAM l){
@@ -1335,15 +1403,58 @@ static std::optional<std::string> external_pick(HWND h,std::initializer_list<std
  if(labels.empty()){info("Import matching external files first.");return {};}
  auto i=external_popup(h,labels);if(i<0)return {};return keys[size_t(i)];
 }
+static void external_prune_scene(const std::string& key){
+ auto id=external_slot_key(key);
+ for(auto& slot:sceneSlots){
+  if(slot.model==id){slot.model.clear();slot.bank.clear();slot.row=0;}
+  else if(slot.bank==id){slot.bank.clear();slot.row=0;slot.mode=mayhem::PmcSceneMode::Bind;}
+ }
+}
+static void external_remove_selected(){
+ auto key=selected_external_key();if(key.empty()){info("Select a top-level external file to remove.");return;}
+ externalAssets.remove(key);external_prune_scene(key);show_external();
+ info("Removed external snapshot; source file unchanged.");
+}
+static void external_clear(HWND h){
+ if(externalAssets.files.empty())return;
+ if(!externalSmoke&&MessageBoxA(h,"Clear imported snapshots and associations? Source files will not be changed.","External Assets",MB_OKCANCEL|MB_ICONQUESTION)!=IDOK)return;
+ for(auto& [key,file]:externalAssets.files)external_prune_scene(key);
+ externalAssets={};show_external();
+}
+static void external_reload(){auto key=selected_external_key();externalAssets.reload();show_external(key);}
+static void external_import_selected(HWND h){external_import(external_dialog(h),external_current_category());}
+static void external_context_menu(HWND h,POINT screen){
+ if(!external_active())return;
+ HTREEITEM item{};
+ if(screen.x==-1&&screen.y==-1){
+  item=TreeView_GetSelection(tree);RECT r{};if(item&&TreeView_GetItemRect(tree,item,&r,TRUE)){screen={r.left,r.bottom};ClientToScreen(tree,&screen);}else GetCursorPos(&screen);
+ }else{POINT p=screen;ScreenToClient(tree,&p);TVHITTESTINFO hit{};hit.pt=p;TreeView_HitTest(tree,&hit);item=hit.hItem;}
+ if(item)TreeView_SelectItem(tree,item);
+ int c=external_category_for_item(item);if(c>=0)SendMessageA(externalCategoryCombo,CB_SETCURSEL,c,0);
+ HMENU menu=CreatePopupMenu();if(!menu)throw std::runtime_error("Cannot create external category context menu");
+ AppendMenuA(menu,MF_STRING,EXT_IMPORT,"Import files here...");
+ AppendMenuA(menu,MF_STRING|(!externalAssets.files.empty()?0:MF_GRAYED),EXT_RELOAD,"Reload external files");
+ AppendMenuA(menu,MF_STRING|(!selected_external_key().empty()?0:MF_GRAYED),EXT_REMOVE,"Remove selected asset");
+ AppendMenuA(menu,MF_STRING|(!externalAssets.files.empty()?0:MF_GRAYED),EXT_CLEAR,"Clear external assets");
+ AppendMenuA(menu,MF_SEPARATOR,0,nullptr);AppendMenuA(menu,MF_STRING,EXT_OPTIONS,"External asset options...");
+ auto cmd=externalSmoke?externalSmokeContextCommand:unsigned(TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,screen.x,screen.y,0,h,nullptr));
+ DestroyMenu(menu);
+ if(cmd)SendMessageA(h,WM_COMMAND,MAKEWPARAM(cmd,0),0);
+}
+static LRESULT CALLBACK external_drop_subclass(HWND h,UINT msg,WPARAM w,LPARAM l,UINT_PTR id,DWORD_PTR){
+ if(msg==WM_DROPFILES){try{external_import_drop(reinterpret_cast<HDROP>(w),h);}catch(const std::exception& e){error(e);}return 0;}
+ if(msg==WM_NCDESTROY)RemoveWindowSubclass(h,external_drop_subclass,id);
+ return DefSubclassProc(h,msg,w,l);
+}
 static void external_menu(HWND h){
  std::vector<std::string> commands={"Import files...","Show External Assets","Reload files (keep first-import baseline)","Toggle original / modified comparison","Associate model PTL...","Associate model PMC...","Associate model PMO...","Associate rigid prop model...","Set PMO prop family...","Set material override...","Clear material overrides","Set native CAW recipe...","Select preview CLUT / external palette...","Show external diagnostics","Clear external workspace"};
  int a=external_popup(h,commands);if(a<0)return;
  auto key=selected_external_key();bool model=!key.empty()&&external_extension(key)==".p3o";
- if(a==0){auto c=external_category(h);if(c>=0)external_import(external_dialog(h),unsigned(c));return;}
+ if(a==0){external_import_selected(h);return;}
  if(a==1){show_external();return;}
- if(a==2){externalAssets.reload();show_external(key);return;}
+ if(a==2){external_reload();return;}
  if(a==3){externalAssets.baseline=!externalAssets.baseline;show_external(key);return;}
- if(a==14){if(MessageBoxA(h,"Clear imported snapshots and associations? Source files will not be changed.","External Assets",MB_OKCANCEL|MB_ICONQUESTION)==IDOK){externalAssets={};show_external();}return;}
+ if(a==14){external_clear(h);return;}
  if(a==12){
   if(!external_active()||!selected||is_model_name(selected->name)){info("Select an external TIM, SHPP record/container or palette first.");return;}
   auto value=external_input(h,"CLUT selection","Enter embedded CLUT index, external palette row (zero-based)","0 0");if(!value)return;
@@ -2601,22 +2712,30 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  try{switch(m){
  case WM_CREATE:{
  win=h;uiDpi=GetDpiForWindow(h);if(!uiDpi)uiDpi=96;make_ui_font();auto button=[&](const char* s,int id,int x){uiCreate("BUTTON",s,WS_CHILD|WS_VISIBLE,x,8,130,28,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr);};
- auto menu=CreateMenu();auto external=CreatePopupMenu();AppendMenuA(external,MF_STRING,60,"External Asset Tester...");AppendMenuA(external,MF_STRING,61,"Show External Assets");AppendMenuA(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(external),"External Assets");SetMenu(h,menu);DragAcceptFiles(h,TRUE);
+ DragAcceptFiles(h,TRUE);
  button("Open disc",1,8);button("Export raw",2,146);button("Export PNG",3,284);button("Extract tree",4,422);button("Play video",7,560);button("Export MP4",8,698);button("Export animation",15,836);
  uiCreate("BUTTON","Audit P3O",WS_CHILD|WS_VISIBLE,974,8,100,28,h,(HMENU)24,nullptr,nullptr);
- files=uiCreate("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|LBS_NOTIFY,8,44,220,400,h,(HMENU)5,nullptr,nullptr);
+ externalImportButton=uiCreate("BUTTON","Import external files...",WS_CHILD|WS_VISIBLE|WS_TABSTOP,8,44,220,26,h,(HMENU)EXT_IMPORT,nullptr,nullptr);
+ externalReloadButton=uiCreate("BUTTON","Reload external files",WS_CHILD|WS_VISIBLE|WS_TABSTOP,236,44,155,26,h,(HMENU)EXT_RELOAD,nullptr,nullptr);
+ externalOptionsButton=uiCreate("BUTTON","External options...",WS_CHILD|WS_VISIBLE|WS_TABSTOP,398,44,158,26,h,(HMENU)EXT_OPTIONS,nullptr,nullptr);
+ externalCategoryCombo=uiCreate("COMBOBOX","",WS_CHILD|WS_VISIBLE|WS_TABSTOP|CBS_DROPDOWNLIST|WS_VSCROLL,8,74,220,180,h,(HMENU)EXT_CATEGORY,nullptr,nullptr);
+ for(auto label:external_categories)SendMessageA(externalCategoryCombo,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label));SendMessageA(externalCategoryCombo,CB_SETCURSEL,0,0);
+ externalRemoveButton=uiCreate("BUTTON","Remove selected asset",WS_CHILD|WS_VISIBLE|WS_TABSTOP,236,74,155,26,h,(HMENU)EXT_REMOVE,nullptr,nullptr);
+ externalClearButton=uiCreate("BUTTON","Clear external assets",WS_CHILD|WS_VISIBLE|WS_TABSTOP,398,74,158,26,h,(HMENU)EXT_CLEAR,nullptr,nullptr);
+ files=uiCreate("LISTBOX","",WS_CHILD|WS_VISIBLE|WS_BORDER|WS_VSCROLL|LBS_NOTIFY,8,externalBaseTop,220,400,h,(HMENU)5,nullptr,nullptr);
  visible_files.push_back("External Assets");SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>("External Assets"));
- tree=uiCreate(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,44,320,400,h,(HMENU)6,nullptr,nullptr);
- cawFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,44,320,190,h,(HMENU)25,nullptr,nullptr);
+ tree=uiCreate(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,externalBaseTop,320,400,h,(HMENU)6,nullptr,nullptr);
+ for(auto c:{files,tree}){SetWindowSubclass(c,external_drop_subclass,1,0);DragAcceptFiles(c,TRUE);}
+ cawFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,externalBaseTop,320,190,h,(HMENU)25,nullptr,nullptr);
  for(auto v:{"CAW: All records","CAW: Identical","CAW: Modified","CAW: Build-exclusive scoped keys","CAW: Unidentified menu identity","CAW: Not compared"})SendMessageA(cawFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
  for(auto preset:caw_named_presets){auto title="Preset sources (retail): "+std::string(preset);SendMessageA(cawFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(title.c_str()));}
  SendMessageA(cawFilter,CB_SETCURSEL,0,0);
- cawCompare=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,70,320,100,h,(HMENU)26,nullptr,nullptr);
- cawPalette=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,96,320,230,h,(HMENU)27,nullptr,nullptr);
+ cawCompare=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,externalBaseTop+26,320,100,h,(HMENU)26,nullptr,nullptr);
+ cawPalette=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,externalBaseTop+52,320,230,h,(HMENU)27,nullptr,nullptr);
  SendMessageA(cawPalette,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Preview: embedded CLUT"));
  for(unsigned i=0;i<7;++i){auto v="Preview: external CLUT candidate "+std::to_string(i);SendMessageA(cawPalette,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v.c_str()));}
  SendMessageA(cawPalette,CB_SETCURSEL,0,0);
- expandPalettes=uiCreate("BUTTON","Expand all.pal palettes",WS_CHILD|BS_AUTOCHECKBOX,236,123,320,24,h,(HMENU)28,nullptr,nullptr);
+ expandPalettes=uiCreate("BUTTON","Expand all.pal palettes",WS_CHILD|BS_AUTOCHECKBOX,236,externalBaseTop+79,320,24,h,(HMENU)28,nullptr,nullptr);
  paletteIndex=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,564,76,280,240,h,(HMENU)29,nullptr,nullptr);
  paletteTim=uiCreate("BUTTON","Export TIM",WS_CHILD,850,76,105,24,h,(HMENU)30,nullptr,nullptr);
  paletteCompare=uiCreate("BUTTON","Compare TIM...",WS_CHILD,960,76,120,24,h,(HMENU)31,nullptr,nullptr);
@@ -2691,22 +2810,28 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  cameraGuide=uiCreate("STATIC","Mouse rotate/pan/roll | wheel zoom | F9 graphics | F10 diagnostics",WS_CHILD,744,665,330,38,h,nullptr,nullptr,nullptr);modelControls.push_back(cameraGuide);
  frameLabel=uiCreate("STATIC","",WS_CHILD|WS_VISIBLE,680,104,396,22,h,nullptr,nullptr,nullptr);
  diagnostics=CreateWindowA("MayhemDiagnostics","",WS_CHILD|WS_CLIPSIBLINGS,0,0,1,1,h,nullptr,GetModuleHandleA(nullptr),nullptr);SetTimer(h,5,500,nullptr);
- status=uiCreate("STATIC","Open a Mayhem US retail or July 1999 prototype disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);return 0;}
+ status=uiCreate("STATIC","Import external files or open a Mayhem disc image.",WS_CHILD|WS_VISIBLE,8,450,900,24,h,nullptr,nullptr,nullptr);external_update_controls();return 0;}
  case WM_DPICHANGED:{
   unsigned old=uiDpi;uiDpi=HIWORD(w);if(!uiDpi)uiDpi=old;auto oldFont=uiFont;make_ui_font();
   for(HWND c=GetWindow(h,GW_CHILD);c;c=GetWindow(c,GW_HWNDNEXT))if(c!=gpuChild&&c!=diagnostics){RECT r{};GetWindowRect(c,&r);MapWindowPoints(nullptr,h,reinterpret_cast<POINT*>(&r),2);char cls[32]{};GetClassNameA(c,cls,32);int height=r.bottom-r.top;if(!lstrcmpiA(cls,"ComboBox"))height=MulDiv(260,int(old),96);MoveWindow(c,MulDiv(r.left,int(uiDpi),int(old)),MulDiv(r.top,int(uiDpi),int(old)),MulDiv(r.right-r.left,int(uiDpi),int(old)),MulDiv(height,int(uiDpi),int(old)),TRUE);SendMessageA(c,WM_SETFONT,WPARAM(uiFont),TRUE);}
   if(oldFont)DeleteObject(oldFont);auto r=reinterpret_cast<RECT*>(l);SetWindowPos(h,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);return 0;
  }
- case WM_SIZE:{int width=ui_logical(LOWORD(l)),height=ui_logical(HIWORD(l));if(previewFullscreen){if(w!=SIZE_MINIMIZED&&camera_active())preview(selected);return 0;}uiMove(GetDlgItem(h,40),564,std::max(210,height-46),175,24,TRUE);int body=std::max(0,height-80);uiMove(files,8,44,220,body,TRUE);{int top=caw_tree_top();uiMove(tree,236,top,320,std::max(0,height-top-36),TRUE);}{int lx=camera_active()&&motion_model_available()?974:564;uiMove(frameLabel,lx,camera_active()?184:104,std::max(0,width-lx-8),24,TRUE);}uiMove(modelBackend,564,std::max(182,height-72),175,160,TRUE);uiMove(graphicsButton,744,std::max(182,height-72),225,24,TRUE);uiMove(cameraGuide,974,std::max(182,height-72),std::max(0,width-982),38,TRUE);uiMove(status,8,height-30,std::max(0,width-16),24,TRUE);
+ case WM_SIZE:{int width=ui_logical(LOWORD(l)),height=ui_logical(HIWORD(l));if(previewFullscreen){if(w!=SIZE_MINIMIZED&&camera_active())preview(selected);return 0;}uiMove(GetDlgItem(h,40),564,std::max(210,height-46),175,24,TRUE);int body=std::max(0,height-externalBaseTop-36);uiMove(files,8,externalBaseTop,220,body,TRUE);{int top=caw_tree_top();uiMove(tree,236,top,320,std::max(0,height-top-36),TRUE);}{int lx=camera_active()&&motion_model_available()?974:564;uiMove(frameLabel,lx,camera_active()?184:104,std::max(0,width-lx-8),24,TRUE);}uiMove(modelBackend,564,std::max(182,height-72),175,160,TRUE);uiMove(graphicsButton,744,std::max(182,height-72),225,24,TRUE);uiMove(cameraGuide,974,std::max(182,height-72),std::max(0,width-982),38,TRUE);uiMove(status,8,height-30,std::max(0,width-16),24,TRUE);
  if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?308:282)){hide_gpu();hide_diagnostics();}else preview(selected);}return 0;}
  case WM_TIMER:if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&motionDuration>1&&camera_active()&&!IsIconic(h)){
   auto elapsed=GetTickCount64()-motionStarted;
   unsigned tick=mayhem::pmcPlaybackTick(motionStartTick,elapsed,motionDuration);
   if(tick!=motionTick){motionTick=tick;preview(selected);}
  }return 0;
- case WM_DROPFILES:external_import_drop(reinterpret_cast<HDROP>(w));return 0;
+ case WM_DROPFILES:external_import_drop(reinterpret_cast<HDROP>(w),h);return 0;
+ case WM_CONTEXTMENU:if(reinterpret_cast<HWND>(w)==tree&&external_active()){external_context_menu(h,{short(LOWORD(l)),short(HIWORD(l))});return 0;}break;
  case WM_COMMAND: switch(LOWORD(w)){
- case 60:external_menu(h);break;case 61:show_external();break;
+ case EXT_OPTIONS:if(previewFullscreen)toggle_fullscreen(h);external_menu(h);break;case EXT_SHOW:if(previewFullscreen)toggle_fullscreen(h);show_external();break;
+ case EXT_IMPORT:if(previewFullscreen)toggle_fullscreen(h);external_import_selected(h);break;
+ case EXT_RELOAD:if(previewFullscreen)toggle_fullscreen(h);external_reload();break;
+ case EXT_REMOVE:if(previewFullscreen)toggle_fullscreen(h);external_remove_selected();break;
+ case EXT_CLEAR:if(previewFullscreen)toggle_fullscreen(h);external_clear(h);break;
+ case EXT_CATEGORY:if(HIWORD(w)==CBN_SELCHANGE&&external_active()){auto cat=external_current_category();if(externalCategoryItems[cat])TreeView_SelectItem(tree,externalCategoryItems[cat]);}break;
  case 52:open_scene_editor(h);break;
  case 41:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){select_motion_bank();preview(selected);}break;
  case 50:case 49:case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){filter_motion_clips();preview(selected);}break;
@@ -2755,7 +2880,16 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case 24:audit_p3o();break;
  case 23:if(!modelReport.empty())MessageBoxA(h,modelReport.c_str(),"P3O layout probe (Ctrl+C copies report)",MB_OK|MB_ICONINFORMATION);break;
  case 1:open_disc();break;case 2:save(false);break;case 3:save(true);break;case 4:extract();break;case 7:movie(true);break;case 8:movie(false);break;case 15:export_animation();break;case 11:if(frameCount>1){playing=!playing;SetWindowTextA(playSprite,playing?"Pause sprites":"Play sprites");if(playing){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}else KillTimer(h,1);}break;case 12:case 13:if(selected&&frameCount>1){frame=(frame+frameCount+(LOWORD(w)==12?-1:1))%frameCount;preview(selected);}break;case 14:if(HIWORD(w)==CBN_SELCHANGE&&selected&&frameCount>1){preview(selected);}if(playing&&HIWORD(w)==CBN_SELCHANGE){const double rates[]={1.0,1.5,2.0};double fps=frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)];SetTimer(h,1,std::max(1u,unsigned(std::lround(1000.0/fps))),nullptr);}break;case 9:if(HIWORD(w)==CBN_SELCHANGE){if(camera_active())preview(selected);else redraw_preview();}break;case 10:if(selected)preview(selected);break;case 5:if(HIWORD(w)==LBN_SELCHANGE)load_file();break;}return 0;
- case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA)preview(reinterpret_cast<ResourceNode*>(reinterpret_cast<NMTREEVIEWA*>(l)->itemNew.lParam));return 0;}
+ case WM_NOTIFY:{auto* n=reinterpret_cast<NMHDR*>(l);
+ if(n->hwndFrom==tree&&n->code==TVN_SELCHANGEDA){
+  auto* change=reinterpret_cast<NMTREEVIEWA*>(l);
+  auto cat=external_category_for_item(change->itemNew.hItem);
+  if(cat>=0)SendMessageA(externalCategoryCombo,CB_SETCURSEL,cat,0);
+  preview(reinterpret_cast<ResourceNode*>(change->itemNew.lParam));external_update_controls();
+  if(cat>=0&&!change->itemNew.lParam)info(std::string(external_categories[cat])+" - click Import external files or drop files onto this category.");
+ }else if(n->hwndFrom==tree&&n->code==NM_RCLICK&&external_active()){
+  POINT pt{};GetCursorPos(&pt);external_context_menu(h,pt);return TRUE;
+ }return 0;}
  case WM_KILLFOCUS:cameraFocus=false;break;
  case WM_CAPTURECHANGED:cameraDrag=0;break;
  case WM_KEYDOWN:if(w==VK_F12&&camera_active()){if(!(l&(1L<<30)))save(true);return 0;}if(w==VK_F9&&camera_active()){if(!(l&(1L<<30)))graphics_menu(h);return 0;}if(w==VK_F10&&camera_active()){if(!(l&(1L<<30))){diagnosticMode=(diagnosticMode+1)%3;refresh_diagnostics();}return 0;}if(w==VK_F11&&camera_active()){if(!(l&(1L<<30)))toggle_fullscreen(h);return 0;}if(w==VK_ESCAPE&&previewFullscreen){toggle_fullscreen(h);return 0;}if(cameraFocus&&camera_active()){
@@ -2802,14 +2936,98 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  PostQuitMessage(0);return 0;
  }}catch(const std::exception& e){error(e);return 0;}return DefWindowProcA(h,m,w,l);
 }
-int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR,int show){
+static HMENU external_window_menu(){
+ auto menu=CreateMenu();auto external=CreatePopupMenu();
+ if(!menu||!external){if(menu)DestroyMenu(menu);if(external)DestroyMenu(external);return nullptr;}
+ bool ok=AppendMenuA(external,MF_STRING,EXT_IMPORT,"&Import external files...")&&AppendMenuA(external,MF_STRING,EXT_SHOW,"Show External Assets")&&
+  AppendMenuA(external,MF_STRING,EXT_RELOAD,"Reload external files")&&AppendMenuA(external,MF_STRING,EXT_REMOVE,"Remove selected asset")&&
+  AppendMenuA(external,MF_STRING,EXT_CLEAR,"Clear external assets")&&AppendMenuA(external,MF_SEPARATOR,0,nullptr)&&
+  AppendMenuA(external,MF_STRING,EXT_OPTIONS,"External asset options...");
+ if(!ok||!AppendMenuA(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(external),"&External Assets")){DestroyMenu(external);DestroyMenu(menu);return nullptr;}
+ return menu;
+}
+// Run with --external-gui-smoke on a real Windows runner. Use real HWNDs,
+// button notifications, command dispatch, category hit tests and WM_DROPFILES.
+// Only the interactive file chooser, context selection and confirmation
+// receive deterministic test answers. No commercial asset is required.
+static int external_gui_smoke(HWND h){
+ auto fail=[](const char* message){throw std::runtime_error(message);};
+ auto check=[&](bool ok,const char* message){if(!ok)fail(message);if(!externalSmokeError.empty())throw std::runtime_error(externalSmokeError);};
+ struct TempDir{std::filesystem::path path;~TempDir(){std::error_code ec;std::filesystem::remove_all(path,ec);}};
+ try{
+  auto base=std::filesystem::temp_directory_path()/("mayhem-gui-"+std::to_string(GetCurrentProcessId())+"-"+std::to_string(GetTickCount64()));
+  TempDir dir{base};std::filesystem::create_directory(base);
+  auto write=[&](const std::filesystem::path& path,unsigned color){
+   // Valid one-pixel direct-colour TIM.
+   Bytes b{16,0,0,0,2,0,0,0,14,0,0,0,0,0,0,0,1,0,1,0,uint8_t(color),uint8_t(color>>8)};
+   std::ofstream out(path,std::ios::binary);out.write(reinterpret_cast<const char*>(b.data()),std::streamsize(b.size()));if(!out)fail("Cannot write smoke fixture");
+  };
+  auto a=base/"Import.TIM",b=base/"Context.tim",c=base/"Drop.tim",d=base/"Menu.tim",e=base/"Options.tim";
+  write(a,31);write(b,992);write(c,31744);write(d,31);write(e,31);
+  UpdateWindow(h);
+  auto bar=GetMenu(h);auto popup=bar?GetSubMenu(bar,0):nullptr;
+  check(popup&&GetMenuItemID(popup,0)==EXT_IMPORT,"Direct native Import menu missing");
+  for(auto id:{EXT_IMPORT,EXT_RELOAD,EXT_REMOVE,EXT_CLEAR,EXT_CATEGORY,EXT_OPTIONS}){
+   auto control=GetDlgItem(h,id);check(control&&IsWindowVisible(control),"Visible external toolbar control missing");
+  }
+  check(IsWindowEnabled(externalImportButton)&&!IsWindowEnabled(externalReloadButton)&&!disc,"Incorrect no-disc startup state");
+  RECT buttonRect{},treeRect{},fileRect{};
+  GetWindowRect(externalClearButton,&buttonRect);GetWindowRect(tree,&treeRect);GetWindowRect(files,&fileRect);
+  check(buttonRect.bottom<=treeRect.top&&buttonRect.bottom<=fileRect.top,"Toolbar overlaps list/tree");
+  // Real button click; the file-picker return itself is supplied by this test.
+  SendMessageA(externalCategoryCombo,CB_SETCURSEL,1,0);externalSmokePaths={a};
+  SendMessageA(externalImportButton,BM_CLICK,0,0);
+  check(externalAssets.files.count("import.tim")==1&&externalAssets.files.at("import.tim").category==1,"Import button failed");
+  check(IsWindowEnabled(externalReloadButton)&&IsWindowEnabled(externalRemoveButton)&&selected_external_key()=="import.tim","Selection/toolbar state after import");
+  check(image.width==1&&image.height==1,"Imported TIM did not preview");
+  // Direct menu command, without a nested popup.
+  SendMessageA(externalCategoryCombo,CB_SETCURSEL,0,0);externalSmokePaths={d};
+  SendMessageA(h,WM_COMMAND,MAKEWPARAM(EXT_IMPORT,0),0);
+  check(externalAssets.files.at("menu.tim").category==0,"Menu command failed");
+  // Actual modal options dialog: select Import and press OK via WM_COMMAND.
+  externalSmokePaths={e};externalSmokeOptionChoice=0;SendMessageA(externalOptionsButton,BM_CLICK,0,0);
+  check(externalAssets.files.count("options.tim")==1,"Options dialog command failed");
+  // Category right-click path: use real tree selection and screen-coordinate hit testing.
+  RECT cat{};check(TreeView_GetItemRect(tree,externalCategoryItems[2],&cat,TRUE)!=FALSE,"Arena category not visible");
+  POINT pt{cat.left+2,(cat.top+cat.bottom)/2};ClientToScreen(tree,&pt);
+  externalSmokePaths={b};externalSmokeContextCommand=EXT_IMPORT;
+  SendMessageA(h,WM_CONTEXTMENU,reinterpret_cast<WPARAM>(tree),MAKELPARAM(pt.x,pt.y));
+  externalSmokeContextCommand=0;
+  check(externalAssets.files.count("context.tim")==1&&externalAssets.files.at("context.tim").category==2,"Category context import failed");
+  // Shell DROPFILES packet to tree child, no category prompt; target category must win.
+  check(TreeView_GetItemRect(tree,externalCategoryItems[4],&cat,TRUE)!=FALSE,"Props category not visible");
+  auto path=c.wstring();size_t len=(path.size()+2)*sizeof(wchar_t);
+  auto mem=GlobalAlloc(GHND,sizeof(DROPFILES)+len);check(mem!=nullptr,"DROPFILES allocation failed");
+  auto* packet=static_cast<DROPFILES*>(GlobalLock(mem));if(!packet){GlobalFree(mem);fail("DROPFILES lock failed");}
+  packet->pFiles=sizeof(DROPFILES);packet->pt={cat.left+2,(cat.top+cat.bottom)/2};packet->fNC=FALSE;packet->fWide=TRUE;
+  std::copy(path.begin(),path.end(),reinterpret_cast<wchar_t*>(reinterpret_cast<unsigned char*>(packet)+sizeof(DROPFILES)));GlobalUnlock(mem);
+  SendMessageA(tree,WM_DROPFILES,reinterpret_cast<WPARAM>(mem),0);
+  check(externalAssets.files.count("drop.tim")==1&&externalAssets.files.at("drop.tim").category==4,"Child-window drop/category routing failed");
+  write(c,31);SendMessageA(externalReloadButton,BM_CLICK,0,0);
+  check(externalAssets.files.at("drop.tim").current.original!=externalAssets.files.at("drop.tim").original.original,"Reload button failed");
+  check(selected_external_key()=="drop.tim","Reload lost selected asset");
+  SendMessageA(externalRemoveButton,BM_CLICK,0,0);
+  check(!externalAssets.files.count("drop.tim")&&std::filesystem::exists(c),"Remove did not preserve source / clear snapshot");
+  SendMessageA(externalClearButton,BM_CLICK,0,0);
+  check(externalAssets.files.empty()&&std::filesystem::exists(a)&&std::filesystem::exists(b)&&std::filesystem::exists(d)&&std::filesystem::exists(e)&&!IsWindowEnabled(externalReloadButton),"Clear failed or source removed");
+  for(auto item:externalCategoryItems)check(item!=nullptr,"Category not rebuilt after clear");
+  OutputDebugStringA("External GUI smoke passed: menu, toolbar, context, drop, reload, remove, clear.\n");
+  DestroyWindow(h);return 0;
+ }catch(const std::exception& e){
+  OutputDebugStringA(e.what());std::fprintf(stderr,"External GUI smoke failed: %s\n",e.what());DestroyWindow(h);return 1;
+ }
+}
+
+int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR args,int show){
+ externalSmoke=std::string_view(args?args:"")=="--external-gui-smoke";
  SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);uiDpi=GetDpiForSystem();if(!uiDpi)uiDpi=96;
  INITCOMMONCONTROLSEX c{sizeof(c),ICC_TREEVIEW_CLASSES};InitCommonControlsEx(&c);
  WNDCLASSA child{};child.style=CS_OWNDC;child.lpfnWndProc=gpu_child_proc;child.hInstance=instance;child.lpszClassName="MayhemGpuPreview";child.hCursor=LoadCursor(nullptr,IDC_ARROW);RegisterClassA(&child);
  WNDCLASSA osd{};osd.lpfnWndProc=diagnostic_proc;osd.hInstance=instance;osd.lpszClassName="MayhemDiagnostics";RegisterClassA(&osd);
  WNDCLASSA wc{};wc.style=CS_DBLCLKS;wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
  RECT work{};SystemParametersInfoA(SPI_GETWORKAREA,0,&work,0);int initialW=std::min(ui_px(1100),int(work.right-work.left)),initialH=std::min(ui_px(720),int(work.bottom-work.top));
- auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,nullptr,instance,nullptr);if(!h)return 1;ShowWindow(h,show);MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
+ auto menu=external_window_menu();
+ auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,menu,instance,nullptr);if(!h){if(menu)DestroyMenu(menu);return 1;}ShowWindow(h,externalSmoke?SW_SHOW:show);if(!externalSmoke)show_external();if(externalSmoke){SetActiveWindow(h);return external_gui_smoke(h);}MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
 
 

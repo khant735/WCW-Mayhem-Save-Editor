@@ -21,6 +21,9 @@ int main(int argc,char** argv)try{
  write(path,Bytes{1});try{ws.reload();throw 0;}catch(const std::runtime_error&){}require(ws.get(k).original==changed,"atomic malformed reload");
  write(path,changed);
  Bytes pal(512);pal[0]=31;auto pp=temp.p/"TEST.PAL";write(pp,pal);ws.add(pp,1);require(external_texture(ws.get("test.pal")).width==16,"palette");
+ ws.models["example.p3o"].ptl=k;ws.models["example.p3o"].overrides[0]={k,0,0,"test.pal",0,false};
+ require(ws.remove(k)&&std::filesystem::exists(path)&&ws.models["example.p3o"].ptl.empty()&&ws.models["example.p3o"].overrides.empty(),"remove reference / source protection");
+ require(!ws.remove(k)&&ws.remove("test.pal")&&std::filesystem::exists(pp)&&ws.files.empty(),"clear remaining imported palette");
  auto bad=temp.p/"bad.p3o";write(bad,Bytes{1});try{ws.add(bad,0);throw 0;}catch(const std::runtime_error&){}
  // Optional real-disc archive checks, with extracted copies only in private temp.
  for(int a=1;a+2<argc;a+=3){

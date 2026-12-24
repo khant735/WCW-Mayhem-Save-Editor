@@ -174,6 +174,9 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ### 2026-12-24 — External Asset Tester
 
+**GUI correction after build 127:** use the visible **Import external files...** button beneath the main toolbar, choose the category in the adjacent dropdown, or right-click a category and choose **Import files here...**. Drag-and-drop now targets the category under the cursor (otherwise the dropdown category). Dedicated Reload, Remove selected asset and Clear external assets buttons work without a mounted disc. Import is a direct command; advanced options use a normal modal selector rather than a nested popup. The source files are never deleted. Windows CI now exercises the actual window, command routes and child-window drop handling using synthetic TIMs.
+
+
 The **External Assets** menu and workspace accept loose .p3o, .ptl, .tim, .shpp, .psh, .pmc, .pmo and .pal files (case-insensitive). Import or drag files into Wrestlers, CAW Parts, Arenas, Backstage Areas and Weapons / Props; same-stem associations and explicit links, indexed CAW overlays, CLUT/material overrides, read-only reload and first-import/current comparison are supported. Uses existing renderer, animation, 67-slot scene and export paths where compatible. PMO requires a matching PMC timeline; arbitrary geometry and game injection are not supported. See [External Asset Tester workflow, format limits and tests](research/2026-12-24-external-asset-tester.md).
 
 ### 2026-12-24 — Reconstructed CAW Wrestlers: Damian and Super Calo
