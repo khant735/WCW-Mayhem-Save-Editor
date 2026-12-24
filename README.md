@@ -172,6 +172,16 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-24 — 67-character renderer benchmark / World War III (WIP)
+
+![Fully rendered 67-character roster benchmark before further roster additions](Screenshot%202026-12-24%20031937.png)
+
+*The fully rendered roster before further character additions, with 67 character models displayed simultaneously in the WCW Mayhem 3D previewer.*
+
+This experimental renderer stress test was developed as a benchmark for a future **60-wrestler World War III (WW3) match update**, inspired by WCW's three-ring, 60-man battle royal. Rendering 67 characters at once provides a test workload beyond the intended 60 competing wrestlers, allowing additional scene capacity for supporting characters such as commentators and referees.
+
+The benchmark is intended to evaluate simultaneous model rendering, texture handling, animation processing and overall performance as development progresses. The target animation rate is 30 FPS; no measured frame rate is claimed from this screenshot alone. This is a work-in-progress PC previewer demonstration, not a functional 60-wrestler match or confirmation that the original PlayStation engine supports that capacity.
+
 ### 2026-12-24 — 67-character scene controls and CAW preset sources
 
 The **Scene (67)** editor now reserves one primary wrestler, 59 independently selectable opponents, four commentary slots, and three referee slots. The commentary defaults are the original **Mean Gene Okerlund, Eric Bischoff, Jimmy Hart and Doug Dellinger** models. Support slots start hidden and in revision-specific roster-idle mode; enable Visible to activate them. Every slot can instead select any available compatible character, native response, manual PMC track or bind pose. The three referee slots reserve **CAW REF**, not Ric Flair or an invented replacement; REF is not renderable until native CAW assembly is verified. Any available wrestler may currently be selected in those slots.
