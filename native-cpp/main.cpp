@@ -11,12 +11,14 @@
 #include <memory>
 #include <map>
 #include <iterator>
+#include <tuple>
 #include "psx_disc.hpp"
 #include "p3o_audit.hpp"
 #include "p3o_render.hpp"
 #include "pmc_motion.hpp"
 #include "pmc_catalog.hpp"
 #include "pmc_weapon.hpp"
+#include "pmc_scene.hpp"
 #include "p3o_opengl.hpp"
 #include "p3o_d3d11.hpp"
 #include "p3o_d3d12.hpp"
@@ -160,7 +162,7 @@ static std::vector<HWND> spriteControls,modelControls;
 static mayhem::P3OCamera modelCamera{};
 static HWND cameraGuide; static UINT cameraDrag=0; static POINT cameraLast{}; static bool cameraFocus=false;
 static std::string modelReport;
-static HWND motionBank{},motionClip{},motionPlay{},motionPrev{},motionNext{},motionRoot{},motionCategory{},motionPair{},motionType{},motionParticipants{};
+static HWND motionBank{},motionClip{},motionPlay{},motionPrev{},motionNext{},motionRoot{},motionCategory{},motionPair{},motionType{},motionParticipants{},motionOpponents{};
 static Bytes motionData;
 static std::vector<BigEntry> motionBanks;
 static bool motionCatalogLoaded=false,motionPlaying=false;
@@ -180,11 +182,28 @@ static std::optional<BigEntry> motionPropBank;
 static std::optional<std::array<unsigned,14>> motionPropSlots;
 static bool motionNativePropLink=false;
 static char motionStandalone=0;
-static size_t motionBaseTextureCount=0;
+static size_t motionBaseTextureCount=0,motionPrimaryPropCount=0;
+static std::array<mayhem::PmcSceneSlot,mayhem::pmcOpponentSlots> sceneSlots=mayhem::pmcSceneDefaults();
+static bool sceneAutoFirst=true,sceneDirty=true;
+static size_t sceneVisibleCount=0,sceneAutoCount=0,sceneStaticCount=0,sceneUniquePoses=0;
+static unsigned motionDuration=1;
+static std::string sceneNote;
+struct SceneAsset {
+ mayhem::ObjModel raw,bind;Bytes bytes;size_t joints{};
+ std::vector<wcw::Image> textures;
+};
+static std::map<std::string,SceneAsset> sceneAssets;
+static std::map<std::string,mayhem::PmcDirectory> sceneDirectories;
+static std::map<std::pair<std::string,size_t>,std::shared_ptr<const mayhem::PmcClip>> sceneClips;
+static std::map<std::string,mayhem::PmcSceneMaterialRange> sceneTextureSlots;
+static mayhem::GpuP3OMaterialCache sceneMaterialCache;
+static void invalidate_scene(){sceneDirty=true;sceneTextureSlots.clear();sceneMaterialCache.clear();}
+static void reset_scene(){sceneSlots=mayhem::pmcSceneDefaults();sceneAutoFirst=true;sceneAssets.clear();sceneDirectories.clear();sceneClips.clear();invalidate_scene();}
+
 static std::string motionPropName;
 static bool motion_model_available();
 static void clear_motion_prop(){
- activePropMotion.reset();motionPropModel.reset();motionPropName.clear();motionNativePropLink=false;
+ activePropMotion.reset();motionPropModel.reset();motionPropName.clear();motionNativePropLink=false;motionPrimaryPropCount=0;motionDuration=1;invalidate_scene();
  if(modelTextureImages.size()>motionBaseTextureCount){modelTextureImages.resize(motionBaseTextureCount);modelMipChains.clear();}
 }
 static std::optional<mayhem::ObjModel> bindModel,localModel,displayModel;
@@ -199,23 +218,27 @@ static void stop_motion(){
  if(motionPlay)SetWindowTextA(motionPlay,"Play PMC");
 }
 static void start_motion(){
- if(!activeMotion||activeMotion->duration<=1)return;
+ if(motionDuration<=1)return;
  motionStarted=GetTickCount64();motionStartTick=motionTick;motionPlaying=true;
  SetWindowTextA(motionPlay,"Pause PMC");if(!SetTimer(win,3,10,nullptr))stop_motion();
 }
 static void motion_buttons(){
  const bool ready=activeMotion.has_value();
- for(auto h:{motionPlay,motionPrev,motionNext})if(h)EnableWindow(h,ready&&activeMotion->duration>1);
+ for(auto h:{motionPlay,motionPrev,motionNext})if(h)EnableWindow(h,motionDuration>1);
  if(motionRoot)EnableWindow(motionRoot,ready&&!motionStandalone);
- if(motionPair){SetWindowTextA(motionPair,activePropMotion&&!motionStandalone?"Show prop":"Compare pair");EnableWindow(motionPair,ready&&!motionStandalone&&(motionPropModel||pairedMotion));}
+ if(motionOpponents)EnableWindow(motionOpponents,bindModel&&bindModel->skeletalPose&&!motionStandalone);
+ if(motionPair){SetWindowTextA(motionPair,activePropMotion&&!motionStandalone?"Show prop":"Compare pair");
+  bool explicitScene=sceneAutoFirst||std::any_of(sceneSlots.begin(),sceneSlots.end(),[](const auto& s){return !s.model.empty()&&s.visible;});
+  EnableWindow(motionPair,ready&&!motionStandalone&&(motionPropModel||(!explicitScene&&pairedMotion)));}
 }
 static void show_motion_controls(bool show){
  if(previewFullscreen)return;
- for(auto h:{motionBank,motionClip,motionPlay,motionPrev,motionNext,motionRoot,motionCategory,motionPair,motionType,motionParticipants})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+ for(auto h:{motionBank,motionClip,motionPlay,motionPrev,motionNext,motionRoot,motionCategory,motionPair,motionType,motionParticipants,motionOpponents})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
 }
 static void reset_motion_selection(){
  stop_motion();activeMotion.reset();pairedMotion.reset();motionDirectory={};motionVisibleEntries.clear();motionError.clear();
  clear_motion_prop();motionStandalone=0;motionBaseTextureCount=0;
+ sceneVisibleCount=sceneAutoCount=sceneStaticCount=sceneUniquePoses=0;sceneNote.clear();
  motionTick=0;motionStartTick=0;bindModel.reset();localModel.reset();displayModel.reset();motionJointOffset=0;
  if(motionBank)SendMessageA(motionBank,CB_RESETCONTENT,0,0);
  if(motionClip)SendMessageA(motionClip,CB_RESETCONTENT,0,0);
@@ -227,6 +250,7 @@ static void reset_motion_selection(){
  motion_buttons();show_motion_controls(false);
 }
 static void reset_motion_catalog(){
+ reset_scene();
  motionPropBank.reset();motionPropSlots.reset();motionPropRows.clear();motionData.clear();motionBanks.clear();motionMetadata.clear();motionRoles.clear();motionTitles.clear();motionRosterTitles.clear();motionCatalogLoaded=false;motionProfile={};motionProfileNote.clear();
 }
 
@@ -1189,7 +1213,7 @@ static std::vector<wcw::Image> read_model_preview_textures(const ResourceNode& m
  }
  return images;
 }
-static void load_model_preview_textures(const ResourceNode& model){modelTextureImages=read_model_preview_textures(model);modelMipChains.clear();motionBaseTextureCount=modelTextureImages.size();}
+static void load_model_preview_textures(const ResourceNode& model){modelTextureImages=read_model_preview_textures(model);modelMipChains.clear();motionBaseTextureCount=modelTextureImages.size();invalidate_scene();}
 // List PMC banks on the mounted disc without modifying it. Model
 // names are suggestions only; the user can inspect any bank/record explicitly.
 static void load_motion_catalog(){
@@ -1344,7 +1368,7 @@ static void select_motion_clip(){
      for(const auto& resource:root->children)if(lower_asset(resource.name)==name){
       motionPropModel=mayhem::decodeObjP3O(resource.original);
       auto textures=read_model_preview_textures(resource);
-      modelTextureImages.insert(modelTextureImages.end(),std::make_move_iterator(textures.begin()),std::make_move_iterator(textures.end()));modelMipChains.clear();
+      motionPrimaryPropCount=textures.size();modelTextureImages.insert(modelTextureImages.end(),std::make_move_iterator(textures.begin()),std::make_move_iterator(textures.end()));modelMipChains.clear();
       motionPropName=resource.name;SendMessageA(motionPair,BM_SETCHECK,BST_CHECKED,0);break;
      }
     }
@@ -1356,7 +1380,7 @@ static void select_motion_clip(){
    }catch(const std::exception&){}
   }
  }catch(const std::exception& e){motionError=e.what();}
- motion_buttons();
+ motionDuration=activeMotion?activeMotion->duration:1;motion_buttons();
 }
 static std::string motion_caption(){
  if(!activeMotion)return {};
@@ -1388,9 +1412,134 @@ static std::string motion_caption(){
  return caption;
 }
 static bool preview_root_motion(){return motionRoot&&SendMessageA(motionRoot,BM_GETCHECK,0,0)==BST_CHECKED;}
+static SceneAsset& scene_asset(const std::string& name){
+ auto key=lower_asset(name);auto i=sceneAssets.find(key);if(i!=sceneAssets.end())return i->second;
+ if(!root||lower_asset(root->name)!="motex.big")throw std::runtime_error("Open MOTEX.BIG to select an opponent.");
+ for(const auto& resource:root->children)if(lower_asset(resource.name)==key){
+  SceneAsset asset;asset.bind=mayhem::decodeObjP3O(resource.original);
+  if(asset.bind.skeletalPose){asset.raw=mayhem::decodeObjP3O(resource.original,false);asset.bytes=resource.original;asset.joints=mayhem::decodeP3OLayout(asset.bytes).sections[4];}
+  asset.textures=read_model_preview_textures(resource);
+  return sceneAssets.emplace(key,std::move(asset)).first->second;
+ }
+ throw std::runtime_error("Opponent/prop model not found: "+key);
+}
+static std::span<const uint8_t> scene_bank_bytes(const std::string& name){
+ for(auto& e:motionBanks)if(lower_asset(e.name)==name)return std::span<const uint8_t>(motionData).subspan(e.offset,e.size);
+ return {};
+}
+static const mayhem::PmcDirectory& scene_directory(const std::string& name){
+ auto i=sceneDirectories.find(name);if(i!=sceneDirectories.end())return i->second;
+ auto bytes=scene_bank_bytes(name);if(bytes.empty())throw std::runtime_error("PMC bank unavailable: "+name);
+ return sceneDirectories.emplace(name,mayhem::inspectPmcBank(bytes,name,motionProfile)).first->second;
+}
+struct SceneClipChoice {std::string bank;size_t row{};std::shared_ptr<const mayhem::PmcClip> clip;bool reaction=false;};
+static SceneClipChoice scene_clip(const std::string& bank,size_t row,bool reaction=false){
+ auto key=std::make_pair(bank,row);auto i=sceneClips.find(key);
+ if(i==sceneClips.end()){
+  if(sceneClips.size()>=512)sceneClips.clear();
+  const auto& d=scene_directory(bank);if(row>=d.entries.size()||!d.entries[row].valid)throw std::runtime_error("Opponent PMC record unavailable");
+  i=sceneClips.emplace(key,std::make_shared<const mayhem::PmcClip>(mayhem::decodePmcClip(scene_bank_bytes(bank),d.entries[row],motionProfile))).first;
+ }
+ return {bank,row,i->second,reaction};
+}
+static SceneClipChoice scene_response(const std::string& model,unsigned variant){
+ auto source=lower_asset(motion_bank_name());
+ if(!activeMotion||!activeMotion->hasId||source=="fluff.pmc")return {};
+ const auto& metadata=mayhem::pmcMetadataForBank(source,motionMetadata,motionProfile.prototype);
+ auto id=mayhem::pmcSceneResponse(metadata,activeMotion->id,variant);if(!id)return {};
+ // Native IDs can occur in multiple banks. Prefer source, target's own bank,
+ // then shared banks; never randomly pick an unrelated wrestler's record.
+ std::set<std::string> seen;
+ for(auto bank:{source,mayhem::pmcModelBank(model,native_model_banks),std::string("base_pw.pmc"),std::string("wpn_pw.pmc"),std::string("rev1_pw.pmc"),std::string("rev2_pw.pmc"),std::string("rev3_pw.pmc")}){
+  if(bank.empty()||!seen.insert(bank).second)continue;
+  try{if(auto row=mayhem::pmcSceneUniqueRow(scene_directory(bank),*id))return scene_clip(bank,*row,true);}catch(const std::exception&){}
+ }
+ return {};
+}
+static SceneClipChoice scene_choose(const mayhem::PmcSceneSlot& slot){
+ if(slot.mode==mayhem::PmcSceneMode::Bind)return {};
+ if(slot.mode==mayhem::PmcSceneMode::Manual)return scene_clip(slot.bank,slot.row);
+ if(slot.mode==mayhem::PmcSceneMode::AutoResponse){auto c=scene_response(slot.model,slot.responseVariant);if(c.clip)return c;}
+ try{if(auto row=mayhem::pmcRosterIdleRow(scene_directory("fluff.pmc"),motionProfile.prototype))return scene_clip("fluff.pmc",*row);}catch(const std::exception&){}
+ return {};
+}
+static void scene_begin_textures(const ResourceNode& n){
+ if(!sceneDirty)return;
+ auto primaryCount=motionBaseTextureCount+motionPrimaryPropCount;
+ if(modelTextureImages.size()>primaryCount)modelTextureImages.resize(primaryCount);
+ sceneTextureSlots.clear();
+ sceneTextureSlots.emplace(lower_asset(n.name),mayhem::PmcSceneMaterialRange{0,unsigned(motionBaseTextureCount)});
+ if(motionPrimaryPropCount&&!motionPropName.empty())sceneTextureSlots.emplace(lower_asset(motionPropName),mayhem::PmcSceneMaterialRange{unsigned(motionBaseTextureCount),unsigned(motionPrimaryPropCount)});
+ modelMipChains.clear();sceneDirty=false;
+}
+static mayhem::PmcSceneMaterialRange scene_material(const std::string& name,const SceneAsset& asset){
+ auto key=lower_asset(name);auto it=sceneTextureSlots.find(key);if(it!=sceneTextureSlots.end())return it->second;
+ mayhem::PmcSceneMaterialRange range{unsigned(modelTextureImages.size()),unsigned(asset.textures.size())};
+ modelTextureImages.insert(modelTextureImages.end(),asset.textures.begin(),asset.textures.end());modelMipChains.clear();
+ sceneTextureSlots.emplace(key,range);sceneMaterialCache.clear();return range;
+}
+static std::string scene_prop_model(char family){
+ std::string name(mayhem::pmoPreviewModel(family));
+ if(motionPropSlots){unsigned type=family=='C'?0:family=='B'?1:13;auto link=model_slot_names.find((*motionPropSlots)[type]);
+  if(link!=model_slot_names.end()&&mayhem::pmoModelFamily(link->second)==family)name=link->second;}
+ return name;
+}
+static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out){
+ sceneVisibleCount=sceneAutoCount=sceneStaticCount=sceneUniquePoses=0;sceneNote.clear();
+ unsigned duration=activeMotion?activeMotion->duration:1;
+ scene_begin_textures(n);
+ if(motionStandalone||!bindModel||!bindModel->skeletalPose)return out;
+ // Cache skinning once per distinct mesh/clip/clock/root setting per frame;
+ // the instance position/yaw is applied afterward. No duplicate texture uploads
+ // into the CPU texture table for repeated models.
+ struct Pose {mayhem::ObjModel model;std::array<mayhem::PoseVec,20> joints{};bool failed=false;};
+ using Key=std::tuple<std::string,std::string,size_t,unsigned,bool>;
+ std::map<Key,Pose> poses;
+ for(size_t i=0;i<sceneSlots.size();++i){
+  auto slot=sceneSlots[i];SceneClipChoice choice;
+  try{
+   if(i==0&&slot.model.empty()&&sceneAutoFirst){slot.model=lower_asset(n.name);choice=scene_response(slot.model,0);if(!choice.clip)continue;}
+   else if(slot.model.empty()||!slot.visible)continue;
+   else try{choice=scene_choose(slot);}catch(const std::exception& e){if(sceneNote.empty())sceneNote="Opponent "+std::to_string(i+1)+" clip unavailable; bind pose: "+e.what();}
+   auto& asset=scene_asset(slot.model);
+   unsigned tick=choice.clip?mayhem::pmcSceneTick(motionTick,choice.clip->duration,choice.reaction):0;
+   Key key{slot.model,choice.bank,choice.row,tick,slot.rootTravel};
+   auto [p,inserted]=poses.try_emplace(key);
+   if(inserted){
+    try{
+     if(asset.bind.skeletalPose&&choice.clip){
+      p->second.model=mayhem::posePmcModel(asset.raw,asset.bytes,asset.joints,mayhem::samplePmc(*choice.clip,tick),slot.rootTravel?mayhem::samplePmcRoot(*choice.clip,tick):mayhem::PoseVec{},&p->second.joints);
+      p->second.model.previewReference=asset.bind.vertices;
+     }else p->second.model=asset.bind;
+    }catch(const std::exception& e){p->second.model=asset.bind;p->second.joints={};p->second.failed=true;if(sceneNote.empty())sceneNote="Opponent "+std::to_string(i+1)+" pose unavailable; bind pose: "+e.what();choice={};}
+   }
+   if(p->second.failed)choice={};
+   auto range=scene_material(slot.model,asset);
+   // Validate both actor and any attached prop separately. A bad prop must
+   // not suppress a valid wrestler.
+   mayhem::appendPmcSceneInstance(out,p->second.model,slot.position,slot.yawDegrees,range);
+   ++sceneVisibleCount;if(choice.reaction)++sceneAutoCount;if(!asset.bind.skeletalPose||!choice.clip)++sceneStaticCount;
+   if(choice.clip&&asset.bind.skeletalPose&&(choice.reaction||slot.mode==mayhem::PmcSceneMode::Manual||!activeMotion))duration=std::max(duration,choice.clip->duration);
+   if(slot.weapon&&choice.clip&&asset.bind.skeletalPose&&motionPropBank){
+    try{
+     const auto& entry=scene_directory(choice.bank).entries[choice.row];
+     if(auto row=mayhem::matchingPmo(motionPropRows,choice.bank,entry)){
+      auto pmo=mayhem::decodePmo(std::span<const uint8_t>(motionData).subspan(motionPropBank->offset,motionPropBank->size),*row,*choice.clip);
+      auto name=scene_prop_model(row->family());auto& prop=scene_asset(name);
+      auto model=mayhem::posePmoModel(prop.bind,pmo,tick,mayhem::pmoAttachment(p->second.joints,row->family()=='T'));
+      mayhem::appendPmcSceneInstance(out,model,slot.position,slot.yawDegrees,scene_material(name,prop),false);
+     }
+    }catch(const std::exception& e){if(sceneNote.empty())sceneNote="Opponent "+std::to_string(i+1)+" prop: "+e.what();}
+   }
+  }catch(const std::exception& e){if(sceneNote.empty())sceneNote="Opponent "+std::to_string(i+1)+": "+e.what();}
+ }
+ sceneUniquePoses=poses.size();
+ if(duration!=motionDuration){motionDuration=duration;motionTick=std::min(motionTick,motionDuration-1);if(motionPlaying){motionStartTick=motionTick;motionStarted=GetTickCount64();if(duration<=1)stop_motion();}motion_buttons();}
+ return out;
+}
 static mayhem::ObjModel current_motion_model(const ResourceNode& n){
  if(!bindModel)throw std::runtime_error("Missing model preview cache");
- if(!activeMotion)return *bindModel;
+ if(!activeMotion)return append_scene(n,*bindModel);
  try{
   if(motionStandalone)return activePropMotion?mayhem::posePmoModel(*bindModel,*activePropMotion,motionTick):*bindModel;
   if(!localModel)return *bindModel;
@@ -1399,13 +1548,14 @@ static mayhem::ObjModel current_motion_model(const ResourceNode& n){
   posed.previewReference=bindModel->vertices;
   if(activePropMotion&&motionPropModel&&SendMessageA(motionPair,BM_GETCHECK,0,0)==BST_CHECKED){
    auto attached=mayhem::posePmoModel(*motionPropModel,*activePropMotion,motionTick,mayhem::pmoAttachment(joints,activePropMotion->entry.family()=='T'));
-   return mayhem::appendPmoModel(std::move(posed),attached,unsigned(motionBaseTextureCount),unsigned(modelTextureImages.size()-motionBaseTextureCount));
+   posed=mayhem::appendPmoModel(std::move(posed),attached,unsigned(motionBaseTextureCount),unsigned(motionPrimaryPropCount));
   }
-  if(pairedMotion&&motionPair&&SendMessageA(motionPair,BM_GETCHECK,0,0)==BST_CHECKED){
+  auto combined=append_scene(n,std::move(posed));
+  if(!activePropMotion&&!sceneVisibleCount&&!sceneAutoFirst&&pairedMotion&&motionPair&&IsWindowEnabled(motionPair)&&SendMessageA(motionPair,BM_GETCHECK,0,0)==BST_CHECKED){
    auto response=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*pairedMotion,motionTick),preview_root_motion()?mayhem::samplePmcRoot(*pairedMotion,motionTick):mayhem::PoseVec{});
-   return mayhem::pmcComparePoses(std::move(posed),std::move(response),*bindModel);
+   return mayhem::pmcComparePoses(std::move(combined),std::move(response),*bindModel);
   }
-  return posed;
+  return combined;
  }catch(const std::exception& e){
   motionError=e.what();stop_motion();activeMotion.reset();pairedMotion.reset();clear_motion_prop();motion_buttons();SendMessageA(motionClip,CB_SETCURSEL,0,0);
   return *bindModel;
@@ -1435,7 +1585,7 @@ static bool draw_gpu_model(const mayhem::ObjModel& model,mayhem::ObjView mode,ma
   RECT oldRect{};GetWindowRect(gpuChild,&oldRect);MapWindowPoints(nullptr,win,reinterpret_cast<POINT*>(&oldRect),2);
   if(oldRect.left!=render_left(requestedPlan.output)||oldRect.top!=render_top(requestedPlan.output)||oldRect.right-oldRect.left!=width||oldRect.bottom-oldRect.top!=height){MoveWindow(gpuChild,render_left(requestedPlan.output),render_top(requestedPlan.output),width,height,FALSE);InvalidateRect(win,&oldRect,FALSE);}
   if(!IsWindowVisible(gpuChild))ShowWindow(gpuChild,SW_SHOWNA);
-  auto scene=mayhem::makeGpuP3OScene(model,modelCamera,mode,modelTextureImages,sampler,wash,phase,sampling,mips);
+  auto scene=mayhem::makeGpuP3OScene(model,modelCamera,mode,modelTextureImages,sampler,wash,phase,sampling,mips,sceneVisibleCount?&sceneMaterialCache:nullptr);
   for(auto& v:scene.vertices){v.x*=float(std::min(width,height))/width;v.y*=float(std::min(width,height))/height;}
   unsigned display=unsigned(std::clamp(int(SendMessageA(filter,CB_GETCURSEL,0,0)),0,2));
   switch(backend){
@@ -1482,11 +1632,13 @@ static void refresh_diagnostics(){
  if(lastPresentation==PreviewClock::time_point{}||PreviewClock::now()-lastPresentation>std::chrono::milliseconds(750)||frameIntervals.empty())out<<"Idle | ";
  else {double sum=0;for(auto t:frameIntervals)sum+=t;out<<1000.*frameIntervals.size()/sum<<" FPS | ";}
  out<<lastFrameMs<<" ms CPU frame";
+ if(sceneVisibleCount)out<<" | "<<1+sceneVisibleCount<<" wrestlers";
  if(diagnosticMode==2){
   out<<"\nBase "<<requestedPlan.base.label()<<" | requested "<<requestedPlan.requested.label()
      <<"\nSSAA "<<ssHalf/2.0<<"x per axis | MSAA "<<actualPlan.samples<<"x / "<<aaSamples<<"x requested | FXAA "<<(fxaa?"On":"Off")
      <<"\nVSync "<<(gpuActive?(actualSync?"On / synchronized":"Off / interval 0 or non-FIFO"):"N/A (software)")<<" | DPI "<<uiDpi*100/96<<"% | PMC 30 ticks/s"
      <<"\nTarget estimate "<<(gpuActive?mayhem::targetBytes(actualPlan.internal,actualPlan.samples):actualPlan.internal.pixels()*12ull)/1048576<<" MiB";
+  if(sceneVisibleCount)out<<"\nScene "<<sceneVisibleCount<<" opponents | "<<sceneUniquePoses<<" distinct poses | "<<sceneTextureSlots.size()<<" material sets";
   uint64_t usage=0,budget=0;
   if(gpuActive&&((dx11Gpu&&dx11Gpu->videoMemory(usage,budget))||(dx12Gpu&&dx12Gpu->videoMemory(usage,budget))))out<<"\nDXGI local VRAM "<<usage/1048576<<" / "<<budget/1048576<<" MiB (process / budget)";
   else if(gpuActive&&gpuCounters.memoryValid)out<<"\nPDH process dedicated VRAM "<<gpuCounters.dedicatedBytes/1048576<<" MiB";
@@ -1494,7 +1646,7 @@ static void refresh_diagnostics(){
   if(gpuActive&&gpuCounters.engineValid)out<<"\nBusiest process GPU engine "<<std::clamp(gpuCounters.utilization,0.,100.)<<"% | GPU time: unavailable";
   else out<<"\nGPU engine utilization / GPU time: unavailable";
  }
- diagnosticText=out.str();int w=std::min(int(actualPlan.output.w)-ui_px(10),ui_px(diagnosticMode==2?510:390)),h=std::min(int(actualPlan.output.h)-ui_px(10),ui_px(diagnosticMode==2?210:88));
+ diagnosticText=out.str();int w=std::min(int(actualPlan.output.w)-ui_px(10),ui_px(diagnosticMode==2?510:390)),h=std::min(int(actualPlan.output.h)-ui_px(10),ui_px(diagnosticMode==2?(sceneVisibleCount?230:210):88));
  if(w<=0||h<=0){ShowWindow(diagnostics,SW_HIDE);return;}
  SetWindowPos(diagnostics,HWND_TOP,render_left(actualPlan.output)+ui_px(5),render_top(actualPlan.output)+ui_px(5),w,h,SWP_NOACTIVATE|SWP_SHOWWINDOW);
  InvalidateRect(diagnostics,nullptr,FALSE);
@@ -1562,11 +1714,12 @@ static void preview(ResourceNode* n){
   modelReport=std::string(activeMotion?(motionStandalone?"PMO standalone rigid rotation":preview_root_motion()?"PMC experimental root travel":"PMC experimental in-place pose"):model.skeletalPose?"V6 wrestler identity pose (candidate)":"Static/local coordinates")+" | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.faces.size())+" faces | "+std::to_string(mapped)+" linked PTL faces.\nBind-pose OBJ export remains unchanged. Exact PS1 UV, CLUT and PMC transform behavior remain WIP.";
   if(motion_model_available()){
    modelReport+="\nPMC profile: "+motionProfileNote;
-   if(activeMotion)modelReport+="\n"+motion_caption()+" | frame "+std::to_string(motionTick+1)+"/"+std::to_string(activeMotion->duration)+" | "+std::to_string(activeMotion->keys.size())+" keyframes | 30 ticks/s Q12 pose preview | "+(preview_root_motion()?"relative raw XYZ root travel":"root displacement omitted");
+   if(activeMotion)modelReport+="\n"+motion_caption()+" | frame "+std::to_string(std::min(motionTick,activeMotion->duration-1)+1)+"/"+std::to_string(activeMotion->duration)+" | "+std::to_string(activeMotion->keys.size())+" keyframes | 30 ticks/s Q12 pose preview | "+(preview_root_motion()?"relative raw XYZ root travel":"root displacement omitted");
    if(!motionError.empty())modelReport+="\nPMC unavailable: "+motionError;
+   if(!motionStandalone)modelReport+="\nScene: "+std::to_string(1+sceneVisibleCount)+"/60 wrestlers | "+std::to_string(sceneAutoCount)+" response tracks | "+std::to_string(sceneStaticCount)+" static/bind | "+std::to_string(sceneUniquePoses)+" distinct opponent poses | "+std::to_string(sceneTextureSlots.size())+" shared texture sets | "+std::to_string(motionDuration)+" scene ticks"+(sceneNote.empty()?"":" | "+sceneNote);
   }
   modelReport+="\nRenderer: "+model_backend_name()+"\n"+model_sampling_label(sampling)+"\nRequested "+requestedPlan.requested.label()+"; allocated "+actualPlan.internal.label()+"; output "+actualPlan.output.label();
-  info(activeMotion?motion_caption():asset_label(n->name)+" | "+model_backend_name()+" | "+(motionError.empty()?modelReport.substr(0,modelReport.find('\n')):motionError));
+  info(activeMotion?motion_caption()+" | "+std::to_string(1+sceneVisibleCount)+" wrestler(s)":asset_label(n->name)+" | "+model_backend_name()+" | "+(motionError.empty()?modelReport.substr(0,modelReport.find('\n')):motionError));
  }
  else if(n->shpp_offset)image=shpp_texture(n->original).preview(n->original);
  else if(n->method=="SHPP"){frameCount=unsigned(shpp_offsets(n->original).size()-1);frame%=frameCount;image=decode_shpp(n->original,frame);}
@@ -1610,7 +1763,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception&){}
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
- std::ostringstream label;if(is_model_name(n->name))label<<actualPlan.internal.label()<<" render";else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(activeMotion){label.str("");label.clear();label<<motionTick+1<<"/"<<activeMotion->duration<<" ticks";}else if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ std::ostringstream label;if(is_model_name(n->name))label<<actualPlan.internal.label()<<" render";else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(activeMotion||motionDuration>1){label.str("");label.clear();label<<motionTick+1<<"/"<<motionDuration<<" ticks";}else if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  if(pal>=0){auto index=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);palette_colour_info(index==CB_ERR?0:unsigned(index));}
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){
@@ -1821,6 +1974,147 @@ static INT_PTR CALLBACK custom_resolution_proc(HWND h,UINT message,WPARAM w,LPAR
  if(message==WM_CLOSE||(message==WM_COMMAND&&LOWORD(w)==IDCANCEL)){EndDialog(h,IDCANCEL);return TRUE;}
  return FALSE;
 }
+struct SceneEditor {
+ std::array<mayhem::PmcSceneSlot,mayhem::pmcOpponentSlots> slots=sceneSlots;
+ std::vector<std::pair<std::string,std::string>> roster;
+ size_t current=0;bool autoFirst=sceneAutoFirst;
+};
+enum { SE_LIST=210,SE_MODEL,SE_MODE,SE_VARIANT,SE_BANK,SE_CLIP,SE_X,SE_Y,SE_Z,SE_YAW,SE_VISIBLE,SE_WEAPON,SE_ROOT,SE_AUTO,SE_FILL,SE_ROSTER,SE_ARRANGE,SE_CLEAR,SE_APPLY };
+static int scene_combo(HWND h,int id){return int(SendDlgItemMessageA(h,id,CB_GETCURSEL,0,0));}
+static void scene_add(HWND h,int id,const std::string& label){SendDlgItemMessageA(h,id,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));}
+static void scene_select(HWND h,int id,int row){SendDlgItemMessageA(h,id,CB_SETCURSEL,row,0);}
+static void scene_editor_records(HWND h,size_t selectedRow=SIZE_MAX){
+ SendDlgItemMessageA(h,SE_CLIP,CB_RESETCONTENT,0,0);
+ auto bank=scene_combo(h,SE_BANK);if(bank<0||size_t(bank)>=motionBanks.size())return;
+ try{
+  auto& d=scene_directory(lower_asset(motionBanks[size_t(bank)].name));
+  for(size_t i=0;i<d.entries.size();++i){auto& e=d.entries[i];if(!e.valid)continue;
+   auto label=e.label.empty()?"Record "+std::to_string(i+1):e.label;if(e.hasId)label+=" | ID "+std::to_string(e.id);
+   auto row=SendDlgItemMessageA(h,SE_CLIP,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
+   if(row>=0){SendDlgItemMessageA(h,SE_CLIP,CB_SETITEMDATA,row,i);if(selectedRow==i)scene_select(h,SE_CLIP,int(row));}
+  }
+  if(scene_combo(h,SE_CLIP)<0)scene_select(h,SE_CLIP,0);
+ }catch(const std::exception&){}
+}
+static void scene_editor_mode(HWND h){
+ auto mode=scene_combo(h,SE_MODE);EnableWindow(GetDlgItem(h,SE_VARIANT),mode==0);EnableWindow(GetDlgItem(h,SE_BANK),mode==2);EnableWindow(GetDlgItem(h,SE_CLIP),mode==2);
+}
+static void scene_editor_list(HWND h,SceneEditor& ed){
+ auto list=GetDlgItem(h,SE_LIST);SendMessageA(list,WM_SETREDRAW,FALSE,0);SendMessageA(list,LB_RESETCONTENT,0,0);
+ for(size_t i=0;i<ed.slots.size();++i){
+  auto& s=ed.slots[i];std::string name=s.model.empty()?(i==0&&ed.autoFirst?"Auto (when response exists)":"Unused"):asset_label(s.model);
+  auto label=std::to_string(i+1)+". "+name+(s.model.empty()||s.visible?"":" (hidden)");
+  SendMessageA(list,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
+ }
+ SendMessageA(list,LB_SETCURSEL,ed.current,0);SendMessageA(list,WM_SETREDRAW,TRUE,0);InvalidateRect(list,nullptr,TRUE);
+}
+static void scene_editor_load(HWND h,SceneEditor& ed){
+ auto& s=ed.slots[ed.current];int model=0;
+ for(size_t i=0;i<ed.roster.size();++i)if(ed.roster[i].first==s.model){model=int(i+1);break;}
+ scene_select(h,SE_MODEL,model);scene_select(h,SE_MODE,int(s.mode));scene_select(h,SE_VARIANT,int(s.responseVariant));
+ auto bankName=s.bank.empty()?mayhem::pmcModelBank(s.model,native_model_banks):s.bank;
+ int bank=0;for(size_t i=0;i<motionBanks.size();++i)if(lower_asset(motionBanks[i].name)==bankName){bank=int(i);break;}
+ scene_select(h,SE_BANK,bank);scene_editor_records(h,s.row);
+ SetDlgItemInt(h,SE_X,UINT(int(s.position[0])),TRUE);SetDlgItemInt(h,SE_Y,UINT(int(s.position[1])),TRUE);SetDlgItemInt(h,SE_Z,UINT(int(s.position[2])),TRUE);SetDlgItemInt(h,SE_YAW,UINT(s.yawDegrees),TRUE);
+ CheckDlgButton(h,SE_VISIBLE,s.visible?BST_CHECKED:BST_UNCHECKED);CheckDlgButton(h,SE_WEAPON,s.weapon?BST_CHECKED:BST_UNCHECKED);CheckDlgButton(h,SE_ROOT,s.rootTravel?BST_CHECKED:BST_UNCHECKED);
+ CheckDlgButton(h,SE_AUTO,ed.autoFirst?BST_CHECKED:BST_UNCHECKED);scene_editor_mode(h);
+}
+static bool scene_editor_read(HWND h,SceneEditor& ed){
+ auto s=ed.slots[ed.current];int model=scene_combo(h,SE_MODEL),mode=scene_combo(h,SE_MODE),variant=scene_combo(h,SE_VARIANT);
+ if(model<0||size_t(model)>ed.roster.size()||mode<0||mode>3||variant<0||variant>4)return false;
+ s.model=model?ed.roster[size_t(model-1)].first:"";s.mode=mayhem::PmcSceneMode(mode);s.responseVariant=unsigned(variant);
+ for(int i=0;i<4;++i){BOOL ok=FALSE;int value=int(GetDlgItemInt(h,SE_X+i,&ok,TRUE));int limit=i==3?360:24000;
+  if(!ok||value< -limit||value>limit){MessageBoxA(h,"Position must be -24000 to 24000; yaw -360 to 360 degrees.","Invalid scene transform",MB_OK|MB_ICONWARNING);return false;}
+  if(i==3)s.yawDegrees=value;else s.position[size_t(i)]=value;
+ }
+ auto bank=scene_combo(h,SE_BANK),clip=scene_combo(h,SE_CLIP);
+ if(bank>=0&&size_t(bank)<motionBanks.size()&&clip>=0){s.bank=lower_asset(motionBanks[size_t(bank)].name);s.row=size_t(SendDlgItemMessageA(h,SE_CLIP,CB_GETITEMDATA,clip,0));}
+ else if(s.mode==mayhem::PmcSceneMode::Manual&&!s.model.empty()){MessageBoxA(h,"Select a valid manual animation record.","Opponent animation",MB_OK|MB_ICONWARNING);return false;}
+ s.visible=IsDlgButtonChecked(h,SE_VISIBLE)==BST_CHECKED;s.weapon=IsDlgButtonChecked(h,SE_WEAPON)==BST_CHECKED;s.rootTravel=IsDlgButtonChecked(h,SE_ROOT)==BST_CHECKED;
+ ed.autoFirst=IsDlgButtonChecked(h,SE_AUTO)==BST_CHECKED;ed.slots[ed.current]=std::move(s);return true;
+}
+static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
+ auto* ed=reinterpret_cast<SceneEditor*>(GetWindowLongPtrA(h,DWLP_USER));
+ if(msg==WM_INITDIALOG){
+  ed=reinterpret_cast<SceneEditor*>(l);SetWindowLongPtrA(h,DWLP_USER,reinterpret_cast<LONG_PTR>(ed));
+  SetWindowTextA(h,"Wrestler scene - 59 independent opponent slots");SetWindowPos(h,nullptr,0,0,ui_px(735),ui_px(520),SWP_NOMOVE|SWP_NOZORDER);
+  auto make=[&](const char* cls,const char* title,DWORD style,int x,int y,int width,int height,int id=0){return uiCreate(cls,title,WS_CHILD|WS_VISIBLE|style,x,y,width,height,h,reinterpret_cast<HMENU>(static_cast<INT_PTR>(id)),nullptr,nullptr);};
+  auto label=[&](const char* t,int x,int y,int width){make("STATIC",t,0,x,y,width,22);};
+  auto combo=[&](int id,int y){make("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,395,y,310,240,id);};
+  label("Opponent slots (select 1 to 59)",12,10,280);
+  make("LISTBOX","",WS_BORDER|WS_VSCROLL|LBS_NOTIFY|WS_TABSTOP,12,35,305,361,SE_LIST);
+  label("Wrestler / costume",327,12,180);make("COMBOBOX","",CBS_DROPDOWNLIST|WS_VSCROLL|WS_TABSTOP,327,34,378,300,SE_MODEL);
+  scene_add(h,SE_MODEL,"Unused");for(auto& r:ed->roster)scene_add(h,SE_MODEL,r.second);
+  label("Animation",327,67,68);combo(SE_MODE,64);for(auto s:{"Automatic: native response","Roster idle","Manual PMC record","Bind pose"})scene_add(h,SE_MODE,s);
+  label("Response",327,96,68);combo(SE_VARIANT,93);for(auto s:{"Default response","Conditional response 1","Conditional response 2","Conditional response 3","Conditional response 4"})scene_add(h,SE_VARIANT,s);
+  label("PMC bank",327,125,68);combo(SE_BANK,122);for(auto& e:motionBanks)scene_add(h,SE_BANK,e.name);
+  label("Record",327,154,68);combo(SE_CLIP,151);
+  for(int i=0;i<4;++i){const char* labels[]={"X","Y","Z","Yaw (degrees)"};int y=190+(i/2)*30,x=327+(i%2)*190;label(labels[i],x,y,90);make("EDIT","",WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,x+92,y-2,85,24,SE_X+i);}
+  make("BUTTON","Visible",BS_AUTOCHECKBOX|WS_TABSTOP,327,256,100,24,SE_VISIBLE);
+  make("BUTTON","Attach prop",BS_AUTOCHECKBOX|WS_TABSTOP,435,256,115,24,SE_WEAPON);
+  make("BUTTON","Root travel",BS_AUTOCHECKBOX|WS_TABSTOP,555,256,150,24,SE_ROOT);
+  label("Position in model units; shared 30 Hz scene clock.",327,289,378);
+  label("Shorter responses hold final frame; contact alignment is WIP.",327,312,378);
+  make("BUTTON","Apply slot",WS_TABSTOP,327,345,112,28,SE_APPLY);
+  make("BUTTON","Fill all with this",WS_TABSTOP,445,345,130,28,SE_FILL);
+  make("BUTTON","Fill roster",WS_TABSTOP,581,345,124,28,SE_ROSTER);
+  make("BUTTON","Auto-arrange",WS_TABSTOP,12,402,145,28,SE_ARRANGE);
+  make("BUTTON","Clear all",WS_TABSTOP,165,402,145,28,SE_CLEAR);
+  make("BUTTON","Auto first opponent if slot 1 unused",BS_AUTOCHECKBOX|WS_TABSTOP,327,402,378,24,SE_AUTO);
+  make("BUTTON","Save scene",BS_DEFPUSHBUTTON|WS_TABSTOP,445,438,124,30,IDOK);
+  make("BUTTON","Cancel",WS_TABSTOP,581,438,124,30,IDCANCEL);
+  scene_editor_list(h,*ed);scene_editor_load(h,*ed);SetFocus(GetDlgItem(h,SE_LIST));return FALSE;
+ }
+ if(!ed)return FALSE;
+ if(msg==WM_CLOSE||(msg==WM_COMMAND&&LOWORD(w)==IDCANCEL)){EndDialog(h,IDCANCEL);return TRUE;}
+ if(msg!=WM_COMMAND)return FALSE;
+ switch(LOWORD(w)){
+ case SE_LIST:if(HIWORD(w)==LBN_SELCHANGE){
+  auto row=SendDlgItemMessageA(h,SE_LIST,LB_GETCURSEL,0,0);if(row>=0&&size_t(row)<ed->slots.size()){
+   if(scene_editor_read(h,*ed)){ed->current=size_t(row);scene_editor_list(h,*ed);scene_editor_load(h,*ed);}else SendDlgItemMessageA(h,SE_LIST,LB_SETCURSEL,ed->current,0);
+  }
+ }return TRUE;
+ case SE_MODE:if(HIWORD(w)==CBN_SELCHANGE)scene_editor_mode(h);return TRUE;
+ case SE_MODEL:if(HIWORD(w)==CBN_SELCHANGE){
+  auto model=scene_combo(h,SE_MODEL);if(model>0){auto b=mayhem::pmcModelBank(ed->roster[size_t(model-1)].first,native_model_banks);for(size_t i=0;i<motionBanks.size();++i)if(lower_asset(motionBanks[i].name)==b){scene_select(h,SE_BANK,int(i));scene_editor_records(h);break;}}
+ }return TRUE;
+ case SE_BANK:if(HIWORD(w)==CBN_SELCHANGE)scene_editor_records(h);return TRUE;
+ case SE_APPLY:if(scene_editor_read(h,*ed))scene_editor_list(h,*ed);return TRUE;
+ case SE_FILL:if(scene_editor_read(h,*ed)){
+  auto chosen=ed->slots[ed->current];if(chosen.model.empty()){MessageBoxA(h,"Select a wrestler first.","Fill slots",MB_OK|MB_ICONINFORMATION);return TRUE;}
+  for(auto& s:ed->slots){auto pos=s.position;auto yaw=s.yawDegrees;s=chosen;s.position=pos;s.yawDegrees=yaw;}scene_editor_list(h,*ed);scene_editor_load(h,*ed);
+ }return TRUE;
+ case SE_ROSTER:if(!ed->roster.empty()&&scene_editor_read(h,*ed)){
+  for(size_t i=0;i<ed->slots.size();++i){auto& s=ed->slots[i];s.model=ed->roster[i%ed->roster.size()].first;s.mode=mayhem::PmcSceneMode::AutoResponse;s.visible=true;}
+  scene_editor_list(h,*ed);scene_editor_load(h,*ed);
+ }return TRUE;
+ case SE_ARRANGE:if(scene_editor_read(h,*ed)){for(size_t i=0;i<ed->slots.size();++i){ed->slots[i].position=mayhem::pmcSceneGrid(i);ed->slots[i].yawDegrees=180;}scene_editor_load(h,*ed);}return TRUE;
+ case SE_CLEAR:ed->slots=mayhem::pmcSceneDefaults();ed->autoFirst=false;scene_editor_list(h,*ed);scene_editor_load(h,*ed);return TRUE;
+ case IDOK:if(scene_editor_read(h,*ed)){EndDialog(h,IDOK);}return TRUE;
+ }
+ return FALSE;
+}
+static void open_scene_editor(HWND h){
+ if(!selected||!bindModel||!bindModel->skeletalPose||!root||lower_asset(root->name)!="motex.big")return;
+ SceneEditor editor;
+ for(const auto& resource:root->children){
+  auto name=lower_asset(resource.name);if(!name.ends_with(".p3o"))continue;
+  // All full P3O skeletal layouts, plus known wrestler assets with static
+  // geometry; no need to impose a synthetic 60-name roster restriction.
+  try{auto model=mayhem::decodeObjP3O(resource.original);
+   if(!model.skeletalPose&&motex_group(name).category!="Wrestlers")continue;
+   auto identity=asset_identity(name);editor.roster.emplace_back(name,(identity.empty()?name:identity+" ["+name+"]")+(model.skeletalPose?"":" (static model)"));
+  }catch(const std::exception&){}
+ }
+ std::sort(editor.roster.begin(),editor.roster.end(),[](const auto& a,const auto& b){return a.second<b.second;});
+ bool resume=motionPlaying;stop_motion();
+ struct alignas(DWORD) Template{DLGTEMPLATE dlg;WORD menu,cls,title;};
+ Template t{};t.dlg.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER;t.dlg.cx=400;t.dlg.cy=280;
+ if(DialogBoxIndirectParamW(GetModuleHandleA(nullptr),&t.dlg,h,scene_editor_proc,reinterpret_cast<LPARAM>(&editor))==IDOK){
+  sceneSlots=std::move(editor.slots);sceneAutoFirst=editor.autoFirst;invalidate_scene();motion_buttons();preview(selected);
+ }
+ if(resume)start_motion();
+}
 static void graphics_menu(HWND h){
  if(!camera_active())return;
  HMENU menu=CreatePopupMenu(),res=CreatePopupMenu(),aspect=CreatePopupMenu(),ss=CreatePopupMenu(),ms=CreatePopupMenu(),osd=CreatePopupMenu(),backend=CreatePopupMenu();
@@ -1937,7 +2231,8 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  for(auto name:mayhem::pmcMoveTypeNames)SendMessageA(motionType,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
  SendMessageA(motionType,CB_SETCURSEL,0,0);
  SendMessageA(motionType,CB_SETDROPPEDWIDTH,ui_px(250),0);
- motionParticipants=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,790,210,250,220,h,(HMENU)50,nullptr,nullptr);
+ motionParticipants=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,790,210,180,220,h,(HMENU)50,nullptr,nullptr);
+ motionOpponents=uiCreate("BUTTON","Opponents (59)",WS_CHILD,974,210,104,24,h,(HMENU)52,nullptr,nullptr);
  for(auto name:mayhem::pmcParticipantNames)SendMessageA(motionParticipants,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
  SendMessageA(motionParticipants,CB_SETCURSEL,0,0);
  motionCategory=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,696,184,150,260,h,(HMENU)47,nullptr,nullptr);
@@ -1957,20 +2252,21 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  }
  case WM_SIZE:{int width=ui_logical(LOWORD(l)),height=ui_logical(HIWORD(l));if(previewFullscreen){if(w!=SIZE_MINIMIZED&&camera_active())preview(selected);return 0;}uiMove(GetDlgItem(h,40),564,std::max(210,height-46),175,24,TRUE);int body=std::max(0,height-80);uiMove(files,8,44,220,body,TRUE);{int top=caw_tree_top();uiMove(tree,236,top,320,std::max(0,height-top-36),TRUE);}{int lx=camera_active()&&motion_model_available()?974:564;uiMove(frameLabel,lx,camera_active()?184:104,std::max(0,width-lx-8),24,TRUE);}uiMove(modelBackend,564,std::max(182,height-72),175,160,TRUE);uiMove(graphicsButton,744,std::max(182,height-72),225,24,TRUE);uiMove(cameraGuide,974,std::max(182,height-72),std::max(0,width-982),38,TRUE);uiMove(status,8,height-30,std::max(0,width-16),24,TRUE);
  if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?308:282)){hide_gpu();hide_diagnostics();}else preview(selected);}return 0;}
- case WM_TIMER:if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&activeMotion&&camera_active()&&!IsIconic(h)){
+ case WM_TIMER:if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&motionDuration>1&&camera_active()&&!IsIconic(h)){
   auto elapsed=GetTickCount64()-motionStarted;
-  unsigned tick=mayhem::pmcPlaybackTick(motionStartTick,elapsed,activeMotion->duration);
+  unsigned tick=mayhem::pmcPlaybackTick(motionStartTick,elapsed,motionDuration);
   if(tick!=motionTick){motionTick=tick;preview(selected);}
  }return 0;
  case WM_COMMAND: switch(LOWORD(w)){
+ case 52:open_scene_editor(h);break;
  case 41:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){select_motion_bank();preview(selected);}break;
  case 50:case 49:case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){filter_motion_clips();preview(selected);}break;
  case 42:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){select_motion_clip();preview(selected);}break;
- case 43:if(activeMotion&&camera_active()&&activeMotion->duration>1){
+ case 43:if(camera_active()&&motionDuration>1){
   if(motionPlaying)stop_motion();else start_motion();
  }break;
- case 44:case 45:if(activeMotion&&camera_active()){
-  stop_motion();unsigned count=activeMotion->duration;motionTick=(motionTick+count+(LOWORD(w)==44?count-1:1))%count;preview(selected);
+ case 44:case 45:if(camera_active()&&motionDuration>1){
+  stop_motion();unsigned count=motionDuration;motionTick=(motionTick+count+(LOWORD(w)==44?count-1:1))%count;preview(selected);
  }break;
  case 48:case 46:if(activeMotion&&camera_active())preview(selected);break;
  case 40:toggle_fullscreen(h);break;

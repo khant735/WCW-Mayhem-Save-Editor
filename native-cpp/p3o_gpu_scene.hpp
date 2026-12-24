@@ -28,15 +28,39 @@ struct GpuP3OScene {
  GpuP3OOptions options{};
  bool lines=false;
 };
+// Caller invalidates when the immutable source texture table changes.
+// Animated coordinates are deliberately excluded; topology, filter and
+// sampling settings must match before a cached material pack is reused.
+struct GpuP3OMaterialCache {
+ std::vector<ObjFace> faces;
+ std::optional<WrestlerFilterRegions> regions;
+ std::vector<GpuP3OMaterial> materials;
+ std::vector<uint32_t> texels;
+ TextureFilter filter=TextureFilter::Nearest;
+ ModelSampling sampling{};
+ size_t textureCount{};
+ bool valid=false,skeletal=false;
+ void clear(){*this={};}
+};
+inline bool sameGpuP3OTopology(const std::vector<ObjFace>& a,const std::vector<ObjFace>& b){
+ if(a.size()!=b.size())return false;
+ for(size_t i=0;i<a.size();++i)if(a[i].count!=b[i].count||a[i].textured!=b[i].textured||
+  a[i].material!=b[i].material||a[i].index!=b[i].index||a[i].uv!=b[i].uv)return false;
+ return true;
+}
 // CPU prepares projected positions and a lossless packed PTL storage buffer;
 // the GPU performs rasterization, depth tests, texture sampling and effects.
 // No model or texture is rewritten. A material entry exists even for a hole.
 inline GpuP3OScene makeGpuP3OScene(const ObjModel& sourceModel,P3OCamera camera,ObjView view,
  const std::vector<wcw::Image>& sourceTextures={},TextureFilter filter=TextureFilter::Nearest,
- bool wash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr) {
- std::optional<WrestlerFilterRegions> regions;
- if(sourceModel.skeletalPose&&view==ObjView::Textured&&filter!=TextureFilter::Nearest){
-  regions=makeWrestlerFilterRegions(sourceModel,sourceTextures);cachedMips=nullptr;
+ bool wash=false,double phase=0,ModelSampling sampling={},const std::vector<ModelMipChain>* cachedMips=nullptr,GpuP3OMaterialCache* cache=nullptr) {
+ bool cacheHit=cache&&cache->valid&&view==ObjView::Textured&&cache->filter==filter&&cache->skeletal==sourceModel.skeletalPose&&
+  cache->sampling.mip==sampling.mip&&cache->sampling.anisotropy==sampling.anisotropy&&cache->textureCount==sourceTextures.size()&&sameGpuP3OTopology(cache->faces,sourceModel.faces);
+ std::optional<WrestlerFilterRegions> localRegions;
+ const WrestlerFilterRegions* regions=nullptr;
+ if(cacheHit){if(cache->regions)regions=&*cache->regions;}
+ else if(sourceModel.skeletalPose&&view==ObjView::Textured&&filter!=TextureFilter::Nearest){
+  localRegions=makeWrestlerFilterRegions(sourceModel,sourceTextures);regions=&*localRegions;cachedMips=nullptr;
  }
  const auto& model=regions?regions->model:sourceModel;
  const auto& textures=regions?regions->textures:sourceTextures;
@@ -47,7 +71,8 @@ inline GpuP3OScene makeGpuP3OScene(const ObjModel& sourceModel,P3OCamera camera,
  constexpr size_t maxTexels=16*1024*1024,maxVertices=4*1024*1024,maxSlots=65536;
  if(model.faces.size()>maxVertices/8||textures.size()>maxSlots)
   throw std::runtime_error("GPU P3O: scene budget exceeded");
- if(view==ObjView::Textured) {
+ if(cacheHit){scene.materials=cache->materials;scene.texels=cache->texels;}
+ else if(view==ObjView::Textured) {
   for(size_t slot=0;slot<textures.size();++slot) {
    const auto& t=textures[slot];
    if(!t.width||!t.height||uint64_t(t.width)*t.height!=t.pixels.size()) {
@@ -68,8 +93,8 @@ inline GpuP3OScene makeGpuP3OScene(const ObjModel& sourceModel,P3OCamera camera,
  // Nonempty buffers are valid even in wire/solid mode or without linked PTLs.
  if(scene.materials.empty())scene.materials.push_back({});
  if(scene.texels.empty())scene.texels.push_back(0);
- P3OLayout layout;layout.vertices=model.vertices;
- auto points=projectP3O(layout,camera,P3OView::Points,model.previewReference);
+ P3OLayout layout;layout.vertices=sourceModel.vertices;
+ auto points=projectP3O(layout,camera,P3OView::Points,sourceModel.previewReference);
  double lo=points.front().z,hi=lo;
  for(const auto& p:points) {
   if(!std::isfinite(p.x)||!std::isfinite(p.y)||!std::isfinite(p.z))
@@ -84,7 +109,7 @@ inline GpuP3OScene makeGpuP3OScene(const ObjModel& sourceModel,P3OCamera camera,
   const float centre=regions&&mat!=gpuNoMaterial&&regions->clamp[mat]?.5f:0.f;
   scene.vertices.push_back({float(p.x/256.-1),float(p.y/256.-1),
    float(.05+.90*(hi-p.z)/range),float(f.uv[i][0])+centre,float(f.uv[i][1])+centre,
-   float(model.vertices[f.index[i]][1]),mat,shade});
+   float(sourceModel.vertices[f.index[i]][1]),mat,shade});
  };
  for(const auto& f:model.faces) {
   if(f.count!=3&&f.count!=4)throw std::runtime_error("GPU P3O: invalid face");
@@ -104,6 +129,10 @@ inline GpuP3OScene makeGpuP3OScene(const ObjModel& sourceModel,P3OCamera camera,
    float shade=(area>0?190.f:145.f)/255.f;
    emit(f,0,mat,shade);emit(f,i,mat,shade);emit(f,i+1,mat,shade);
   }
+ }
+ if(cache&&!cacheHit&&view==ObjView::Textured){
+  cache->valid=false;cache->faces=sourceModel.faces;cache->regions=std::move(localRegions);cache->filter=filter;cache->sampling=sampling;
+  cache->textureCount=sourceTextures.size();cache->skeletal=sourceModel.skeletalPose;cache->materials=scene.materials;cache->texels=scene.texels;cache->valid=true;
  }
  return scene;
 }

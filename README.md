@@ -172,6 +172,12 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-24 — 59 independently selectable opponents (60-wrestler preview)
+
+Select a skeletal wrestler and open **Opponents (59)**. Each slot can independently select any compatible available wrestler/costume (including duplicates), automatic native response, manual PMC record, roster idle or bind pose, plus XYZ, yaw, visibility, prop attachment and root travel. Fill all, Fill roster, Auto-arrange, Clear all and Save scene support larger scenes. Unused slots are inactive; by default slot 1 gains an automatic same-wrestler partner only when a native response ID resolves. Select any other wrestler in slot 1 to replace it.
+
+The 30 Hz scene clock preserves attacker and response durations (e.g. retail BATSWNG 149, 23 ticks → FRHDHIT 281, 30 ticks; prototype 143 → 275). Shorter reactions hold their last frame; native hit delay and contact alignment remain WIP. Rendering reuses shared texture sets, decoded clips and identical per-frame poses, and caches immutable filtered material data. Local audits exercised 2, 4, 8, 16, 32 and 60 wrestler scenes in both original revisions, plus duplicates, with attached weapons. This is a previewer scene, not a 60-player PS1 gameplay claim. See [scene research, usage and CPU timings](research/2026-12-24-pmc-multi-wrestler-scene.md). Full hardware instancing, culling and measured Windows GPU FPS remain future work.
+
 ### 2026-12-23 — Weapon and prop PMC / PMO previews
 
 The original weapon motions are split between **wpn_pw.pmc** (wrestler motion) and **wpn1_pw.pmo** (rigid prop rotation). Retail and July prototype each have 26 matched weapon tracks, seven wrestler response-only records, and one additional PMO championship belt track matched to VICPOSE in base_pw.pmc. IDs shift by six; the motion data are unchanged.

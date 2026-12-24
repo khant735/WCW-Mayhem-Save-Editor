@@ -1,0 +1,76 @@
+#include "pmc_scene.hpp"
+#include "big_core.hpp"
+#include "p3o_gpu_scene.hpp"
+#include <chrono>
+#include <fstream>
+#include <iostream>
+#include <iomanip>
+using namespace mayhem;
+using namespace wcw;
+using Clock=std::chrono::steady_clock;
+static Bytes file(const char* p){std::ifstream f(p,std::ios::binary);if(!f)throw std::runtime_error("missing input");return Bytes(std::istreambuf_iterator<char>(f),{});}
+struct Asset{std::string name;std::span<const uint8_t> bytes;ObjModel bind,raw;size_t joints{};PmcSceneMaterialRange materials;};
+int main(int argc,char** argv){try{
+ if(argc!=5){std::cerr<<"Usage: MayhemPmcSceneAudit retail|prototype DATA.BIG MOTEX.BIG executable\n";return 2;}
+ auto d=file(argv[2]),m=file(argv[3]),exe=file(argv[4]);auto profile=std::string_view(argv[1])=="retail"?pmcProfileFromExe(exe):pmcProfileFromPrototypeExe(exe);
+ auto index=[](const Bytes& b){std::map<std::string,BigEntry> r;for(auto e:big_entries(b,true))r.emplace(obj_lower(e.name),e);return r;};
+ auto di=index(d),mi=index(m);
+ auto get=[](const Bytes& b,const auto& idx,std::string name){auto e=idx.at(name);return std::span<const uint8_t>(b).subspan(e.offset,e.size);};
+ auto bank=get(d,di,"wpn_pw.pmc");auto dir=inspectPmcBank(bank,"wpn_pw.pmc",profile);
+ auto meta=inspectPmcMetadata(get(d,di,"wrestler.pch"));auto pmoraw=get(d,di,"wpn1_pw.pmo");auto pmo=inspectPmo(pmoraw);
+ auto weapon=std::find_if(dir.entries.begin(),dir.entries.end(),[](const auto& e){return e.label=="BATSWNG"&&e.valid;});if(weapon==dir.entries.end())throw std::runtime_error("no BATSWNG");
+ auto responseId=pmcSceneResponse(meta,weapon->id,0);if(!responseId)throw std::runtime_error("no default weapon response");
+ auto responseRow=pmcSceneUniqueRow(dir,*responseId);if(!responseRow)throw std::runtime_error("ambiguous or missing response");
+ auto actorClip=decodePmcClip(bank,*weapon,profile),reaction=decodePmcClip(bank,dir.entries[*responseRow],profile);
+ auto propClip=decodePmo(pmoraw,*matchingPmo(pmo,"wpn_pw.pmc",*weapon),actorClip);
+ std::cout<<"BATSWNG "<<weapon->id<<" ("<<actorClip.duration<<" ticks) -> "<<dir.entries[*responseRow].label<<" "<<*responseId<<" ("<<reaction.duration<<" ticks)\n";
+ std::vector<Image> textures;std::vector<Asset> assets;
+ auto add=[&](std::string name){
+  Asset a;a.name=name;a.bytes=get(m,mi,name);a.bind=decodeObjP3O(a.bytes);
+  if(a.bind.skeletalPose){a.raw=decodeObjP3O(a.bytes,false);a.joints=decodeP3OLayout(a.bytes).sections[4];}
+  a.materials.first=unsigned(textures.size());auto pt=name.substr(0,name.size()-4)+".ptl";
+  if(mi.contains(pt)){TraversalBudget budget;auto node=resource_tree(pt,get(m,mi,pt),budget);
+   if(node.error.empty())for(auto& t:objTextures(node))textures.push_back(std::move(t.image));}
+  a.materials.count=unsigned(textures.size())-a.materials.first;assets.push_back(std::move(a));
+ };
+ add("go_psx.p3o");
+ size_t staticCount=0,failed=0;
+ for(auto& [name,e]:mi)if(name!="go_psx.p3o"&&name.ends_with("_psx.p3o")){
+  try{add(name);if(!assets.back().bind.skeletalPose)++staticCount;}catch(const std::exception& ex){++failed;std::cout<<"Unavailable "<<name<<": "<<ex.what()<<"\n";}
+ }
+ // Keep every compatible model selectable. For performance audit use 59 distinct skeletal
+ // models where possible; also audit duplicates sharing the exact texture ranges.
+ std::vector<size_t> skeletal;for(size_t i=1;i<assets.size();++i)if(assets[i].bind.skeletalPose)skeletal.push_back(i);
+ std::cout<<"Roster assets: "<<assets.size()<<", animated="<<skeletal.size()+1<<", static="<<staticCount<<", rejected="<<failed<<"\n";
+ if(skeletal.empty())throw std::runtime_error("no opponents");
+ add("bat.p3o");auto& prop=assets.back();auto slots=pmcSceneDefaults();
+ for(unsigned count:{2,4,8,16,32,60}){
+  // Build material table only for the actual distinct active models (not the entire archive).
+  for(bool duplicate:{false,true}){
+   std::vector<Image> activeTextures;std::map<size_t,PmcSceneMaterialRange> ranges;
+   auto range=[&](size_t i){auto found=ranges.find(i);if(found!=ranges.end())return found->second;
+    auto old=assets[i].materials;PmcSceneMaterialRange result{unsigned(activeTextures.size()),old.count};
+    activeTextures.insert(activeTextures.end(),textures.begin()+old.first,textures.begin()+old.first+old.count);ranges.emplace(i,result);return result;};
+   unsigned checks=0;size_t vertices=0,faces=0,drawVertices=0;
+   double totalMs=0,coldMs=0;unsigned repeats=4;GpuP3OMaterialCache cache;
+   for(unsigned frame=0;frame<repeats;++frame){
+    unsigned tick=frame+1==repeats?std::max(actorClip.duration,reaction.duration)-1:(frame*11)%actorClip.duration,rt=pmcSceneTick(tick,reaction.duration,true);auto start=Clock::now();
+    std::array<PoseVec,20> joints{};auto actor=posePmcModel(assets[0].raw,assets[0].bytes,assets[0].joints,samplePmc(actorClip,tick),{},&joints);actor.previewReference=assets[0].bind.vertices;
+    ObjModel scene;appendPmcSceneInstance(scene,actor,{},0,range(0));
+    auto weaponModel=posePmoModel(prop.bind,propClip,tick,pmoAttachment(joints,false));appendPmcSceneInstance(scene,weaponModel,{},0,range(assets.size()-1),false);
+    std::map<size_t,ObjModel> poses;
+    for(unsigned i=0;i<count-1;++i){
+     size_t index=duplicate?skeletal[0]:skeletal[i%skeletal.size()];auto& a=assets[index];auto [p,inserted]=poses.try_emplace(index);
+     if(inserted){p->second=posePmcModel(a.raw,a.bytes,a.joints,samplePmc(reaction,rt));p->second.previewReference=a.bind.vertices;}
+     appendPmcSceneInstance(scene,p->second,slots[i].position,slots[i].yawDegrees,range(index));
+    }
+    auto gpu=makeGpuP3OScene(scene,{},ObjView::Textured,activeTextures,TextureFilter::Bilinear,false,0,{},nullptr,&cache);
+    if(gpu.vertices.empty()||scene.vertices.empty()||poses.empty())throw std::runtime_error("empty scene");
+    for(auto& f:scene.faces)for(unsigned j=0;j<f.count;++j)if(f.index[j]>=scene.vertices.size())throw std::runtime_error("index overflow");
+    if(frame==0&&count==2){auto cpu=renderObjP3O(scene,{},ObjView::Textured,activeTextures,TextureFilter::Nearest,false,0,{},nullptr,256,256);if(cpu.pixels.size()!=256*256)throw std::runtime_error("software preview failed");}
+    auto elapsed=std::chrono::duration<double,std::milli>(Clock::now()-start).count();if(frame==0)coldMs=elapsed;else totalMs+=elapsed;vertices=scene.vertices.size();faces=scene.faces.size();drawVertices=gpu.vertices.size();++checks;
+   }
+   std::cout<<count<<" actors "<<(duplicate?"duplicate":"distinct")<<" checks="<<checks<<" meshes="<<ranges.size()<<" texture slots="<<activeTextures.size()<<" verts="<<vertices<<" faces="<<faces<<" drawVerts="<<drawVertices<<" cold CPU ms="<<std::fixed<<std::setprecision(2)<<coldMs<<" warm CPU ms="<<totalMs/(repeats-1)<<"\n";
+  }
+ }
+}catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}
