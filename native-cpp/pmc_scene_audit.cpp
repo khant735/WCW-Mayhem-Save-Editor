@@ -40,23 +40,24 @@ int main(int argc,char** argv){try{
   try{add(name);if(!assets.back().bind.skeletalPose)++staticCount;}catch(const std::exception& ex){++failed;std::cout<<"Unavailable "<<name<<": "<<ex.what()<<"\n";}
  }
  std::optional<size_t> referee;
- std::vector<size_t> cawVariants;
+ std::vector<size_t> cawVariants,reconstructedVariants;
  if(argc==6){
   auto caw=file(argv[5]);TraversalBudget cb,tb;
   auto archive=resource_tree("CAW_PSX.BIG",caw,cb);
   auto ptl=resource_tree("at_psx.ptl",get(m,mi,"at_psx.ptl"),tb);
-  for(const auto& recipe:caw_composition_recipes)for(unsigned body=0;body<3;++body)for(unsigned hair:{0u,2u}){
-   Asset a;a.name=caw_variant_key("caw:"+std::string(recipe.key),body,hair);a.bytes=get(m,mi,caw_model_name(body,hair));
+  for(const auto* rp:caw_all_recipes())for(unsigned body=0;body<3;++body)for(unsigned hair:{0u,2u})for(unsigned palette=1;palette<=(caw_reconstructed_index(rp->key)?6u:1u);++palette){
+   const auto& recipe=*rp;
+   Asset a;a.name=caw_variant_key("caw:"+std::string(recipe.key),body,hair,palette);a.bytes=get(m,mi,caw_model_name(body,hair));
    a.bind=decodeObjP3O(a.bytes);a.raw=decodeObjP3O(a.bytes,false);a.joints=decodeP3OLayout(a.bytes).sections[4];
-   auto images=caw_bind_composition(a.bind,ptl,caw_compose_preset(archive,recipe,hair));
+   auto images=caw_bind_composition(a.bind,ptl,caw_compose_preset(archive,recipe,hair,palette));
    a.materials={unsigned(textures.size()),unsigned(images.size())};
    textures.insert(textures.end(),images.begin(),images.end());
    if(a.name==pmcRefereeTemplate)referee=assets.size();
-   cawVariants.push_back(assets.size());
+   if(caw_is_reconstructed(a.name))reconstructedVariants.push_back(assets.size());else cawVariants.push_back(assets.size());
    assets.push_back(std::move(a));
   }
   if(!referee)throw std::runtime_error("Composed REF unavailable");
-  std::cout<<"72 composed CAW variants added, including default REF\n";
+  std::cout<<cawVariants.size()<<" native-template and "<<reconstructedVariants.size()<<" reconstructed CAW variants added\n";
  }
  // Keep every compatible model selectable. For performance audit use 59 distinct skeletal
  // models where possible; also audit duplicates sharing the exact texture ranges.
@@ -81,11 +82,11 @@ int main(int argc,char** argv){try{
  auto fluff=get(d,di,"fluff.pmc");auto idleDir=inspectPmcBank(fluff,"fluff.pmc",profile);auto idleRow=pmcRosterIdleRow(idleDir,profile.prototype);
  if(!idleRow)throw std::runtime_error("missing revision idle");
  auto idle=decodePmcClip(fluff,idleDir.entries[*idleRow],profile);
- if(!cawVariants.empty()){
+ for(const auto* variants:{&cawVariants,&reconstructedVariants})if(!variants->empty()){
   ObjModel scene;std::vector<Image> active;
   std::set<std::string> keys;
   for(size_t i=0;i<pmcSceneCapacity;++i){
-   auto& a=assets[cawVariants.at(i)];if(!keys.insert(a.name).second)throw std::runtime_error("CAW variant collision");
+   auto& a=assets[variants->at(i)];if(!keys.insert(a.name).second)throw std::runtime_error("CAW variant collision");
    auto pose=posePmcModel(a.raw,a.bytes,a.joints,samplePmc(idle,0));pose.previewReference=a.bind.vertices;
    PmcSceneMaterialRange range{unsigned(active.size()),a.materials.count};
    active.insert(active.end(),textures.begin()+a.materials.first,textures.begin()+a.materials.first+a.materials.count);
@@ -94,7 +95,7 @@ int main(int argc,char** argv){try{
   auto gpu=makeGpuP3OScene(scene,{},ObjView::Textured,active,TextureFilter::Bilinear,false,0,{},nullptr);
   if(gpu.vertices.empty()||keys.size()!=pmcSceneCapacity)throw std::runtime_error("67 CAW variant scene failed");
   for(auto& f:scene.faces)if(f.textured&&f.material>=active.size())throw std::runtime_error("CAW variant material overflow");
-  std::cout<<"67 separate composed CAW variant keys animated and assembled across all roles\n";
+  std::cout<<"67 separate "<<(variants==&reconstructedVariants?"reconstructed":"native-template")<<" CAW variant keys animated and assembled across all roles\n";
  }
  for(unsigned count:{2,4,8,16,32,60,67}){
   // Build material table only for the actual distinct active models (not the entire archive).

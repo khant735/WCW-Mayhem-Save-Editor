@@ -172,6 +172,12 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-24 — Reconstructed CAW Wrestlers: Damian and Super Calo
+
+Under **MOTEX.BIG → Create a Wrestler → Composed CAW templates → Reconstructed CAW Wrestlers**, two new provisional CAW combinations use the original named parts from the mounted PSX archives: Damian (11 records) and Super Calo (3 records). These are editor-defined appearances, not recovered original presets or newly playable PS1 roster entries. Generic BARE 1 components fill the unassigned areas (Damian footwear; Super Calo torso, arms and footwear); Large/bald/CLUT 1 is provisional.
+
+The new group supports three native bodies, hairstyle selection, six working skin CLUTs, manual PMC/roster idle animation, every scene slot, the existing optional CAW fill, and local bind-pose OBJ/MTL/PNG material export. Prototype mohawk remains unavailable because its decoded native replay differs. Existing fixed templates and original assets remain unchanged. See [native selector evidence and verification](research/2026-12-24-caw-reconstructed-wrestlers.md).
+
 ### 2026-12-24 — Selectable CAW template body types and hairstyles
 
 Composed WASP, BIONIC, INVISIBLE, GRID, MAYHEM, SAMURAI, DEATH, DIABLO, HILLBILLY, NUKE, CICLOPE and REF previews now support independent Small (LU), Large (AT) and Powerful (PO) geometry and native hairstyle selection. Expand a preset under **MOTEX.BIG → Create a Wrestler → Composed CAW templates**, or choose CAW body and Hair in the 67-character scene dialog (including the primary CAW, all 59 opponents, four commentators and three referees). Large/bald remains the default. Fill opponents copies the chosen variant; Fill roster keeps CAWs optional.

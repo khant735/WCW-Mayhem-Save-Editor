@@ -29,6 +29,15 @@ int main(int argc,char** argv){
    check(caw_hair_recipes[i][h][1].layers.size()==(h<2?0:1),"Hair material recipe");
   }
  }
+ check(std::size(caw_reconstructed_recipes)==2&&caw_all_recipes().size()==14,"Reconstructed group count");
+ check(!caw_composition_recipe("caw:ref@1-0-2")&&!caw_composition_recipe("caw:damian@1-0-0")&&!caw_composition_recipe("caw:super-calo@1-0-7"),"Invalid palette accepted");
+ std::set<std::string> appearanceKeys;
+ for(auto& recipe:caw_reconstructed_recipes)for(unsigned b=0;b<3;++b)for(unsigned h=0;h<8;++h)for(unsigned p=1;p<=6;++p){
+  auto id=caw_variant_key("caw:"+std::string(recipe.key),b,h,p);auto v=caw_variant(id);
+  check(v&&v->body==b&&v->hair==h&&v->palette==p&&caw_composition_recipe(id)==&recipe&&caw_is_reconstructed(id),"Reconstruction variant roundtrip");
+  check(appearanceKeys.insert(id).second,"Reconstructed appearance key collision");
+ }
+ check(appearanceKeys.size()==288,"Reconstructed variant count");
  if(argc==5){
   auto r=read(argv[1]),p=read(argv[2]),rm=read(argv[3]),pm=read(argv[4]);
   TraversalBudget rb,pb;auto retail=resource_tree("CAW_PSX.BIG",r,rb),proto=resource_tree("CAW_PSX.BIG",p,pb);
@@ -57,6 +66,26 @@ int main(int argc,char** argv){
     }
    }
    std::cout<<recipe.key<<": 24 retail and 21 prototype body/hair maps passed\n";
+  }
+  for(auto& recipe:caw_reconstructed_recipes){
+   unsigned cases=0;
+   for(unsigned hair=0;hair<8;++hair)for(unsigned palette=1;palette<=6;++palette){
+    auto rplanes=caw_compose_preset(retail,recipe,hair,palette);
+    for(unsigned rev=0;rev<2;++rev){
+     if(!caw_hair_available(recipe,hair,rev==1)){bool denied=false;try{caw_compose_preset(proto,recipe,hair,palette);}catch(const std::runtime_error&){denied=true;}check(denied,"Unverified prototype hairstyle accepted");continue;}
+     auto planes=rev?caw_compose_preset(proto,recipe,hair,palette):rplanes;
+     for(unsigned g=0;g<11;++g)check(planes[g].indices==rplanes[g].indices&&planes[g].image.pixels==rplanes[g].image.pixels,"Reconstructed prototype mismatch");
+     auto& motex=rev?pm:rm;TraversalBudget budget;auto ptl=resource_tree("AT_psx.ptl",member(motex,"at_psx.ptl"),budget);
+     for(unsigned body=0;body<3;++body){
+      auto m=mayhem::decodeObjP3O(member(motex,caw_model_name(body,hair)));
+      auto images=caw_bind_composition(m,ptl,planes);
+      auto tex=caw_obj_textures(ptl,images);check(tex.size()==(hair<2?10:11),"Reconstructed OBJ texture slots");
+      if(body==1&&palette==1){auto bundle=mayhem::makeObjBundle(m,"reconstructed",tex);check(bundle.unmapped==0&&bundle.mapped>0&&bundle.pngs.size()==tex.size(),"Reconstructed OBJ bundle");}
+      ++cases;
+     }
+    }
+   }
+   check(cases==270,"Reconstruction body/hair/palette tests");std::cout<<recipe.key<<": "<<cases<<" verified appearance maps, OBJ bundles passed\n";
   }
   auto bad=retail;bad.original[0]^=1;rejected=false;
   try{caw_compose_preset(bad,caw_composition_recipes[0]);}catch(const std::runtime_error&){rejected=true;}
