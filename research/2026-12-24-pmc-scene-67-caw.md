@@ -20,6 +20,15 @@ The roster filter uses the 56 PCH codes in both original DATA.BIG archives, excl
 
 The model choices are not consumed by assignment. The default unique fill excludes the primary and does not cycle when it runs out. Both actual archives produce 51 distinct opponent identities with Goldberg selected; the other eight slots stay unused. Include available CAWs adds the existing skeletal wireframe WF model (not a claim that its entire appearance is the GRID preset). Allow duplicates explicitly permits repeating eligible choices, allowing 59 populated opponent slots. The actual archive names are retained so users can manually choose either costume.
 
+## Developer model identifications (user-confirmed)
+
+| Model | Character | Category |
+|---|---|---|
+| `TA_psx.p3o` | Tom Angus | Developer |
+| `nn_psx.p3o` | Nolan Nelson | Developer |
+
+The user identified the TOM badge on the Tom Angus model. Both names are user-confirmed identifications. The requested future roster policy includes alternate costumes and hidden WCW wrestlers by default, with separate opt-in filters for jobbers, developers, CAWs and duplicate models. Developer models should remain manually selectable in every slot. These changes to application behavior are pending implementation and testing.
+
 ## Commentary model verification
 
 Both original MOTEX archives contain these four skeletal meshes and eight same-stem PTL texture slots each.
