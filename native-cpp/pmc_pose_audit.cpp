@@ -25,7 +25,15 @@ int main(int argc,char** argv){try{
   auto raw=decodeObjP3O(rawBytes,false),bind=decodeObjP3O(rawBytes,true);
   auto layout=decodeP3OLayout(rawBytes);auto dir=inspectPmcBank(bank,e.name,p);
   auto selected=pmcRosterIdleRow(dir,p.prototype);if(!selected)throw std::runtime_error("default roster idle missing");
-  std::cout<<"default="<<dir.entries[*selected].label<<"\n";
+  auto idle=decodePmcClip(bank,dir.entries[*selected],p);
+  auto first=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(idle,0));
+  bool moving=false;
+  for(unsigned tick=1;tick<idle.duration;++tick){
+   auto next=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(idle,tick));
+   moving|=next.vertices!=first.vertices;
+  }
+  if(first.vertices==bind.vertices||!moving)throw std::runtime_error("Goldberg default idle is static/bind");
+  std::cout<<"default="<<dir.entries[*selected].label<<" (non-bind, moving)\n";
   for(auto& row:dir.entries){
    auto clip=decodePmcClip(bank,row,p);size_t checks=0;
    for(unsigned tick=0;tick<clip.duration;++tick)for(double frac:{0.,.5}){

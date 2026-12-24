@@ -35,10 +35,27 @@ inline std::string pmcWrestlerIdentity(std::string model){
  constexpr std::string_view wrestlers=" aw aa bb bw bl bd be bt bh mb cg cb cj ch dm dp di eg em go hh ho jg ka kz kk kn bk ko lp lx ll lj ns pi ps mm ra rm rf rs sa sh sn ss sg sm sy ws wr me tm ";
  return wrestlers.find(" "+code+" ")!=std::string_view::npos?code:std::string{};
 }
+// Costume identity differs from wrestler identity: retain genuine alternate appearances.
+inline std::string pmcRosterFillKey(std::string model){
+ model=obj_lower(std::move(model));
+ if(model=="st_psx.p3o")return "st";
+ if(model=="mr_psx.p3o")return "mr";
+ return pmcWrestlerIdentity(model);
+}
+inline bool pmcDeveloperModel(std::string model){
+ model=obj_lower(std::move(model));return model=="ta_psx.p3o"||model=="nn_psx.p3o";
+}
+// NGGDYNLN selects LINKINFO slots 1–4. Slots 1 and 2 are the
+// unnamed test-case/jobber candidates; slots 3 and 4 are developers.
+inline bool pmcJobberCandidate(std::string model){
+ model=obj_lower(std::move(model));return model=="sj_psx.p3o"||model=="tf_psx.p3o";
+}
+struct PmcRosterFillOptions {bool caws=false,duplicates=false,jobbers=false,developers=false;};
 struct PmcSceneRosterEntry {
  std::string first,second; // archive key (or reserved template ID), display label
  std::string identity;
  bool caw=false,available=true;
+ bool animated=true;
 };
 enum class PmcSceneMode { AutoResponse, Idle, Manual, Bind };
 struct PmcSceneSlot {
@@ -68,25 +85,35 @@ inline std::array<PmcSceneSlot,pmcAdditionalSlots> pmcSceneDefaults(){
  }
  return out;
 }
-// Fill only the match opponents. Never silently repeat costumes or use component
+// Fill only the match opponents. Retain alternate appearances, but never silently repeat aliases or use component
 // meshes to fill the remaining slots; explicit duplicate mode may cycle candidates.
 inline size_t pmcFillRoster(std::array<PmcSceneSlot,pmcAdditionalSlots>& slots,
- const std::vector<PmcSceneRosterEntry>& roster,const std::string& primary,bool includeCaws,bool allowDuplicates){
+ const std::vector<PmcSceneRosterEntry>& roster,const std::string& primary,PmcRosterFillOptions options={}){
  std::set<std::string> seen;
- auto canonical=pmcWrestlerIdentity(primary);if(!canonical.empty())seen.insert(canonical);
+ auto canonical=pmcRosterFillKey(primary);if(!canonical.empty())seen.insert(canonical);
  if(!primary.empty())seen.insert(obj_lower(primary));
  std::vector<const PmcSceneRosterEntry*> candidates;
  for(const auto& r:roster){
-  if(!r.available||(!r.caw&&r.identity.empty())||(r.caw&&!includeCaws))continue;
-  auto identity=r.identity.empty()?r.first:r.identity;
-  if(!allowDuplicates&&!seen.insert(identity).second)continue;
+  if(!r.available)continue;
+  if(r.caw){if(!options.caws)continue;}
+  else if(pmcDeveloperModel(r.first)){if(!options.developers)continue;}
+  else if(pmcJobberCandidate(r.first)){if(!options.jobbers)continue;}
+  else if(pmcRosterFillKey(r.first).empty())continue;
   candidates.push_back(&r);
  }
+ // A static Goldberg alias must not win alphabetic order over the skeletal GO.
+ // Stable partition preserves the display order among animated entries.
+ std::stable_partition(candidates.begin(),candidates.end(),[](auto* r){return r->animated;});
+ if(!options.duplicates)std::erase_if(candidates,[&](auto* r){
+  auto key=pmcRosterFillKey(r->first);
+  if(key.empty())key=obj_lower(r->first);
+  return !seen.insert(key).second;
+ });
  size_t filled=0;
  for(size_t i=0;i<pmcOpponentSlots;++i){
   auto& slot=slots[i];auto pos=slot.position;auto yaw=slot.yawDegrees;
   slot=PmcSceneSlot{};slot.position=pos;slot.yawDegrees=yaw;
-  if(candidates.empty()||(!allowDuplicates&&i>=candidates.size()))continue;
+  if(candidates.empty()||(!options.duplicates&&i>=candidates.size()))continue;
   slot.model=candidates[i%candidates.size()]->first;++filled;
  }
  return filled;

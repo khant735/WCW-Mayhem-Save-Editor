@@ -9,14 +9,19 @@ int main(){try{
  for(size_t i=59;i<63;++i)check(slots[i].model==pmcCommentatorModels[i-59]&&!slots[i].visible&&!slots[i].weapon&&slots[i].mode==PmcSceneMode::Idle,"commentator defaults");
  for(size_t i=63;i<66;++i)check(slots[i].model==pmcRefereeTemplate&&!slots[i].visible&&pmcUnresolvedTemplate(slots[i].model),"unverified REF defaults");
  std::vector<PmcSceneRosterEntry> roster{
-  {"go_psx.p3o","Goldberg","go"},{"bg_psx.p3o","Goldberg alias","go"},{"ws_psx.p3o","Sting","ws"},{"st_psx.p3o","Sting costume","ws"},
+  {"bg_psx.p3o","Goldberg alias","go",false,true,false},{"go_psx.p3o","Goldberg","go"},{"ws_psx.p3o","Sting","ws"},{"st_psx.p3o","Sting costume","ws"},
   {"rm_psx.p3o","Rey","rm"},{"mr_psx.p3o","Rey costume","rm"},{"rf_psx.p3o","Ric Flair","rf"},
   {"mg_psx.p3o","Gene",""},{"wf_psx.p3o","Wireframe","",true,true},{"caw:ref","REF","caw:ref",true,false},
-  {"at1_psx.p3o","Component",""}};
+  {"at1_psx.p3o","Component",""},{"me_psx.p3o","Meng","me"},{"tm_psx.p3o","Tokyo Magnum","tm"},
+  {"ta_psx.p3o","Tom Angus",""},{"nn_psx.p3o","Nolan Nelson",""},{"sj_psx.p3o","Jobber candidate",""},{"tf_psx.p3o","Jobber candidate",""}};
  check(pmcWrestlerIdentity("MR_psx.p3o")=="rm"&&pmcWrestlerIdentity("GO_psx.p3o")=="go"&&pmcWrestlerIdentity("st_psx.p3o")=="ws"&&pmcWrestlerIdentity("dd_psx.p3o").empty(),"identity aliases");
- check(pmcFillRoster(slots,roster,"bg_psx.p3o",false,false)==3&&slots[0].model=="ws_psx.p3o"&&slots[1].model=="rm_psx.p3o"&&slots[2].model=="rf_psx.p3o"&&slots[3].model.empty(),"unique real wrestlers only");
- check(pmcFillRoster(slots,roster,"bg_psx.p3o",true,false)==4&&slots[3].model=="wf_psx.p3o","opt-in available CAW only");
- check(pmcFillRoster(slots,roster,"bg_psx.p3o",false,true)==59&&slots[59].model=="mg_psx.p3o"&&slots[63].model==pmcRefereeTemplate,"duplicates and support slots preserved");
+ check(pmcFillRoster(slots,roster,"bg_psx.p3o")==7&&slots[0].model=="ws_psx.p3o"&&slots[1].model=="st_psx.p3o"&&slots[2].model=="rm_psx.p3o"&&slots[3].model=="mr_psx.p3o"&&slots[7].model.empty(),"default alternate appearances and hidden wrestlers");
+ check(pmcFillRoster(slots,roster,"st_psx.p3o")==7&&slots[0].model=="go_psx.p3o"&&slots[1].model=="ws_psx.p3o","prefer animated alias, exclude only primary costume");
+ check(pmcFillRoster(slots,roster,"bg_psx.p3o",{true})==8&&slots[5].model=="wf_psx.p3o","opt-in available CAW only");
+ check(pmcFillRoster(slots,roster,"bg_psx.p3o",{false,false,true,false})==9&&slots[7].model=="sj_psx.p3o"&&slots[8].model=="tf_psx.p3o","jobbers independently opt-in");
+ check(pmcFillRoster(slots,roster,"bg_psx.p3o",{false,false,false,true})==9&&slots[7].model=="ta_psx.p3o"&&slots[8].model=="nn_psx.p3o","developers independently opt-in");
+ check(pmcFillRoster(slots,roster,"bg_psx.p3o",{true,false,true,true})==12,"all optional groups");
+ check(pmcFillRoster(slots,roster,"bg_psx.p3o",{false,true})==59&&slots[59].model=="mg_psx.p3o"&&slots[63].model==pmcRefereeTemplate,"duplicates and support slots preserved");
  slots=pmcSceneDefaults();
  std::set<PoseVec> positions;for(size_t i=0;i<slots.size();++i){auto& s=slots[i];if(i<59)check(s.model.empty(),"unused opponent default");positions.insert(s.position);s.model="go_psx.p3o";}
  check(positions.size()==66,"grid overlap");slots[0].model="st_psx.p3o";check(slots[1].model=="go_psx.p3o","independent model assignment");

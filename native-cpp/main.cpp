@@ -697,13 +697,19 @@ static std::string asset_identity_raw(const std::string& name,bool caw_context){
  auto portrait=portraits.find(lower_asset(std::filesystem::path(name).filename().string()));
  if(portrait!=portraits.end())return portrait->second;
 
+ // Explicit owner-confirmed development models take priority over roster aliases.
+ auto originalStem=lower_asset(std::filesystem::path(name).stem().string());
+ if(originalStem=="ta_psx")return "Tom Angus (developer)";
+ if(originalStem=="nn_psx")return "Nolan Nelson (developer)";
+ if(originalStem=="bg_psx")return "Goldberg (static model; use GO_psx.p3o for PMC)";
+ if(originalStem=="go_psx")return "Goldberg";
+ if(originalStem=="sj_psx"||originalStem=="tf_psx")return "Test-case / jobber candidate ("+originalStem.substr(0,2)+")";
  auto exact=verified_asset_identities.find(lower_asset(name));if(exact!=verified_asset_identities.end())return exact->second;
  auto stem=std::filesystem::path(name).stem().string();
  for(auto& c:stem)if(c>='A'&&c<='Z')c=char(c-'A'+'a');
  if(stem=="sr_psx")return "Stevie Ray";
  if(stem=="mg_psx")return "Mean Gene";
  if(stem=="kn_psx")return "Kevin Nash";
- if(stem=="bg_psx")return "Goldberg";
  if(stem=="go_pw")return "Goldberg";
  if(stem=="sy_pw")return "Stevie Ray";
  if(stem=="me_psx")return "Meng";
@@ -712,7 +718,6 @@ static std::string asset_identity_raw(const std::string& name,bool caw_context){
  if(stem=="st_psx")return "Wolfpac Sting";
  if(stem=="ws_psx")return "Crow Sting";
  if(stem=="wf_psx")return "Wireframe CAW";
- if(stem=="sj_psx"||stem=="tf_psx"||stem=="ta_psx"||stem=="nn_psx")return "Unidentified character model ("+stem.substr(0,2)+")";
  if(stem=="lu_psx"||stem=="po_psx"||stem=="at_psx")return "CAW "+stem.substr(0,2)+" family, base model";
  if(stem.size()>=3&&(stem.substr(0,2)=="lu"||stem.substr(0,2)=="po"||stem.substr(0,2)=="at")){
  auto end=stem.find('_',2);auto variant=stem.substr(2,end==std::string::npos?std::string::npos:end-2);
@@ -771,6 +776,8 @@ static std::string asset_label(const std::string& name){
 // Keep every real ResourceNode exactly once; grouping is solely a tree presentation.
 struct MotexGroup {std::string category,owner;};
 static MotexGroup motex_character_group(const std::string& model){
+ // Keep the static asset accessible, but group both Goldberg files under the roster name.
+ if(lower_asset(model)=="bg_psx.p3o"||lower_asset(model)=="go_psx.p3o")return {"Wrestlers","Goldberg"};
  auto label=asset_identity(model);
  if(label.empty()||label.size()<=2||lower_asset(label)=="default"||
     label.rfind("Unidentified",0)==0||label.rfind("Shared texture link:",0)==0)
@@ -917,8 +924,8 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  auto item=reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&t)));
  if(parent==TVI_ROOT&&lower_asset(n.name)=="motex.big"){
  // Virtual display groups only: preserve ResourceNode ownership and extraction paths.
- auto group=[&](HTREEITEM p,std::string label){
- TVINSERTSTRUCTA g{};g.hParent=p;g.hInsertAfter=TVI_LAST;g.item.mask=TVIF_TEXT|TVIF_PARAM;g.item.pszText=label.data();g.item.lParam=0;
+ auto group=[&](HTREEITEM p,std::string label,ResourceNode* defaultPreview=nullptr){
+ TVINSERTSTRUCTA g{};g.hParent=p;g.hInsertAfter=TVI_LAST;g.item.mask=TVIF_TEXT|TVIF_PARAM;g.item.pszText=label.data();g.item.lParam=reinterpret_cast<LPARAM>(defaultPreview);
  return reinterpret_cast<HTREEITEM>(SendMessageA(tree,TVM_INSERTITEMA,0,reinterpret_cast<LPARAM>(&g)));
  };
  // Build matching filename sets first, then render each nonempty category.
@@ -927,7 +934,12 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
   auto cat=grouped.find(category);if(cat==grouped.end())continue;
   auto dest=group(item,category);
   for(auto& [owner,sets]:cat->second){
-   auto subgroup=group(dest,owner);
+   ResourceNode* defaultPreview=nullptr;
+   if(owner=="Goldberg"){
+    for(auto& set:sets)for(auto* model:set.models)if(lower_asset(model->name)=="go_psx.p3o")defaultPreview=model;
+    std::stable_partition(sets.begin(),sets.end(),[](const auto& set){return lower_asset(set.stem)=="go_psx";});
+   }
+   auto subgroup=group(dest,owner,defaultPreview);
    for(auto& set:sets){
     // The pair folder is virtual; unpaired files remain directly selectable.
     auto folder=!set.textures.empty()&&!set.models.empty()?group(subgroup,set.stem):subgroup;
@@ -1263,9 +1275,10 @@ static std::string motion_bank_name(){
  auto index=SendMessageA(motionBank,CB_GETCURSEL,0,0);
  return index>0&&size_t(index)<=motionBanks.size()?motionBanks[size_t(index-1)].name:"";
 }
-static void filter_motion_clips(){
- stop_motion();activeMotion.reset();pairedMotion.reset();clear_motion_prop();motionTick=0;motionError.clear();
- if(motionPair)SendMessageA(motionPair,BM_SETCHECK,BST_UNCHECKED,0);
+static void filter_motion_clips(bool preserveSelection=true){
+ auto oldIndex=SendMessageA(motionClip,CB_GETCURSEL,0,0);
+ std::optional<size_t> previous;
+ if(preserveSelection&&oldIndex>0&&size_t(oldIndex)<=motionVisibleEntries.size())previous=motionVisibleEntries[size_t(oldIndex-1)];
  auto category=SendMessageA(motionCategory,CB_GETCURSEL,0,0);
  auto filter=category>=0&&size_t(category)<mayhem::pmcCategoryNames.size()?mayhem::PmcCategory(category):mayhem::PmcCategory::All;
  auto bank=motion_bank_name();
@@ -1300,7 +1313,15 @@ static void filter_motion_clips(){
   }
   SendMessageA(motionClip,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
  }
- SendMessageA(motionClip,CB_SETCURSEL,0,0);
+ // Preserve the decoded clip, elapsed clock, paired pose and prop when still visible.
+ auto keep=previous?std::find(motionVisibleEntries.begin(),motionVisibleEntries.end(),*previous):motionVisibleEntries.end();
+ if(keep!=motionVisibleEntries.end()){
+  SendMessageA(motionClip,CB_SETCURSEL,1+std::distance(motionVisibleEntries.begin(),keep),0);
+ }else{
+  stop_motion();activeMotion.reset();pairedMotion.reset();clear_motion_prop();motionTick=0;motionError.clear();
+  if(motionPair)SendMessageA(motionPair,BM_SETCHECK,BST_UNCHECKED,0);
+  SendMessageA(motionClip,CB_SETCURSEL,0,0);
+ }
  EnableWindow(motionClip,!motionVisibleEntries.empty());SendMessageA(motionClip,CB_SETDROPPEDWIDTH,ui_px(900),0);
  motion_buttons();
 }
@@ -1309,12 +1330,12 @@ static void select_motion_bank(){
  auto bytes=motion_bank_bytes();std::string error;
  if(!bytes.empty())try{motionDirectory=mayhem::inspectPmcBank(bytes,motion_bank_name(),motionProfile);}catch(const std::exception& e){error=e.what();}
  EnableWindow(motionCategory,!motionDirectory.entries.empty());EnableWindow(motionType,!motionDirectory.entries.empty());EnableWindow(motionParticipants,!motionDirectory.entries.empty());
- filter_motion_clips();motionError=std::move(error);
+ filter_motion_clips(false);motionError=std::move(error);
 }
 static void select_motion_clip();
 static void setup_motion_model(const ResourceNode& n){
  if(!bindModel)return;
- if(!bindModel->skeletalPose){motionStandalone=mayhem::pmoModelFamily(lower_asset(n.name));if(!motionStandalone)return;}
+ if(!bindModel->skeletalPose){motionStandalone=mayhem::pmoModelFamily(lower_asset(n.name));if(!motionStandalone){if(lower_asset(n.name)=="bg_psx.p3o")motionError="Static Goldberg model; select GO_psx.p3o for the animated roster idle";return;}}
  load_motion_catalog();
  if(motionStandalone&&!motionPropBank){motionStandalone=0;return;}
  if(!motionStandalone){auto layout=mayhem::decodeP3OLayout(n.original);motionJointOffset=layout.sections[4];localModel=mayhem::decodeObjP3O(n.original,false);}
@@ -1332,6 +1353,7 @@ static void setup_motion_model(const ResourceNode& n){
  }
  SendMessageA(motionBank,CB_SETCURSEL,rosterIdle?rosterIdle:(suggested?suggested:baseBank),0);EnableWindow(motionBank,!motionBanks.empty()&&!motionStandalone);
  select_motion_bank();
+ if(!motionStandalone&&!rosterIdle){motionError="Roster idle bank fluff.pmc not available; select a manual PMC bank";return;}
  if(rosterIdle){
   if(auto row=mayhem::pmcRosterIdleRow(motionDirectory,motionProfile.prototype)){
    auto it=std::find(motionVisibleEntries.begin(),motionVisibleEntries.end(),*row);
@@ -1340,9 +1362,9 @@ static void setup_motion_model(const ResourceNode& n){
     select_motion_clip();start_motion();return;
    }
   }
-  // Missing/invalid default: retain the previous gameplay-bank fallback.
-  SendMessageA(motionBank,CB_SETCURSEL,suggested?suggested:baseBank,0);
-  select_motion_bank();
+  // Do not silently fall back to a static pose or unrelated gameplay clip.
+  if(motionError.empty())motionError=motionProfile.prototype?"Prototype FEIDLE2 missing/unavailable":"Retail FEIDLE1 missing/unavailable";
+  return;
  }
 }
 static void select_motion_clip(){
@@ -1980,7 +2002,7 @@ struct SceneEditor {
  std::vector<mayhem::PmcSceneRosterEntry> roster;
  size_t current=0;bool autoFirst=sceneAutoFirst;
 };
-enum { SE_LIST=210,SE_MODEL,SE_MODE,SE_VARIANT,SE_BANK,SE_CLIP,SE_X,SE_Y,SE_Z,SE_YAW,SE_VISIBLE,SE_WEAPON,SE_ROOT,SE_AUTO,SE_FILL,SE_ROSTER,SE_ARRANGE,SE_CLEAR,SE_APPLY,SE_INCLUDE_CAW,SE_DUPLICATES };
+enum { SE_LIST=210,SE_MODEL,SE_MODE,SE_VARIANT,SE_BANK,SE_CLIP,SE_X,SE_Y,SE_Z,SE_YAW,SE_VISIBLE,SE_WEAPON,SE_ROOT,SE_AUTO,SE_FILL,SE_ROSTER,SE_ARRANGE,SE_CLEAR,SE_APPLY,SE_INCLUDE_CAW,SE_DUPLICATES,SE_JOBBERS,SE_DEVELOPERS };
 static int scene_combo(HWND h,int id){return int(SendDlgItemMessageA(h,id,CB_GETCURSEL,0,0));}
 static void scene_add(HWND h,int id,const std::string& label){SendDlgItemMessageA(h,id,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));}
 static void scene_select(HWND h,int id,int row){SendDlgItemMessageA(h,id,CB_SETCURSEL,row,0);}
@@ -2066,6 +2088,8 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
   make("BUTTON","Auto-arrange",WS_TABSTOP,12,402,145,28,SE_ARRANGE);
   make("BUTTON","Clear all",WS_TABSTOP,165,402,145,28,SE_CLEAR);
   make("BUTTON","Auto first opponent if slot 1 unused",BS_AUTOCHECKBOX|WS_TABSTOP,327,402,378,24,SE_AUTO);
+  make("BUTTON","Jobbers (test-case)",BS_AUTOCHECKBOX|WS_TABSTOP,12,433,152,24,SE_JOBBERS);
+  make("BUTTON","Developers",BS_AUTOCHECKBOX|WS_TABSTOP,165,433,145,24,SE_DEVELOPERS);
   make("BUTTON","Include available CAWs",BS_AUTOCHECKBOX|WS_TABSTOP,327,433,205,24,SE_INCLUDE_CAW);
   make("BUTTON","Allow duplicates",BS_AUTOCHECKBOX|WS_TABSTOP,535,433,170,24,SE_DUPLICATES);
   make("BUTTON","Save scene",BS_DEFPUSHBUTTON|WS_TABSTOP,445,468,124,30,IDOK);
@@ -2092,7 +2116,7 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
   for(size_t i=0;i<mayhem::pmcOpponentSlots;++i){auto& s=ed->slots[i];auto pos=s.position;auto yaw=s.yawDegrees;s=chosen;s.position=pos;s.yawDegrees=yaw;}scene_editor_list(h,*ed);scene_editor_load(h,*ed);
  }return TRUE;
  case SE_ROSTER:if(!ed->roster.empty()&&scene_editor_read(h,*ed)){
-  auto filled=mayhem::pmcFillRoster(ed->slots,ed->roster,selected?lower_asset(selected->name):std::string{},IsDlgButtonChecked(h,SE_INCLUDE_CAW)==BST_CHECKED,IsDlgButtonChecked(h,SE_DUPLICATES)==BST_CHECKED);
+  auto filled=mayhem::pmcFillRoster(ed->slots,ed->roster,selected?lower_asset(selected->name):std::string{},{IsDlgButtonChecked(h,SE_INCLUDE_CAW)==BST_CHECKED,IsDlgButtonChecked(h,SE_DUPLICATES)==BST_CHECKED,IsDlgButtonChecked(h,SE_JOBBERS)==BST_CHECKED,IsDlgButtonChecked(h,SE_DEVELOPERS)==BST_CHECKED});
   ed->autoFirst=false;
   if(filled<mayhem::pmcOpponentSlots){auto message=std::to_string(filled)+" eligible characters assigned; remaining opponent slots left unused. Enable duplicates to fill all 59.";MessageBoxA(h,message.c_str(),"Fill roster",MB_OK|MB_ICONINFORMATION);}
   scene_editor_list(h,*ed);scene_editor_load(h,*ed);
@@ -2116,7 +2140,7 @@ static void open_scene_editor(HWND h){
    // Only the existing full wireframe CAW can be safely opted into automatic fill;
    // anonymous geometry variants remain manual choices, not named templates.
    bool caw=name=="wf_psx.p3o"&&model.skeletalPose;
-   editor.roster.push_back({name,(identity.empty()?name:identity+" ["+name+"]")+(model.skeletalPose?"":" (static model)"),mayhem::pmcWrestlerIdentity(name),caw,true});
+   editor.roster.push_back({name,(identity.empty()?name:identity+" ["+name+"]")+(model.skeletalPose?"":" (static model)"),mayhem::pmcWrestlerIdentity(name),caw,true,model.skeletalPose});
   }catch(const std::exception&){}
  }
  for(const auto* name:{"NONE","WASP","BIONIC","INVISIBLE","GRID","MAYHEM","SAMURAI","DEATH","DIABLO","HILLBILLY","NUKE","CICLOPE","REF"}){

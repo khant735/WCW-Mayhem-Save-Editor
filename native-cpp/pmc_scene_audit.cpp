@@ -46,14 +46,16 @@ int main(int argc,char** argv){try{
  std::vector<PmcSceneRosterEntry> roster;
  std::array<size_t,pmcCommentatorSlots> commentators{};
  for(size_t i=0;i<assets.size();++i){
-  const auto& name=assets[i].name;roster.push_back({name,name,pmcWrestlerIdentity(name),name=="wf_psx.p3o"&&assets[i].bind.skeletalPose,true});
+  const auto& name=assets[i].name;roster.push_back({name,name,pmcWrestlerIdentity(name),name=="wf_psx.p3o"&&assets[i].bind.skeletalPose,true,assets[i].bind.skeletalPose});
   for(size_t j=0;j<commentators.size();++j)if(name==pmcCommentatorModels[j])commentators[j]=i;
  }
  auto slots=pmcSceneDefaults();
- auto uniqueCount=pmcFillRoster(slots,roster,"go_psx.p3o",false,false);
- auto cawCount=pmcFillRoster(slots,roster,"go_psx.p3o",true,false);
- if(pmcFillRoster(slots,roster,"go_psx.p3o",false,true)!=pmcOpponentSlots)throw std::runtime_error("fill with duplicates");
- std::cout<<"Unique wrestler fill (excluding primary): "<<uniqueCount<<"; including available CAW: "<<cawCount<<"\n";
+ auto uniqueCount=pmcFillRoster(slots,roster,"go_psx.p3o");
+ auto jobberCount=pmcFillRoster(slots,roster,"go_psx.p3o",{false,false,true,false});
+ auto developerCount=pmcFillRoster(slots,roster,"go_psx.p3o",{false,false,false,true});
+ auto cawCount=pmcFillRoster(slots,roster,"go_psx.p3o",{true});
+ if(pmcFillRoster(slots,roster,"go_psx.p3o",{false,true})!=pmcOpponentSlots)throw std::runtime_error("fill with duplicates");
+ std::cout<<"Unique wrestler fill (excluding primary): "<<uniqueCount<<"; including available CAW: "<<cawCount<<"; jobbers "<<jobberCount<<"; developers "<<developerCount<<"\n";
  for(auto i:commentators){if(!i||!assets[i].bind.skeletalPose)throw std::runtime_error("commentator missing or not skeletal");std::cout<<"Commentator "<<assets[i].name<<": "<<assets[i].bind.vertices.size()<<" vertices, "<<assets[i].bind.faces.size()<<" faces, "<<assets[i].materials.count<<" texture slots\n";}
  add("bat.p3o");auto& prop=assets.back();slots=pmcSceneDefaults();
  auto fluff=get(d,di,"fluff.pmc");auto idleDir=inspectPmcBank(fluff,"fluff.pmc",profile);auto idleRow=pmcRosterIdleRow(idleDir,profile.prototype);
