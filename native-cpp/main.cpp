@@ -28,7 +28,7 @@
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
-#include "caw_palette_bank.hpp"
+#include "caw_model.hpp"
 #include <sstream>
 #include <iomanip>
 #include <cmath>
@@ -718,11 +718,8 @@ static std::string asset_identity_raw(const std::string& name,bool caw_context){
  if(stem=="st_psx")return "Wolfpac Sting";
  if(stem=="ws_psx")return "Crow Sting";
  if(stem=="wf_psx")return "Wireframe CAW";
- if(stem=="lu_psx"||stem=="po_psx"||stem=="at_psx")return "CAW "+stem.substr(0,2)+" family, base model";
- if(stem.size()>=3&&(stem.substr(0,2)=="lu"||stem.substr(0,2)=="po"||stem.substr(0,2)=="at")){
- auto end=stem.find('_',2);auto variant=stem.substr(2,end==std::string::npos?std::string::npos:end-2);
- if(!variant.empty()&&std::all_of(variant.begin(),variant.end(),[](char c){return c>='0'&&c<='9';}))return "CAW "+stem.substr(0,2)+" family, variant "+variant;
- }
+ if(auto g=caw_geometry(stem);g&&lower_asset(std::filesystem::path(name).extension().string())==".p3o")return caw_geometry_label(*g);
+ if(stem=="at_psx"&&lower_asset(std::filesystem::path(name).extension().string())==".ptl")return "CAW shared family material source";
  if(auto ext=lower_asset(std::filesystem::path(name).extension().string());ext==".p3o"||ext==".ptl"){
   auto canvas=ring_canvas_arena(stem);
   if(!canvas.empty())return stem=="mat16"?"Generic WCW ring canvas (Mayhem restoration)":canvas+" ring canvas";
@@ -814,11 +811,7 @@ static MotexGroup motex_group(const std::string& name){
  static const std::string props[]={"bat","bat2","cane","chair","cookie","crutch","fry_pan","guitar","ladder","mailbox","sink","stopsign","trashcan","grate","pipe","table","tazer","tt_belt"};
  if(std::find(std::begin(props),std::end(props),stem)!=std::end(props))return {"Props / Weapons","Objects"};
  if(stem=="wf_psx"||stem.rfind("cw_",0)==0)return {"Create a Wrestler","Wireframe / components"};
- if(stem.ends_with("_psx")&&stem.size()>=6){
-  auto family=stem.substr(0,2),variant=stem.substr(2,stem.size()-6);
-  if((family=="at"||family=="lu"||family=="po")&&std::all_of(variant.begin(),variant.end(),[](char c){return c>='0'&&c<='9';}))
-   return {"Create a Wrestler","CAW "+family+" family"};
- }
+ if(auto g=caw_geometry(stem))return {"Create a Wrestler","CAW "+std::string(caw_body_names[g->body])+" ("+std::string(caw_model_families[g->body])+") family"};
  // A texture can be used by more than one model. Use actual LINKINFO owners
  // rather than trusting a matching filename alone. Do not duplicate shared textures.
  if(ext==".ptl"){
@@ -1193,7 +1186,14 @@ static void load_file(){
  TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();virtualPaletteItems.fill(nullptr);root=std::move(next);
  current_caw_crc=caw_active()?caw_revision_crc(root->original):0;
  if(auto* bank=palette_bank())virtualPalettes=caw_virtual_palettes(*bank);
- SendMessageA(cawFilter,CB_SETCURSEL,0,0);SendMessageA(cawCompare,CB_SETCURSEL,0,0);SendMessageA(cawPalette,CB_SETCURSEL,0,0);
+ SendMessageA(cawFilter,CB_SETCURSEL,0,0);SendMessageA(cawCompare,CB_SETCURSEL,0,0);
+ // Only the audited retail all.pal loader is known to build working palettes.
+ while(SendMessageA(cawPalette,CB_GETCOUNT,0,0)>8)SendMessageA(cawPalette,CB_DELETESTRING,8,0);
+ if(current_caw_crc==0xdbc10d70u&&palette_bank())for(unsigned i=0;i<7;++i){
+  auto label="Preview: retail working CLUT "+std::to_string(i);
+  SendMessageA(cawPalette,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
+ }
+ SendMessageA(cawPalette,CB_SETCURSEL,0,0);
  caw_layout();insert(*root,TVI_ROOT);preview(root.get());
 }
 static void palette_colour_info(unsigned index){
@@ -1766,7 +1766,7 @@ static void preview(ResourceNode* n){
  if(choice>0){
  auto b=std::span<const std::uint8_t>(n->original);
  if(!n->shpp_offset){auto offsets=shpp_offsets(b);b=b.subspan(offsets[frame],offsets[frame+1]-offsets[frame]);}
- auto palette=caw_external_palette(*root,unsigned(choice-1));
+ auto palette=choice>=8?caw_retail_working_palette(*root,unsigned(choice-8)):caw_external_palette(*root,unsigned(choice-1));
  image=caw_palette_preview(shpp_texture(b),palette);
  }
  }
@@ -1786,7 +1786,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception&){}
  }
  if(SendMessageA(keyToggle,BM_GETCHECK,0,0)!=BST_CHECKED)for(auto& p:image.pixels)p[3]=255;
- std::ostringstream label;if(is_model_name(n->name))label<<actualPlan.internal.label()<<" render";else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(activeMotion||motionDuration>1){label.str("");label.clear();label<<motionTick+1<<"/"<<motionDuration<<" ticks";}else if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
+ std::ostringstream label;if(is_model_name(n->name))label<<actualPlan.internal.label()<<" render";else label<<image.width<<" x "<<image.height<<" px";if(caw_active()&&(n->shpp_offset||n->method=="SHPP")){auto choice=SendMessageA(cawPalette,CB_GETCURSEL,0,0);label<<(choice>=8?" | Retail working CLUT "+std::to_string(choice-8):choice>0?" | External CLUT candidate "+std::to_string(choice-1):" | Embedded CLUT");}if(activeMotion||motionDuration>1){label.str("");label.clear();label<<motionTick+1<<"/"<<motionDuration<<" ticks";}else if(is_model_name(n->name)){label<<" | Yaw "<<int(modelCamera.yaw)<<" / Pitch "<<int(modelCamera.pitch)<<" / Roll "<<int(modelCamera.roll)<<" | Zoom "<<std::fixed<<std::setprecision(2)<<modelCamera.zoom<<"x";}if(frameCount>1){const double rates[]={1.,1.5,2.};label<<" | Frame "<<frame+1<<"/"<<frameCount<<" | "<<frameCount*rates[std::clamp(int(SendMessageA(fpsBox,CB_GETCURSEL,0,0)),0,2)]<<" FPS";}SetWindowTextA(frameLabel,label.str().c_str());
  if(pal>=0){auto index=SendMessageA(paletteIndex,CB_GETCURSEL,0,0);palette_colour_info(index==CB_ERR?0:unsigned(index));}
  bgra.reserve(image.pixels.size()*4);
  for(std::size_t i=0;i<image.pixels.size();++i){

@@ -172,6 +172,12 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-24 — Native CAW body and hair geometry / working palettes
+
+Both original executables use the same CAW body/hair model selector: **Small (LU), Large (AT), Powerful (PO)**, each with a shared bald/close-shaven base and six distinct hair meshes. The 24 selector combinations map to 21 complete P3O models per revision, all checked against the original archives and the supplied LINKINFO table. The MOTEX browser displays these native body/hair names. Named presets such as REF, WASP and BIONIC use runtime texture composition, not separate preset-named geometry.
+
+The audited retail CAW texture preview now distinguishes the seven raw CLUTs from the actual working palettes: each derived palette copies base palette 0, replacing only colours 2–33 from the selected raw block. This does not change raw palette inspection or export. The native indexed layer compositor uses index 1 as the skip/mask value. A complete, verified REF or other named preset preview still requires decoding the remaining layer-specific operations and palette assignment; the named assemblies are not falsely enabled. See [native geometry selector and palette research](research/2026-12-24-caw-native-model-selector.md).
+
 ### 2026-12-24 — 67-character renderer benchmark / World War III (WIP)
 
 ![Fully rendered 67-character roster benchmark before further roster additions](Screenshot%202026-12-24%20031937.png)
