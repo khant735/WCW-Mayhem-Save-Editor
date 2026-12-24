@@ -28,7 +28,7 @@
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
-#include "caw_model.hpp"
+#include "caw_composition.hpp"
 #include <sstream>
 #include <iomanip>
 #include <cmath>
@@ -193,12 +193,17 @@ struct SceneAsset {
  std::vector<wcw::Image> textures;
 };
 static std::map<std::string,SceneAsset> sceneAssets;
+static std::unique_ptr<ResourceNode> sceneCawArchive;
+static std::vector<ResourceNode> sceneCawPreviews;
+static SceneAsset& scene_asset(const std::string& name);
+static void populate_caw_previews();
+static bool sceneCawChecked=false;
 static std::map<std::string,mayhem::PmcDirectory> sceneDirectories;
 static std::map<std::pair<std::string,size_t>,std::shared_ptr<const mayhem::PmcClip>> sceneClips;
 static std::map<std::string,mayhem::PmcSceneMaterialRange> sceneTextureSlots;
 static mayhem::GpuP3OMaterialCache sceneMaterialCache;
 static void invalidate_scene(){sceneDirty=true;sceneTextureSlots.clear();sceneMaterialCache.clear();}
-static void reset_scene(){sceneSlots=mayhem::pmcSceneDefaults();sceneAutoFirst=true;sceneAssets.clear();sceneDirectories.clear();sceneClips.clear();invalidate_scene();}
+static void reset_scene(){sceneSlots=mayhem::pmcSceneDefaults();sceneAutoFirst=true;sceneAssets.clear();sceneCawPreviews.clear();sceneCawArchive.reset();sceneCawChecked=false;sceneDirectories.clear();sceneClips.clear();invalidate_scene();}
 
 static std::string motionPropName;
 static bool motion_model_available();
@@ -254,7 +259,7 @@ static void reset_motion_catalog(){
  motionPropBank.reset();motionPropSlots.reset();motionPropRows.clear();motionData.clear();motionBanks.clear();motionMetadata.clear();motionRoles.clear();motionTitles.clear();motionRosterTitles.clear();motionCatalogLoaded=false;motionProfile={};motionProfileNote.clear();
 }
 
-static bool is_model_name(const std::string& name){return mayhem::p3o_name(name);}
+static bool is_model_name(const std::string& name){return mayhem::p3o_name(name)||caw_composition_recipe(name)!=nullptr;}
 static void show_model_controls(bool show){
  if(previewFullscreen)return;
  for(auto h:spriteControls)ShowWindow(h,show?SW_HIDE:SW_SHOW);
@@ -630,6 +635,10 @@ static std::string environment_identity(const std::string& stem){
 }
 // Confirmed Mayhem resource identities; shared assets retain their original names.
 static std::string asset_identity_raw(const std::string& name,bool caw_context){
+ if(auto* r=caw_composition_recipe(name)){
+  auto label=std::string(r->key);for(auto& c:label)if(c>='a'&&c<='z')c=char(c-'a'+'A');
+  return "CAW "+label+(disc&&disc->prototype?" (Large, retail-reference)":" (Large, composed)");
+ }
  auto hud_stem=lower_asset(std::filesystem::path(name).stem().string());
  if(hud_stem=="hud"||hud_stem.rfind("hud_",0)==0)return "HUD (Heads-Up Display)";
  if(lower_asset(std::filesystem::path(name).filename().string())=="cb1.psh")return "Chris Benoit";
@@ -941,6 +950,10 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
     for(auto* child:set.other)insert(*child,folder,owner,caw_package);
    }
   }
+  if(std::string_view(category)=="Create a Wrestler"&&!sceneCawPreviews.empty()){
+   auto previews=group(dest,"Composed CAW templates (virtual previews)");
+   for(auto& model:sceneCawPreviews)insert(model,previews);
+  }
  }
  }else if(parent==TVI_ROOT&&lower_asset(n.name)=="data.big"){
  auto group=[&](HTREEITEM p,std::string label){
@@ -1184,6 +1197,7 @@ static void load_file(){
  auto b=disc->read(it->first);TraversalBudget budget;
  auto next=std::make_unique<ResourceNode>();if(movie_name(it->first)){next->name=it->first;next->method="PS1 XA movie";next->original=std::move(b);}else *next=resource_tree(it->first,b,budget);
  TreeView_DeleteAllItems(tree);clear_preview();caw_descriptions.clear();virtualPaletteItems.fill(nullptr);root=std::move(next);
+ populate_caw_previews();
  current_caw_crc=caw_active()?caw_revision_crc(root->original):0;
  if(auto* bank=palette_bank())virtualPalettes=caw_virtual_palettes(*bank);
  SendMessageA(cawFilter,CB_SETCURSEL,0,0);SendMessageA(cawCompare,CB_SETCURSEL,0,0);
@@ -1206,6 +1220,7 @@ static void palette_colour_info(unsigned index){
  SetWindowTextA(frameLabel,out.str().c_str());SendMessageA(paletteIndex,CB_SETCURSEL,index,0);redraw_preview();
 }
 static std::vector<wcw::Image> read_model_preview_textures(const ResourceNode& model){
+ if(caw_composition_recipe(model.name))return scene_asset(model.name).textures;
  std::vector<wcw::Image> images;
  if(!root||lower_asset(root->name)!="motex.big")return images;
  const std::string modelKey=lower_asset(model.name);
@@ -1435,16 +1450,54 @@ static std::string motion_caption(){
  return caption;
 }
 static bool preview_root_motion(){return motionRoot&&SendMessageA(motionRoot,BM_GETCHECK,0,0)==BST_CHECKED;}
+static const ResourceNode& scene_caw_archive(){
+ if(!sceneCawChecked){
+  sceneCawChecked=true;
+  if(disc)try{
+   auto bytes=disc->read("CAW_PSX.BIG");auto crc=caw_revision_crc(bytes);
+   if(crc==(disc->prototype?0x4f4d5f28u:0xdbc10d70u)){
+    TraversalBudget budget;
+    auto next=std::make_unique<ResourceNode>(resource_tree("CAW_PSX.BIG",bytes,budget));
+    if(next->error.empty())sceneCawArchive=std::move(next);
+   }
+  }catch(const std::exception&){}
+ }
+ if(!sceneCawArchive)throw std::runtime_error("Audited CAW_PSX.BIG unavailable");
+ return *sceneCawArchive;
+}
 static SceneAsset& scene_asset(const std::string& name){
  auto key=lower_asset(name);auto i=sceneAssets.find(key);if(i!=sceneAssets.end())return i->second;
  if(!root||lower_asset(root->name)!="motex.big")throw std::runtime_error("Open MOTEX.BIG to select an opponent.");
- for(const auto& resource:root->children)if(lower_asset(resource.name)==key){
+ const auto* recipe=caw_composition_recipe(key);
+ // A fixed appearance does not fix the native body selector. Use Large /
+ // bald base as a documented editor default, not an inferred native body.
+ const std::string source=recipe?caw_model_name(1,0):key;
+ for(const auto& resource:root->children)if(lower_asset(resource.name)==source){
   SceneAsset asset;asset.bind=mayhem::decodeObjP3O(resource.original);
   if(asset.bind.skeletalPose){asset.raw=mayhem::decodeObjP3O(resource.original,false);asset.bytes=resource.original;asset.joints=mayhem::decodeP3OLayout(asset.bytes).sections[4];}
-  asset.textures=read_model_preview_textures(resource);
+  if(recipe){
+   auto* ptl=caw_unique_member(*root,"at_psx.ptl");
+   if(!ptl)throw std::runtime_error("CAW shared AT_psx.ptl unavailable");
+   auto composed=caw_compose_preset(scene_caw_archive(),*recipe);
+   asset.textures=caw_bind_composition(asset.bind,*ptl,composed);
+   // The motion path uses the raw model's unchanged native face indices.
+   if(asset.raw.faces.size()!=asset.bind.faces.size())throw std::runtime_error("CAW motion material mismatch");
+  }else asset.textures=read_model_preview_textures(resource);
   return sceneAssets.emplace(key,std::move(asset)).first->second;
  }
  throw std::runtime_error("Opponent/prop model not found: "+key);
+}
+// Separate virtual preview nodes: do not insert into the original ResourceNode
+// tree, so archive extraction and file inventory never include synthetic files.
+static void populate_caw_previews(){
+ sceneCawPreviews.clear();
+ if(!root||lower_asset(root->name)!="motex.big")return;
+ for(const auto& recipe:caw_composition_recipes)try{
+  ResourceNode view;view.name="caw:"+std::string(recipe.key);
+  const auto& asset=scene_asset(view.name);if(!asset.bind.skeletalPose)continue;
+  view.original=asset.bytes;view.method="Virtual CAW preview (original geometry)";
+  sceneCawPreviews.push_back(std::move(view));
+ }catch(const std::exception&){}
 }
 static std::span<const uint8_t> scene_bank_bytes(const std::string& name){
  for(auto& e:motionBanks)if(lower_asset(e.name)==name)return std::span<const uint8_t>(motionData).subspan(e.offset,e.size);
@@ -1741,6 +1794,7 @@ static void preview(ResourceNode* n){
    if(!motionError.empty())modelReport+="\nPMC unavailable: "+motionError;
    if(!motionStandalone)modelReport+="\nScene: "+std::to_string(1+sceneVisibleCount)+" / "+std::to_string(mayhem::pmcSceneCapacity)+" characters | "+std::to_string(sceneAutoCount)+" response tracks | "+std::to_string(sceneStaticCount)+" static/bind | "+std::to_string(sceneUniquePoses)+" distinct character poses | "+std::to_string(sceneTextureSlots.size())+" shared texture sets | "+std::to_string(motionDuration)+" scene ticks"+(sceneNote.empty()?"":" | "+sceneNote);
   }
+  if(caw_composition_recipe(n->name))modelReport+="\nCAW composed textures verified against retail indexed replay; Large/bald geometry is editor default. Raw/OBJ export disabled for this virtual node.";
   modelReport+="\nRenderer: "+model_backend_name()+"\n"+model_sampling_label(sampling)+"\nRequested "+requestedPlan.requested.label()+"; allocated "+actualPlan.internal.label()+"; output "+actualPlan.output.label();
   info(activeMotion?motion_caption()+" | "+std::to_string(1+sceneVisibleCount)+" character(s)":asset_label(n->name)+" | "+model_backend_name()+" | "+(motionError.empty()?modelReport.substr(0,modelReport.find('\n')):motionError));
  }
@@ -1800,7 +1854,7 @@ static void preview(ResourceNode* n){
  }catch(const std::exception& e){hide_gpu();hide_diagnostics();KillTimer(win,2);stop_motion();if(is_model_name(n->name))modelReport=e.what();image={};bgra.clear();redraw_preview();info(n->name+" | Preview unavailable: "+e.what());}
 }
 static void export_name(wchar_t (&path)[32768],const wchar_t* ext=nullptr){
- auto name=std::filesystem::path(selected->name).filename();
+ auto name=caw_composition_recipe(selected->name)?std::filesystem::path("CAW_"+selected->name.substr(4)):std::filesystem::path(selected->name).filename();
  if(ext)name.replace_extension(ext);
  auto value=name.wstring();
  if(value.size()>=32768)throw std::runtime_error("Export filename too long");
@@ -1808,6 +1862,7 @@ static void export_name(wchar_t (&path)[32768],const wchar_t* ext=nullptr){
 }
 static void save(bool png){
  if(!selected||(png&&bgra.empty()&&!gpuActive))return;
+ if(!png&&caw_composition_recipe(selected->name)){info("Virtual CAW preview: select original P3O for raw export.");return;}
  wchar_t path[32768]{};export_name(path,png?L".png":nullptr);
  auto ext=std::filesystem::path(path).extension().wstring();
  std::wstring types=virtual_palette_index(selected)>=0?L"Virtual raw CLUT":L"Original asset";types.push_back(0);types+=ext.empty()?L"*.*":L"*"+ext;types.push_back(0);types.push_back(0);
@@ -1834,6 +1889,7 @@ static void save(bool png){
 }
 static void export_obj(){
  if(!selected||!is_model_name(selected->name)){info("Select a P30/P3O model first.");return;}
+ if(caw_composition_recipe(selected->name)){info("Virtual CAW preview: OBJ export remains available for original P3O files only.");return;}
  auto model=mayhem::decodeObjP3O(selected->original);
  std::vector<mayhem::ObjTexture> textures;
  if(root&&lower_asset(root->name)=="motex.big"){
@@ -1941,6 +1997,7 @@ static void movie(bool play){
 }
 static void extract(){
  if(!selected)return;
+ if(caw_composition_recipe(selected->name)){info("Virtual CAW preview is not an original archive member.");return;}
  if(virtual_palette_index(selected)>=0){info("Virtual palette: use Export raw, Export PNG or Export TIM.");return;}
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrTitle=L"Enter a NEW extraction folder name";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){export_resource_tree(*selected,path);info("Recursive extraction complete");}
@@ -2056,7 +2113,7 @@ static bool scene_editor_read(HWND h,SceneEditor& ed){
  else if(s.mode==mayhem::PmcSceneMode::Manual&&!s.model.empty()){MessageBoxA(h,"Select a valid manual animation record.","Opponent animation",MB_OK|MB_ICONWARNING);return false;}
  s.visible=IsDlgButtonChecked(h,SE_VISIBLE)==BST_CHECKED;s.weapon=IsDlgButtonChecked(h,SE_WEAPON)==BST_CHECKED;s.rootTravel=IsDlgButtonChecked(h,SE_ROOT)==BST_CHECKED;
  if(model>0&&!ed.roster[size_t(model-1)].available&&s.visible){
-  MessageBoxA(h,"This template is identified but full native assembly is not verified. It cannot be rendered yet. Choose an available model or leave it hidden.","CAW template unavailable",MB_OK|MB_ICONINFORMATION);return false;
+  MessageBoxA(h,"This template is unavailable for the mounted assets. Choose an available model or leave it hidden.","CAW template unavailable",MB_OK|MB_ICONINFORMATION);return false;
  }
  ed.autoFirst=IsDlgButtonChecked(h,SE_AUTO)==BST_CHECKED;ed.slots[ed.current]=std::move(s);return true;
 }
@@ -2112,7 +2169,7 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  case SE_BANK:if(HIWORD(w)==CBN_SELCHANGE)scene_editor_records(h);return TRUE;
  case SE_APPLY:if(scene_editor_read(h,*ed))scene_editor_list(h,*ed);return TRUE;
  case SE_FILL:if(scene_editor_read(h,*ed)){
-  auto chosen=ed->slots[ed->current];if(chosen.model.empty()||mayhem::pmcUnresolvedTemplate(chosen.model)){MessageBoxA(h,"Select a wrestler first.","Fill slots",MB_OK|MB_ICONINFORMATION);return TRUE;}
+  auto chosen=ed->slots[ed->current];if(chosen.model.empty()||std::none_of(ed->roster.begin(),ed->roster.end(),[&](const auto& r){return r.first==chosen.model&&r.available;})){MessageBoxA(h,"Select an available character first.","Fill slots",MB_OK|MB_ICONINFORMATION);return TRUE;}
   for(size_t i=0;i<mayhem::pmcOpponentSlots;++i){auto& s=ed->slots[i];auto pos=s.position;auto yaw=s.yawDegrees;s=chosen;s.position=pos;s.yawDegrees=yaw;}scene_editor_list(h,*ed);scene_editor_load(h,*ed);
  }return TRUE;
  case SE_ROSTER:if(!ed->roster.empty()&&scene_editor_read(h,*ed)){
@@ -2137,14 +2194,18 @@ static void open_scene_editor(HWND h){
   try{auto model=mayhem::decodeObjP3O(resource.original);
    if(!model.skeletalPose&&motex_group(name).category!="Wrestlers")continue;
    auto identity=asset_identity(name);
-   // Only the existing full wireframe CAW can be safely opted into automatic fill;
+   // The existing full wireframe CAW can be opted into automatic fill;
    // anonymous geometry variants remain manual choices, not named templates.
    bool caw=name=="wf_psx.p3o"&&model.skeletalPose;
    editor.roster.push_back({name,(identity.empty()?name:identity+" ["+name+"]")+(model.skeletalPose?"":" (static model)"),mayhem::pmcWrestlerIdentity(name),caw,true,model.skeletalPose});
   }catch(const std::exception&){}
  }
  for(const auto* name:{"NONE","WASP","BIONIC","INVISIBLE","GRID","MAYHEM","SAMURAI","DEATH","DIABLO","HILLBILLY","NUKE","CICLOPE","REF"}){
-  auto key="caw:"+lower_asset(name);editor.roster.push_back({key,std::string("CAW ")+name+" (assembly unverified)",key,true,false});
+  auto key="caw:"+lower_asset(name);bool available=false;
+  if(caw_composition_recipe(key))try{available=scene_asset(key).bind.skeletalPose;}catch(const std::exception&){}
+  auto label=std::string("CAW ")+name;
+  label+=available?(disc&&disc->prototype?" (Large, retail-reference)":" (Large, composed)"):" (assembly unavailable)";
+  editor.roster.push_back({key,label,key,true,available,available});
  }
  // Keep defaults even if a supplied archive is incomplete.
  for(auto& s:editor.slots)if(!s.model.empty()&&std::none_of(editor.roster.begin(),editor.roster.end(),[&](const auto& r){return r.first==s.model;}))editor.roster.push_back({s.model,s.model+" (unavailable)",{},false,false});

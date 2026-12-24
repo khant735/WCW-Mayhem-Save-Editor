@@ -1,0 +1,95 @@
+#pragma once
+#include "caw_model.hpp"
+#include "p3o_obj.hpp"
+#include <initializer_list>
+#include "caw_composition_recipes.hpp"
+namespace wcw {
+inline const CawPresetRecipe* caw_composition_recipe(std::string_view id){
+ if(!id.starts_with("caw:"))return nullptr;
+ for(const auto& recipe:caw_composition_recipes)if(id.substr(4)==recipe.key)return &recipe;
+ return nullptr;
+}
+inline const ResourceNode* caw_unique_member(const ResourceNode& parent,std::string_view name){
+ const ResourceNode* found=nullptr;
+ for(const auto& n:parent.children)if(caw_key(n.name)==name){
+  if(found)throw std::runtime_error("Ambiguous CAW source: "+std::string(name));
+  found=&n;
+ }
+ return found;
+}
+inline constexpr std::array<std::string_view,11> caw_group_packages{
+ "heads.psh","heads.psh","chests.psh","backs.psh","arms.psh","arms.psh",
+ "arms.psh","arms.psh","legs.psh","legs.psh","boots.psh"};
+inline ShppTexture caw_layer(const ResourceNode& archive,unsigned group,const CawLayerRecipe& layer,bool prototype){
+ auto* package=caw_unique_member(archive,layer.package);
+ // Prototype has separate group directories and no skin packages; this
+ // fallback was confirmed in the retail-reference replay, never for arbitrary files.
+ if(!package&&prototype&&std::string_view(layer.package).starts_with("skin"))
+  package=caw_unique_member(archive,caw_group_packages.at(group));
+ if(!package)throw std::runtime_error("Missing CAW package "+std::string(layer.package));
+ auto* entry=caw_unique_member(*package,layer.key);
+ if(!entry||!entry->error.empty())throw std::runtime_error("Missing CAW texture "+std::string(layer.key));
+ return shpp_texture(entry->original);
+}
+// Native indexed operation at retail 0x800564F4; clear rows uses 0x8005666C.
+// Index 0 is not the skip value. Preserve the original source plane.
+inline void caw_overlay(Bytes& dst,std::span<const uint8_t> src,unsigned width,unsigned height,unsigned begin,unsigned end){
+ if(!width||!height||begin>end||end>height||dst.size()!=size_t(width)*height||src.size()!=dst.size())
+  throw std::runtime_error("CAW layer extent mismatch");
+ for(unsigned y=0;y<height;++y)if(y<begin||y>=end)
+  for(unsigned x=0;x<width;++x){auto i=size_t(y)*width+x;if(src[i]!=1)dst[i]=src[i];}
+}
+struct CawComposedGroup {unsigned width{},height{};Bytes indices;Image image{};};
+inline std::array<CawComposedGroup,11> caw_compose_preset(const ResourceNode& archive,const CawPresetRecipe& recipe){
+ const auto crc=caw_revision_crc(archive.original);
+ const bool prototype=crc==0x4f4d5f28u;
+ if((crc!=0xdbc10d70u&&!prototype)||(prototype&&!recipe.prototype_reference))
+  throw std::runtime_error("CAW composition not verified for this archive");
+ const auto palette=caw_working_palette(archive,recipe.palette);
+ if(palette.size()!=512)throw std::runtime_error("CAW working palette unavailable");
+ std::array<CawComposedGroup,11> result{};
+ for(unsigned g=0;g<11;++g){
+  const auto& plan=recipe.groups[g];auto& out=result[g];
+  if(plan.layers.size()==0){if(g!=1)throw std::runtime_error("CAW material missing");continue;}
+  out.width=plan.width;out.height=plan.height;
+  for(const auto& source:plan.layers){
+   auto layer=caw_layer(archive,g,source,prototype);
+   if(layer.bpp!=8||layer.width!=out.width||layer.height!=out.height||layer.stride!=out.width||layer.pixels.size()!=size_t(out.width)*out.height)
+    throw std::runtime_error("CAW source geometry mismatch");
+   if(out.indices.empty()){if(source.clear_begin||source.clear_end)throw std::runtime_error("CAW base clear unsupported");out.indices=std::move(layer.pixels);}
+   else caw_overlay(out.indices,layer.pixels,out.width,out.height,source.clear_begin,source.clear_end);
+  }
+  if(caw_revision_crc(out.indices)!=plan.crc)throw std::runtime_error("CAW native replay CRC mismatch");
+  auto data=out.indices;data.insert(data.end(),palette.begin(),palette.end());
+  out.image=raw_texture(data,out.width,out.height,out.width,0,8,out.indices.size());
+ }
+ return result;
+}
+// Face packet primary indices are PTL slots; alternate indices refer to model
+// material names. Check both sources agree, and preserve original UVs.
+inline std::vector<Image> caw_bind_composition(const mayhem::ObjModel& model,const ResourceNode& ptl,const std::array<CawComposedGroup,11>& groups){
+ if(!model.skeletalPose||ptl.method!="PTL"||model.materials.size()!=10||ptl.children.size()!=11)
+  throw std::runtime_error("CAW base model/PTL unexpected");
+ std::vector<Image> images(ptl.children.size());
+ std::set<int> used;
+ for(const auto& face:model.faces)if(face.textured){
+  if(face.material>=ptl.children.size()||face.alternateMaterial>=model.materials.size())
+   throw std::runtime_error("CAW face material out of range");
+  const auto group=caw_material_group(model.materials[face.alternateMaterial]);
+  auto stem=caw_key(ptl.children[face.material].name);
+  if(!stem.ends_with(".tim"))throw std::runtime_error("CAW PTL entry not TIM");
+  stem.resize(stem.size()-4);
+  if(group<0||group==1||group!=caw_material_group(stem))throw std::runtime_error("CAW face/PTL group mismatch");
+  const auto& im=groups[group].image;
+  if(!im.width||!im.height||im.pixels.size()!=size_t(im.width)*im.height)throw std::runtime_error("CAW composed material unavailable");
+  if(images[face.material].pixels.empty()){
+   const auto original=decode_tim(ptl.children[face.material].original);
+   if(original.width!=im.width||original.height!=im.height)throw std::runtime_error("CAW PTL dimensions mismatch");
+   images[face.material]=im;
+  }
+  used.insert(group);
+ }
+ if(used.size()!=10)throw std::runtime_error("CAW incomplete body material map");
+ return images;
+}
+}

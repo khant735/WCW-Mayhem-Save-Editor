@@ -99,7 +99,9 @@ preview, not an assertion that a particular texture uses a particular
 working palette. The other prototype CAW.BIG retains raw preview only:
 the native loader references CAW_PSX.BIG.
 
-## Remaining work
+## Remaining work at the time of this checkpoint
+
+**Follow-up:** [composed CAW previews](2026-12-24-caw-composed-previews.md) now implements all twelve fixed recipes and documents the native palette pointer offset. The limitations below describe the earlier checkpoint.
 
 The geometry selector and material names are verified but the full
 preset-specific composition operations (mirroring, masks, dimensions,

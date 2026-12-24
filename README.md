@@ -172,6 +172,15 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-24 — Fully composed CAW template previews and REF scene support
+
+All twelve fixed CAW appearances (WASP, BIONIC, INVISIBLE, GRID, MAYHEM, SAMURAI, DEATH, DIABLO, HILLBILLY, NUKE, CICLOPE and REF) can now be selected from **MOTEX.BIG → Create a Wrestler → Composed CAW templates (virtual previews)** and in any of the 66 additional scene slots. The three referee slots default to REF; enable their Visible checkboxes. The primary character may also be a composed CAW. CAWs remain optional in Fill roster, as do jobbers, developers and duplicates. NONE remains an inherited state rather than a fixed template.
+
+The bounded native retail compositor replay verified ten indexed material planes per preset; all 120 resulting planes and their working CLUT match the prototype source archives byte-for-byte. The prototype is labelled a retail-reference composition until its native preset dispatch is traced independently. A verified palette pointer offset of +1 restores skin visibility in REF; the original Large/bald AT geometry is the editor's chosen default, not a fixed native body selection. Original geometry, UVs, archives and regular exports remain untouched. Virtual preview nodes are not disc files and have raw/OBJ exports disabled.
+
+The original data audit exercised the three composed REF defaults, four actual commentators, weapons and native response playback through 67 total characters in both revisions. See [composed CAW research, material bindings and reproducible tests](research/2026-12-24-caw-composed-previews.md). Earlier research sections describe their historical checkpoint rather than the current availability.
+
+
 ### 2026-12-24 — Native CAW body and hair geometry / working palettes
 
 Both original executables use the same CAW body/hair model selector: **Small (LU), Large (AT), Powerful (PO)**, each with a shared bald/close-shaven base and six distinct hair meshes. The 24 selector combinations map to 21 complete P3O models per revision, all checked against the original archives and the supplied LINKINFO table. The MOTEX browser displays these native body/hair names. Named presets such as REF, WASP and BIONIC use runtime texture composition, not separate preset-named geometry.

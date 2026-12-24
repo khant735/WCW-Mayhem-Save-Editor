@@ -1,4 +1,5 @@
 #include "pmc_scene.hpp"
+#include "caw_composition.hpp"
 #include "big_core.hpp"
 #include "p3o_gpu_scene.hpp"
 #include <chrono>
@@ -11,7 +12,7 @@ using Clock=std::chrono::steady_clock;
 static Bytes file(const char* p){std::ifstream f(p,std::ios::binary);if(!f)throw std::runtime_error("missing input");return Bytes(std::istreambuf_iterator<char>(f),{});}
 struct Asset{std::string name;std::span<const uint8_t> bytes;ObjModel bind,raw;size_t joints{};PmcSceneMaterialRange materials;};
 int main(int argc,char** argv){try{
- if(argc!=5){std::cerr<<"Usage: MayhemPmcSceneAudit retail|prototype DATA.BIG MOTEX.BIG executable\n";return 2;}
+ if(argc!=5&&argc!=6){std::cerr<<"Usage: MayhemPmcSceneAudit retail|prototype DATA.BIG MOTEX.BIG executable [CAW_PSX.BIG]\n";return 2;}
  auto d=file(argv[2]),m=file(argv[3]),exe=file(argv[4]);auto profile=std::string_view(argv[1])=="retail"?pmcProfileFromExe(exe):pmcProfileFromPrototypeExe(exe);
  auto index=[](const Bytes& b){std::map<std::string,BigEntry> r;for(auto e:big_entries(b,true))r.emplace(obj_lower(e.name),e);return r;};
  auto di=index(d),mi=index(m);
@@ -38,6 +39,23 @@ int main(int argc,char** argv){try{
  for(auto& [name,e]:mi)if(name!="go_psx.p3o"&&name.ends_with("_psx.p3o")){
   try{add(name);if(!assets.back().bind.skeletalPose)++staticCount;}catch(const std::exception& ex){++failed;std::cout<<"Unavailable "<<name<<": "<<ex.what()<<"\n";}
  }
+ std::optional<size_t> referee;
+ if(argc==6){
+  auto caw=file(argv[5]);TraversalBudget cb,tb;
+  auto archive=resource_tree("CAW_PSX.BIG",caw,cb);
+  auto ptl=resource_tree("at_psx.ptl",get(m,mi,"at_psx.ptl"),tb);
+  for(const auto& recipe:caw_composition_recipes){
+   Asset a;a.name="caw:"+std::string(recipe.key);a.bytes=get(m,mi,caw_model_name(1,0));
+   a.bind=decodeObjP3O(a.bytes);a.raw=decodeObjP3O(a.bytes,false);a.joints=decodeP3OLayout(a.bytes).sections[4];
+   auto images=caw_bind_composition(a.bind,ptl,caw_compose_preset(archive,recipe));
+   a.materials={unsigned(textures.size()),unsigned(images.size())};
+   textures.insert(textures.end(),images.begin(),images.end());
+   if(a.name==pmcRefereeTemplate)referee=assets.size();
+   assets.push_back(std::move(a));
+  }
+  if(!referee)throw std::runtime_error("Composed REF unavailable");
+  std::cout<<"12 composed CAWs added, including REF for all three referee slots\n";
+ }
  // Keep every compatible model selectable. For performance audit use 59 distinct skeletal
  // models where possible; also audit duplicates sharing the exact texture ranges.
  std::vector<size_t> skeletal;for(size_t i=1;i<assets.size();++i)if(assets[i].bind.skeletalPose)skeletal.push_back(i);
@@ -46,7 +64,7 @@ int main(int argc,char** argv){try{
  std::vector<PmcSceneRosterEntry> roster;
  std::array<size_t,pmcCommentatorSlots> commentators{};
  for(size_t i=0;i<assets.size();++i){
-  const auto& name=assets[i].name;roster.push_back({name,name,pmcWrestlerIdentity(name),name=="wf_psx.p3o"&&assets[i].bind.skeletalPose,true,assets[i].bind.skeletalPose});
+  const auto& name=assets[i].name;roster.push_back({name,name,pmcWrestlerIdentity(name),(name=="wf_psx.p3o"||caw_composition_recipe(name))&&assets[i].bind.skeletalPose,true,assets[i].bind.skeletalPose});
   for(size_t j=0;j<commentators.size();++j)if(name==pmcCommentatorModels[j])commentators[j]=i;
  }
  auto slots=pmcSceneDefaults();
@@ -78,10 +96,10 @@ int main(int argc,char** argv){try{
     std::map<std::pair<size_t,bool>,ObjModel> poses;
     for(unsigned i=0;i<count-1;++i){
      bool support=i>=pmcOpponentSlots;
-     // Commentators use actual defaults. REF assembly is unresolved: substitute
-     // explicitly selected regular wrestlers for the three stress-test slots only.
+     // Commentators and, when the original CAW archive is provided, composed REF defaults.
      size_t index=duplicate?skeletal[0]:skeletal[i%skeletal.size()];
      if(pmcSlotRole(i)==PmcSceneRole::Commentator)index=commentators[i-pmcOpponentSlots];
+     if(pmcSlotRole(i)==PmcSceneRole::Referee&&referee)index=*referee;
      auto& a=assets[index];auto [p,inserted]=poses.try_emplace(std::make_pair(index,support));
      if(inserted){p->second=posePmcModel(a.raw,a.bytes,a.joints,support?samplePmc(idle,tick%idle.duration):samplePmc(reaction,rt));p->second.previewReference=a.bind.vertices;}
      appendPmcSceneInstance(scene,p->second,slots[i].position,slots[i].yawDegrees,range(index));

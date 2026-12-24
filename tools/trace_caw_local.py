@@ -19,6 +19,7 @@ class Trace:
         self.w(0x8009AB40,2,0) # offline mode, no preview renderer
         self.w(0x8009A768,4,0x801d0000) # synthetic CAW record
         self.hooks=set();self.events=[]
+        self.native_hooks={};self.extra_ranges=[];self.instruction_budget=30000;self.observer=None
     def pos(self,a,n):
         i=a-BASE
         if i<0 or i+n>len(self.mem): raise ValueError(f'unmapped {a:#x} size {n}')
@@ -35,8 +36,13 @@ class Trace:
     def call(self,pc,*args):
         R=[0]*32;R[4:4+len(args)]=args; R[29]=0x801ff000;R[31]=END
         p2=pc+4; pending=None;lo=hi=0
-        for step in range(30000):
+        for step in range(self.instruction_budget):
             if pc==END:return R[2]
+            if self.observer:self.observer(pc,R)
+            if pc in self.native_hooks:
+                self.hooks.add(pc)
+                self.native_hooks[pc](R)
+                pc=R[31];p2=pc+4;pending=None;continue
             if pc==0x8003E160:self.events.append((R[4],R[5],R[6]&255))
             if pc in (0x8003D1BC,0x8005D580,0x8005D640):
                 self.hooks.add(pc)
@@ -51,7 +57,7 @@ class Trace:
                     self.put(R[4],out+b'\0');R[2]=len(out)
                 pc=R[31];p2=pc+4;continue
             # no calls outside appearance/record helper ranges unless explicitly hooked
-            if not (0x8003C4A0<=pc<0x8003E528 or 0x80024240<=pc<0x80024470):
+            if not (0x8003C4A0<=pc<0x8003E528 or 0x80024240<=pc<0x80024470 or any(lo<=pc<hi for lo,hi in self.extra_ranges)):
                 raise ValueError(f'unexpected instruction {pc:#x}')
             w=self.r(pc);op=w>>26;rs=(w>>21)&31;rt=(w>>16)&31;rd=(w>>11)&31;sh=(w>>6)&31;fn=w&63;u=w&65535;s=signed(u,16);a,b=R[rs],R[rt]
             nxt=p2+4; write=None; load=None
