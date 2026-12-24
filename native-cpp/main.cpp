@@ -7,6 +7,7 @@
 #include <commdlg.h>
 #include <commctrl.h>
 #include <shellapi.h>
+#include <shlobj.h> // DROPFILES for native drag-and-drop smoke test
 #include "external_assets.hpp"
 #include <pdh.h>
 #include <pdhmsg.h>
