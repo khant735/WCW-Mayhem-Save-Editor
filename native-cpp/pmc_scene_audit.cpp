@@ -43,8 +43,23 @@ int main(int argc,char** argv){try{
  std::vector<size_t> skeletal;for(size_t i=1;i<assets.size();++i)if(assets[i].bind.skeletalPose)skeletal.push_back(i);
  std::cout<<"Roster assets: "<<assets.size()<<", animated="<<skeletal.size()+1<<", static="<<staticCount<<", rejected="<<failed<<"\n";
  if(skeletal.empty())throw std::runtime_error("no opponents");
- add("bat.p3o");auto& prop=assets.back();auto slots=pmcSceneDefaults();
- for(unsigned count:{2,4,8,16,32,60}){
+ std::vector<PmcSceneRosterEntry> roster;
+ std::array<size_t,pmcCommentatorSlots> commentators{};
+ for(size_t i=0;i<assets.size();++i){
+  const auto& name=assets[i].name;roster.push_back({name,name,pmcWrestlerIdentity(name),name=="wf_psx.p3o"&&assets[i].bind.skeletalPose,true});
+  for(size_t j=0;j<commentators.size();++j)if(name==pmcCommentatorModels[j])commentators[j]=i;
+ }
+ auto slots=pmcSceneDefaults();
+ auto uniqueCount=pmcFillRoster(slots,roster,"go_psx.p3o",false,false);
+ auto cawCount=pmcFillRoster(slots,roster,"go_psx.p3o",true,false);
+ if(pmcFillRoster(slots,roster,"go_psx.p3o",false,true)!=pmcOpponentSlots)throw std::runtime_error("fill with duplicates");
+ std::cout<<"Unique wrestler fill (excluding primary): "<<uniqueCount<<"; including available CAW: "<<cawCount<<"\n";
+ for(auto i:commentators){if(!i||!assets[i].bind.skeletalPose)throw std::runtime_error("commentator missing or not skeletal");std::cout<<"Commentator "<<assets[i].name<<": "<<assets[i].bind.vertices.size()<<" vertices, "<<assets[i].bind.faces.size()<<" faces, "<<assets[i].materials.count<<" texture slots\n";}
+ add("bat.p3o");auto& prop=assets.back();slots=pmcSceneDefaults();
+ auto fluff=get(d,di,"fluff.pmc");auto idleDir=inspectPmcBank(fluff,"fluff.pmc",profile);auto idleRow=pmcRosterIdleRow(idleDir,profile.prototype);
+ if(!idleRow)throw std::runtime_error("missing revision idle");
+ auto idle=decodePmcClip(fluff,idleDir.entries[*idleRow],profile);
+ for(unsigned count:{2,4,8,16,32,60,67}){
   // Build material table only for the actual distinct active models (not the entire archive).
   for(bool duplicate:{false,true}){
    std::vector<Image> activeTextures;std::map<size_t,PmcSceneMaterialRange> ranges;
@@ -58,10 +73,15 @@ int main(int argc,char** argv){try{
     std::array<PoseVec,20> joints{};auto actor=posePmcModel(assets[0].raw,assets[0].bytes,assets[0].joints,samplePmc(actorClip,tick),{},&joints);actor.previewReference=assets[0].bind.vertices;
     ObjModel scene;appendPmcSceneInstance(scene,actor,{},0,range(0));
     auto weaponModel=posePmoModel(prop.bind,propClip,tick,pmoAttachment(joints,false));appendPmcSceneInstance(scene,weaponModel,{},0,range(assets.size()-1),false);
-    std::map<size_t,ObjModel> poses;
+    std::map<std::pair<size_t,bool>,ObjModel> poses;
     for(unsigned i=0;i<count-1;++i){
-     size_t index=duplicate?skeletal[0]:skeletal[i%skeletal.size()];auto& a=assets[index];auto [p,inserted]=poses.try_emplace(index);
-     if(inserted){p->second=posePmcModel(a.raw,a.bytes,a.joints,samplePmc(reaction,rt));p->second.previewReference=a.bind.vertices;}
+     bool support=i>=pmcOpponentSlots;
+     // Commentators use actual defaults. REF assembly is unresolved: substitute
+     // explicitly selected regular wrestlers for the three stress-test slots only.
+     size_t index=duplicate?skeletal[0]:skeletal[i%skeletal.size()];
+     if(pmcSlotRole(i)==PmcSceneRole::Commentator)index=commentators[i-pmcOpponentSlots];
+     auto& a=assets[index];auto [p,inserted]=poses.try_emplace(std::make_pair(index,support));
+     if(inserted){p->second=posePmcModel(a.raw,a.bytes,a.joints,support?samplePmc(idle,tick%idle.duration):samplePmc(reaction,rt));p->second.previewReference=a.bind.vertices;}
      appendPmcSceneInstance(scene,p->second,slots[i].position,slots[i].yawDegrees,range(index));
     }
     auto gpu=makeGpuP3OScene(scene,{},ObjView::Textured,activeTextures,TextureFilter::Bilinear,false,0,{},nullptr,&cache);

@@ -16,6 +16,12 @@ int main(int argc,char**argv){
  check(caw_context(0x4f4d5f28,"heads.psh","hda7",0,true,false));
  check(!caw_context(0x4f4d5f28,"heads.psh","hg17",137,true,false));
  check(caw_context(0xdbc10d70,"skin11.psh","bk11",2,false,false)&&std::string(caw_context(0xdbc10d70,"skin11.psh","bk11",2,false,false)->preset_refs)=="GRID");
+ check(caw_preset_base("REF")=="skin1.psh"&&caw_preset_base("WASP")=="skin8.psh"&&caw_preset_base("NONE").empty());
+ check(caw_preset_ref("MAYHEM / REF / SAMURAI","REF")&&!caw_preset_ref("MAYHEM / REF / SAMURAI","RE"));
+ check(caw_preset_source(0xdbc10d70,"skin1.psh","bk1",0,false,false,"REF"));
+ check(caw_preset_source(0xdbc10d70,"arms.psh","acd5",0,false,false,"REF"));
+ check(!caw_preset_source(0x123,"arms.psh","acd5",0,false,false,"REF"));
+ check(!caw_preset_source(0x4f4d5f28,"skin8.psh","bk8",0,true,false,"WASP"));
  check(caw_comparison(123,"heads.psh",0)=='?');
  check(caw_comparison(0xdbc10d70,"heads.psh",999)=='?');
  ResourceNode fixture;fixture.name="CAW_PSX.BIG";ResourceNode bank;bank.name="all.pal";bank.original.resize(3584);bank.original[512]=42;fixture.children.push_back(bank);

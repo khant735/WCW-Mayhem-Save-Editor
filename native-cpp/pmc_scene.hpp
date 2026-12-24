@@ -1,7 +1,45 @@
 #pragma once
 #include "pmc_weapon.hpp"
+#include <set>
+#include <string_view>
 namespace mayhem {
-inline constexpr size_t pmcOpponentSlots=59;
+inline constexpr size_t pmcOpponentSlots=59,pmcCommentatorSlots=4,pmcRefereeSlots=3;
+inline constexpr size_t pmcAdditionalSlots=pmcOpponentSlots+pmcCommentatorSlots+pmcRefereeSlots;
+inline constexpr size_t pmcSceneCapacity=1+pmcAdditionalSlots;
+enum class PmcSceneRole { Opponent, Commentator, Referee };
+inline PmcSceneRole pmcSlotRole(size_t slot){
+ pmc_require(slot<pmcAdditionalSlots,"PMC scene: slot out of range");
+ return slot<pmcOpponentSlots?PmcSceneRole::Opponent:slot<pmcOpponentSlots+pmcCommentatorSlots?PmcSceneRole::Commentator:PmcSceneRole::Referee;
+}
+inline std::string pmcSceneSlotLabel(size_t slot){
+ switch(pmcSlotRole(slot)){
+ case PmcSceneRole::Opponent:return "Opponent "+std::to_string(slot+1);
+ case PmcSceneRole::Commentator:return "Commentary "+std::to_string(slot-pmcOpponentSlots+1);
+ default:return "Referee "+std::to_string(slot-pmcOpponentSlots-pmcCommentatorSlots+1);
+ }
+}
+inline constexpr std::array<const char*,4> pmcCommentatorModels{
+ "mg_psx.p3o","eb_psx.p3o","jh_psx.p3o","dd_psx.p3o"};
+inline constexpr std::string_view pmcRefereeTemplate="caw:ref"; // reserved template ID, not an archive filename
+inline bool pmcUnresolvedTemplate(std::string_view model){return model.starts_with("caw:");}
+// Verified PCH wrestler codes; manager/official codes MG DD EB JH SO excluded.
+// The two hidden wrestlers and known costume aliases have distinct archive names.
+inline std::string pmcWrestlerIdentity(std::string model){
+ model=obj_lower(std::move(model));
+ if(model=="mr_psx.p3o")return "rm";
+ if(model=="bg_psx.p3o")return "go";
+ if(model=="sr_psx.p3o")return "sy";
+ if(model=="st_psx.p3o")return "ws";
+ if(model.size()!=10||!model.ends_with("_psx.p3o"))return {};
+ auto code=model.substr(0,2);
+ constexpr std::string_view wrestlers=" aw aa bb bw bl bd be bt bh mb cg cb cj ch dm dp di eg em go hh ho jg ka kz kk kn bk ko lp lx ll lj ns pi ps mm ra rm rf rs sa sh sn ss sg sm sy ws wr me tm ";
+ return wrestlers.find(" "+code+" ")!=std::string_view::npos?code:std::string{};
+}
+struct PmcSceneRosterEntry {
+ std::string first,second; // archive key (or reserved template ID), display label
+ std::string identity;
+ bool caw=false,available=true;
+};
 enum class PmcSceneMode { AutoResponse, Idle, Manual, Bind };
 struct PmcSceneSlot {
  std::string model,bank;
@@ -13,15 +51,45 @@ struct PmcSceneSlot {
  int yawDegrees=180;
 };
 inline PoseVec pmcSceneGrid(size_t slot){
- pmc_require(slot<pmcOpponentSlots,"PMC scene: slot out of range");
+ pmc_require(slot<pmcAdditionalSlots,"PMC scene: slot out of range");
+ if(pmcSlotRole(slot)==PmcSceneRole::Commentator)return {double((int(slot-pmcOpponentSlots)*2-3)*750),0.,-2250.};
+ if(pmcSlotRole(slot)==PmcSceneRole::Referee)return {double((int(slot-pmcOpponentSlots-pmcCommentatorSlots)-1)*750),0.,-750.};
  // The primary is at the origin. Every additional slot has its own position.
  constexpr int columns[]{0,1,-1,2,-2,3,-3,4};
  return {double(columns[slot%8]*750),0.,double((1+slot/8)*750)};
 }
-inline std::array<PmcSceneSlot,pmcOpponentSlots> pmcSceneDefaults(){
- std::array<PmcSceneSlot,pmcOpponentSlots> out{};
- for(size_t i=0;i<out.size();++i)out[i].position=pmcSceneGrid(i);
+inline std::array<PmcSceneSlot,pmcAdditionalSlots> pmcSceneDefaults(){
+ std::array<PmcSceneSlot,pmcAdditionalSlots> out{};
+ for(size_t i=0;i<out.size();++i){
+  auto& slot=out[i];slot.position=pmcSceneGrid(i);
+  if(pmcSlotRole(i)==PmcSceneRole::Opponent)continue;
+  slot.mode=PmcSceneMode::Idle;slot.visible=false;slot.weapon=false;slot.yawDegrees=0;
+  slot.model=pmcSlotRole(i)==PmcSceneRole::Commentator?pmcCommentatorModels[i-pmcOpponentSlots]:std::string(pmcRefereeTemplate);
+ }
  return out;
+}
+// Fill only the match opponents. Never silently repeat costumes or use component
+// meshes to fill the remaining slots; explicit duplicate mode may cycle candidates.
+inline size_t pmcFillRoster(std::array<PmcSceneSlot,pmcAdditionalSlots>& slots,
+ const std::vector<PmcSceneRosterEntry>& roster,const std::string& primary,bool includeCaws,bool allowDuplicates){
+ std::set<std::string> seen;
+ auto canonical=pmcWrestlerIdentity(primary);if(!canonical.empty())seen.insert(canonical);
+ if(!primary.empty())seen.insert(obj_lower(primary));
+ std::vector<const PmcSceneRosterEntry*> candidates;
+ for(const auto& r:roster){
+  if(!r.available||(!r.caw&&r.identity.empty())||(r.caw&&!includeCaws))continue;
+  auto identity=r.identity.empty()?r.first:r.identity;
+  if(!allowDuplicates&&!seen.insert(identity).second)continue;
+  candidates.push_back(&r);
+ }
+ size_t filled=0;
+ for(size_t i=0;i<pmcOpponentSlots;++i){
+  auto& slot=slots[i];auto pos=slot.position;auto yaw=slot.yawDegrees;
+  slot=PmcSceneSlot{};slot.position=pos;slot.yawDegrees=yaw;
+  if(candidates.empty()||(!allowDuplicates&&i>=candidates.size()))continue;
+  slot.model=candidates[i%candidates.size()]->first;++filled;
+ }
+ return filled;
 }
 inline std::optional<unsigned> pmcSceneResponse(const PmcMetadataTable& metadata,unsigned actorId,unsigned variant){
  if(actorId>=metadata.size()||variant>=5||metadata[actorId].responseRole)return {};

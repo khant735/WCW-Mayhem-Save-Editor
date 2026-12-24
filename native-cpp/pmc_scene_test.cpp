@@ -4,16 +4,29 @@
 using namespace mayhem;
 static void check(bool b,const char* message){if(!b)throw std::runtime_error(message);}
 int main(){try{
- auto slots=pmcSceneDefaults();check(slots.size()==59,"slot count");
- std::set<PoseVec> positions;for(auto& s:slots){check(s.model.empty(),"unused slot default");positions.insert(s.position);s.model="go_psx.p3o";}
- check(positions.size()==59,"grid overlap");slots[0].model="st_psx.p3o";check(slots[1].model=="go_psx.p3o","independent model assignment");
+ auto slots=pmcSceneDefaults();check(slots.size()==66&&pmcSceneCapacity==67,"slot count");
+ check(pmcSlotRole(58)==PmcSceneRole::Opponent&&pmcSlotRole(59)==PmcSceneRole::Commentator&&pmcSlotRole(63)==PmcSceneRole::Referee,"role boundaries");
+ for(size_t i=59;i<63;++i)check(slots[i].model==pmcCommentatorModels[i-59]&&!slots[i].visible&&!slots[i].weapon&&slots[i].mode==PmcSceneMode::Idle,"commentator defaults");
+ for(size_t i=63;i<66;++i)check(slots[i].model==pmcRefereeTemplate&&!slots[i].visible&&pmcUnresolvedTemplate(slots[i].model),"unverified REF defaults");
+ std::vector<PmcSceneRosterEntry> roster{
+  {"go_psx.p3o","Goldberg","go"},{"bg_psx.p3o","Goldberg alias","go"},{"ws_psx.p3o","Sting","ws"},{"st_psx.p3o","Sting costume","ws"},
+  {"rm_psx.p3o","Rey","rm"},{"mr_psx.p3o","Rey costume","rm"},{"rf_psx.p3o","Ric Flair","rf"},
+  {"mg_psx.p3o","Gene",""},{"wf_psx.p3o","Wireframe","",true,true},{"caw:ref","REF","caw:ref",true,false},
+  {"at1_psx.p3o","Component",""}};
+ check(pmcWrestlerIdentity("MR_psx.p3o")=="rm"&&pmcWrestlerIdentity("GO_psx.p3o")=="go"&&pmcWrestlerIdentity("st_psx.p3o")=="ws"&&pmcWrestlerIdentity("dd_psx.p3o").empty(),"identity aliases");
+ check(pmcFillRoster(slots,roster,"bg_psx.p3o",false,false)==3&&slots[0].model=="ws_psx.p3o"&&slots[1].model=="rm_psx.p3o"&&slots[2].model=="rf_psx.p3o"&&slots[3].model.empty(),"unique real wrestlers only");
+ check(pmcFillRoster(slots,roster,"bg_psx.p3o",true,false)==4&&slots[3].model=="wf_psx.p3o","opt-in available CAW only");
+ check(pmcFillRoster(slots,roster,"bg_psx.p3o",false,true)==59&&slots[59].model=="mg_psx.p3o"&&slots[63].model==pmcRefereeTemplate,"duplicates and support slots preserved");
+ slots=pmcSceneDefaults();
+ std::set<PoseVec> positions;for(size_t i=0;i<slots.size();++i){auto& s=slots[i];if(i<59)check(s.model.empty(),"unused opponent default");positions.insert(s.position);s.model="go_psx.p3o";}
+ check(positions.size()==66,"grid overlap");slots[0].model="st_psx.p3o";check(slots[1].model=="go_psx.p3o","independent model assignment");
  PmcMetadataTable metadata(6);metadata[1].responses={2,3,-1,4,5};check(pmcSceneResponse(metadata,1,0)==2&&pmcSceneResponse(metadata,1,1)==3&&!pmcSceneResponse(metadata,1,2),"response IDs");
  check(pmcSceneTick(30,12,true)==11&&pmcSceneTick(30,12,false)==6,"different duration timing");
  PmcDirectory dir;PmcEntry entry;entry.id=2;entry.valid=entry.hasId=true;dir.entries={entry};check(pmcSceneUniqueRow(dir,2)==0,"native ID lookup");dir.entries.push_back(entry);check(!pmcSceneUniqueRow(dir,2),"ambiguous ID rejection");
  ObjModel actor;actor.vertices={{0,0,0},{100,0,0},{0,100,0}};actor.groups={{0,3}};actor.skeletalPose=true;ObjFace f;f.count=3;f.index={0,1,2,0};f.material=0;f.alternateMaterial=9;actor.faces={f};
  ObjModel scene=actor;scene.previewReference=actor.vertices;
  for(size_t i=0;i<slots.size();++i)appendPmcSceneInstance(scene,actor,slots[i].position,slots[i].yawDegrees,{unsigned(i%2),1});
- check(scene.vertices.size()==180&&scene.faces.size()==60&&scene.previewReference.size()==180,"60 instances topology");
+ check(scene.vertices.size()==201&&scene.faces.size()==67&&scene.previewReference.size()==201,"67 instances topology");
  check(scene.faces[59].index[0]==177&&scene.faces[59].material==0&&scene.faces[59].alternateMaterial==65536,"material/index remapping");
  check(scene.vertices[4][0]==-100,"yaw transform");
  size_t before=scene.vertices.size();bool failed=false;try{appendPmcSceneInstance(scene,actor,{30001,0,0},0,{0,1});}catch(...){failed=true;}
@@ -31,5 +44,5 @@ int main(){try{
  auto changed=makeGpuP3OScene(scene,{},ObjView::Textured,tex,TextureFilter::Bilinear,false,0,{},nullptr,&cache);
  check(cache.faces[0].material==1,"topology change refreshes cache");
  cache.clear();check(!cache.valid,"texture change invalidation");
- std::cout<<"59 independent slots, duplicate assignments, native response IDs, timing, 60-instance geometry and texture rebasing passed\n";
+ std::cout<<"67 total slots, role defaults, unique roster fill, optional CAWs and duplicates, native response IDs, timing, geometry and texture rebasing passed\n";
 }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

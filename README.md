@@ -172,6 +172,16 @@ Use a backup of the correct USA retail BIN and cold boot after patching. Disable
 
 ## Development updates (newest first)
 
+### 2026-12-24 — 67-character scene controls and CAW preset sources
+
+The **Scene (67)** editor now reserves one primary wrestler, 59 independently selectable opponents, four commentary slots, and three referee slots. The commentary defaults are the original **Mean Gene Okerlund, Eric Bischoff, Jimmy Hart and Doug Dellinger** models. Support slots start hidden and in revision-specific roster-idle mode; enable Visible to activate them. Every slot can instead select any available compatible character, native response, manual PMC track or bind pose. The three referee slots reserve **CAW REF**, not Ric Flair or an invented replacement; REF is not renderable until native CAW assembly is verified. Any available wrestler may currently be selected in those slots.
+
+**Fill roster** fills only the 59 opponent slots with unique actual wrestler identities, excludes the primary wrestler, groups costume aliases (Sting, Rey, Goldberg), and leaves remaining slots empty. The provided retail and prototype archives each supply 51 distinct opponents when Goldberg is primary. **Include available CAWs** adds the existing full wireframe CAW model; **Allow duplicates** explicitly permits cycling the eligible roster to reach all 59. Commentary/referee assignments are unaffected by Fill roster and Fill opponents.
+
+CAW archive filtering now includes the twelve named fixed-preset source sets (WASP, BIONIC, INVISIBLE, GRID, MAYHEM, SAMURAI, DEATH, DIABLO, HILLBILLY, NUKE, CICLOPE, REF). The filters show the verified retail base package and scoped selector keys, or identical retail-reference candidates in the prototype, without claiming a composed character. NONE inherits the current base. Full CAW geometry/material compositing, palette selection and prototype preset dispatch remain WIP; no missing textures are reconstructed or substituted.
+
+Both original revisions passed 67-character scene stress checks including native weapon/response playback, the four actual commentary models playing their FE idle, and explicit regular wrestler selections in the referee slots. The real CAW REF body is **not** included in that stress test. See [67-character controls, source mappings and verification](research/2026-12-24-pmc-scene-67-caw.md). No actual PS1 match capacity or end-to-end 30 FPS GPU guarantee is implied.
+
 ### 2026-12-24 — 59 independently selectable opponents (60-wrestler preview)
 
 Select a skeletal wrestler and open **Opponents (59)**. Each slot can independently select any compatible available wrestler/costume (including duplicates), automatic native response, manual PMC record, roster idle or bind pose, plus XYZ, yaw, visibility, prop attachment and root travel. Fill all, Fill roster, Auto-arrange, Clear all and Save scene support larger scenes. Unused slots are inactive; by default slot 1 gains an automatic same-wrestler partner only when a native response ID resolves. Select any other wrestler in slot 1 to replace it.

@@ -1,5 +1,6 @@
 #pragma once
 #include "resource_tree.hpp"
+#include <array>
 #include "caw_texture_labels.hpp"
 #include "caw_archive_audit.hpp"
 #include "caw_selector_context.hpp"
@@ -37,6 +38,36 @@ inline const CawSelectorContext* caw_context(unsigned crc,std::string_view packa
  else if(!retail_code_verified&&!caw_package_audit(crc,p))return nullptr;
  for(auto& item:caw_selector_contexts)if(p==item.package&&k==item.key)return &item;
  return nullptr;
+}
+// Preset source inspection, not a compositing recipe. Base packages and
+// scoped native selector emissions are deliberately shown separately from
+// claims about a fully assembled model.
+inline constexpr std::array<std::string_view,12> caw_named_presets{
+ "WASP","BIONIC","INVISIBLE","GRID","MAYHEM","SAMURAI","DEATH","DIABLO","HILLBILLY","NUKE","CICLOPE","REF"};
+inline std::string_view caw_preset_base(std::string_view preset){
+ for(size_t i=0;i<caw_named_presets.size();++i)if(preset==caw_named_presets[i]){
+  constexpr std::array<std::string_view,4> special{"skin8.psh","skin9.psh","skin10.psh","skin11.psh"};
+  return i<special.size()?special[i]:"skin1.psh";
+ }
+ return {}; // NONE inherits the current base and is not a fixed recipe.
+}
+inline bool caw_preset_ref(std::string_view refs,std::string_view preset){
+ if(preset.empty())return false;
+ while(!refs.empty()){
+  auto split=refs.find(" / ");
+  if(refs.substr(0,split)==preset)return true;
+  if(split==std::string_view::npos)break;
+  refs.remove_prefix(split+3);
+ }
+ return false;
+}
+inline bool caw_preset_source(unsigned crc,std::string_view package,std::string_view name,size_t index,
+ bool prototype,bool retail_code_verified,std::string_view preset){
+ auto base=caw_preset_base(preset);
+ if(base.empty())return false;
+ if(!prototype&&caw_key(package)==base&&(retail_code_verified||caw_package_audit(crc,package)))return true;
+ auto context=caw_context(crc,package,name,index,prototype,retail_code_verified);
+ return context&&caw_preset_ref(context->preset_refs,preset);
 }
 inline std::string caw_menu_identity(unsigned crc,std::string_view package,std::string_view name,std::size_t index,bool prototype,bool retail_code_verified){
     auto p=caw_key(package);
