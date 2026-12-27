@@ -1,6 +1,7 @@
 #pragma once
 #include "p3o_obj.hpp"
 #include "p3o_filter_regions.hpp"
+#include "arena_lighting.hpp"
 #include <optional>
 namespace mayhem {
 enum class ObjView {Wire,Solid,Textured};
@@ -77,6 +78,9 @@ inline wcw::Image renderObjP3O(const ObjModel& sourceModel,P3OCamera camera,ObjV
      if(colourWash)color=modelColourWash(color,phase,u*model.vertices[f.index[0]][1]+v*model.vertices[f.index[k]][1]+w*model.vertices[f.index[k+1]][1]);
      color[3]=255;
     }
+    auto fi=size_t(&f-model.faces.data());float ls=fi<model.previewLightShade.size()?model.previewLightShade[fi]:0;
+    if(ls<-1.5f){color=beamPixel(ls,x,y);if(!color[3])continue;}
+    else if(ls>1.5f){auto gain=unpackTint(ls);auto tint=[](uint8_t c,double g){return uint8_t(std::clamp(std::lround(c*g),0l,255l));};color[0]=tint(color[0],gain.x);color[1]=tint(color[1],gain.y);color[2]=tint(color[2],gain.z);}
     depth[i]=z;img.pixels[i]=color;
    }
   }

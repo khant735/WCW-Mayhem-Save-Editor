@@ -52,12 +52,15 @@ float4 sampleFootprint(uint4 slot,float2 uv,float2 dx,float2 dy){
 }
 float4 modelPS(VOut v):SV_Target{
  float2 dx=ddx(v.uv),dy=ddy(v.uv);
+ if(v.shade<-1.5){uint q=uint(-v.shade-2);uint d=(uint(v.pos.x)*13u+uint(v.pos.y)*29u)&63u;if(d>=((q>>18)&63u))discard;return float4(float3(q&63u,(q>>6)&63u,(q>>12)&63u)/63.0,1);}
+ float3 gain=1;float baseShade=v.shade;
+ if(v.shade>1.5){uint q=uint(v.shade-2);gain=float3(q&127u,(q>>7)&127u,(q>>14)&127u)/64.0;baseShade=.65;}
  if(v.shade<0)return float4(100,205,235,255)/255.0;
- if(v.material==0xffffffffu)return float4(v.shade.xxx,1);
+ if(v.material==0xffffffffu)return float4(saturate(baseShade.xxx*gain),1);
  float4 c=sampleFootprint(slots[v.material],v.uv,dx,dy);
  if(filterMode==0&&(sampling&255u)==0&&((sampling>>8)&255u)<=1u?c.a==0:c.a<0.5)discard;
  if(wash!=0){float lum=dot(c.rgb,float3(0.2126,0.7152,0.0722));float3 wave=0.5+0.5*cos(phase+v.height*0.012+float3(0,2.0943951,4.1887902));c.rgb=saturate(lerp(c.rgb,(0.2+0.8*wave)*(0.35+0.65*lum),0.55));}
- return float4(c.rgb,1);
+ return float4(saturate(c.rgb*gain),1);
 }
 struct POut {float4 pos:SV_Position;float2 uv:TEXCOORD0;};
 POut displayVS(uint id:SV_VertexID){POut o;float2 p=float2((id<<1)&2,id&2);o.uv=p;o.pos=float4(p.x*2-1,1-p.y*2,0,1);return o;}

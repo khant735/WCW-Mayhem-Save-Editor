@@ -127,6 +127,7 @@ inline GpuP3OScene makeGpuP3OScene(const ObjModel& sourceModel,P3OCamera camera,
    double area=(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);
    if(std::abs(area)<1e-8)continue;
    float shade=(area>0?190.f:145.f)/255.f;
+   auto fi=size_t(&f-model.faces.data());if(fi<model.previewLightShade.size()&&model.previewLightShade[fi]!=0)shade=model.previewLightShade[fi];
    emit(f,0,mat,shade);emit(f,i,mat,shade);emit(f,i+1,mat,shade);
   }
  }

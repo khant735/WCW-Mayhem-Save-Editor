@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-27 — Doomsday Cage V16 animated lighting (WIP)
+
+External V16 P3O/PTL assets now have a validated same-stem .lights rig for six floor and four estimated scaffold fixtures. F9 → Arena lighting offers animated independent or synchronized heads, RGB presets, intensity, speed, haze and visible stippled beams, using shared CPU/GPU scene preparation. [Research and controls](research/2026-12-27-doomsday-cage-lighting-v16.md). PC preview only; the previous PS1 PPF remains unfixed. Windows runtime and 4K FPS require verification.
+
 ## Objectives
 
 - Read-only inspection of user-supplied PS1 BIN/CUE and ISO disc images, starting with the USA release (SLUS-00963).

@@ -67,8 +67,11 @@ vec4 sampleFootprint(uvec4 slot,vec2 dx,vec2 dy){
 void main() {
     // Derivatives evaluated before any per-face or alpha branch.
     vec2 dx=dFdx(uv),dy=dFdy(uv);
+    if(shade<-1.5) { uint q=uint(-shade-2.0); uint d=(uint(gl_FragCoord.x)*13u+uint(gl_FragCoord.y)*29u)&63u; if(d>=((q>>18u)&63u)) discard; colour=vec4(vec3(q&63u,(q>>6u)&63u,(q>>12u)&63u)/63.0,1.0); return; }
+    vec3 gain=vec3(1.0); float baseShade=shade;
+    if(shade>1.5){uint q=uint(shade-2.0);gain=vec3(q&127u,(q>>7u)&127u,(q>>14u)&127u)/64.0;baseShade=0.65;}
     if(shade<0.0) { colour=vec4(100.0,205.0,235.0,255.0)/255.0; return; }
-    if(material==0xffffffffu) { colour=vec4(vec3(shade),1.0); return; }
+    if(material==0xffffffffu) { colour=vec4(clamp(vec3(baseShade)*gain,0.0,1.0),1.0); return; }
     vec4 c=sampleFootprint(slots[material],dx,dy);
     // CPU path rounds alpha to 8 bits before the cutout comparison.
     if(options.filterMode==0u&&(options.sampling&255u)==0u&&((options.sampling>>8u)&255u)<=1u ? c.a==0.0 : c.a<0.5) discard;
@@ -77,5 +80,5 @@ void main() {
         vec3 wave=0.5+0.5*cos(vec3(options.phase+height*0.012)+vec3(0,2.0943951,4.1887902));
         c.rgb=clamp(mix(c.rgb,(0.2+0.8*wave)*(0.35+0.65*lum),0.55),0.0,1.0);
     }
-    colour=vec4(c.rgb,1.0);
+    colour=vec4(clamp(c.rgb*gain,0.0,1.0),1.0);
 }

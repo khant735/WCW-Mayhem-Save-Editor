@@ -24,6 +24,7 @@ struct ObjModel {
  // Optional camera-fit reference. Motion previews use the immutable bind pose
  // so framing does not pulse with each animated frame. Not exported.
  std::vector<std::array<int16_t,3>> previewReference;
+ std::vector<float> previewLightShade; // transient preview-only per-face lighting
 };
 // V6 uses the two signed XYZ vectors of each 20-byte joint record.
 // The 19 geometry groups omit the non-geometry joint 11. Only apply to
