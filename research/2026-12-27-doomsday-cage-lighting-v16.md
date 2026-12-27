@@ -10,3 +10,6 @@ Native C++ synthetic test and both actual V16 model tests passed locally, as did
 - [Native software render still](https://drive.google.com/file/d/10Iyz5w9wYUBYSBYMuGGSi_SPUGHq62Zj/view?usp=drivesdk)
 
 [Windows build and test workflow](https://github.com/khant735/WCW-Mayhem-Save-Editor/actions/runs/52085688132)
+
+## Windows CI result
+Windows build and test job and Vulkan shader compilation/validation both passed for commit `31adc5ea2442089554bb3e3ae8d9a361aca2d97c`. [Download WCW-Mayhem-Native-Windows](https://github.com/khant735/WCW-Mayhem-Save-Editor/actions/runs/52085688132) from the workflow artifacts. The CI result does not establish GPU runtime FPS on the user's hardware.
