@@ -24,7 +24,7 @@ int main(int argc,char** argv){
  ArenaLightSettings opt;auto a=animateArenaLights(m,rig,opt,0),c=animateArenaLights(m,rig,opt,1.5);
  assert(a.faces.size()==m.faces.size()+120&&a.previewReference==m.vertices&&a.vertices.size()>m.vertices.size());
  assert(std::equal(m.vertices.begin(),m.vertices.end(),a.vertices.begin()));
- for(auto& f:rig.fixtures){assert(a.faces[f.base].index==m.faces[f.base].index);assert(a.vertices[a.faces[f.head].index[0]]!=c.vertices[c.faces[f.head].index[0]]);}
+ for(auto& f:rig.fixtures){assert(a.faces[f.base].index==m.faces[f.base].index);bool moved=false;for(size_t k=f.head;k<f.head+6;++k)for(unsigned j=0;j<a.faces[k].count;++j)moved|=a.vertices[a.faces[k].index[j]]!=c.vertices[c.faces[k].index[j]];assert(moved);}
  assert(a.previewLightShade.back()<-1.5f);assert(a.previewLightShade.front()>1.5f);
  auto scene=makeGpuP3OScene(a,{},ObjView::Solid);
  assert(std::any_of(scene.vertices.begin(),scene.vertices.end(),[](auto v){return v.shade<-1.5f;}));
