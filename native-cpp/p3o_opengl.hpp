@@ -87,11 +87,11 @@ public:
   upload(ssbo,buffers[1],g.materials.data(),g.materials.size()*sizeof(GpuP3OMaterial));BindBufferBase(ssbo,0,buffers[1]);
   upload(ssbo,buffers[2],g.texels.data(),g.texels.size()*4);BindBufferBase(ssbo,1,buffers[2]);
   upload(ubo,buffers[3],&g.options,16);BindBufferBase(ubo,2,buffers[3]);
-  BindFramebuffer(framebuffer,sampleCount>1?msFbo:fbo);glViewport(0,0,internal.w,internal.h);if(sampleCount>1)glEnable(0x809D);else glDisable(0x809D);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glDepthMask(TRUE);glClearDepth(1);glClearColor(24.f/255,24.f/255,24.f/255,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
+  BindFramebuffer(framebuffer,sampleCount>1?msFbo:fbo);glViewport(0,0,internal.w,internal.h);if(sampleCount>1)glEnable(0x809D);else glDisable(0x809D);glDisable(GL_BLEND);glDisable(GL_CULL_FACE);glDepthMask(TRUE);glClearDepth(1);float bg=g.darkBackground?0.f:24.f/255;glClearColor(bg,bg,bg,1);glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT);
   if(g.lines){glDisable(GL_DEPTH_TEST);glDepthMask(FALSE);}else{glEnable(GL_DEPTH_TEST);glDepthFunc(GL_LESS);}UseProgram(model);glDrawArrays(g.lines?GL_LINES:GL_TRIANGLES,0,GLsizei(g.vertices.size()));
   if(sampleCount>1){BindFramebuffer(0x8CA8,msFbo);BindFramebuffer(0x8CA9,fbo);BlitFramebuffer(0,0,internal.w,internal.h,0,0,internal.w,internal.h,GL_COLOR_BUFFER_BIT,GL_NEAREST);}
   BindFramebuffer(framebuffer,0);glViewport(0,0,w,h);glDisable(GL_DEPTH_TEST);glDepthMask(FALSE);glClear(GL_COLOR_BUFFER_BIT);UseProgram(display);ActiveTexture(texture0);glBindTexture(GL_TEXTURE_2D,colour);
-  RenderDisplayOptions opts{filter,uint32_t(p.fxaa),0,0};upload(ubo,buffers[3],&opts,16);BindBufferBase(ubo,2,buffers[3]);glDrawArrays(GL_TRIANGLES,0,3);
+  RenderDisplayOptions opts{filter,uint32_t(p.fxaa),g.bloom,0};upload(ubo,buffers[3],&opts,16);BindBufferBase(ubo,2,buffers[3]);glDrawArrays(GL_TRIANGLES,0,3);
   check(glGetError()==GL_NO_ERROR,"OpenGL draw failed");check(SwapBuffers(dc)!=FALSE,"Present OpenGL preview");return p;
  }
 #undef GL_FN

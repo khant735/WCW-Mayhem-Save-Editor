@@ -97,7 +97,7 @@ public:
   bufferSRV(materials.Get(),0,UINT(g.materials.size()),sizeof(GpuP3OMaterial));bufferSRV(texels.Get(),1,UINT(g.texels.size()),4);
   dxCheck(allocator->Reset(),"Reset D3D12 allocator");dxCheck(commands->Reset(allocator.Get(),g.lines?lines.Get():filled.Get()),"Reset D3D12 command list");
   ID3D12DescriptorHeap* heaps[]={srvHeap.Get()};commands->SetDescriptorHeaps(1,heaps);commands->SetGraphicsRootSignature(root.Get());commands->SetGraphicsRootDescriptorTable(0,srvHeap->GetGPUDescriptorHandleForHeapStart());commands->SetGraphicsRoot32BitConstants(1,4,&g.options,0);
-  if(sampleCount==1)transition(colour.Get(),D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET);auto rt=rtv(2),ds=dsvHeap->GetCPUDescriptorHandleForHeapStart();commands->OMSetRenderTargets(1,&rt,FALSE,&ds);float clear[]={24.f/255,24.f/255,24.f/255,1};commands->ClearRenderTargetView(rt,clear,0,nullptr);commands->ClearDepthStencilView(ds,D3D12_CLEAR_FLAG_DEPTH,1,0,0,nullptr);viewport(internal.w,internal.h);
+  if(sampleCount==1)transition(colour.Get(),D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET);auto rt=rtv(2),ds=dsvHeap->GetCPUDescriptorHandleForHeapStart();commands->OMSetRenderTargets(1,&rt,FALSE,&ds);float bg=g.darkBackground?0.f:24.f/255;float clear[]={bg,bg,bg,1};commands->ClearRenderTargetView(rt,clear,0,nullptr);commands->ClearDepthStencilView(ds,D3D12_CLEAR_FLAG_DEPTH,1,0,0,nullptr);viewport(internal.w,internal.h);
   commands->IASetPrimitiveTopology(g.lines?D3D_PRIMITIVE_TOPOLOGY_LINELIST:D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
   if(!g.vertices.empty()){D3D12_VERTEX_BUFFER_VIEW view{verts->GetGPUVirtualAddress(),UINT(g.vertices.size()*sizeof(GpuP3OVertex)),sizeof(GpuP3OVertex)};commands->IASetVertexBuffers(0,1,&view);commands->DrawInstanced(UINT(g.vertices.size()),1,0,0);}
   if(sampleCount>1){
@@ -107,7 +107,7 @@ public:
    transition(msColour.Get(),D3D12_RESOURCE_STATE_RESOLVE_SOURCE,D3D12_RESOURCE_STATE_RENDER_TARGET);
    transition(colour.Get(),D3D12_RESOURCE_STATE_RESOLVE_DEST,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);
   }else transition(colour.Get(),D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_PIXEL_SHADER_RESOURCE);UINT idx=swap->GetCurrentBackBufferIndex();transition(back[idx].Get(),D3D12_RESOURCE_STATE_PRESENT,D3D12_RESOURCE_STATE_RENDER_TARGET);rt=rtv(idx);commands->OMSetRenderTargets(1,&rt,FALSE,nullptr);viewport(w,h);commands->ClearRenderTargetView(rt,clear,0,nullptr);commands->SetPipelineState(present.Get());commands->IASetPrimitiveTopology(D3D_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-  RenderDisplayOptions opts{display,uint32_t(p.fxaa),0,0};commands->SetGraphicsRoot32BitConstants(1,4,&opts,0);commands->DrawInstanced(3,1,0,0);transition(back[idx].Get(),D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_PRESENT);dxCheck(commands->Close(),"Close D3D12 draw");ID3D12CommandList* lists[]={commands.Get()};queue->ExecuteCommandLists(1,lists);dxCheck(swap->Present(vsync?1:0,0),"Present D3D12 preview");wait();return p;
+  RenderDisplayOptions opts{display,uint32_t(p.fxaa),g.bloom,0};commands->SetGraphicsRoot32BitConstants(1,4,&opts,0);commands->DrawInstanced(3,1,0,0);transition(back[idx].Get(),D3D12_RESOURCE_STATE_RENDER_TARGET,D3D12_RESOURCE_STATE_PRESENT);dxCheck(commands->Close(),"Close D3D12 draw");ID3D12CommandList* lists[]={commands.Get()};queue->ExecuteCommandLists(1,lists);dxCheck(swap->Present(vsync?1:0,0),"Present D3D12 preview");wait();return p;
  }
 };
 }

@@ -309,7 +309,7 @@ class VulkanP3OPreview {
  void record(const GpuP3OScene& g,RenderDisplayOptions display,uint32_t index){
   check(vkResetCommandBuffer(cmd,0),"Reset draw command");VkCommandBufferBeginInfo cb{VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO};cb.flags=VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT;
   check(vkBeginCommandBuffer(cmd,&cb),"Begin draw command");
-  VkClearValue clear[2]{};for(int i=0;i<3;++i)clear[0].color.float32[i]=24.f/255;clear[0].color.float32[3]=1;clear[1].depthStencil={1,0};
+  VkClearValue clear[2]{};for(int i=0;i<3;++i)clear[0].color.float32[i]=g.darkBackground?0.f:24.f/255;clear[0].color.float32[3]=1;clear[1].depthStencil={1,0};
   beginPass(modelPass,modelFB,modelSize,clear,2);
   if(!g.vertices.empty()){
    vkCmdBindPipeline(cmd,VK_PIPELINE_BIND_POINT_GRAPHICS,g.lines?wire:filled);
@@ -354,7 +354,7 @@ public:
    uint32_t idx=0;auto r=vkAcquireNextImageKHR(device,swap,1000000000ull,acquired,VK_NULL_HANDLE,&idx);
    if(r==VK_ERROR_OUT_OF_DATE_KHR){makeSwap(w,h);continue;}
    if(r!=VK_SUBOPTIMAL_KHR)check(r,"Acquire Vulkan image");
-   record(scene,{display,uint32_t(p.fxaa),0,0},idx);
+   record(scene,{display,uint32_t(p.fxaa),scene.bloom,0},idx);
    VkPipelineStageFlags wait=VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT;
    VkSubmitInfo sub{VK_STRUCTURE_TYPE_SUBMIT_INFO};sub.waitSemaphoreCount=1;sub.pWaitSemaphores=&acquired;sub.pWaitDstStageMask=&wait;sub.commandBufferCount=1;sub.pCommandBuffers=&cmd;sub.signalSemaphoreCount=1;sub.pSignalSemaphores=&rendered[idx];
    check(vkQueueSubmit(queue,1,&sub,VK_NULL_HANDLE),"Submit Vulkan draw");

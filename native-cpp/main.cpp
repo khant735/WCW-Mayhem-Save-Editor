@@ -145,6 +145,7 @@ static int preview_height(HWND h){RECT r{};GetClientRect(h,&r);return previewFul
 static int preview_x(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(564);}
 static int preview_y(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(motion_controls_visible()?236:210);}
 static double modelPhase=0;
+static HWND arenaEditorWindow{};
 static mayhem::ArenaLightRig arenaRig;
 static mayhem::ArenaLightSettings arenaLighting;
 static double arenaClock=0;
@@ -313,7 +314,7 @@ static void palette_controls(bool show){
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());if(externalSmoke){externalSmokeError=e.what();return;}MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);if(!previewFullscreen){r.left=ui_px(564);r.top=ui_px(132);r.bottom=std::max(r.top,r.bottom-ui_px(36));}InvalidateRect(win,&r,FALSE);}
-static void clear_preview(){KillTimer(win,7);arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
+static void clear_preview(){KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
@@ -2122,7 +2123,7 @@ static void record_render(PreviewClock::time_point started){
 static void preview(ResourceNode* n){
  if(!n||!is_model_name(n->name)){hide_gpu();hide_diagnostics();}
  bool changed=n!=selected;
- if(changed){externalPreview={};KillTimer(win,7);arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;}
+ if(changed){externalPreview={};KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;}
  if(changed){hide_diagnostics();reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
  image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
  if(!playing){
@@ -2163,10 +2164,10 @@ static void preview(ResourceNode* n){
     if(rig){try{arenaRig=mayhem::readArenaLightRig(rig,model,mayhem::lightHash(n->original));}catch(const std::exception& e){arenaLightNote=e.what();}}
    }
   }
-  if(!arenaRig.fixtures.empty()&&arenaLighting.enabled){
+  if(!arenaRig.fixtures.empty()){
    auto now=GetTickCount64();if(arenaLighting.animate&&arenaLast)arenaClock+=std::min<ULONGLONG>(now-arenaLast,200)/1000.;arenaLast=now;
    model=mayhem::animateArenaLights(model,arenaRig,arenaLighting,arenaClock,mode==0);
-   if(arenaLighting.animate)SetTimer(win,7,34,nullptr);else KillTimer(win,7);
+   if(arenaLighting.animate&&arenaLighting.enabled&&!arenaLighting.blackout)SetTimer(win,7,34,nullptr);else KillTimer(win,7);
   }else {KillTimer(win,7);arenaLast=0;}
   displayModel=model;
   EnableWindow(modelEffect,mode==2);
@@ -2184,6 +2185,7 @@ static void preview(ResourceNode* n){
    image=mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,phase,sampling,mips,int(actualPlan.internal.w),int(actualPlan.internal.h));
    if(image.width>actualPlan.output.w||image.height>actualPlan.output.h||fxaa)image=mayhem::resolvePreviewImage(image,actualPlan.output);
    if(fxaa)mayhem::previewFxaa(image);
+   if(model.previewBloom>0)mayhem::previewBloom(image,model.previewBloom);
   }
 
   size_t mapped=0;for(const auto& f:model.faces)if(f.textured&&f.material<modelTextureImages.size()&&modelTextureImages[f.material].width)++mapped;
@@ -2194,7 +2196,7 @@ static void preview(ResourceNode* n){
    if(!motionError.empty())modelReport+="\nPMC unavailable: "+motionError;
    if(!motionStandalone)modelReport+="\nScene: "+std::to_string(1+sceneVisibleCount)+" / "+std::to_string(mayhem::pmcSceneCapacity)+" characters | "+std::to_string(sceneAutoCount)+" response tracks | "+std::to_string(sceneStaticCount)+" static/bind | "+std::to_string(sceneUniquePoses)+" distinct character poses | "+std::to_string(sceneTextureSlots.size())+" shared texture sets | "+std::to_string(motionDuration)+" scene ticks"+(sceneNote.empty()?"":" | "+sceneNote);
   }
-  if(!arenaRig.fixtures.empty())modelReport+="\nArena lighting: "+std::to_string(arenaRig.fixtures.size())+" fixtures | "+(arenaLighting.enabled?"on":"off")+" | 30 fps timer target | stippled beams / approximate face illumination.";
+  if(!arenaRig.fixtures.empty())modelReport+="\nArena lighting: "+std::to_string(arenaRig.fixtures.size())+" fixtures | "+(arenaLighting.enabled?"on":"off")+" | 30 fps timer target | per-fixture aim, ambient, stippled beams / face-centroid illumination.";
   if(!arenaLightNote.empty())modelReport+="\nLight rig rejected: "+arenaLightNote;
   if(external_active())modelReport+="\nExternal read-only preview | "+std::string(externalAssets.baseline?"first import baseline":"current snapshot")+" | "+std::to_string(motionBaseTextureCount)+" material slots. No original disc write.";
   if(caw_composition_recipe(n->name))modelReport+="\nCAW composed textures verified against retail indexed replay. "+asset_identity(n->name)+(caw_is_reconstructed(n->name)?". Provisional native-selector combination; generic missing parts. Raw export disabled, local OBJ preview export available.":". Raw/OBJ export disabled for this virtual node.");
@@ -2290,6 +2292,7 @@ static void save(bool png){
    if(!GlobalMemoryStatusEx(&mem)||extent.pixels()*32ull>mem.ullAvailPhys)throw std::runtime_error("Not enough available RAM for a full-resolution reference PNG");
    auto shot=mayhem::renderObjP3O(model,modelCamera,view,modelTextureImages,sampler,wash,modelPhase,sampling,view==mayhem::ObjView::Textured?model_mips(sampling):nullptr,int(extent.w),int(extent.h),true);
    if(fxaa)mayhem::previewFxaa(shot);
+   if(model.previewBloom>0)mayhem::previewBloom(shot,model.previewBloom);
    write_payload(path,encode_png(shot));
    info("Export complete | "+extent.label()+" software reference PNG (displayed pose; no GPU MSAA)");return;
   }
@@ -2691,6 +2694,7 @@ static void open_scene_editor(HWND h){
  }
  if(resume)start_motion();
 }
+#include "arena_lighting_editor.hpp"
 static void graphics_menu(HWND h){
  if(!camera_active())return;
  HMENU menu=CreatePopupMenu(),res=CreatePopupMenu(),aspect=CreatePopupMenu(),ss=CreatePopupMenu(),ms=CreatePopupMenu(),osd=CreatePopupMenu(),backend=CreatePopupMenu();
@@ -2709,28 +2713,11 @@ static void graphics_menu(HWND h){
  submenu(backend,"Renderer");
  item(osd,1070,"Off",diagnosticMode==0);item(osd,1071,"Compact",diagnosticMode==1);item(osd,1072,"Detailed",diagnosticMode==2);submenu(osd,"Diagnostics (F10)");
  item(menu,1090,"Export full render PNG (F12)");
- if(!arenaRig.fixtures.empty()){
-  HMENU l=CreatePopupMenu(),speed=CreatePopupMenu(),intensity=CreatePopupMenu(),haze=CreatePopupMenu(),colour=CreatePopupMenu();
-  item(l,1100,"Enabled",arenaLighting.enabled);item(l,1101,"Animate (30 FPS target)",arenaLighting.animate);item(l,1102,"Synchronize fixtures",arenaLighting.sync);item(l,1103,"Visible beams",arenaLighting.beams);
-  const char* palette[]={"RGB cycle","White","Blue and gold","Red and purple"};for(int i=0;i<4;++i)item(colour,1110+i,palette[i],arenaLighting.colour==i);
-  for(int i=0;i<4;++i){int p=(i+1)*50;auto label=std::to_string(p)+"%";item(speed,1120+i,label.c_str(),arenaLighting.speed==p);}
-  for(int i=0;i<5;++i){int p=i*25;auto label=std::to_string(p)+"%";item(intensity,1130+i,label.c_str(),arenaLighting.intensity==p);item(haze,1140+i,label.c_str(),arenaLighting.haze==p);}
-  AppendMenuA(l,MF_POPUP,reinterpret_cast<UINT_PTR>(colour),"Colours");AppendMenuA(l,MF_POPUP,reinterpret_cast<UINT_PTR>(speed),"Speed");AppendMenuA(l,MF_POPUP,reinterpret_cast<UINT_PTR>(intensity),"Intensity");AppendMenuA(l,MF_POPUP,reinterpret_cast<UINT_PTR>(haze),"Haze");item(l,1150,"Reset");submenu(l,"Arena lighting");
- }
+ if(!arenaRig.fixtures.empty())item(menu,1100,"Arena Lighting Editor...");
  POINT pt{};GetCursorPos(&pt);auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,pt.x,pt.y,0,h,nullptr);DestroyMenu(menu);
  if(!cmd)return;
  if(cmd==1090){save(true);return;}
- if(cmd>=1100&&cmd<=1150){
-  if(cmd==1100)arenaLighting.enabled=!arenaLighting.enabled;
-  else if(cmd==1101){arenaLighting.animate=!arenaLighting.animate;arenaLast=0;}
-  else if(cmd==1102)arenaLighting.sync=!arenaLighting.sync;else if(cmd==1103)arenaLighting.beams=!arenaLighting.beams;
-  else if(cmd>=1110&&cmd<=1113)arenaLighting.colour=cmd-1110;
-  else if(cmd>=1120&&cmd<=1123)arenaLighting.speed=(cmd-1119)*50;
-  else if(cmd>=1130&&cmd<=1134)arenaLighting.intensity=(cmd-1130)*25;
-  else if(cmd>=1140&&cmd<=1144)arenaLighting.haze=(cmd-1140)*25;
-  else if(cmd==1150){arenaLighting={};arenaClock=0;arenaLast=0;}
-  if(!arenaLighting.enabled||!arenaLighting.animate)KillTimer(h,7);preview(selected);return;
- }
+ if(cmd==1100){openLightingEditor(h);return;}
  if(cmd>=1070&&cmd<=1072){diagnosticMode=cmd-1070;refresh_diagnostics();return;}
  if(cmd==1000){renderPreset=0;renderCustom={0,0};}
  else if(cmd>=1001&&cmd<1001+mayhem::resolutionHeights.size()){renderPreset=mayhem::resolutionHeights[cmd-1001];renderCustom={0,0};}
@@ -2858,7 +2845,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  }
  case WM_SIZE:{int width=ui_logical(LOWORD(l)),height=ui_logical(HIWORD(l));if(previewFullscreen){if(w!=SIZE_MINIMIZED&&camera_active())preview(selected);return 0;}uiMove(GetDlgItem(h,40),564,std::max(210,height-46),175,24,TRUE);int body=std::max(0,height-externalBaseTop-36);uiMove(files,8,externalBaseTop,220,body,TRUE);{int top=caw_tree_top();uiMove(tree,236,top,320,std::max(0,height-top-36),TRUE);}{int lx=camera_active()&&motion_model_available()?974:564;uiMove(frameLabel,lx,camera_active()?184:104,std::max(0,width-lx-8),24,TRUE);}uiMove(modelBackend,564,std::max(182,height-72),175,160,TRUE);uiMove(graphicsButton,744,std::max(182,height-72),225,24,TRUE);uiMove(cameraGuide,974,std::max(182,height-72),std::max(0,width-982),38,TRUE);uiMove(status,8,height-30,std::max(0,width-16),24,TRUE);
  if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?308:282)){hide_gpu();hide_diagnostics();}else preview(selected);}return 0;}
- case WM_TIMER:if(w==7){if(camera_active()&&!IsIconic(h)&&arenaLighting.enabled&&arenaLighting.animate&&!arenaRig.fixtures.empty()&&!motionPlaying)preview(selected);return 0;}if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&motionDuration>1&&camera_active()&&!IsIconic(h)){
+ case WM_TIMER:if(w==7){if(camera_active()&&!IsIconic(h)&&arenaLighting.enabled&&arenaLighting.animate&&!arenaLighting.blackout&&!arenaRig.fixtures.empty()&&!motionPlaying)preview(selected);return 0;}if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&motionDuration>1&&camera_active()&&!IsIconic(h)){
   auto elapsed=GetTickCount64()-motionStarted;
   unsigned tick=mayhem::pmcPlaybackTick(motionStartTick,elapsed,motionDuration);
   if(tick!=motionTick){motionTick=tick;preview(selected);}
@@ -3051,7 +3038,23 @@ static int external_gui_smoke(HWND h){
   SendMessageA(externalClearButton,BM_CLICK,0,0);
   check(externalAssets.files.empty()&&std::filesystem::exists(a)&&std::filesystem::exists(b)&&std::filesystem::exists(d)&&std::filesystem::exists(e)&&!IsWindowEnabled(externalReloadButton),"Clear failed or source removed");
   for(auto item:externalCategoryItems)check(item!=nullptr,"Category not rebuilt after clear");
-  OutputDebugStringA("External GUI smoke passed: menu, toolbar, context, drop, reload, remove, clear.\n");
+  // Test modeless lighting editor with synthetic fixture IDs, no commercial assets.
+  arenaRig.fixtures={{"floor_1",0,6,{0,40,500},{0,1,0},96},{"floor_2",12,18,{100,40,500},{0,1,0},96}};
+  openLightingEditor(h);auto editor=arenaEditorWindow;
+  check(editor&&IsWindowVisible(editor)&&IsWindowEnabled(h),"Arena lighting editor is not modeless");
+  SendDlgItemMessageA(editor,100,CB_SETCURSEL,1,0);SendMessageA(editor,WM_COMMAND,MAKEWPARAM(100,CBN_SELCHANGE),0);
+  SetDlgItemInt(editor,204,10000,FALSE);
+  check(mayhem::fixtureSettings(arenaLighting,arenaRig.fixtures[0]).intensity==10000&&mayhem::fixtureSettings(arenaLighting,arenaRig.fixtures[1]).intensity==70,"Independent fixture percentage edit failed");
+  SendDlgItemMessageA(editor,103,CB_SETCURSEL,0,0);SendMessageA(editor,WM_COMMAND,MAKEWPARAM(103,CBN_SELCHANGE),0);
+  SetDlgItemInt(editor,201,UINT(-90),TRUE);
+  check(mayhem::fixtureSettings(arenaLighting,arenaRig.fixtures[0]).mode==0&&mayhem::fixtureSettings(arenaLighting,arenaRig.fixtures[0]).pitch==-90,"Static rotation editing failed");
+  SendDlgItemMessageA(editor,500,TBM_SETPOS,TRUE,10000);SendMessageA(editor,WM_HSCROLL,TB_THUMBTRACK,reinterpret_cast<LPARAM>(GetDlgItem(editor,500)));
+  check(arenaLighting.ambient==10000,"Environment slider failed");
+  SendMessageA(editor,WM_COMMAND,MAKEWPARAM(125,BN_CLICKED),0);check(!arenaLighting.defaultScene&&!arenaLighting.emissive&&arenaLighting.ambient==0,"Fixture-only mode failed");
+  SendDlgItemMessageA(editor,115,BM_SETCHECK,BST_CHECKED,0);SendMessageA(editor,WM_COMMAND,MAKEWPARAM(115,BN_CLICKED),0);
+  check(arenaLighting.blackout&&IsWindowEnabled(h)&&IsWindowVisible(editor),"Blackout disabled UI");
+  DestroyWindow(editor);arenaRig={};arenaLighting={};
+  OutputDebugStringA("External GUI smoke passed: menu, toolbar, context, drop, reload, remove, clear, lighting editor controls.\n");
   DestroyWindow(h);return 0;
  }catch(const std::exception& e){
   OutputDebugStringA(e.what());std::fprintf(stderr,"External GUI smoke failed: %s\n",e.what());DestroyWindow(h);return 1;
@@ -3061,13 +3064,13 @@ static int external_gui_smoke(HWND h){
 int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR args,int show){
  externalSmoke=std::string_view(args?args:"")=="--external-gui-smoke";
  SetProcessDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2);uiDpi=GetDpiForSystem();if(!uiDpi)uiDpi=96;
- INITCOMMONCONTROLSEX c{sizeof(c),ICC_TREEVIEW_CLASSES};InitCommonControlsEx(&c);
+ INITCOMMONCONTROLSEX c{sizeof(c),ICC_TREEVIEW_CLASSES|ICC_BAR_CLASSES};InitCommonControlsEx(&c);
  WNDCLASSA child{};child.style=CS_OWNDC;child.lpfnWndProc=gpu_child_proc;child.hInstance=instance;child.lpszClassName="MayhemGpuPreview";child.hCursor=LoadCursor(nullptr,IDC_ARROW);RegisterClassA(&child);
  WNDCLASSA osd{};osd.lpfnWndProc=diagnostic_proc;osd.hInstance=instance;osd.lpszClassName="MayhemDiagnostics";RegisterClassA(&osd);
  WNDCLASSA wc{};wc.style=CS_DBLCLKS;wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
  RECT work{};SystemParametersInfoA(SPI_GETWORKAREA,0,&work,0);int initialW=std::min(ui_px(1100),int(work.right-work.left)),initialH=std::min(ui_px(720),int(work.bottom-work.top));
  auto menu=external_window_menu();
- auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,menu,instance,nullptr);if(!h){if(menu)DestroyMenu(menu);return 1;}ShowWindow(h,externalSmoke?SW_SHOW:show);if(!externalSmoke)show_external();if(externalSmoke){SetActiveWindow(h);return external_gui_smoke(h);}MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
+ auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,menu,instance,nullptr);if(!h){if(menu)DestroyMenu(menu);return 1;}ShowWindow(h,externalSmoke?SW_SHOW:show);if(!externalSmoke)show_external();if(externalSmoke){SetActiveWindow(h);return external_gui_smoke(h);}MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(arenaEditorWindow&&(msg.hwnd==arenaEditorWindow||IsChild(arenaEditorWindow,msg.hwnd))){if(IsDialogMessageA(arenaEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
 
 

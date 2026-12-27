@@ -39,4 +39,17 @@ inline void previewFxaa(wcw::Image& image){
   image.pixels[size_t(y)*image.width+x]=(lum(b)<lo||lum(b)>hi)?a:b;
  }
 }
+// Matching LDR bright-pass halo: black inputs remain exactly black.
+inline void previewBloom(wcw::Image& image,float strength){
+ if(!(strength>0)||!image.width||!image.height)return;
+ const auto source=image.pixels;
+ for(int y=0;y<int(image.height);++y)for(int x=0;x<int(image.width);++x){
+  double gain[3]{};for(int j=-1;j<=1;++j)for(int i=-1;i<=1;++i){if(!i&&!j)continue;
+   const auto& p=source[size_t(std::clamp(y+j*3,0,int(image.height)-1))*image.width+std::clamp(x+i*3,0,int(image.width)-1)];
+   double m=std::max({p[0],p[1],p[2]})/255.,v=std::clamp((m-.55)/.45,0.,1.);v=v*v*(3-2*v)*m;
+   for(int k=0;k<3;++k)gain[k]+=p[k]*v;
+  }
+  auto& p=image.pixels[size_t(y)*image.width+x];for(int k=0;k<3;++k)p[k]=uint8_t(std::clamp(std::lround(p[k]+gain[k]*strength/8.),0l,255l));
+ }
+}
 }

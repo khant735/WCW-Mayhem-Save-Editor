@@ -70,14 +70,14 @@ public:
   auto mb=buffer(g.materials.data(),UINT(g.materials.size()*sizeof(GpuP3OMaterial)),D3D11_BIND_SHADER_RESOURCE,sizeof(GpuP3OMaterial));
   auto tb=buffer(g.texels.data(),UINT(g.texels.size()*4),D3D11_BIND_SHADER_RESOURCE,4);
   auto ms=srv(mb.Get(),UINT(g.materials.size())),ts=srv(tb.Get(),UINT(g.texels.size()));
-  ID3D11RenderTargetView* rt=modelRT.Get();context->OMSetRenderTargets(1,&rt,depth.Get());float clear[]={24.f/255,24.f/255,24.f/255,1};context->ClearRenderTargetView(rt,clear);context->ClearDepthStencilView(depth.Get(),D3D11_CLEAR_DEPTH,1,0);viewport(internal.w,internal.h);
+  ID3D11RenderTargetView* rt=modelRT.Get();context->OMSetRenderTargets(1,&rt,depth.Get());float bg=g.darkBackground?0.f:24.f/255;float clear[]={bg,bg,bg,1};context->ClearRenderTargetView(rt,clear);context->ClearDepthStencilView(depth.Get(),D3D11_CLEAR_DEPTH,1,0);viewport(internal.w,internal.h);
   context->OMSetDepthStencilState(g.lines?depthOff.Get():depthOn.Get(),0);context->IASetInputLayout(layout.Get());UINT stride=sizeof(GpuP3OVertex),offset=0;ID3D11Buffer* v=vb.Get();context->IASetVertexBuffers(0,1,&v,&stride,&offset);
   context->IASetPrimitiveTopology(g.lines?D3D11_PRIMITIVE_TOPOLOGY_LINELIST:D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);context->VSSetShader(modelVS.Get(),nullptr,0);context->PSSetShader(modelPS.Get(),nullptr,0);
   ID3D11ShaderResourceView* views[]={ms.Get(),ts.Get()};context->PSSetShaderResources(0,2,views);
   ID3D11Buffer* c=constant.Get();context->PSSetConstantBuffers(0,1,&c);context->UpdateSubresource(c,0,nullptr,&g.options,0,0);context->Draw(UINT(g.vertices.size()),0);
   if(sampleCount>1){context->OMSetRenderTargets(0,nullptr,nullptr);context->ResolveSubresource(colour.Get(),0,msColour.Get(),0,DXGI_FORMAT_R8G8B8A8_UNORM);}
   rt=back.Get();context->OMSetRenderTargets(1,&rt,nullptr);viewport(w,h);context->ClearRenderTargetView(rt,clear);context->OMSetDepthStencilState(depthOff.Get(),0);context->IASetInputLayout(nullptr);context->IASetPrimitiveTopology(D3D11_PRIMITIVE_TOPOLOGY_TRIANGLELIST);
-  context->VSSetShader(displayVS.Get(),nullptr,0);context->PSSetShader(displayPS.Get(),nullptr,0);ID3D11ShaderResourceView* src=modelSRV.Get();context->PSSetShaderResources(2,1,&src);RenderDisplayOptions opts{display,uint32_t(p.fxaa),0,0};context->UpdateSubresource(c,0,nullptr,&opts,0,0);context->Draw(3,0);context->PSSetShaderResources(0,3,nulls);
+  context->VSSetShader(displayVS.Get(),nullptr,0);context->PSSetShader(displayPS.Get(),nullptr,0);ID3D11ShaderResourceView* src=modelSRV.Get();context->PSSetShaderResources(2,1,&src);RenderDisplayOptions opts{display,uint32_t(p.fxaa),g.bloom,0};context->UpdateSubresource(c,0,nullptr,&opts,0,0);context->Draw(3,0);context->PSSetShaderResources(0,3,nulls);
   dxCheck(swap->Present(vsync?1:0,0),"Present D3D11 preview");return p;
  }
 };

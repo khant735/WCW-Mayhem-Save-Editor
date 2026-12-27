@@ -54,7 +54,7 @@ float4 modelPS(VOut v):SV_Target{
  float2 dx=ddx(v.uv),dy=ddy(v.uv);
  if(v.shade<-1.5){uint q=uint(-v.shade-2);uint d=(uint(v.pos.x)*13u+uint(v.pos.y)*29u)&63u;if(d>=((q>>18)&63u))discard;return float4(float3(q&63u,(q>>6)&63u,(q>>12)&63u)/63.0,1);}
  float3 gain=1;float baseShade=v.shade;
- if(v.shade>1.5){uint q=uint(v.shade-2);gain=float3(q&127u,(q>>7)&127u,(q>>14)&127u)/64.0;baseShade=.65;}
+ if(v.shade>1.5){uint q=uint(v.shade-2);float3 vq=float3(q&127u,(q>>7)&127u,(q>>14)&127u);gain=float3(vq.x<=64?vq.x/64:exp2((vq.x-64)*14/63),vq.y<=64?vq.y/64:exp2((vq.y-64)*14/63),vq.z<=64?vq.z/64:exp2((vq.z-64)*14/63));baseShade=.65;}
  if(v.shade<0)return float4(100,205,235,255)/255.0;
  if(v.material==0xffffffffu)return float4(saturate(baseShade.xxx*gain),1);
  float4 c=sampleFootprint(slots[v.material],v.uv,dx,dy);
@@ -87,19 +87,27 @@ float4 sampleDisplay(float2 source,float2 span){
  return saturate(acc);
 }
 float luma(float4 c){return dot(c.rgb,float3(0.299,0.587,0.114));}
+float4 glow(float4 c,float2 source,float2 span){
+ if(phase<=0)return c;
+ float3 b=0;
+ [unroll] for(int j=-1;j<=1;j++) [unroll] for(int i=-1;i<=1;i++){
+  if(i==0&&j==0)continue;float3 p=tap(int2(floor(source+float2(i,j)*max(span,1.0)*3.0))).rgb;
+  float m=max(max(p.r,p.g),p.b);b+=p*m*smoothstep(.55,1.,m);
+ }return float4(saturate(c.rgb+b*(phase/8.0)),c.a);
+}
 float4 displayPS(POut v):SV_Target{
  uint w,h;modelImage.GetDimensions(w,h);float2 source=v.uv*float2(w,h);
  float2 span=abs(ddx(source))+abs(ddy(source));float4 c=sampleDisplay(source,span);
- if(wash==0)return c;
+ if(wash==0)return glow(c,source,span);
  float nw=luma(sampleDisplay(source+span*float2(-1,-1),span)),ne=luma(sampleDisplay(source+span*float2(1,-1),span));
  float sw=luma(sampleDisplay(source+span*float2(-1,1),span)),se=luma(sampleDisplay(source+span*float2(1,1),span));
  float m=luma(c),lo=min(m,min(min(nw,ne),min(sw,se))),hi=max(m,max(max(nw,ne),max(sw,se)));
- if(hi-lo<max(0.0312,hi*0.125))return c;
+ if(hi-lo<max(0.0312,hi*0.125))return glow(c,source,span);
  float2 dir=float2(-(nw+ne-sw-se),nw+sw-ne-se);float reduce=max((nw+ne+sw+se)*0.03125,0.0078125);
  dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),-8.0,8.0)*span;
  float4 a=0.5*(sampleDisplay(source-dir/6.0,span)+sampleDisplay(source+dir/6.0,span));
  float4 b=a*0.5+0.25*(sampleDisplay(source-dir*0.5,span)+sampleDisplay(source+dir*0.5,span));
- return luma(b)<lo||luma(b)>hi?a:b;
+ return glow(luma(b)<lo||luma(b)>hi?a:b,source,span);
 }
 )HLSL";
 inline ComPtr<ID3DBlob> compileP3OHlsl(const char* entry,const char* profile){

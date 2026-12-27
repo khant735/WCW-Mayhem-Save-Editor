@@ -69,7 +69,7 @@ void main() {
     vec2 dx=dFdx(uv),dy=dFdy(uv);
     if(shade<-1.5) { uint q=uint(-shade-2.0); uint d=(uint(gl_FragCoord.x)*13u+uint(gl_FragCoord.y)*29u)&63u; if(d>=((q>>18u)&63u)) discard; colour=vec4(vec3(q&63u,(q>>6u)&63u,(q>>12u)&63u)/63.0,1.0); return; }
     vec3 gain=vec3(1.0); float baseShade=shade;
-    if(shade>1.5){uint q=uint(shade-2.0);gain=vec3(q&127u,(q>>7u)&127u,(q>>14u)&127u)/64.0;baseShade=0.65;}
+    if(shade>1.5){uint q=uint(shade-2.0);vec3 v=vec3(q&127u,(q>>7u)&127u,(q>>14u)&127u);gain=mix(v/64.0,exp2((v-64.0)*14.0/63.0),greaterThan(v,vec3(64.0)));baseShade=0.65;}
     if(shade<0.0) { colour=vec4(100.0,205.0,235.0,255.0)/255.0; return; }
     if(material==0xffffffffu) { colour=vec4(clamp(vec3(baseShade)*gain,0.0,1.0),1.0); return; }
     vec4 c=sampleFootprint(slots[material],dx,dy);

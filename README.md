@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-27 — Arena Lighting Editor and environment lighting (WIP)
+
+F9 → Graphics → Arena Lighting Editor opens a modeless dedicated window for any validated V16 lighting rig. Independently edit each fixture (or apply one property to all), static yaw/pitch/roll, independent / synchronized sweep, custom RGB, beam angle and length, intensity, haze, rotation and RGB speed (0–10,000%), presets and live preview. Fixture-only mode removes default lighting; total blackout overrides all sources including TitanTron emission and bloom, while the UI remains usable. Ambient colour, exposure and LDR bloom are adjustable. Shared CPU/GPU rendering; no shadow maps, physical volumetric lighting, reflections or PS1 compatibility claimed. [Controls and validation](research/2026-12-27-arena-lighting-editor.md).
+
 ## 2026-12-27 — Doomsday Cage V16 animated lighting (WIP)
 
 External V16 P3O/PTL assets now have a validated same-stem .lights rig for six floor and four estimated scaffold fixtures. F9 → Arena lighting offers animated independent or synchronized heads, RGB presets, intensity, speed, haze and visible stippled beams, using shared CPU/GPU scene preparation. [Research and controls](research/2026-12-27-doomsday-cage-lighting-v16.md). PC preview only; the previous PS1 PPF remains unfixed. Windows runtime and 4K FPS require verification.

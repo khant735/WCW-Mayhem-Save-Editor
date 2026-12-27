@@ -1,7 +1,7 @@
 #version 450
 // The source texture is the actual model target, independent of the output.
 layout(set=0,binding=0) uniform sampler2D modelImage;
-layout(push_constant) uniform DisplayOptions { uint filterMode; uint fxaa; } options;
+layout(push_constant) uniform DisplayOptions { uint filterMode; uint fxaa; float bloom; } options;
 layout(location=0) in vec2 uv;
 layout(location=0) out vec4 colour;
 vec4 tap(ivec2 p) {
@@ -45,22 +45,30 @@ vec4 sampleDisplay(vec2 source,vec2 span) {
     return clamp(accum,0.0,1.0);
 }
 float luma(vec4 c){return dot(c.rgb,vec3(0.299,0.587,0.114));}
+vec4 glow(vec4 c,vec2 source,vec2 span){
+    if(options.bloom<=0.0)return c;
+    vec3 b=vec3(0.0);for(int j=-1;j<=1;++j)for(int i=-1;i<=1;++i){
+      if(i==0&&j==0)continue;vec3 p=tap(ivec2(floor(source+vec2(i,j)*max(span,vec2(1))*3.0))).rgb;
+      b+=p*max(max(p.r,p.g),p.b)*smoothstep(0.55,1.0,max(max(p.r,p.g),p.b));
+    }
+    return vec4(clamp(c.rgb+b*(options.bloom/8.0),0.0,1.0),c.a);
+}
 void main(){
     vec2 source=uv*vec2(textureSize(modelImage,0));
     vec2 span=abs(dFdx(source))+abs(dFdy(source));
     vec4 c=sampleDisplay(source,span);
-    if(options.fxaa==0u){colour=c;return;}
+    if(options.fxaa==0u){colour=glow(c,source,span);return;}
     // FXAA-style directional luma filter applied in output-pixel units.
     float nw=luma(sampleDisplay(source+span*vec2(-1,-1),span));
     float ne=luma(sampleDisplay(source+span*vec2(1,-1),span));
     float sw=luma(sampleDisplay(source+span*vec2(-1,1),span));
     float se=luma(sampleDisplay(source+span*vec2(1,1),span));
     float m=luma(c),lo=min(m,min(min(nw,ne),min(sw,se))),hi=max(m,max(max(nw,ne),max(sw,se)));
-    if(hi-lo<max(0.0312,hi*0.125)){colour=c;return;}
+    if(hi-lo<max(0.0312,hi*0.125)){colour=glow(c,source,span);return;}
     vec2 dir=vec2(-(nw+ne-sw-se),nw+sw-ne-se);
     float reduce=max((nw+ne+sw+se)*0.03125,0.0078125);
     dir=clamp(dir/(min(abs(dir.x),abs(dir.y))+reduce),vec2(-8),vec2(8))*span;
     vec4 a=0.5*(sampleDisplay(source-dir/6.0,span)+sampleDisplay(source+dir/6.0,span));
     vec4 b=a*0.5+0.25*(sampleDisplay(source-dir*0.5,span)+sampleDisplay(source+dir*0.5,span));
-    colour=luma(b)<lo||luma(b)>hi?a:b;
+    colour=glow(luma(b)<lo||luma(b)>hi?a:b,source,span);
 }

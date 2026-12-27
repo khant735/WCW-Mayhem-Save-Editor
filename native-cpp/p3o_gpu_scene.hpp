@@ -26,7 +26,7 @@ struct GpuP3OScene {
  std::vector<GpuP3OMaterial> materials;
  std::vector<uint32_t> texels;
  GpuP3OOptions options{};
- bool lines=false;
+ bool lines=false,darkBackground=false;float bloom=0;
 };
 // Caller invalidates when the immutable source texture table changes.
 // Animated coordinates are deliberately excluded; topology, filter and
@@ -65,7 +65,7 @@ inline GpuP3OScene makeGpuP3OScene(const ObjModel& sourceModel,P3OCamera camera,
  const auto& model=regions?regions->model:sourceModel;
  const auto& textures=regions?regions->textures:sourceTextures;
  GpuP3OScene scene;
- scene.lines=view==ObjView::Wire;
+ scene.lines=view==ObjView::Wire;scene.darkBackground=model.previewDarkBackground;scene.bloom=model.previewBloom;
  scene.options={uint32_t(filter),uint32_t(wash&&view==ObjView::Textured),float(phase),packModelSampling(sampling)};
  if(uint32_t(filter)>2||!std::isfinite(phase))throw std::runtime_error("GPU P3O: invalid options");
  constexpr size_t maxTexels=16*1024*1024,maxVertices=4*1024*1024,maxSlots=65536;
