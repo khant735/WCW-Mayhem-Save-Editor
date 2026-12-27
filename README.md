@@ -12,6 +12,10 @@ F9 → Graphics → Arena Lighting Editor opens a modeless dedicated window for 
 
 ![Build 132: blue dynamic lighting, visible spotlight beams and haze on Doomsday Cage V16](Screenshot%202026-12-27%20172419.webp)
 
+**Real-life comparison — WCW Uncensored 1996:** User-supplied archival reference of the original Doomsday Cage, showing pink and white overhead lighting, haze, the three-tier cage, external scaffolding and the WCW target-logo ring canvas. This compares the historical lighting atmosphere and structure with the V16 Asset Viewer reconstruction above; it does not establish exact fixture positions or lighting choreography.
+
+![Original WCW Uncensored 1996 Doomsday Cage with coloured arena lighting and haze](uncensored-doomsday-cage.webp)
+
 ## 2026-12-27 — Doomsday Cage V16 animated lighting (WIP)
 
 External V16 P3O/PTL assets now have a validated same-stem .lights rig for six floor and four estimated scaffold fixtures. F9 → Arena lighting offers animated independent or synchronized heads, RGB presets, intensity, speed, haze and visible stippled beams, using shared CPU/GPU scene preparation. [Research and controls](research/2026-12-27-doomsday-cage-lighting-v16.md). PC preview only; the previous PS1 PPF remains unfixed. Windows runtime and 4K FPS require verification.
