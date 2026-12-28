@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-28 — Retail / prototype PMC fingerprint census (verified)
+
+Both supplied DATA.BIG files and their respective executables passed the full read-only native audit: **67 PMC banks in each revision, 5,550 prototype and 5,556 retail directory rows, zero rejected decodes**. All 56 equipped finishers and their 56 +14 response candidates have identical stored record bytes except for the native footer ID (+6 retail), and matching decoded fingerprints. Only 25 of the 56 pairs have equal durations. The alternate-bank walking pairs have exact root/timing fingerprints and at most 9 units of rotation difference. Six entire banks are byte-identical, including the five legacy/alternate banks. [Verified census and downloadable metadata crosswalks](research/2026-12-28-pmc-census.md).
+
 ## 2026-12-28 — PMC animation identification and comparison (WIP)
 
 Select a PMC record, open **Animation Diagnostics (F8)** and choose **Find matching PMC records**. The editor reads the banks already indexed inside the mounted disc's `DATA.BIG` (including the legacy/alternate banks and imported external PMC files), compares duration, exact timing, rotation and root keys, and separates byte-exact, decoded-exact, near and metadata-only candidates. Bank/record CRC32 and SHA-256 plus versioned timing/rotation/root/decoded SHA-256 fingerprints are copyable from the snapshot. Different record IDs, directory layouts and modes do not prevent a decoded comparison. For full cross-revision inventories, use `MayhemPmcAudit --fingerprints` and `tools/compare_pmc_fingerprints.py`. No game data or playback behaviour is changed. The reported walking and finishing-move examples are candidate comparisons, not automatically assigned moves. [Method, examples and test scope](research/2026-12-28-pmc-identification.md).
