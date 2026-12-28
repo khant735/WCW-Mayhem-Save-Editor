@@ -1,6 +1,6 @@
 # 2026-12-28 — Prototype / retail L2 targeting comparison (partial verification)
 
-**Current status (uploaded executable follow-up):** Loading-screen differences and equivalent main-executable L2 mapping confirmed directly. The supplied GAME.OVR matches retail; prototype GAME.OVR is still missing. Native targeting equivalence remains **unresolved**. See section 5 for new direct binary evidence. No original game binary was modified, patched or redistributed.
+**Current status (all four binaries supplied):** The overlays differ. L2 input mapping and the central opponent-cycling algorithm are equivalent, but the called eligibility helper changed. A synthetic execution of the original instructions demonstrates a conditional targeting difference. Real match-state reachability and the visible meaning of state 0x49 still require emulator validation. See section 6 for the final binary comparison. No original game binary was modified, patched or redistributed.
 
 ## 1. Direct comparison of the supplied loading screens
 
@@ -73,7 +73,7 @@ If equivalent code and observable target transitions are demonstrated, conclude 
 
 **Confirmed:** six L2 labels changed; no displayed button assignment changed; three supplied control-screen exports map to different numeric names. The prior retail input path gives concrete anchors for further disassembly. **Not confirmed:** whether the actual L2 targeting functionality was identical between prototype and retail. No binaries were modified, and no runtime test was performed in this investigation.
 
-## 5. Uploaded executable follow-up — 2026-12-28
+## 5. Uploaded executable follow-up — 2026-12-28 (before prototype overlay was supplied)
 
 The owner supplied three files. All sizes and SHA-256 digests exactly match the previously recorded identities in section 2: prototype PSX.EXE, retail SLUS_009.63 and retail GAME.OVR. The main images have PS-X EXE load address 0x80010000. SHA-256 rechecked after analysis, with no changes. Only one overlay was supplied.
 
@@ -119,3 +119,67 @@ The available overlay's SHA-256 is the retail identity, not independent evidence
 These are independent code/address incompatibilities, not a byte-comparison result. An identical raw overlay could only be compatible through some additional relocation/translation mechanism or different loading arrangement not established here. The working conclusion is that the original prototype overlay is likely a separately linked binary, even if the actual target-selection algorithm is functionally the same.
 
 **Remaining input:** only the prototype GAME.OVR, extracted from the original July prototype disc. Compare its hash directly, then trace its 0x0400 mapped-mask consumer, latch, candidate filters, target fields, and corresponding native calls against section 5.2. A wording correction is now supported by identical input mapping but full targeting equivalence is not yet proven.
+
+## 6. Both GAME.OVR files compared — 2026-12-28
+
+The owner supplied the fourth original input. SHA-256 and sizes were checked directly, then checked again after analysis:
+
+| Overlay | Bytes | SHA-256 | Load base |
+| --- | ---: | --- | --- |
+| July prototype GAME.OVR | 301532 | `997d30dbe5aa2184a1d9f625ced31339073111d5a1c29917206827f8f0c534c4` | 0x800B4260 |
+| Retail GAME.OVR | 314244 | `9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7` | 0x800B08E0 |
+
+**Not byte-identical.** Retail adds 12,712 bytes (4.22%). These are original overlay file lengths, not the amount of new code. The prototype overlay contains 51 aligned direct JAL words to the prototype button counter routine at 0x8003F154, validating the revision-specific main addresses; the retail overlay has 15 to its corresponding query. Counts alone do not establish number of gameplay features.
+
+### 6.1 Matching L2 handler and its caller
+
+| Operation | Prototype virtual address | Retail virtual address |
+| --- | --- | --- |
+| Controller pointer attachment | 0x800B95C0–0x800B95CC | 0x800B6154–0x800B6160 |
+| Target handler entry including initial count load | 0x800C12C8 | 0x800BE410 |
+| Call site | 0x800C2794 | 0x800BFA24 |
+| Eligibility helper call | 0x800C1314 → 0x800BD824 | 0x800BE45C → 0x800BA614 |
+| L2 mask test | 0x800C1344 | 0x800BE48C |
+| Button latch set | 0x800C1360 | 0x800BE4A8 |
+| Candidate pointer table | 0x800FCF68 | 0x800F9990 |
+| Candidate count (signed halfword) | 0x800DBA1E | 0x800D8192 |
+| Candidate loop start | 0x800C13B0 | 0x800BE4F8 |
+| Target assignment (+0x17C) | 0x800C1430 | 0x800BE578 |
+| Copy target to +0x184 | 0x800C1440 | 0x800BE588 |
+| Release latch clear | 0x800C1444 | 0x800BE58C |
+| Final return delay-slot word | 0x800C1458 | 0x800BE5A0 |
+
+The entire entry-to-return routine contains 101 MIPS words (404 bytes) in each build; **93/101 words are bit-identical**. All eight differences are accounted for by changed addresses (including the eligibility-helper direct call and return jump) and the moved controller-pointer field from wrestler +0x190 to +0x194. Both attachment routines independently confirm the latter structure change. All relative branches, L2 mask, latch, count threshold, candidate order, wraparound, self-exclusion and target-pointer update instructions match. The 0x0400 input tests that read wrestler +0xBE rather than controller input also have counterparts in prototype (0x800BA964 and 0x800BB7F8); they are not direct L2 input tests.
+
+### 6.2 Eligibility helper is NOT equivalent
+
+The L2 handler invokes its helper before reading the L2 bit and returns zero if it rejects. Its body extends to the next function prologue at 0x800BDC08 (prototype) and 0x800BAA8C (retail), spans of 996 and 1,144 bytes respectively (including any padding). Analysis finds real branch and test changes rather than just relocated addresses.
+
+Examples:
+- Retail 0x800BA658–0x800BA690 adds a target +0x104 descriptor byte +9 classification test for values 5 or 6, conditionally invokes 0x800BE920 and rejects for a signed result >= 0x201. That secondary subroutine uses position differences and a transformed vector; its exact geometric units/meaning are not claimed here.
+- Retail 0x800BA694–0x800BA69C adds an early rejection when caller's signed halfword +0xD0 equals 0x39.
+- **State 0x49:** prototype 0x800BD8DC–0x800BD8F8 returns 1 when the caller's signed halfword +0xC8 is >= 0x17 (23), and 0 below it. Retail 0x800BA720–0x800BA724 branches directly to the zero-return path 0x800BA650–0x800BA654 for this same state. Earlier gates still apply in both.
+- Retail also introduces other checks, including a conditional test of state 0x44 at 0x800BA850–0x800BA85C and descriptor/timing checks around 0x800BA928–0x800BA958. The full semantic mapping of the fields and all match-mode eligibility paths is not established.
+
+The state 0x49 difference is sufficient to disprove full code-level behavioral equivalence of the target change path. It does not identify the exact visible animation or prove that this state/counter combination is reachable during an ordinary match.
+
+### 6.3 Synthetic original-instruction execution
+
+A bounded, read-only MIPS subset interpreter at [tools/verify_l2_targeting.py](../tools/verify_l2_targeting.py) executes the actual supplied overlay instructions (including branch and load delays) on a synthetic three-wrestler fixture with L2 active and state 0x49. Both original overlay hashes are mandatory. Synthetic data are in private sparse memory, not patched into either input. Initial target index is 1; next eligible target index is 2. The fixture uses caller +0x82=1, +0xBE=0, +0x18C=0, target descriptor type 0, match-state 0 and clear latch. Tests invoke the actual handler and its native helper, not a hand-coded high-level substitute.
+
+| Caller +0xC8 | Prototype return / target / latch | Retail return / target / latch |
+| ---: | --- | --- |
+| 22 | 0 / 1 / 0 | 0 / 1 / 0 |
+| 23 | 1 / 2 / 1 | 0 / 1 / 0 |
+| 24 | 1 / 2 / 1 | 0 / 1 / 0 |
+| 120 | 1 / 2 / 1 | 0 / 1 / 0 |
+
+All four cases passed. At 23 or greater the prototype changes target in this fixture, while retail does not. The script does not implement general PS1 hardware or establish the availability of this fixture during gameplay. Run against the owner's untouched extracted overlays:
+
+```sh
+python tools/verify_l2_targeting.py /path/to/prototype/GAME.OVR /path/to/retail/GAME.OVR
+```
+
+### Final conclusion
+
+The L2 label change is real, and the meaning of L2 as an opponent-target cycle was already implemented in the prototype. The physical mapping and central selection algorithm are unchanged apart from data/code address relocation and a moved controller field, so the label correction does not represent a new control or a fundamentally different selection algorithm. **However, genuine functional revisions occurred in the eligibility checks**, with a reproducible conditional difference on original MIPS instructions. It is therefore inaccurate to say that the two implementations are completely equivalent or that only the text changed. The reason for the wording edit itself is not established. A clean emulator test is still needed to identify the visible state 0x49 and validate the difference under real match conditions. No game binary was edited.
