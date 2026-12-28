@@ -1,6 +1,6 @@
 # 2026-12-28 — Prototype / retail L2 targeting comparison (partial verification)
 
-**Status:** Loading-screen differences confirmed directly. Native L2 targeting equivalence is **unresolved**. No original game binary was modified, patched or redistributed.
+**Current status (uploaded executable follow-up):** Loading-screen differences and equivalent main-executable L2 mapping confirmed directly. The supplied GAME.OVR matches retail; prototype GAME.OVR is still missing. Native targeting equivalence remains **unresolved**. See section 5 for new direct binary evidence. No original game binary was modified, patched or redistributed.
 
 ## 1. Direct comparison of the supplied loading screens
 
@@ -19,7 +19,7 @@ The visible face-button/directional move combinations, L1 (block or pin as appro
 
 The image filename mapping also shows a three-screen permutation: prototype weapon 1 → retail 6, grapple 5 → retail 1, turnbuckle 6 → retail 5. Standing, face-up and face-down keep the same numbers. This refers to the supplied exports, not a verified change to the original BIG archive order or the runtime selection table.
 
-## 2. Executable identities and evidence availability
+## 2. Executable identities and evidence availability (initial investigation)
 
 The following identities are recorded in earlier direct binary research; the original binaries were not available for rehashing in this investigation.
 
@@ -72,3 +72,50 @@ If equivalent code and observable target transitions are demonstrated, conclude 
 ## Conclusion
 
 **Confirmed:** six L2 labels changed; no displayed button assignment changed; three supplied control-screen exports map to different numeric names. The prior retail input path gives concrete anchors for further disassembly. **Not confirmed:** whether the actual L2 targeting functionality was identical between prototype and retail. No binaries were modified, and no runtime test was performed in this investigation.
+
+## 5. Uploaded executable follow-up — 2026-12-28
+
+The owner supplied three files. All sizes and SHA-256 digests exactly match the previously recorded identities in section 2: prototype PSX.EXE, retail SLUS_009.63 and retail GAME.OVR. The main images have PS-X EXE load address 0x80010000. SHA-256 rechecked after analysis, with no changes. Only one overlay was supplied.
+
+### 5.1 Actual prototype/retail main L2 input path
+
+Direct little-endian MIPS inspection, including branch delay slots:
+
+| Item | Prototype RAM | Retail RAM |
+| --- | --- | --- |
+| Default mask table (64 bytes, 16 32-bit entries) | 0x80092738 | 0x8008E338 |
+| Mask-table copy routine | 0x8003F3D4 | 0x8003BAB4 |
+| Per-pad mask array | 0x800A2168 | 0x8009E788 |
+| Polling function | 0x8004BCC0 | 0x80048B60 |
+| Status read call | 0x8004BD40 | 0x80048BE0 |
+| Poll mask test | 0x8004BD6C | 0x80048C0C |
+| Held-counter array | 0x800A1F60 | 0x8009E580 |
+| Button counter query | 0x8003F154 | 0x8003B834 |
+| Player mapped controller structure base | 0x8009E6B0 | 0x8009ACA0 |
+| Slot mapping halfword array | 0x800A068C | 0x8009CC7C |
+| L2 action query call | 0x80016414 | 0x80014E64 |
+| L2 action bit OR | 0x8001642C | 0x80014E7C |
+
+Both 64-byte default tables are byte-identical. At zero-based index 6 the value is 0x0100 (physical L2); both poll loops test the mask and increment the corresponding held counter, resetting it on release. The 29-word counter-query function is identical except for two immediate operands locating the relocated counter array. Both player mapping routines pass index 6 to the respective counter query and, when nonzero, OR 0x0400 into the mapped controller's +0x40 mask. The addressed controller stride is 0x44 bytes in both. The fourteen ordinary digital action mask assignments (including the L2 mapping) match in sequence; this does not establish equality of all controller options or other input paths.
+
+**Direct conclusion:** physical L2 → input index 6 → mapped gameplay mask 0x0400 is the same in both versions. The main-executable input mapping is not the source of a different L2 assignment.
+
+### 5.2 Retail GAME.OVR: confirmed target-cycling path
+
+The verified retail overlay attaches the mapped controller pointer at wrestler +0x194 (0x800B6154–0x800B6160). At 0x800BE47C–0x800BE490 it follows this pointer, reads controller +0x40 and tests 0x0400. A controller byte at +0x0E is tested and set to 1 at 0x800BE498–0x800BE4A8; on release the branch clears that byte at 0x800BE58C. Thus this path has a held-button latch.
+
+The subsequent code (0x800BE4DC–0x800BE578) increments the index from the current object at wrestler +0x17C, wraps at the halfword count at 0x800D8192, and consults the pointer table at 0x800F9990. It excludes the calling wrestler's index and checks candidate +0xA8, caller +0xA9, and caller +0x180 pointer equality. It writes the selected pointer back to wrestler +0x17C (0x800BE578), and copies the pointer to +0x184 at 0x800BE588. A match-state branch and previous eligibility gates also affect the path. This is direct static evidence of a target-cycle operation in retail, not a complete semantic identification of each eligibility field or every match state. No emulator test was performed.
+
+Two other immediate 0x0400 tests in GAME at 0x800B75B4 and 0x800B84D4 read wrestler +0xBE rather than the mapped controller. They must not be treated as direct L2 input consumers without a separate producer trace.
+
+### 5.3 Is GAME.OVR identical?
+
+The available overlay's SHA-256 is the retail identity, not independent evidence of prototype identity. More importantly, the main executable comparison provides evidence against straightforward byte-identical reuse:
+
+- Corresponding overlay-loader wrappers at prototype 0x80016A38 and retail 0x80015484 pass destination addresses 0x800B4260 and 0x800B08E0 respectively (difference 0x3980). The respective call destinations are 0x80076A20 and 0x80073C00.
+- Retail GAME.OVR contains 15 aligned JAL words targeting the retail button counter routine at 0x8003B834, including the native pause call at 0x800D6CA8 (raw overlay offset 0x263C8). On the prototype, the same virtual address contains unrelated code; its corresponding button counter routine instead begins at 0x8003F154. The retail call word 0x0C00EE0D would therefore reach the wrong code if used unchanged.
+- Retail GAME.OVR also embeds controller structure base 0x8009ACA0 at 0x800B6154–0x800B6158, whereas the prototype input mapping uses 0x8009E6B0.
+
+These are independent code/address incompatibilities, not a byte-comparison result. An identical raw overlay could only be compatible through some additional relocation/translation mechanism or different loading arrangement not established here. The working conclusion is that the original prototype overlay is likely a separately linked binary, even if the actual target-selection algorithm is functionally the same.
+
+**Remaining input:** only the prototype GAME.OVR, extracted from the original July prototype disc. Compare its hash directly, then trace its 0x0400 mapped-mask consumer, latch, candidate filters, target fields, and corresponding native calls against section 5.2. A wording correction is now supported by identical input mapping but full targeting equivalence is not yet proven.
