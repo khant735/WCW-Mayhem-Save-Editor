@@ -2,6 +2,8 @@
 
 Follow-up to the [complete 67-bank audit](2026-12-28-gameplay-state-pmc-audit.md) using the same six owner-supplied input files and verified hashes. Original binaries unchanged.
 
+**Later milestone:** [Complete record catalogue and native moveset selection](2026-12-28-pmc-record-catalogue.md) inventories all 11,106 directory rows and expands candidate state coverage to 64/94. The 41-state milestone below remains the stricter direct/previous-dynamic evidence count.
+
 ## Unidentified PMC files
 
 Every PMC archive member has a structural classification, but not every bank has a confirmed original owner or loader. Five files are outside the active gameplay and known front-end namespaces:
