@@ -1,0 +1,751 @@
+revision,bank,scope,owner_or_candidate,row_ordinal,offset,native_label,raw_motion_id,action_class,raw_response_role,response_ids,verified_roster_slot_kind,roster_slot_provenance,direct_state_candidates,dynamic_state_candidates,subsidiary_dispatch_candidates,taunt_selector_state_candidates,moveset_entry_state_candidate,response_entry_state_candidate,incoming_response_source_ids,state_link_status
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,72,84880,FTCHKTB,115,16,0,114;-1;-1;-1;-1,,mm:grid:8:1;mm:grid:8:7,,,,,0F,,,native-ID candidate
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,73,86260,FTCHKTB,114,16,1,-1;-1;-1;-1;-1,,,,,,,,10,115,native-ID candidate
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,74,87776,PUNKIKC,121,16,0,120;-1;-1;-1;-1,,mm:grid:8:4,,,,,0F,,,native-ID candidate
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,75,89372,PUNKIKC,120,16,1,-1;-1;-1;-1;-1,,,,,,,,10,121,native-ID candidate
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,76,91296,TBKELB,314,12,0,283;-1;268;-1;-1,,mm:grid:9:1;mm:grid:9:4;mm:grid:9:7,,,,,0F,,,native-ID candidate
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,77,92812,SCDEDV,434,7,0,281;-1;276;-1;-1,,mm:grid:11:1;mm:grid:11:4;mm:grid:11:7,,,,,0F,,,native-ID candidate
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,78,93940,BKHITB,276,4,0,-1;-1;-1;-1;-1,,,,,,,,,430;431;432;433;434,unmapped active
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,79,94808,SUPBEBE,508,11,0,507;-1;-1;-1;-1,,mm:grid:13:1;mm:grid:13:4;mm:grid:13:7,,,,,0F,,,native-ID candidate
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,80,96272,SUPBEBE,507,11,1,-1;-1;-1;-1;-1,,,,,,,,10,508,native-ID candidate
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,81,97484,PWRSLAM,237,1,0,238;-1;-1;-1;-1,finisher,mm:finisher,,,,,0F,,,native-ID candidate
+retail,mm_pw.pmc,wrestler,RANDY SAVAGE,82,99008,PWRSLAM,238,1,1,-1;-1;-1;-1;-1,,,,,,,,10,237,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,1,1036,EBHEAD,380,2,0,286;263;272;278;282,,ns:grid:0:1,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,2,1816,FRHDHIT,286,4,0,-1;-1;-1;-1;-1,,,,,,,,,303;378;379;380;382;384;385,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,3,3112,APRNHTM,263,4,0,-1;-1;-1;-1;-1,,,,,,,,,301;303;378;379;380;382;383;384;385,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,4,4316,BKHITC,272,4,0,-1;-1;-1;-1;-1,,,,,,,,,20;303;379;380;384,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,5,5324,FLTHROP,278,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;301;303;305;379;380;382;383;384;392;396,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,6,6804,FRHDHIT,282,4,0,-1;-1;-1;-1;-1,,,,,,,,,280;301;378;379;380;382;385,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,7,7812,KIDPUN,384,2,0,286;263;272;278;295,,ns:grid:0:2,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,8,8616,FRSTHIT,295,4,0,-1;-1;-1;-1;-1,,,,,,,,,384;387,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,9,9612,QCKPNCH,385,2,0,286;263;269;275;282,,ns:grid:0:4,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,10,10428,BKHDHIT,269,4,0,-1;-1;-1;-1;-1,,,,,,,,,378;382;383;385,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,11,11312,BKSTGR,275,4,0,-1;-1;-1;-1;-1,,,,,,,,,385,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,12,12376,PWRPNCH,383,2,0,281;263;269;278;284,,ns:grid:0:5,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,13,13180,FRHDHIT,281,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;157;163;300;301;302;304;305;308;309;310;313;383;387;388;391;392;395;396;430;431;432;433;434;495;498,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,14,14004,FRHDHIT,284,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;163;300;302;304;305;383;391;392;395;396;495;498,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,15,15240,KIKFRNT,303,3,0,286;263;272;278;296,,ns:grid:0:7,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,16,16108,FRSTHIT,296,4,0,-1;-1;-1;-1;-1,,,,,,,,,156;157;164;303,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,17,16924,BAKKIKS,305,3,0,281;264;267;278;284,,ns:grid:0:8,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,18,18052,APRNHTR,264,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;300;302;304;305;308;387;388;391;392;395;396;498,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,19,19244,BKHDHIT,267,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;301;302;304;305;308;309;310;313;387;388;391;392;395;396;495;498,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,20,20260,JERICHI,540,18,0,-1;-1;-1;-1;-1,taunt-pool,ns:grid:0:10,,,,00;42;57,,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,21,21196,FLAICHP,207,1,0,208;-1;-1;-1;-1,,ns:grid:1:1,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,22,22312,FLAICHP,208,1,1,-1;-1;-1;-1;-1,,,,,,,,10,207,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,23,23884,HIPTOSS,218,1,0,217;-1;-1;-1;-1,,ns:grid:1:2,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,24,25096,HIPTOSS,217,1,1,-1;-1;-1;-1;-1,,,,,,,,10,218,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,25,26368,FNTSPLX,211,1,0,212;-1;-1;-1;-1,,ns:grid:1:3,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,26,27732,FNTSPLX,212,1,1,-1;-1;-1;-1;-1,,,,,,,,10,211,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,27,29396,ARMSMSH,175,1,0,176;-1;-1;-1;-1,,ns:grid:1:4,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,28,31412,ARMSMSH,176,1,1,-1;-1;-1;-1;-1,,,,,,,,10,175,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,29,32944,BKBRKR,184,1,0,183;-1;-1;-1;-1,,ns:grid:1:5,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,30,34316,BKBRKR_,183,1,1,-1;-1;-1;-1;-1,,,,,,,,10,184,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,31,36208,SUPBEBE,256,1,0,255;-1;-1;-1;-1,,ns:grid:1:6,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,32,37384,SUPBEBE,255,1,1,-1;-1;-1;-1;-1,,,,,,,,10,256,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,33,38612,DRPTOHL,204,1,0,203;-1;-1;-1;-1,,ns:grid:1:7,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,34,39712,DRPTOHL,203,1,1,-1;-1;-1;-1;-1,,,,,,,,10,204,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,35,40716,SMARE,254,1,0,253;-1;-1;-1;-1,,ns:grid:1:8,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,36,42108,SMARE_D,253,1,1,-1;-1;-1;-1;-1,,,,,,,,10,254,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,37,43792,SUPVERT,262,1,0,261;-1;-1;-1;-1,,ns:grid:1:9,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,38,45952,SUPVERT,261,1,1,-1;-1;-1;-1;-1,,,,,,,,10,262,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,39,48044,BAKDROP,480,6,0,479;-1;-1;-1;-1,,ns:grid:2:1;ns:grid:2:2;ns:grid:2:3,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,40,49004,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,41,50120,GUTKN,497,6,0,496;-1;-1;-1;-1,,ns:grid:2:4;ns:grid:2:5;ns:grid:2:6,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,42,51100,GUTKN_D,496,6,1,-1;-1;-1;-1;-1,,,,,,,,10,497,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,43,52412,FACESLM,487,6,0,488;-1;-1;-1;-1,,ns:grid:2:7;ns:grid:2:8;ns:grid:2:9,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,44,54324,FACESLM,488,6,1,-1;-1;-1;-1;-1,,,,,,,,10,487,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,45,55476,DRPKIKB,396,5,0,281;264;267;278;284,,ns:grid:3:1;ns:grid:3:2;ns:grid:3:4;ns:grid:3:5;ns:grid:3:7;ns:grid:3:8,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,46,56808,BAKRAKE,442,8,0,441;-1;-1;-1;-1,,ns:grid:4:1;ns:grid:4:2;ns:grid:4:3,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,47,57608,BAKRAKE,441,8,1,-1;-1;-1;-1;-1,,,,,,,,10,442,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,48,58376,SLPHOLD,470,8,0,469;-1;-1;-1;-1,,ns:grid:4:4;ns:grid:4:5;ns:grid:4:6,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,49,59712,SLPHOLD,469,8,1,-1;-1;-1;-1;-1,,,,,,,,10,470,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,50,61420,SUPGER,474,8,0,473;-1;-1;-1;-1,,ns:grid:4:7;ns:grid:4:8;ns:grid:4:9,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,51,62960,SUPGER_,473,8,1,-1;-1;-1;-1;-1,,,,,,,,10,474,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,52,64716,STMBDY,343,9,0,270;273;266;-1;-1,,ns:grid:5:1,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,53,65656,BKHIT,270,4,0,-1;-1;-1;-1;-1,,,,,,,,,333;334;343,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,54,66248,BKLGHIT,273,4,0,274;-1;-1;-1;-1,,,,,,,,,330;331;333;334;342;343,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,55,66960,BKHDHIT,266,4,0,-1;-1;-1;-1;-1,,,,,,,,,330;343,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,56,67556,LEGLOKI,335,9,0,336;-1;-1;-1;-1,,ns:grid:5:2,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,57,70148,LEGLOKI,336,9,1,-1;-1;-1;-1;-1,,,,,,,,10,335,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,58,71752,RNGLGDR,339,9,0,271;274;268;-1;-1,,ns:grid:5:7,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,59,73100,BKHITV,271,4,0,-1;-1;-1;-1;-1,,,,,,,,,319;321;330;331;339;342,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,60,73864,BKLGHIT,274,4,0,-1;-1;-1;-1;-1,,,,,,,,,273;339,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,61,74516,BKHDHIT,268,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;318;320;331;333;334;339;342,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,62,75248,BKBRKRA,324,9,0,325;-1;-1;-1;-1,,ns:grid:5:8,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,63,76852,BKBRKRA,325,9,1,-1;-1;-1;-1;-1,,,,,,,,10,324,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,64,79052,GETSUM,524,18,0,-1;-1;-1;-1;-1,taunt-pool,ns:grid:5:10;ns:grid:8:10,,,,00;42;57,,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,65,79720,RNGLGDR,367,10,0,293;287;283;-1;-1,,ns:grid:6:1,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,66,81068,FRSTHIT,293,4,0,-1;-1;-1;-1;-1,,,,,,,,,318;347;355;359;360;367;370;371,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,67,81932,FRLGHIT,287,4,0,-1;-1;-1;-1;-1,,,,,,,,,347;354;355;359;360;367;370;371,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,68,82604,FRHDHIT,283,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;347;354;355;359;360;367;370;371,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,69,83376,LEGLOKC,363,10,0,364;-1;-1;-1;-1,,ns:grid:6:2,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,70,86784,LEGLOKC,364,10,1,-1;-1;-1;-1;-1,,,,,,,,10,363,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,71,89020,STMBDY,371,10,0,293;287;283;-1;-1,,ns:grid:6:7,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,72,89960,HEDBUTT,358,10,0,357;-1;-1;-1;-1,,ns:grid:6:8,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,73,91328,HEDBUTT,357,10,1,-1;-1;-1;-1;-1,,,,,,,,10,358,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,74,92672,HOGANB,537,18,0,-1;-1;-1;-1;-1,taunt-pool,ns:grid:13:10;ns:grid:6:10,,,,00;42;57,,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,75,94008,FLYNGCL,309,12,0,281;-1;267;-1;-1,,ns:grid:10:1;ns:grid:10:4;ns:grid:10:7;ns:grid:7:1;ns:grid:7:4;ns:grid:7:7,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,76,95240,MNKFLIP,116,16,0,117;-1;-1;-1;-1,,ns:grid:8:1;ns:grid:8:4;ns:grid:8:7,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,77,96708,MNKFLIP,117,16,1,-1;-1;-1;-1;-1,,,,,,,,10,116,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,78,98148,TBKELB,314,12,0,283;-1;268;-1;-1,,ns:grid:9:1;ns:grid:9:4;ns:grid:9:7,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,79,99664,SCDEDV,434,7,0,281;-1;276;-1;-1,,ns:grid:11:1;ns:grid:11:4;ns:grid:11:7,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,80,100792,BKHITB,276,4,0,-1;-1;-1;-1;-1,,,,,,,,,430;431;432;433;434,unmapped active
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,81,101660,SUPRPLE,513,11,0,514;-1;-1;-1;-1,,ns:grid:13:1;ns:grid:13:4;ns:grid:13:7,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,82,103704,SUPRPLE,514,11,1,-1;-1;-1;-1;-1,,,,,,,,10,513,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,83,105344,SUPHENN,257,1,0,258;-1;-1;-1;-1,finisher,ns:finisher,,,,,0F,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,84,107460,SUPHENN,258,1,1,-1;-1;-1;-1;-1,,,,,,,,10,257,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,85,109840,BGWGL,522,18,0,-1;-1;-1;-1;-1,taunt1,ns:taunt1,,,,00,,,,native-ID candidate
+retail,ns_pw.pmc,wrestler,NORMAN SMILEY,86,111628,HEADTW,536,18,0,-1;-1;-1;-1;-1,taunt2,ns:taunt2,,,,00,,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,1,1072,BAKFIST,378,2,0,286;263;269;279;282,,pi:grid:0:1,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,2,1928,FRHDHIT,286,4,0,-1;-1;-1;-1;-1,,,,,,,,,303;378;379;380;382;384;385,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,3,3224,APRNHTM,263,4,0,-1;-1;-1;-1;-1,,,,,,,,,301;303;378;379;380;382;383;384;385,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,4,4428,BKHDHIT,269,4,0,-1;-1;-1;-1;-1,,,,,,,,,378;382;383;385,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,5,5312,FALTORO,279,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;302;304;378;387;388;391;395;498,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,6,6728,FRHDHIT,282,4,0,-1;-1;-1;-1;-1,,,,,,,,,280;301;378;379;380;382;385,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,7,7736,EBHEAD,380,2,0,286;263;272;278;282,,pi:grid:0:2,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,8,8516,BKHITC,272,4,0,-1;-1;-1;-1;-1,,,,,,,,,20;303;379;380;384,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,9,9524,FLTHROP,278,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;301;303;305;379;380;382;383;384;392;396,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,10,11004,QCKPNCH,385,2,0,286;263;269;275;282,,pi:grid:0:4,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,11,11820,BKSTGR,275,4,0,-1;-1;-1;-1;-1,,,,,,,,,385,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,12,12884,PWRPNCH,383,2,0,281;263;269;278;284,,pi:grid:0:5,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,13,13688,FRHDHIT,281,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;157;163;300;301;302;304;305;308;309;310;313;383;387;388;391;392;395;396;430;431;432;433;434;495;498,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,14,14512,FRHDHIT,284,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;163;300;302;304;305;383;391;392;395;396;495;498,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,15,15748,RNDHOUS,304,3,0,281;264;267;279;284,,pi:grid:0:7,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,16,16956,APRNHTR,264,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;300;302;304;305;308;387;388;391;392;395;396;498,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,17,18148,BKHDHIT,267,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;301;302;304;305;308;309;310;313;387;388;391;392;395;396;495;498,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,18,19164,KIKCRY,300,3,0,281;264;267;279;284,,pi:grid:0:8,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,19,20068,JACKARM,521,18,0,-1;-1;-1;-1;-1,taunt-pool,pi:grid:0:10;pi:grid:13:10,,,,00;42;57,,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,20,21044,CHIKWNG,195,1,0,196;-1;-1;-1;-1,,pi:grid:1:1,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,21,23648,CHIKWNG,196,1,1,-1;-1;-1;-1;-1,,,,,,,,10,195,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,22,26840,BKBRKR,184,1,0,183;-1;-1;-1;-1,,pi:grid:1:2,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,23,28212,BKBRKR_,183,1,1,-1;-1;-1;-1;-1,,,,,,,,10,184,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,24,30104,FNTSPLX,211,1,0,212;-1;-1;-1;-1,,pi:grid:1:3,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,25,31468,FNTSPLX,212,1,1,-1;-1;-1;-1;-1,,,,,,,,10,211,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,26,33132,HIPTOSS,218,1,0,217;-1;-1;-1;-1,,pi:grid:1:4,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,27,34344,HIPTOSS,217,1,1,-1;-1;-1;-1;-1,,,,,,,,10,218,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,28,35616,SUPBEBE,256,1,0,255;-1;-1;-1;-1,,pi:grid:1:5,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,29,36792,SUPBEBE,255,1,1,-1;-1;-1;-1;-1,,,,,,,,10,256,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,30,38020,DLEGSLA,249,1,0,250;-1;-1;-1;-1,,pi:grid:1:6,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,31,39464,DLEGSLA,250,1,1,-1;-1;-1;-1;-1,,,,,,,,10,249,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,32,40848,DRPTOHL,204,1,0,203;-1;-1;-1;-1,,pi:grid:1:7,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,33,41948,DRPTOHL,203,1,1,-1;-1;-1;-1;-1,,,,,,,,10,204,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,34,42952,SMLPCKG,252,1,0,251;-1;-1;-1;-1,,pi:grid:1:8,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,35,44696,SMLPCKG,251,1,1,-1;-1;-1;-1;-1,,,,,,,,10,252,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,36,46444,STRSLAM,239,1,0,240;-1;-1;-1;-1,,pi:grid:1:9,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,37,47696,STRSLAM,240,1,1,-1;-1;-1;-1;-1,,,,,,,,10,239,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,38,48956,GUTTILT,506,6,0,505;-1;-1;-1;-1,,pi:grid:2:1;pi:grid:2:2;pi:grid:2:3,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,39,50372,GUTTILT,505,6,1,-1;-1;-1;-1;-1,,,,,,,,10,506,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,40,52328,SPNEBST,501,6,0,502;-1;-1;-1;-1,,pi:grid:2:4;pi:grid:2:5;pi:grid:2:6,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,41,54036,SPNEBST,502,6,1,-1;-1;-1;-1;-1,,,,,,,,10,501,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,42,55224,BAKDROP,480,6,0,479;-1;-1;-1;-1,,pi:grid:2:7;pi:grid:2:8;pi:grid:2:9,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,43,56184,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,44,57300,DRPKIKB,396,5,0,281;264;267;278;284,,pi:grid:3:1;pi:grid:3:2;pi:grid:3:4;pi:grid:3:5;pi:grid:3:7;pi:grid:3:8,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,45,58632,VICROLL,477,8,0,478;-1;-1;-1;-1,,pi:grid:4:1;pi:grid:4:2;pi:grid:4:3,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,46,60620,VICROLL,478,8,1,-1;-1;-1;-1;-1,,,,,,,,10,477,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,47,62528,HURAC,451,8,0,452;-1;-1;-1;-1,,pi:grid:4:4;pi:grid:4:5;pi:grid:4:6,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,48,64672,HURAC_D,452,8,1,-1;-1;-1;-1;-1,,,,,,,,10,451,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,49,66208,SLMSID,468,8,0,467;-1;-1;-1;-1,,pi:grid:4:7;pi:grid:4:8;pi:grid:4:9,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,50,68500,SLMSID_,467,8,1,-1;-1;-1;-1;-1,,,,,,,,10,468,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,51,70424,STMBDY,343,9,0,270;273;266;-1;-1,,pi:grid:5:1,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,52,71364,BKHIT,270,4,0,-1;-1;-1;-1;-1,,,,,,,,,333;334;343,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,53,71956,BKLGHIT,273,4,0,274;-1;-1;-1;-1,,,,,,,,,330;331;333;334;342;343,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,54,72668,BKHDHIT,266,4,0,-1;-1;-1;-1;-1,,,,,,,,,330;343,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,55,73264,SENTONA,342,9,0,271;273;268;-1;-1,,pi:grid:5:2,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,56,74604,BKHITV,271,4,0,-1;-1;-1;-1;-1,,,,,,,,,319;321;330;331;339;342,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,57,75368,BKHDHIT,268,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;318;320;331;333;334;339;342,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,58,76100,ELBODRP,330,9,0,271;273;266;-1;-1,,pi:grid:5:7,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,59,77504,STFA,340,9,0,341;-1;-1;-1;-1,,pi:grid:5:8,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,60,80128,STFA_D,341,9,1,-1;-1;-1;-1;-1,,,,,,,,10,340,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,61,81284,CROWDA,525,18,0,-1;-1;-1;-1;-1,taunt-pool,pi:grid:5:10;pi:grid:8:10,,,,00;42;57,,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,62,82660,RNGLGDR,367,10,0,293;287;283;-1;-1,,pi:grid:6:1,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,63,84008,FRSTHIT,293,4,0,-1;-1;-1;-1;-1,,,,,,,,,318;347;355;359;360;367;370;371,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,64,84872,FRLGHIT,287,4,0,-1;-1;-1;-1;-1,,,,,,,,,347;354;355;359;360;367;370;371,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,65,85544,FRHDHIT,283,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;347;354;355;359;360;367;370;371,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,66,86316,TOEHOLD,376,10,0,377;-1;-1;-1;-1,,pi:grid:6:2,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,67,88720,TOEHOLD,377,10,1,-1;-1;-1;-1;-1,,,,,,,,10,376,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,68,92204,SENTONA,370,10,0,293;287;283;-1;-1,,pi:grid:6:7,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,69,93544,KNBODY,359,10,0,293;287;283;-1;-1,,pi:grid:6:8,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,70,94548,GETSUM,524,18,0,-1;-1;-1;-1;-1,taunt-pool,pi:grid:6:10,,,,00;42;57,,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,71,95216,HEDSCA,312,12,0,311;-1;-1;-1;-1,,pi:grid:7:1;pi:grid:7:7,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,72,96968,HEDSCA_,311,12,1,-1;-1;-1;-1;-1,,,,,,,,10,312,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,73,98296,FLYNGCL,309,12,0,281;-1;267;-1;-1,,pi:grid:10:1;pi:grid:10:7;pi:grid:7:4,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,74,99528,PUNKIKC,121,16,0,120;-1;-1;-1;-1,,pi:grid:8:1;pi:grid:8:7,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,75,101124,PUNKIKC,120,16,1,-1;-1;-1;-1;-1,,,,,,,,10,121,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,76,103048,MNKFLIP,116,16,0,117;-1;-1;-1;-1,,pi:grid:8:4,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,77,104516,MNKFLIP,117,16,1,-1;-1;-1;-1;-1,,,,,,,,10,116,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,78,105956,TBKSPL,320,12,0,306;-1;268;-1;-1,,pi:grid:9:1;pi:grid:9:7,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,79,107316,TBKSHOT,306,12,0,-1;-1;-1;-1;-1,,,,,,,,,307;319;320;321,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,80,107932,LGDRPLT,318,12,0,293;-1;268;-1;-1,,pi:grid:9:4,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,81,109136,TBKHEDB,316,12,0,283;-1;268;-1;-1,,pi:grid:10:4,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,82,110492,ASAIMNS,430,7,0,281;-1;276;-1;-1,,pi:grid:11:1;pi:grid:11:4;pi:grid:11:7,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,83,112404,BKHITB,276,4,0,-1;-1;-1;-1;-1,,,,,,,,,430;431;432;433;434,unmapped active
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,84,113272,SUPHURA,512,11,0,511;-1;-1;-1;-1,,pi:grid:13:1;pi:grid:13:7,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,85,115020,SUPHURA,511,11,1,-1;-1;-1;-1;-1,,,,,,,,10,512,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,86,116920,SUPFCAR,509,11,0,510;-1;-1;-1;-1,,pi:grid:13:4,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,87,119432,SUPFCAR,510,11,1,-1;-1;-1;-1;-1,,,,,,,,10,509,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,88,122052,HURAA,220,1,0,219;-1;-1;-1;-1,finisher,pi:finisher,,,,,0F,,,native-ID candidate
+retail,pi_pw.pmc,wrestler,PRINCE IAUKEA,89,123600,HURAA_D,219,1,1,-1;-1;-1;-1;-1,,,,,,,,10,220,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,1,1108,BAKFIST,378,2,0,286;263;269;279;282,,ps:grid:0:1,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,2,1964,FRHDHIT,286,4,0,-1;-1;-1;-1;-1,,,,,,,,,303;378;379;380;382;384;385,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,3,3260,APRNHTM,263,4,0,-1;-1;-1;-1;-1,,,,,,,,,301;303;378;379;380;382;383;384;385,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,4,4464,BKHDHIT,269,4,0,-1;-1;-1;-1;-1,,,,,,,,,378;382;383;385,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,5,5348,FALTORO,279,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;302;304;378;387;388;391;395;498,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,6,6764,FRHDHIT,282,4,0,-1;-1;-1;-1;-1,,,,,,,,,280;301;378;379;380;382;385,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,7,7772,EBHEAD,380,2,0,286;263;272;278;282,,ps:grid:0:2,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,8,8552,BKHITC,272,4,0,-1;-1;-1;-1;-1,,,,,,,,,20;303;379;380;384,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,9,9560,FLTHROP,278,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;301;303;305;379;380;382;383;384;392;396,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,10,11040,QCKPNCH,385,2,0,286;263;269;275;282,,ps:grid:0:4,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,11,11856,BKSTGR,275,4,0,-1;-1;-1;-1;-1,,,,,,,,,385,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,12,12920,PWRPNCH,383,2,0,281;263;269;278;284,,ps:grid:0:5,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,13,13724,FRHDHIT,281,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;157;163;300;301;302;304;305;308;309;310;313;383;387;388;391;392;395;396;430;431;432;433;434;495;498,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,14,14548,FRHDHIT,284,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;163;300;302;304;305;383;391;392;395;396;495;498,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,15,15784,RNDHOUS,304,3,0,281;264;267;279;284,,ps:grid:0:7,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,16,16992,APRNHTR,264,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;300;302;304;305;308;387;388;391;392;395;396;498,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,17,18184,BKHDHIT,267,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;301;302;304;305;308;309;310;313;387;388;391;392;395;396;495;498,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,18,19200,KIKCRY,300,3,0,281;264;267;279;284,,ps:grid:0:8,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,19,20104,JACKARM,521,18,0,-1;-1;-1;-1;-1,taunt-pool,ps:grid:0:10,,,,00;42;57,,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,20,21080,FACLOKF,206,1,0,205;-1;-1;-1;-1,,ps:grid:1:1,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,21,21940,FACLOKF,205,1,1,-1;-1;-1;-1;-1,,,,,,,,10,206,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,22,23564,GUTBSTG,215,1,0,216;-1;-1;-1;-1,,ps:grid:1:2,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,23,24968,GUTBSTG,216,1,1,-1;-1;-1;-1;-1,,,,,,,,10,215,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,24,26688,FNTSPLX,211,1,0,212;-1;-1;-1;-1,,ps:grid:1:3,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,25,28052,FNTSPLX,212,1,1,-1;-1;-1;-1;-1,,,,,,,,10,211,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,26,29716,ARMBUTS,178,1,0,177;-1;-1;-1;-1,,ps:grid:1:4,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,27,31500,ARMBUTS,177,1,1,-1;-1;-1;-1;-1,,,,,,,,10,178,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,28,33188,BKBRKR,184,1,0,183;-1;-1;-1;-1,,ps:grid:1:5,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,29,34560,BKBRKR_,183,1,1,-1;-1;-1;-1;-1,,,,,,,,10,184,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,30,36452,RDAWKNG,242,1,0,241;-1;-1;-1;-1,,ps:grid:1:6,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,31,38372,RDAWKNG,241,1,1,-1;-1;-1;-1;-1,,,,,,,,10,242,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,32,39660,DRPTOHL,204,1,0,203;-1;-1;-1;-1,,ps:grid:1:7,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,33,40760,DRPTOHL,203,1,1,-1;-1;-1;-1;-1,,,,,,,,10,204,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,34,41764,SMLPCKG,252,1,0,251;-1;-1;-1;-1,,ps:grid:1:8,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,35,43508,SMLPCKG,251,1,1,-1;-1;-1;-1;-1,,,,,,,,10,252,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,36,45256,PILDRVR,227,1,0,228;-1;-1;-1;-1,,ps:grid:1:9,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,37,47112,PILDRVR,228,1,1,-1;-1;-1;-1;-1,,,,,,,,10,227,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,38,49228,HARLEMA,495,6,0,281;-1;267;281;284,,ps:grid:2:1;ps:grid:2:2;ps:grid:2:3,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,39,50128,SPNEBST,501,6,0,502;-1;-1;-1;-1,,ps:grid:2:4;ps:grid:2:5;ps:grid:2:6,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,40,51836,SPNEBST,502,6,1,-1;-1;-1;-1;-1,,,,,,,,10,501,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,41,53024,BAKDROP,480,6,0,479;-1;-1;-1;-1,,ps:grid:2:7;ps:grid:2:8;ps:grid:2:9,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,42,53984,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,43,55100,DRPKIKB,396,5,0,281;264;267;278;284,,ps:grid:3:1;ps:grid:3:2;ps:grid:3:7;ps:grid:3:8,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,44,56432,HEDSCFL,390,5,0,389;-1;-1;-1;-1,,ps:grid:3:4;ps:grid:3:5,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,45,58196,HEDSCFL,389,5,1,-1;-1;-1;-1;-1,,,,,,,,10,390,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,46,59412,VICROLL,477,8,0,478;-1;-1;-1;-1,,ps:grid:4:1;ps:grid:4:2;ps:grid:4:3,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,47,61400,VICROLL,478,8,1,-1;-1;-1;-1;-1,,,,,,,,10,477,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,48,63308,SUPBEBA,472,8,0,471;-1;-1;-1;-1,,ps:grid:4:4;ps:grid:4:5;ps:grid:4:6,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,49,64812,SUPBEBA,471,8,1,-1;-1;-1;-1;-1,,,,,,,,10,472,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,50,66072,SUPGER,474,8,0,473;-1;-1;-1;-1,,ps:grid:4:7;ps:grid:4:8;ps:grid:4:9,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,51,67612,SUPGER_,473,8,1,-1;-1;-1;-1;-1,,,,,,,,10,474,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,52,69368,STMBDY,343,9,0,270;273;266;-1;-1,,ps:grid:5:1,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,53,70308,BKHIT,270,4,0,-1;-1;-1;-1;-1,,,,,,,,,333;334;343,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,54,70900,BKLGHIT,273,4,0,274;-1;-1;-1;-1,,,,,,,,,330;331;333;334;342;343,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,55,71612,BKHDHIT,266,4,0,-1;-1;-1;-1;-1,,,,,,,,,330;343,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,56,72208,CAMCLTH,327,9,0,326;-1;-1;-1;-1,,ps:grid:5:2,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,57,74032,CAMCLTH,326,9,1,-1;-1;-1;-1;-1,,,,,,,,10,327,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,58,75004,ELBODRP,330,9,0,271;273;266;-1;-1,,ps:grid:5:7,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,59,76408,BKHITV,271,4,0,-1;-1;-1;-1;-1,,,,,,,,,319;321;330;331;339;342,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,60,77172,BKBRKRA,324,9,0,325;-1;-1;-1;-1,,ps:grid:5:8,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,61,78776,BKBRKRA,325,9,1,-1;-1;-1;-1;-1,,,,,,,,10,324,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,62,80976,CROWDA,525,18,0,-1;-1;-1;-1;-1,taunt-pool,ps:grid:5:10;ps:grid:8:10,,,,00;42;57,,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,63,82352,RNGLGDR,367,10,0,293;287;283;-1;-1,,ps:grid:6:1,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,64,83700,FRSTHIT,293,4,0,-1;-1;-1;-1;-1,,,,,,,,,318;347;355;359;360;367;370;371,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,65,84564,FRLGHIT,287,4,0,-1;-1;-1;-1;-1,,,,,,,,,347;354;355;359;360;367;370;371,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,66,85236,FRHDHIT,283,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;347;354;355;359;360;367;370;371,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,67,86008,BOOTSCR,347,10,0,293;287;283;-1;-1,,ps:grid:6:2,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,68,87004,HEDBUTT,358,10,0,357;-1;-1;-1;-1,,ps:grid:6:7,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,69,88372,HEDBUTT,357,10,1,-1;-1;-1;-1;-1,,,,,,,,10,358,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,70,89716,SENTONA,370,10,0,293;287;283;-1;-1,,ps:grid:6:8,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,71,91056,JERICHI,540,18,0,-1;-1;-1;-1;-1,taunt-pool,ps:grid:6:10,,,,00;42;57,,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,72,91992,HEDSCA,312,12,0,311;-1;-1;-1;-1,,ps:grid:7:1;ps:grid:7:7,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,73,93744,HEDSCA_,311,12,1,-1;-1;-1;-1;-1,,,,,,,,10,312,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,74,95072,FLYNGCL,309,12,0,281;-1;267;-1;-1,,ps:grid:10:1;ps:grid:10:7;ps:grid:7:4,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,75,96304,PUNKIKC,121,16,0,120;-1;-1;-1;-1,,ps:grid:8:1;ps:grid:8:7,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,76,97900,PUNKIKC,120,16,1,-1;-1;-1;-1;-1,,,,,,,,10,121,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,77,99824,TRNDDT,122,16,0,123;-1;-1;-1;-1,,ps:grid:8:4,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,78,102392,TRNDDT_,123,16,1,-1;-1;-1;-1;-1,,,,,,,,10,122,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,79,104492,TBKSPL,320,12,0,306;-1;268;-1;-1,,ps:grid:9:1;ps:grid:9:7,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,80,105852,TBKSHOT,306,12,0,-1;-1;-1;-1;-1,,,,,,,,,307;319;320;321,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,81,106468,BKHDHIT,268,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;318;320;331;333;334;339;342,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,82,107200,LGDRPLT,318,12,0,293;-1;268;-1;-1,,ps:grid:9:4,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,83,108404,MSLDRPK,310,12,0,281;-1;267;-1;-1,,ps:grid:10:4,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,84,109708,ASAIMNS,430,7,0,281;-1;276;-1;-1,,ps:grid:11:1;ps:grid:11:4;ps:grid:11:7,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,85,111620,BKHITB,276,4,0,-1;-1;-1;-1;-1,,,,,,,,,430;431;432;433;434,unmapped active
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,86,112488,SUPHURA,512,11,0,511;-1;-1;-1;-1,,ps:grid:13:1;ps:grid:13:7,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,87,114236,SUPHURA,511,11,1,-1;-1;-1;-1;-1,,,,,,,,10,512,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,88,116136,TBKSTPN,516,11,0,515;-1;-1;-1;-1,,ps:grid:13:4,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,89,118048,TBKSTPN,515,11,1,-1;-1;-1;-1;-1,,,,,,,,10,516,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,90,119864,MACHA,548,18,0,-1;-1;-1;-1;-1,taunt-pool,ps:grid:13:10,,,,00;42;57,,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,91,120720,HURAA,220,1,0,219;-1;-1;-1;-1,finisher,ps:finisher,,,,,0F,,,native-ID candidate
+retail,ps_pw.pmc,wrestler,PSYCHOSIS,92,122268,HURAA_D,219,1,1,-1;-1;-1;-1;-1,,,,,,,,10,220,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,1,1072,BAKFIST,378,2,0,286;263;269;279;282,,ra:grid:0:1,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,2,1928,FRHDHIT,286,4,0,-1;-1;-1;-1;-1,,,,,,,,,303;378;379;380;382;384;385,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,3,3224,APRNHTM,263,4,0,-1;-1;-1;-1;-1,,,,,,,,,301;303;378;379;380;382;383;384;385,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,4,4428,BKHDHIT,269,4,0,-1;-1;-1;-1;-1,,,,,,,,,378;382;383;385,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,5,5312,FALTORO,279,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;302;304;378;387;388;391;395;498,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,6,6728,FRHDHIT,282,4,0,-1;-1;-1;-1;-1,,,,,,,,,280;301;378;379;380;382;385,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,7,7736,KIDPUN,384,2,0,286;263;272;278;295,,ra:grid:0:2,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,8,8540,BKHITC,272,4,0,-1;-1;-1;-1;-1,,,,,,,,,20;303;379;380;384,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,9,9548,FLTHROP,278,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;301;303;305;379;380;382;383;384;392;396,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,10,11028,FRSTHIT,295,4,0,-1;-1;-1;-1;-1,,,,,,,,,384;387,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,11,12024,QCKPNCH,385,2,0,286;263;269;275;282,,ra:grid:0:4,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,12,12840,BKSTGR,275,4,0,-1;-1;-1;-1;-1,,,,,,,,,385,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,13,13904,PWRPNCH,383,2,0,281;263;269;278;284,,ra:grid:0:5,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,14,14708,FRHDHIT,281,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;157;163;300;301;302;304;305;308;309;310;313;383;387;388;391;392;395;396;430;431;432;433;434;495;498,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,15,15532,FRHDHIT,284,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;163;300;302;304;305;383;391;392;395;396;495;498,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,16,16768,KIKFRNT,303,3,0,286;263;272;278;296,,ra:grid:0:7,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,17,17636,FRSTHIT,296,4,0,-1;-1;-1;-1;-1,,,,,,,,,156;157;164;303,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,18,18452,KIKCRY,300,3,0,281;264;267;279;284,,ra:grid:0:8,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,19,19356,APRNHTR,264,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;300;302;304;305;308;387;388;391;392;395;396;498,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,20,20548,BKHDHIT,267,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;301;302;304;305;308;309;310;313;387;388;391;392;395;396;495;498,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,21,21564,HEADSHK,561,18,0,-1;-1;-1;-1;-1,taunt-pool,ra:grid:0:10;ra:grid:13:10;ra:grid:5:10;ra:grid:8:10,,,,00;42;57,,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,22,22216,FACLOKF,206,1,0,205;-1;-1;-1;-1,,ra:grid:1:1,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,23,23076,FACLOKF,205,1,1,-1;-1;-1;-1;-1,,,,,,,,10,206,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,24,24700,SUPSNAP,260,1,0,259;-1;-1;-1;-1,,ra:grid:1:2,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,25,26404,SUPSNAP,259,1,1,-1;-1;-1;-1;-1,,,,,,,,10,260,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,26,27816,CLTHLIN,194,1,0,193;-1;-1;-1;-1,,ra:grid:1:3,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,27,29032,CLTHLIN,193,1,1,-1;-1;-1;-1;-1,,,,,,,,10,194,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,28,30496,CLTHLIN,192,1,0,191;-1;-1;-1;-1,,ra:grid:1:4,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,29,31400,CLTHLIN,191,1,1,-1;-1;-1;-1;-1,,,,,,,,10,192,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,30,32868,BDYSLAM,248,1,0,247;-1;-1;-1;-1,,ra:grid:1:5,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,31,34212,BDYSLAM,247,1,1,-1;-1;-1;-1;-1,,,,,,,,10,248,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,32,35596,STRSLAM,239,1,0,240;-1;-1;-1;-1,,ra:grid:1:6,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,33,36848,STRSLAM,240,1,1,-1;-1;-1;-1;-1,,,,,,,,10,239,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,34,38108,DRPTOHL,204,1,0,203;-1;-1;-1;-1,,ra:grid:1:7,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,35,39208,DRPTOHL,203,1,1,-1;-1;-1;-1;-1,,,,,,,,10,204,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,36,40212,ANKLLOK,174,1,0,173;-1;-1;-1;-1,,ra:grid:1:8,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,37,42720,ANKLLOK,173,1,1,-1;-1;-1;-1;-1,,,,,,,,10,174,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,38,45096,SUPBEBE,256,1,0,255;-1;-1;-1;-1,,ra:grid:1:9,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,39,46272,SUPBEBE,255,1,1,-1;-1;-1;-1;-1,,,,,,,,10,256,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,40,47500,FACESLM,487,6,0,488;-1;-1;-1;-1,,ra:grid:2:1;ra:grid:2:2;ra:grid:2:3,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,41,49412,FACESLM,488,6,1,-1;-1;-1;-1;-1,,,,,,,,10,487,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,42,50564,BAKDROP,480,6,0,479;-1;-1;-1;-1,,ra:grid:2:4;ra:grid:2:5;ra:grid:2:6,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,43,51524,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,44,52640,GUTKN,497,6,0,496;-1;-1;-1;-1,,ra:grid:2:7;ra:grid:2:8;ra:grid:2:9,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,45,53620,GUTKN_D,496,6,1,-1;-1;-1;-1;-1,,,,,,,,10,497,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,46,54932,KNCLIP,394,5,0,393;-1;-1;-1;-1,,ra:grid:3:1;ra:grid:3:2;ra:grid:3:7;ra:grid:3:8,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,47,55680,KNCLIP_,393,5,0,-1;-1;-1;-1;-1,,,,,,,,,394,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,48,56840,SHDBLKF,392,5,0,281;264;267;278;284,,ra:grid:3:4;ra:grid:3:5,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,49,57684,FORARMR,462,8,0,461;-1;-1;-1;-1,,ra:grid:4:1;ra:grid:4:2;ra:grid:4:3,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,50,58708,FORARMR,461,8,1,-1;-1;-1;-1;-1,,,,,,,,10,462,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,51,59680,BAKRAKE,442,8,0,441;-1;-1;-1;-1,,ra:grid:4:4;ra:grid:4:5;ra:grid:4:6,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,52,60480,BAKRAKE,441,8,1,-1;-1;-1;-1;-1,,,,,,,,10,442,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,53,61248,NEWSLAM,466,8,0,465;-1;-1;-1;-1,,ra:grid:4:7;ra:grid:4:8;ra:grid:4:9,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,54,62408,NEWSLAM,465,8,1,-1;-1;-1;-1;-1,,,,,,,,10,466,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,55,63580,STMBDY,343,9,0,270;273;266;-1;-1,,ra:grid:5:1,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,56,64520,BKHIT,270,4,0,-1;-1;-1;-1;-1,,,,,,,,,333;334;343,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,57,65112,BKLGHIT,273,4,0,274;-1;-1;-1;-1,,,,,,,,,330;331;333;334;342;343,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,58,65824,BKHDHIT,266,4,0,-1;-1;-1;-1;-1,,,,,,,,,330;343,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,59,66420,CAMCLTH,327,9,0,326;-1;-1;-1;-1,,ra:grid:5:2,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,60,68244,CAMCLTH,326,9,1,-1;-1;-1;-1;-1,,,,,,,,10,327,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,61,69216,KNBODY,333,9,0,270;273;268;-1;-1,,ra:grid:5:7,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,62,70220,BKHDHIT,268,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;318;320;331;333;334;339;342,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,63,70952,STFA,340,9,0,341;-1;-1;-1;-1,,ra:grid:5:8,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,64,73576,STFA_D,341,9,1,-1;-1;-1;-1;-1,,,,,,,,10,340,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,65,74732,BOOTSCR,347,10,0,293;287;283;-1;-1,,ra:grid:6:1,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,66,75728,FRSTHIT,293,4,0,-1;-1;-1;-1;-1,,,,,,,,,318;347;355;359;360;367;370;371,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,67,76592,FRLGHIT,287,4,0,-1;-1;-1;-1;-1,,,,,,,,,347;354;355;359;360;367;370;371,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,68,77264,FRHDHIT,283,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;347;354;355;359;360;367;370;371,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,69,78036,HEDBUTT,358,10,0,357;-1;-1;-1;-1,,ra:grid:6:2,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,70,79404,HEDBUTT,357,10,1,-1;-1;-1;-1;-1,,,,,,,,10,358,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,71,80748,STMBDY,371,10,0,293;287;283;-1;-1,,ra:grid:6:7,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,72,81688,KNBODY,359,10,0,293;287;283;-1;-1,,ra:grid:6:8,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,73,82692,GETSUM,524,18,0,-1;-1;-1;-1;-1,taunt-pool,ra:grid:6:10,,,,00;42;57,,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,74,83360,TBKLAXE,313,12,0,281;-1;267;-1;-1,,ra:grid:10:1;ra:grid:10:4;ra:grid:10:7;ra:grid:7:1;ra:grid:7:4;ra:grid:7:7,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,75,84576,FTCHKTB,115,16,0,114;-1;-1;-1;-1,,ra:grid:8:1;ra:grid:8:7,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,76,85956,FTCHKTB,114,16,1,-1;-1;-1;-1;-1,,,,,,,,10,115,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,77,87472,PUNKIKC,121,16,0,120;-1;-1;-1;-1,,ra:grid:8:4,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,78,89068,PUNKIKC,120,16,1,-1;-1;-1;-1;-1,,,,,,,,10,121,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,79,90992,TBKSPL,320,12,0,306;-1;268;-1;-1,,ra:grid:9:1;ra:grid:9:4;ra:grid:9:7,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,80,92352,TBKSHOT,306,12,0,-1;-1;-1;-1;-1,,,,,,,,,307;319;320;321,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,81,92968,SMRSLTP,433,7,0,281;-1;276;-1;-1,,ra:grid:11:1;ra:grid:11:7,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,82,94320,BKHITB,276,4,0,-1;-1;-1;-1;-1,,,,,,,,,430;431;432;433;434,unmapped active
+retail,ra_pw.pmc,wrestler,RAVEN,83,95188,SLDKIKO,432,7,0,281;-1;276;-1;-1,,ra:grid:11:4,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,84,96668,SUPBEBE,508,11,0,507;-1;-1;-1;-1,,ra:grid:13:1;ra:grid:13:7,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,85,98132,SUPBEBE,507,11,1,-1;-1;-1;-1;-1,,,,,,,,10,508,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,86,99344,TBKSTPN,516,11,0,515;-1;-1;-1;-1,,ra:grid:13:4,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,87,101256,TBKSTPN,515,11,1,-1;-1;-1;-1;-1,,,,,,,,10,516,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,88,103072,DDT,198,1,0,197;-1;-1;-1;-1,finisher,ra:finisher,,,,,0F,,,native-ID candidate
+retail,ra_pw.pmc,wrestler,RAVEN,89,104228,DDT_D,197,1,1,-1;-1;-1;-1;-1,,,,,,,,10,198,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,1,388,PUNREVA,413,14,0,412;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,2,1400,PUNREVA,412,14,1,-1;-1;-1;-1;-1,,,,,,,,10,413,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,3,2384,KIKREVA,408,14,0,407;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,4,3288,KIKREVA,407,14,1,-1;-1;-1;-1;-1,,,,,,,,10,408,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,5,4392,GRPBAKA,400,14,0,399;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,6,5568,GRPBAKA,399,14,1,-1;-1;-1;-1;-1,,,,,,,,10,400,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,7,7108,JAWBRKB,428,14,0,429;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,8,8492,JAWBRKB,429,14,1,-1;-1;-1;-1;-1,,,,,,,,10,428,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,9,9672,BAKDROP,480,6,0,479;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,10,10632,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,11,11748,FACESLM,487,6,0,488;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,12,13660,FACESLM,488,6,1,-1;-1;-1;-1;-1,,,,,,,,10,487,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,13,14812,SIDSTPD,424,14,0,425;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,14,15724,SIDSTPD,425,14,1,-1;-1;-1;-1;-1,,,,,,,,10,424,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,15,17024,PWRBMBR,569,13,0,568;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,16,18536,PWRBMBR,568,13,1,-1;-1;-1;-1;-1,,,,,,,,10,569,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,17,21316,CHRREVC,416,14,0,417;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,18,23120,CHRREVC,417,14,1,-1;-1;-1;-1;-1,,,,,,,,10,416,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,19,24432,WEOREVA,401,14,0,402;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,20,25688,WEOREVA,402,14,1,-1;-1;-1;-1;-1,,,,,,,,10,401,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,21,27112,GRPHAMA,406,14,0,405;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,22,28368,GRPHAMA,405,14,1,-1;-1;-1;-1;-1,,,,,,,,10,406,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,23,29704,PUNREVB,426,14,0,427;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,24,31072,PUNREVB,427,14,1,-1;-1;-1;-1;-1,,,,,,,,10,426,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,25,32416,KIKREVB,422,14,0,423;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,26,33468,KIKREVB,423,14,1,-1;-1;-1;-1;-1,,,,,,,,10,422,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,27,34552,ARMBARB,418,14,0,419;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,28,36628,ARMBARB,419,14,1,-1;-1;-1;-1;-1,,,,,,,,10,418,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,29,39132,BATREVD,414,14,0,415;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,30,39988,BATREVD,415,14,1,-1;-1;-1;-1;-1,,,,,,,,10,414,native-ID candidate
+retail,rev1_pw.pmc,shared/weapon/reversal,,31,41068,LEGTAKE,420,14,0,421;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev1_pw.pmc,shared/weapon/reversal,,32,42200,LEGTAKE,421,14,1,-1;-1;-1;-1;-1,,,,,,,,10,420,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,1,268,PUNREVA,413,14,0,412;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,2,1280,PUNREVA,412,14,1,-1;-1;-1;-1;-1,,,,,,,,10,413,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,3,2264,KIKREVA,408,14,0,407;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,4,3168,KIKREVA,407,14,1,-1;-1;-1;-1;-1,,,,,,,,10,408,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,5,4272,GRPBAKA,400,14,0,399;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,6,5448,GRPBAKA,399,14,1,-1;-1;-1;-1;-1,,,,,,,,10,400,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,7,6988,JAWBRKB,428,14,0,429;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,8,8372,JAWBRKB,429,14,1,-1;-1;-1;-1;-1,,,,,,,,10,428,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,9,9552,BAKDROP,480,6,0,479;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,10,10512,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,11,11628,FACESLM,487,6,0,488;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,12,13540,FACESLM,488,6,1,-1;-1;-1;-1;-1,,,,,,,,10,487,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,13,14692,SIDSTPD,424,14,0,425;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,14,15604,SIDSTPD,425,14,1,-1;-1;-1;-1;-1,,,,,,,,10,424,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,15,16904,PWRBMBR,569,13,0,568;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,16,18416,PWRBMBR,568,13,1,-1;-1;-1;-1;-1,,,,,,,,10,569,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,17,21196,CHRREVC,416,14,0,417;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,18,23000,CHRREVC,417,14,1,-1;-1;-1;-1;-1,,,,,,,,10,416,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,19,24312,WEOREVA,401,14,0,402;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,20,25568,WEOREVA,402,14,1,-1;-1;-1;-1;-1,,,,,,,,10,401,native-ID candidate
+retail,rev2_pw.pmc,shared/weapon/reversal,,21,26992,GRPHAMA,406,14,0,405;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev2_pw.pmc,shared/weapon/reversal,,22,28248,GRPHAMA,405,14,1,-1;-1;-1;-1;-1,,,,,,,,10,406,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,1,268,PUNREVB,426,14,0,427;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,2,1636,PUNREVB,427,14,1,-1;-1;-1;-1;-1,,,,,,,,10,426,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,3,2980,KIKREVB,422,14,0,423;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,4,4032,KIKREVB,423,14,1,-1;-1;-1;-1;-1,,,,,,,,10,422,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,5,5116,ARMBARB,418,14,0,419;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,6,7192,ARMBARB,419,14,1,-1;-1;-1;-1;-1,,,,,,,,10,418,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,7,9696,JAWBRKB,428,14,0,429;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,8,11080,JAWBRKB,429,14,1,-1;-1;-1;-1;-1,,,,,,,,10,428,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,9,12260,BAKDROP,480,6,0,479;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,10,13220,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,11,14336,FACESLM,487,6,0,488;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,12,16248,FACESLM,488,6,1,-1;-1;-1;-1;-1,,,,,,,,10,487,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,13,17400,SIDSTPD,424,14,0,425;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,14,18312,SIDSTPD,425,14,1,-1;-1;-1;-1;-1,,,,,,,,10,424,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,15,19612,PWRBMBR,569,13,0,568;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,16,21124,PWRBMBR,568,13,1,-1;-1;-1;-1;-1,,,,,,,,10,569,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,17,23904,CHRREVC,416,14,0,417;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,18,25708,CHRREVC,417,14,1,-1;-1;-1;-1;-1,,,,,,,,10,416,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,19,27020,BATREVD,414,14,0,415;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,20,27876,BATREVD,415,14,1,-1;-1;-1;-1;-1,,,,,,,,10,414,native-ID candidate
+retail,rev3_pw.pmc,shared/weapon/reversal,,21,28956,LEGTAKE,420,14,0,421;-1;-1;-1;-1,,,,,,,,,,unmapped active
+retail,rev3_pw.pmc,shared/weapon/reversal,,22,30088,LEGTAKE,421,14,1,-1;-1;-1;-1;-1,,,,,,,,10,420,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,1,1072,EBHEAD,380,2,0,286;263;272;278;282,,rf:grid:0:1,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,2,1852,FRHDHIT,286,4,0,-1;-1;-1;-1;-1,,,,,,,,,303;378;379;380;382;384;385,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,3,3148,APRNHTM,263,4,0,-1;-1;-1;-1;-1,,,,,,,,,301;303;378;379;380;382;383;384;385,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,4,4352,BKHITC,272,4,0,-1;-1;-1;-1;-1,,,,,,,,,20;303;379;380;384,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,5,5360,FLTHROP,278,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;301;303;305;379;380;382;383;384;392;396,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,6,6840,FRHDHIT,282,4,0,-1;-1;-1;-1;-1,,,,,,,,,280;301;378;379;380;382;385,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,7,7848,BAKFIST,378,2,0,286;263;269;279;282,,rf:grid:0:2,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,8,8704,BKHDHIT,269,4,0,-1;-1;-1;-1;-1,,,,,,,,,378;382;383;385,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,9,9588,FALTORO,279,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;302;304;378;387;388;391;395;498,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,10,11004,QCKPNCH,385,2,0,286;263;269;275;282,,rf:grid:0:4,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,11,11820,BKSTGR,275,4,0,-1;-1;-1;-1;-1,,,,,,,,,385,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,12,12884,PWRPNCH,383,2,0,281;263;269;278;284,,rf:grid:0:5,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,13,13688,FRHDHIT,281,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;157;163;300;301;302;304;305;308;309;310;313;383;387;388;391;392;395;396;430;431;432;433;434;495;498,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,14,14512,FRHDHIT,284,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;163;300;302;304;305;383;391;392;395;396;495;498,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,15,15748,KIKFRNT,303,3,0,286;263;272;278;296,,rf:grid:0:7,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,16,16616,FRSTHIT,296,4,0,-1;-1;-1;-1;-1,,,,,,,,,156;157;164;303,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,17,17432,DRPKI,301,3,0,281;263;267;278;282,,rf:grid:0:8,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,18,18484,BKHDHIT,267,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;301;302;304;305;308;309;310;313;387;388;391;392;395;396;495;498,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,19,19500,FLAIRB,554,18,0,-1;-1;-1;-1;-1,taunt-pool;taunt1,rf:grid:0:10;rf:grid:11:10;rf:grid:5:10;rf:grid:6:10;rf:taunt1,,,,00;42;57,,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,20,20304,FACLOKF,206,1,0,205;-1;-1;-1;-1,,rf:grid:1:1,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,21,21164,FACLOKF,205,1,1,-1;-1;-1;-1;-1,,,,,,,,10,206,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,22,22788,BKBRKR,184,1,0,183;-1;-1;-1;-1,,rf:grid:1:2,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,23,24160,BKBRKR_,183,1,1,-1;-1;-1;-1;-1,,,,,,,,10,184,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,24,26052,SHBRKR,246,1,0,245;-1;-1;-1;-1,,rf:grid:1:3,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,25,27632,SHBRKR_,245,1,1,-1;-1;-1;-1;-1,,,,,,,,10,246,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,26,29264,FLAICHP,207,1,0,208;-1;-1;-1;-1,,rf:grid:1:4,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,27,30380,FLAICHP,208,1,1,-1;-1;-1;-1;-1,,,,,,,,10,207,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,28,31952,HIPTOSS,218,1,0,217;-1;-1;-1;-1,,rf:grid:1:5,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,29,33164,HIPTOSS,217,1,1,-1;-1;-1;-1;-1,,,,,,,,10,218,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,30,34436,SUPVERT,262,1,0,261;-1;-1;-1;-1,,rf:grid:1:6,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,31,36596,SUPVERT,261,1,1,-1;-1;-1;-1;-1,,,,,,,,10,262,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,32,38688,SMARE,254,1,0,253;-1;-1;-1;-1,,rf:grid:1:7,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,33,40080,SMARE_D,253,1,1,-1;-1;-1;-1;-1,,,,,,,,10,254,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,34,41764,SMLPCKG,252,1,0,251;-1;-1;-1;-1,,rf:grid:1:8,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,35,43508,SMLPCKG,251,1,1,-1;-1;-1;-1;-1,,,,,,,,10,252,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,36,45256,RDAWKNG,242,1,0,241;-1;-1;-1;-1,,rf:grid:1:9,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,37,47176,RDAWKNG,241,1,1,-1;-1;-1;-1;-1,,,,,,,,10,242,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,38,48464,SPNEBST,501,6,0,502;-1;-1;-1;-1,,rf:grid:2:1;rf:grid:2:2;rf:grid:2:3,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,39,50172,SPNEBST,502,6,1,-1;-1;-1;-1;-1,,,,,,,,10,501,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,40,51360,GUTKN,497,6,0,496;-1;-1;-1;-1,,rf:grid:2:4;rf:grid:2:5;rf:grid:2:6,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,41,52340,GUTKN_D,496,6,1,-1;-1;-1;-1;-1,,,,,,,,10,497,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,42,53652,BAKDROP,480,6,0,479;-1;-1;-1;-1,,rf:grid:2:7;rf:grid:2:8;rf:grid:2:9,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,43,54612,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,44,55728,RICKA,555,18,0,-1;-1;-1;-1;-1,taunt-pool,rf:grid:13:10;rf:grid:2:10;rf:grid:8:10,,,,00;42;57,,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,45,56960,KNCLIP,394,5,0,393;-1;-1;-1;-1,,rf:grid:3:1;rf:grid:3:2;rf:grid:3:7;rf:grid:3:8,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,46,57708,KNCLIP_,393,5,0,-1;-1;-1;-1;-1,,,,,,,,,394,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,47,58868,SHDBLKF,392,5,0,281;264;267;278;284,,rf:grid:3:4;rf:grid:3:5,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,48,59712,APRNHTR,264,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;300;302;304;305;308;387;388;391;392;395;396;498,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,49,60904,ABSTRT,436,8,0,435;-1;-1;-1;-1,,rf:grid:4:1;rf:grid:4:2;rf:grid:4:3,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,50,62164,ABSTRT_,435,8,1,-1;-1;-1;-1;-1,,,,,,,,10,436,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,51,63356,ATOM,438,8,0,437;-1;-1;-1;-1,,rf:grid:4:4;rf:grid:4:5;rf:grid:4:6,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,52,64784,ATOM_D,437,8,1,-1;-1;-1;-1;-1,,,,,,,,10,438,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,53,66280,KNBRKR,454,8,0,453;-1;-1;-1;-1,,rf:grid:4:7;rf:grid:4:8;rf:grid:4:9,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,54,67584,KNBRKR_,453,8,1,-1;-1;-1;-1;-1,,,,,,,,10,454,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,55,69132,KNBODY,333,9,0,270;273;268;-1;-1,,rf:grid:5:1,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,56,70136,BKHIT,270,4,0,-1;-1;-1;-1;-1,,,,,,,,,333;334;343,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,57,70728,BKLGHIT,273,4,0,274;-1;-1;-1;-1,,,,,,,,,330;331;333;334;342;343,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,58,71440,BKHDHIT,268,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;318;320;331;333;334;339;342,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,59,72172,RNGOSAT,337,9,0,338;-1;-1;-1;-1,,rf:grid:5:2,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,60,74352,RNGOSAT,338,9,1,-1;-1;-1;-1;-1,,,,,,,,10,337,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,61,75712,ELBOHED,331,9,0,271;273;268;-1;-1,,rf:grid:5:7,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,62,76828,BKHITV,271,4,0,-1;-1;-1;-1;-1,,,,,,,,,319;321;330;331;339;342,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,63,77592,CAMCLTH,327,9,0,326;-1;-1;-1;-1,,rf:grid:5:8,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,64,79416,CAMCLTH,326,9,1,-1;-1;-1;-1;-1,,,,,,,,10,327,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,65,80388,ELBODRP,354,10,0,280;287;283;-1;-1,,rf:grid:6:1,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,66,81792,FRHDHIT,280,4,0,282;-1;-1;-1;-1,,,,,,,,,19;354,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,67,82468,FRLGHIT,287,4,0,-1;-1;-1;-1;-1,,,,,,,,,347;354;355;359;360;367;370;371,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,68,83140,FRHDHIT,283,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;347;354;355;359;360;367;370;371,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,69,83912,LEGLOKF,361,10,0,362;-1;-1;-1;-1,,rf:grid:6:2,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,70,87300,LEGLOKF,362,10,1,-1;-1;-1;-1;-1,,,,,,,,10,361,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,71,90692,ELBOHED,355,10,0,293;287;283;-1;-1,,rf:grid:6:7,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,72,91808,FRSTHIT,293,4,0,-1;-1;-1;-1;-1,,,,,,,,,318;347;355;359;360;367;370;371,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,73,92672,HEDBUTT,358,10,0,357;-1;-1;-1;-1,,rf:grid:6:8,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,74,94040,HEDBUTT,357,10,1,-1;-1;-1;-1;-1,,,,,,,,10,358,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,75,95384,TBKLAXE,313,12,0,281;-1;267;-1;-1,,rf:grid:10:1;rf:grid:10:4;rf:grid:10:7;rf:grid:7:1;rf:grid:7:4;rf:grid:7:7,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,76,96600,TREEWOE,125,16,0,124;-1;-1;-1;-1,,rf:grid:8:1;rf:grid:8:7,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,77,99384,TREEWOE,124,16,1,-1;-1;-1;-1;-1,,,,,,,,10,125,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,78,102432,FTCHKTB,115,16,0,114;-1;-1;-1;-1,,rf:grid:8:4,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,79,103812,FTCHKTB,114,16,1,-1;-1;-1;-1;-1,,,,,,,,10,115,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,80,105328,TBKKN,317,12,0,283;-1;268;-1;-1,,rf:grid:9:1;rf:grid:9:4;rf:grid:9:7,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,81,107068,SLDKIKO,432,7,0,281;-1;276;-1;-1,,rf:grid:11:1;rf:grid:11:4;rf:grid:11:7,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,82,108548,BKHITB,276,4,0,-1;-1;-1;-1;-1,,,,,,,,,430;431;432;433;434,unmapped active
+retail,rf_pw.pmc,wrestler,RIC FLAIR,83,109416,SUPRPLE,513,11,0,514;-1;-1;-1;-1,,rf:grid:13:1;rf:grid:13:7,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,84,111460,SUPRPLE,514,11,1,-1;-1;-1;-1;-1,,,,,,,,10,513,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,85,113100,TBKSTPN,516,11,0,515;-1;-1;-1;-1,,rf:grid:13:4,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,86,115012,TBKSTPN,515,11,1,-1;-1;-1;-1;-1,,,,,,,,10,516,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,87,116828,LEGSWFD,209,1,0,210;-1;-1;-1;-1,finisher,rf:finisher,,,,,0F,,,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,88,118056,LEGSWFD,210,1,1,-1;-1;-1;-1;-1,,,,,,,,10,209,native-ID candidate
+retail,rf_pw.pmc,wrestler,RIC FLAIR,89,119268,FLAIRA,553,18,0,-1;-1;-1;-1;-1,taunt2,rf:taunt2,,,,00,,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,1,1168,EBHEAD,380,2,0,286;263;272;278;282,,rm:grid:0:1,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,2,1948,FRHDHIT,286,4,0,-1;-1;-1;-1;-1,,,,,,,,,303;378;379;380;382;384;385,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,3,3244,APRNHTM,263,4,0,-1;-1;-1;-1;-1,,,,,,,,,301;303;378;379;380;382;383;384;385,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,4,4448,BKHITC,272,4,0,-1;-1;-1;-1;-1,,,,,,,,,20;303;379;380;384,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,5,5456,FLTHROP,278,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;301;303;305;379;380;382;383;384;392;396,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,6,6936,FRHDHIT,282,4,0,-1;-1;-1;-1;-1,,,,,,,,,280;301;378;379;380;382;385,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,7,7944,BAKFIST,378,2,0,286;263;269;279;282,,rm:grid:0:2,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,8,8800,BKHDHIT,269,4,0,-1;-1;-1;-1;-1,,,,,,,,,378;382;383;385,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,9,9684,FALTORO,279,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;302;304;378;387;388;391;395;498,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,10,11100,QCKPNCH,385,2,0,286;263;269;275;282,,rm:grid:0:4,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,11,11916,BKSTGR,275,4,0,-1;-1;-1;-1;-1,,,,,,,,,385,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,12,12980,PWRPNCH,383,2,0,281;263;269;278;284,,rm:grid:0:5,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,13,13784,FRHDHIT,281,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;157;163;300;301;302;304;305;308;309;310;313;383;387;388;391;392;395;396;430;431;432;433;434;495;498,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,14,14608,FRHDHIT,284,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;163;300;302;304;305;383;391;392;395;396;495;498,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,15,15844,KIKFRNT,303,3,0,286;263;272;278;296,,rm:grid:0:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,16,16712,FRSTHIT,296,4,0,-1;-1;-1;-1;-1,,,,,,,,,156;157;164;303,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,17,17528,DRPKI,301,3,0,281;263;267;278;282,,rm:grid:0:8,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,18,18580,BKHDHIT,267,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;301;302;304;305;308;309;310;313;387;388;391;392;395;396;495;498,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,19,19596,HOGANB,537,18,0,-1;-1;-1;-1;-1,taunt-pool,rm:grid:0:10;rm:grid:8:10,,,,00;42;57,,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,20,20932,FLAICHP,207,1,0,208;-1;-1;-1;-1,,rm:grid:1:1,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,21,22048,FLAICHP,208,1,1,-1;-1;-1;-1;-1,,,,,,,,10,207,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,22,23620,DDT,198,1,0,197;-1;-1;-1;-1,,rm:grid:1:2,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,23,24776,DDT_D,197,1,1,-1;-1;-1;-1;-1,,,,,,,,10,198,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,24,26376,SUPSNAP,260,1,0,259;-1;-1;-1;-1,,rm:grid:1:3,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,25,28080,SUPSNAP,259,1,1,-1;-1;-1;-1;-1,,,,,,,,10,260,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,26,29492,HIPTOSS,218,1,0,217;-1;-1;-1;-1,,rm:grid:1:4,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,27,30704,HIPTOSS,217,1,1,-1;-1;-1;-1;-1,,,,,,,,10,218,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,28,31976,REVLEGS,243,1,0,244;-1;-1;-1;-1,,rm:grid:1:5,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,29,33788,REVLEGS,244,1,1,-1;-1;-1;-1;-1,,,,,,,,10,243,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,30,35376,DLEGSLA,249,1,0,250;-1;-1;-1;-1,,rm:grid:1:6,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,31,36820,DLEGSLA,250,1,1,-1;-1;-1;-1;-1,,,,,,,,10,249,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,32,38204,DRPTOHL,204,1,0,203;-1;-1;-1;-1,,rm:grid:1:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,33,39304,DRPTOHL,203,1,1,-1;-1;-1;-1;-1,,,,,,,,10,204,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,34,40308,SMLPCKG,252,1,0,251;-1;-1;-1;-1,,rm:grid:1:8,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,35,42052,SMLPCKG,251,1,1,-1;-1;-1;-1;-1,,,,,,,,10,252,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,36,43800,SUPHENN,257,1,0,258;-1;-1;-1;-1,,rm:grid:1:9,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,37,45916,SUPHENN,258,1,1,-1;-1;-1;-1;-1,,,,,,,,10,257,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,38,48296,FACESLM,487,6,0,488;-1;-1;-1;-1,,rm:grid:2:1;rm:grid:2:2;rm:grid:2:3,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,39,50208,FACESLM,488,6,1,-1;-1;-1;-1;-1,,,,,,,,10,487,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,40,51360,GUTTILT,506,6,0,505;-1;-1;-1;-1,,rm:grid:2:4;rm:grid:2:5;rm:grid:2:6,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,41,52776,GUTTILT,505,6,1,-1;-1;-1;-1;-1,,,,,,,,10,506,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,42,54732,BAKDROP,480,6,0,479;-1;-1;-1;-1,,rm:grid:2:7;rm:grid:2:8;rm:grid:2:9,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,43,55692,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,44,56808,FLBDYPR,387,5,0,281;264;267;279;295,,rm:grid:3:1;rm:grid:3:2,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,45,57868,APRNHTR,264,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;300;302;304;305;308;387;388;391;392;395;396;498,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,46,59060,FRSTHIT,295,4,0,-1;-1;-1;-1;-1,,,,,,,,,384;387,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,47,60056,KNCLIP,394,5,0,393;-1;-1;-1;-1,,rm:grid:3:4;rm:grid:3:5,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,48,60804,KNCLIP_,393,5,0,-1;-1;-1;-1;-1,,,,,,,,,394,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,49,61964,HEDSCFL,390,5,0,389;-1;-1;-1;-1,,rm:grid:3:7;rm:grid:3:8,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,50,63728,HEDSCFL,389,5,1,-1;-1;-1;-1;-1,,,,,,,,10,390,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,51,64944,VICROLL,477,8,0,478;-1;-1;-1;-1,,rm:grid:4:1;rm:grid:4:2;rm:grid:4:3,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,52,66932,VICROLL,478,8,1,-1;-1;-1;-1;-1,,,,,,,,10,477,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,53,68840,HURAC,451,8,0,452;-1;-1;-1;-1,,rm:grid:4:4;rm:grid:4:5;rm:grid:4:6,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,54,70984,HURAC_D,452,8,1,-1;-1;-1;-1;-1,,,,,,,,10,451,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,55,72520,CRDLIN,448,8,0,447;-1;-1;-1;-1,,rm:grid:4:7;rm:grid:4:8;rm:grid:4:9,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,56,74408,CRDLIN_,447,8,1,-1;-1;-1;-1;-1,,,,,,,,10,448,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,57,75596,LEGDROP,334,9,0,270;273;268;-1;-1,,rm:grid:5:1,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,58,76808,BKHIT,270,4,0,-1;-1;-1;-1;-1,,,,,,,,,333;334;343,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,59,77400,BKLGHIT,273,4,0,274;-1;-1;-1;-1,,,,,,,,,330;331;333;334;342;343,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,60,78112,BKHDHIT,268,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;318;320;331;333;334;339;342,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,61,78844,SENTONA,342,9,0,271;273;268;-1;-1,,rm:grid:5:2,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,62,80184,BKHITV,271,4,0,-1;-1;-1;-1;-1,,,,,,,,,319;321;330;331;339;342,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,63,80948,STMBDY,343,9,0,270;273;266;-1;-1,,rm:grid:5:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,64,81888,BKHDHIT,266,4,0,-1;-1;-1;-1;-1,,,,,,,,,330;343,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,65,82484,BOSCRAB,323,9,0,322;-1;-1;-1;-1,,rm:grid:5:8,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,66,83844,BOSCRAB,322,9,1,-1;-1;-1;-1;-1,,,,,,,,10,323,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,67,85012,JERICHI,540,18,0,-1;-1;-1;-1;-1,taunt-pool,rm:grid:5:10,,,,00;42;57,,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,68,85948,ELBODRP,354,10,0,280;287;283;-1;-1,,rm:grid:6:1,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,69,87352,FRHDHIT,280,4,0,282;-1;-1;-1;-1,,,,,,,,,19;354,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,70,88028,FRLGHIT,287,4,0,-1;-1;-1;-1;-1,,,,,,,,,347;354;355;359;360;367;370;371,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,71,88700,FRHDHIT,283,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;347;354;355;359;360;367;370;371,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,72,89472,LEGDROP,360,10,0,293;287;283;-1;-1,,rm:grid:6:2,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,73,90684,FRSTHIT,293,4,0,-1;-1;-1;-1;-1,,,,,,,,,318;347;355;359;360;367;370;371,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,74,91548,SENTONA,370,10,0,293;287;283;-1;-1,,rm:grid:6:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,75,92888,KNBODY,359,10,0,293;287;283;-1;-1,,rm:grid:6:8,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,76,93892,GETSUM,524,18,0,-1;-1;-1;-1;-1,taunt-pool,rm:grid:6:10,,,,00;42;57,,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,77,94560,CRKSCRW,308,12,0,281;264;267;-1;-1,,rm:grid:7:1;rm:grid:7:4;rm:grid:7:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,78,96128,MNKFLIP,116,16,0,117;-1;-1;-1;-1,,rm:grid:8:1;rm:grid:8:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,79,97596,MNKFLIP,117,16,1,-1;-1;-1;-1;-1,,,,,,,,10,116,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,80,99036,TRNDDT,122,16,0,123;-1;-1;-1;-1,,rm:grid:8:4,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,81,101604,TRNDDT_,123,16,1,-1;-1;-1;-1;-1,,,,,,,,10,122,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,82,103704,TBKSPL,320,12,0,306;-1;268;-1;-1,,rm:grid:9:1;rm:grid:9:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,83,105064,TBKSHOT,306,12,0,-1;-1;-1;-1;-1,,,,,,,,,307;319;320;321,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,84,105680,TBKMOON,319,12,0,306;-1;271;-1;-1,,rm:grid:9:4,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,85,107540,TBKLAXE,313,12,0,281;-1;267;-1;-1,,rm:grid:10:1;rm:grid:10:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,86,108756,MSLDRPK,310,12,0,281;-1;267;-1;-1,,rm:grid:10:4,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,87,110060,ASAIMNS,430,7,0,281;-1;276;-1;-1,,rm:grid:11:1;rm:grid:11:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,88,111972,BKHITB,276,4,0,-1;-1;-1;-1;-1,,,,,,,,,430;431;432;433;434,unmapped active
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,89,112840,PSCDO,431,7,0,281;-1;276;-1;-1,,rm:grid:11:4,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,90,113960,SUPHURA,512,11,0,511;-1;-1;-1;-1,,rm:grid:13:1;rm:grid:13:7,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,91,115708,SUPHURA,511,11,1,-1;-1;-1;-1;-1,,,,,,,,10,512,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,92,117608,TBKSTPN,516,11,0,515;-1;-1;-1;-1,,rm:grid:13:4,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,93,119520,TBKSTPN,515,11,1,-1;-1;-1;-1;-1,,,,,,,,10,516,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,94,121336,HURAA,220,1,0,219;-1;-1;-1;-1,finisher,rm:finisher,,,,,0F,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,95,122884,HURAA_D,219,1,1,-1;-1;-1;-1;-1,,,,,,,,10,220,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,96,124552,KONNB,542,18,0,-1;-1;-1;-1;-1,taunt1,rm:taunt1,,,,00,,,,native-ID candidate
+retail,rm_pw.pmc,wrestler,REY MYSTERIO JR.,97,125736,HEADTW,536,18,0,-1;-1;-1;-1;-1,taunt2,rm:taunt2,,,,00,,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,1,1060,KIDPUN,384,2,0,286;263;272;278;295,,rs:grid:0:1,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,2,1864,FRHDHIT,286,4,0,-1;-1;-1;-1;-1,,,,,,,,,303;378;379;380;382;384;385,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,3,3160,APRNHTM,263,4,0,-1;-1;-1;-1;-1,,,,,,,,,301;303;378;379;380;382;383;384;385,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,4,4364,BKHITC,272,4,0,-1;-1;-1;-1;-1,,,,,,,,,20;303;379;380;384,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,5,5372,FLTHROP,278,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;301;303;305;379;380;382;383;384;392;396,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,6,6852,FRSTHIT,295,4,0,-1;-1;-1;-1;-1,,,,,,,,,384;387,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,7,7848,BAKFIST,378,2,0,286;263;269;279;282,,rs:grid:0:2,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,8,8704,BKHDHIT,269,4,0,-1;-1;-1;-1;-1,,,,,,,,,378;382;383;385,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,9,9588,FALTORO,279,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;302;304;378;387;388;391;395;498,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,10,11004,FRHDHIT,282,4,0,-1;-1;-1;-1;-1,,,,,,,,,280;301;378;379;380;382;385,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,11,12012,QCKPNCH,385,2,0,286;263;269;275;282,,rs:grid:0:4,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,12,12828,BKSTGR,275,4,0,-1;-1;-1;-1;-1,,,,,,,,,385,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,13,13892,PWRPNCH,383,2,0,281;263;269;278;284,,rs:grid:0:5,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,14,14696,FRHDHIT,281,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;157;163;300;301;302;304;305;308;309;310;313;383;387;388;391;392;395;396;430;431;432;433;434;495;498,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,15,15520,FRHDHIT,284,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;163;300;302;304;305;383;391;392;395;396;495;498,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,16,16756,KIKFRNT,303,3,0,286;263;272;278;296,,rs:grid:0:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,17,17624,FRSTHIT,296,4,0,-1;-1;-1;-1;-1,,,,,,,,,156;157;164;303,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,18,18440,DRPKI,301,3,0,281;263;267;278;282,,rs:grid:0:8,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,19,19492,BKHDHIT,267,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;301;302;304;305;308;309;310;313;387;388;391;392;395;396;495;498,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,20,20508,HOGANC,538,18,0,-1;-1;-1;-1;-1,taunt-pool,rs:grid:0:10,,,,00;42;57,,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,21,21648,ARMBUTS,178,1,0,177;-1;-1;-1;-1,,rs:grid:1:1,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,22,23432,ARMBUTS,177,1,1,-1;-1;-1;-1;-1,,,,,,,,10,178,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,23,25120,DDT,198,1,0,197;-1;-1;-1;-1,,rs:grid:1:2,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,24,26276,DDT_D,197,1,1,-1;-1;-1;-1;-1,,,,,,,,10,198,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,25,27876,PWRBOMB,233,1,0,234;-1;-1;-1;-1,,rs:grid:1:3,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,26,29288,PWRBOMB,234,1,1,-1;-1;-1;-1;-1,,,,,,,,10,233,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,27,30856,FLAICHP,207,1,0,208;-1;-1;-1;-1,,rs:grid:1:4,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,28,31972,FLAICHP,208,1,1,-1;-1;-1;-1;-1,,,,,,,,10,207,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,29,33544,CLTHLIN,194,1,0,193;-1;-1;-1;-1,,rs:grid:1:5,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,30,34760,CLTHLIN,193,1,1,-1;-1;-1;-1;-1,,,,,,,,10,194,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,31,36224,PILDRVR,227,1,0,228;-1;-1;-1;-1,,rs:grid:1:6,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,32,38080,PILDRVR,228,1,1,-1;-1;-1;-1;-1,,,,,,,,10,227,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,33,40196,HIPTOSS,218,1,0,217;-1;-1;-1;-1,,rs:grid:1:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,34,41408,HIPTOSS,217,1,1,-1;-1;-1;-1;-1,,,,,,,,10,218,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,35,42680,SHBRKR,246,1,0,245;-1;-1;-1;-1,,rs:grid:1:8,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,36,44260,SHBRKR_,245,1,1,-1;-1;-1;-1;-1,,,,,,,,10,246,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,37,45892,PWRBOMB,232,1,0,231;-1;-1;-1;-1,,rs:grid:1:9,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,38,47488,PWRBOMB,231,1,1,-1;-1;-1;-1;-1,,,,,,,,10,232,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,39,49556,THRTLFT,503,6,0,504;-1;-1;-1;-1,,rs:grid:2:1;rs:grid:2:2;rs:grid:2:3,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,40,50472,THRTLFT,504,6,1,-1;-1;-1;-1;-1,,,,,,,,10,503,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,41,51528,GUTBSTF,494,6,0,493;-1;-1;-1;-1,,rs:grid:2:4;rs:grid:2:5;rs:grid:2:6,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,42,53240,GUTBSTF,493,6,1,-1;-1;-1;-1;-1,,,,,,,,10,494,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,43,54696,BAKDROP,480,6,0,479;-1;-1;-1;-1,,rs:grid:2:7;rs:grid:2:8;rs:grid:2:9,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,44,55656,BAKDROP,479,6,1,-1;-1;-1;-1;-1,,,,,,,,10,480,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,45,56772,CLTHRUN,395,5,0,281;264;267;279;284,,rs:grid:3:1;rs:grid:3:2;rs:grid:3:4;rs:grid:3:5;rs:grid:3:7;rs:grid:3:8,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,46,57520,APRNHTR,264,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;300;302;304;305;308;387;388;391;392;395;396;498,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,47,58712,CHKR,446,8,0,445;-1;-1;-1;-1,,rs:grid:4:1;rs:grid:4:2;rs:grid:4:3,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,48,60392,CHKR_D,445,8,1,-1;-1;-1;-1;-1,,,,,,,,10,446,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,49,61844,ATOM,438,8,0,437;-1;-1;-1;-1,,rs:grid:4:4;rs:grid:4:5;rs:grid:4:6,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,50,63272,ATOM_D,437,8,1,-1;-1;-1;-1;-1,,,,,,,,10,438,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,51,64768,NEWSLAM,466,8,0,465;-1;-1;-1;-1,,rs:grid:4:7;rs:grid:4:8;rs:grid:4:9,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,52,65928,NEWSLAM,465,8,1,-1;-1;-1;-1;-1,,,,,,,,10,466,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,53,67100,ELBODRP,330,9,0,271;273;266;-1;-1,,rs:grid:5:1,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,54,68504,BKHITV,271,4,0,-1;-1;-1;-1;-1,,,,,,,,,319;321;330;331;339;342,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,55,69268,BKLGHIT,273,4,0,274;-1;-1;-1;-1,,,,,,,,,330;331;333;334;342;343,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,56,69980,BKHDHIT,266,4,0,-1;-1;-1;-1;-1,,,,,,,,,330;343,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,57,70576,CAMCLTH,327,9,0,326;-1;-1;-1;-1,,rs:grid:5:2,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,58,72400,CAMCLTH,326,9,1,-1;-1;-1;-1;-1,,,,,,,,10,327,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,59,73372,STMBDY,343,9,0,270;273;266;-1;-1,,rs:grid:5:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,60,74312,BKHIT,270,4,0,-1;-1;-1;-1;-1,,,,,,,,,333;334;343,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,61,74904,KNBODY,333,9,0,270;273;268;-1;-1,,rs:grid:5:8,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,62,75908,BKHDHIT,268,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;318;320;331;333;334;339;342,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,63,76640,LEXB,543,18,0,-1;-1;-1;-1;-1,taunt-pool,rs:grid:5:10,,,,00;42;57,,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,64,77540,STMBDY,371,10,0,293;287;283;-1;-1,,rs:grid:6:1,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,65,78480,FRSTHIT,293,4,0,-1;-1;-1;-1;-1,,,,,,,,,318;347;355;359;360;367;370;371,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,66,79344,FRLGHIT,287,4,0,-1;-1;-1;-1;-1,,,,,,,,,347;354;355;359;360;367;370;371,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,67,80016,FRHDHIT,283,4,0,-1;-1;-1;-1;-1,,,,,,,,,314;316;317;347;354;355;359;360;367;370;371,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,68,80788,LEGLOKF,361,10,0,362;-1;-1;-1;-1,,rs:grid:6:2,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,69,84176,LEGLOKF,362,10,1,-1;-1;-1;-1;-1,,,,,,,,10,361,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,70,87568,KNBODY,359,10,0,293;287;283;-1;-1,,rs:grid:6:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,71,88572,HEDBUTT,358,10,0,357;-1;-1;-1;-1,,rs:grid:6:8,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,72,89940,HEDBUTT,357,10,1,-1;-1;-1;-1;-1,,,,,,,,10,358,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,73,91284,RICKA,555,18,0,-1;-1;-1;-1;-1,taunt-pool,rs:grid:6:10,,,,00;42;57,,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,74,92516,TBKLAXE,313,12,0,281;-1;267;-1;-1,,rs:grid:7:1;rs:grid:7:4;rs:grid:7:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,75,93732,PUNKIKC,121,16,0,120;-1;-1;-1;-1,,rs:grid:8:1;rs:grid:8:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,76,95328,PUNKIKC,120,16,1,-1;-1;-1;-1;-1,,,,,,,,10,121,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,77,97252,TREEWOE,125,16,0,124;-1;-1;-1;-1,,rs:grid:8:4,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,78,100036,TREEWOE,124,16,1,-1;-1;-1;-1;-1,,,,,,,,10,125,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,79,103084,LGDRPLT,318,12,0,293;-1;268;-1;-1,,rs:grid:9:1;rs:grid:9:4;rs:grid:9:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,80,104288,FLYNGCL,309,12,0,281;-1;267;-1;-1,,rs:grid:10:1;rs:grid:10:4;rs:grid:10:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,81,105520,SLDKIKO,432,7,0,281;-1;276;-1;-1,,rs:grid:11:1;rs:grid:11:4;rs:grid:11:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,82,107000,BKHITB,276,4,0,-1;-1;-1;-1;-1,,,,,,,,,430;431;432;433;434,unmapped active
+retail,rs_pw.pmc,wrestler,RICK STEINER,83,107868,SUPRPLE,513,11,0,514;-1;-1;-1;-1,,rs:grid:13:1;rs:grid:13:4;rs:grid:13:7,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,84,109912,SUPRPLE,514,11,1,-1;-1;-1;-1;-1,,,,,,,,10,513,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,85,111552,STEINA,531,18,0,-1;-1;-1;-1;-1,taunt-pool;taunt1,rs:grid:13:10;rs:taunt1,,,,00;42;57,,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,86,113552,PWRSLAM,236,1,0,235;-1;-1;-1;-1,finisher,rs:finisher,,,,,0F,,,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,87,115000,PWRSLAM,235,1,1,-1;-1;-1;-1;-1,,,,,,,,10,236,native-ID candidate
+retail,rs_pw.pmc,wrestler,RICK STEINER,88,116500,SHAMRK,562,18,0,-1;-1;-1;-1;-1,taunt2,rs:taunt2,,,,00,,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,1,1060,EBHEAD,380,2,0,286;263;272;278;282,,sa:grid:0:1,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,2,1840,FRHDHIT,286,4,0,-1;-1;-1;-1;-1,,,,,,,,,303;378;379;380;382;384;385,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,3,3136,APRNHTM,263,4,0,-1;-1;-1;-1;-1,,,,,,,,,301;303;378;379;380;382;383;384;385,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,4,4340,BKHITC,272,4,0,-1;-1;-1;-1;-1,,,,,,,,,20;303;379;380;384,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,5,5348,FLTHROP,278,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;301;303;305;379;380;382;383;384;392;396,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,6,6828,FRHDHIT,282,4,0,-1;-1;-1;-1;-1,,,,,,,,,280;301;378;379;380;382;385,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,7,7836,HEDBUTT,382,2,0,286;263;269;278;282,,sa:grid:0:2,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,8,8624,BKHDHIT,269,4,0,-1;-1;-1;-1;-1,,,,,,,,,378;382;383;385,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,9,9508,QCKPNCH,385,2,0,286;263;269;275;282,,sa:grid:0:4,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,10,10324,BKSTGR,275,4,0,-1;-1;-1;-1;-1,,,,,,,,,385,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,11,11388,PWRPNCH,383,2,0,281;263;269;278;284,,sa:grid:0:5,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,12,12192,FRHDHIT,281,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;157;163;300;301;302;304;305;308;309;310;313;383;387;388;391;392;395;396;430;431;432;433;434;495;498,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,13,13016,FRHDHIT,284,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;163;300;302;304;305;383;391;392;395;396;495;498,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,14,14252,KIKFRNT,303,3,0,286;263;272;278;296,,sa:grid:0:7,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,15,15120,FRSTHIT,296,4,0,-1;-1;-1;-1;-1,,,,,,,,,156;157;164;303,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,16,15936,KIKCRY,300,3,0,281;264;267;279;284,,sa:grid:0:8,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,17,16840,APRNHTR,264,4,0,-1;-1;-1;-1;-1,,,,,,,,,149;155;156;157;163;164;300;302;304;305;308;387;388;391;392;395;396;498,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,18,18032,BKHDHIT,267,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;301;302;304;305;308;309;310;313;387;388;391;392;395;396;495;498,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,19,19048,FALTORO,279,4,0,-1;-1;-1;-1;-1,,,,,,,,,300;302;304;378;387;388;391;395;498,unmapped active
+retail,sa_pw.pmc,wrestler,SATURN,20,20464,JERICHI,540,18,0,-1;-1;-1;-1;-1,taunt-pool,sa:grid:0:10,,,,00;42;57,,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,21,21400,FACLOKF,206,1,0,205;-1;-1;-1;-1,,sa:grid:1:1,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,22,22260,FACLOKF,205,1,1,-1;-1;-1;-1;-1,,,,,,,,10,206,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,23,23884,SUPBEBE,256,1,0,255;-1;-1;-1;-1,,sa:grid:1:2,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,24,25060,SUPBEBE,255,1,1,-1;-1;-1;-1;-1,,,,,,,,10,256,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,25,26288,LEGSWFD,209,1,0,210;-1;-1;-1;-1,,sa:grid:1:3,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,26,27516,LEGSWFD,210,1,1,-1;-1;-1;-1;-1,,,,,,,,10,209,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,27,28728,SUPSNAP,260,1,0,259;-1;-1;-1;-1,,sa:grid:1:4,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,28,30432,SUPSNAP,259,1,1,-1;-1;-1;-1;-1,,,,,,,,10,260,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,29,31844,SUPVERT,262,1,0,261;-1;-1;-1;-1,,sa:grid:1:5,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,30,34004,SUPVERT,261,1,1,-1;-1;-1;-1;-1,,,,,,,,10,262,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,31,36096,DDT,198,1,0,197;-1;-1;-1;-1,,sa:grid:1:6,,,,,0F,,,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,32,37252,DDT_D,197,1,1,-1;-1;-1;-1;-1,,,,,,,,10,198,native-ID candidate
+retail,sa_pw.pmc,wrestler,SATURN,33,38852,DRPTOHL,204,1,0,203;-1;-1;-1;-1,,sa:grid:1:7,,,,,0F,,,native-ID candidate
