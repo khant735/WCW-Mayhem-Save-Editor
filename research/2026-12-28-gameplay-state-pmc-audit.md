@@ -2,6 +2,8 @@
 
 Read-only audit of the two owner-supplied DATA.BIG archives and their corresponding main executables, joined to the verified 94-entry [GAME.OVR state catalogue](2026-12-28-gameplay-state-catalogue.md). The original game files remain unchanged. This is a directory/record-header/footer and PCH metadata audit, not a new full pose-decode or emulator test.
 
+**Follow-up:** [Legacy PMC identity and dynamic state analysis](2026-12-28-legacy-pmc-dynamic-states.md) identifies the old SR code as Stevie Ray and adds seven motion-associated state slots (41/94 total). The 34-state figure below describes the original literal-request-only milestone.
+
 ## Input provenance
 
 | Revision | DATA.BIG length | SHA-256 |
