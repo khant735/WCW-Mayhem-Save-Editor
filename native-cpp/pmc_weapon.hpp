@@ -55,7 +55,7 @@ inline PoseVec samplePmo(const PmoClip& clip,double tick){
  if(hi==clip.ticks.end())return clip.keys.back();
  size_t j=hi-clip.ticks.begin(),i=j-1;if(tick==*hi)return clip.keys[j];
  int w=int((uint64_t(tick*4096)-uint64_t(clip.ticks[i])*4096)/(clip.ticks[j]-clip.ticks[i]));
- PoseVec v{};for(unsigned a=0;a<3;++a){int x=int(clip.keys[i][a]),y=int(clip.keys[j][a]);if(std::abs(x-y)>2048){if(x<0)x+=4096;else if(y<0)y+=4096;}v[a]=std::bit_cast<int16_t>(uint16_t((x*(4096-w)+y*w)>>12));}return v;
+ PoseVec v{};for(unsigned a=0;a<3;++a){int x=int(clip.keys[i][a]),y=int(clip.keys[j][a]);v[a]=pmcInterpolateAngle(x,y,w);}return v;
 }
 inline PoseVec pmoAttachment(const std::array<PoseVec,20>& joints,bool belt,int actorHeight=0){
  PoseVec p{};for(unsigned a=0;a<3;++a)p[a]=std::bit_cast<int16_t>(uint16_t(int(joints[7][a])+int(joints[17][a])))>>1;

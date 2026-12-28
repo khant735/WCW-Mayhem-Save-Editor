@@ -101,6 +101,12 @@ int main(){try{
  need(samplePmc(wrap,5)[8][0]==0,"signed angular interpolation");
  wrap.keys[0][8][0]=-2040;wrap.keys[1][8][0]=2040;
  need(samplePmc(wrap,5)[8][0]==2048,"native opposite-sign wrap");
+ wrap.keys[0][8][0]=-3500;wrap.keys[1][8][0]=-500;
+ need(samplePmc(wrap,5)[8][0]==-2000,"same-sign negative linear fallback");
+ wrap.keys[0][8][0]=-500;wrap.keys[1][8][0]=-3500;
+ need(samplePmc(wrap,5)[8][0]==-2000,"reverse same-sign negative linear fallback");
+ wrap.keys[0][8][0]=500;wrap.keys[1][8][0]=3500;
+ need(samplePmc(wrap,5)[8][0]==2000,"same-sign positive linear fallback");
  wrap.keys[0][8][0]=-10;wrap.keys[1][8][0]=5;
  need(samplePmc(wrap,5)[8][0]==-3,"native signed floor");
  need(pmcPlaybackTick(0,999,175)==29&&pmcPlaybackTick(0,1000,175)==30&&pmcPlaybackTick(174,34,175)==0,"30 Hz playback");

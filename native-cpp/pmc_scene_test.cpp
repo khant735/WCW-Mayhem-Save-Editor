@@ -4,6 +4,17 @@
 using namespace mayhem;
 static void check(bool b,const char* message){if(!b)throw std::runtime_error(message);}
 int main(){try{
+ PmcSceneSlot implicit;
+ implicit.responseVariant=3;implicit.responseDelay=17;implicit.position={10,20,30};implicit.yawDegrees=90;
+ check(pmcImplicitResponse(implicit,true)&&!pmcImplicitResponse(implicit,false),"implicit auto toggle");
+ auto resolved=pmcResolveImplicitResponse(implicit,"go_psx.p3o",true);
+ check(resolved.model=="go_psx.p3o"&&resolved.rootTravel&&resolved.responseVariant==3&&resolved.responseDelay==17&&resolved.position==implicit.position&&resolved.yawDegrees==90,"implicit preserves controls and inherits root");
+ check(!pmcResolveImplicitResponse(implicit,"go_psx.p3o",false).rootTravel,"implicit root disabled");
+ implicit.rootTravel=true;
+ check(pmcResolveImplicitResponse(implicit,"go_psx.p3o",false).rootTravel,"implicit explicit root opt-in");
+ implicit.visible=false;check(!pmcImplicitResponse(implicit,true),"hidden slot never implicit");
+ implicit.visible=true;implicit.mode=PmcSceneMode::Manual;check(!pmcImplicitResponse(implicit,true),"manual blank slot never implicit");
+ implicit.mode=PmcSceneMode::AutoResponse;implicit.model="hh_psx.p3o";check(!pmcImplicitResponse(implicit,true),"explicit model not implicit");
  auto slots=pmcSceneDefaults();check(slots.size()==66&&pmcSceneCapacity==67,"slot count");
  check(pmcSlotRole(58)==PmcSceneRole::Opponent&&pmcSlotRole(59)==PmcSceneRole::Commentator&&pmcSlotRole(63)==PmcSceneRole::Referee,"role boundaries");
  for(size_t i=59;i<63;++i)check(slots[i].model==pmcCommentatorModels[i-59]&&!slots[i].visible&&!slots[i].weapon&&slots[i].mode==PmcSceneMode::Idle,"commentator defaults");
@@ -25,7 +36,15 @@ int main(){try{
  slots=pmcSceneDefaults();
  std::set<PoseVec> positions;for(size_t i=0;i<slots.size();++i){auto& s=slots[i];if(i<59)check(s.model.empty(),"unused opponent default");positions.insert(s.position);s.model="go_psx.p3o";}
  check(positions.size()==66,"grid overlap");slots[0].model="st_psx.p3o";check(slots[1].model=="go_psx.p3o","independent model assignment");
- PmcMetadataTable metadata(6);metadata[1].responses={2,3,-1,4,5};check(pmcSceneResponse(metadata,1,0)==2&&pmcSceneResponse(metadata,1,1)==3&&!pmcSceneResponse(metadata,1,2),"response IDs");
+ PmcMetadataTable metadata(6);metadata[1].responses={2,3,-1,4,5};
+ metadata[2].responseRole=true;metadata[3].responseRole=true;
+ check(pmcSceneResponse(metadata,1,0)==2&&pmcSceneResponse(metadata,1,1)==3&&!pmcSceneResponse(metadata,1,2),"response IDs");
+ check(!pmcSceneResponse(metadata,1,3)&&!pmcSceneResponse(metadata,1,4),"unflagged contextual alternatives are not automatic victims");
+ PmcSceneSlot manual;manual.mode=PmcSceneMode::Manual;
+ check(!pmcSceneHoldTrack(manual,false),"manual loop default");
+ manual.manualOneShot=true;check(pmcSceneHoldTrack(manual,false),"manual one-shot");
+ check(pmcSceneTick(99,12,pmcSceneHoldTrack(manual,false),5)==11,"manual one-shot end hold");
+ manual.mode=PmcSceneMode::Idle;check(!pmcSceneHoldTrack(manual,false),"idle unaffected");
  check(pmcSceneTick(30,12,true)==11&&pmcSceneTick(30,12,false)==6,"different duration timing");
  check(pmcSceneSpan(83,true,30)==113&&pmcSceneSpan(83,false,30)==83,"delayed span, idle unaffected");
  check(pmcSceneTick(0,83,true,30)==0&&pmcSceneTick(29,83,true,30)==0&&pmcSceneTick(30,83,true,30)==0&&pmcSceneTick(31,83,true,30)==1&&pmcSceneTick(112,83,true,30)==82&&pmcSceneTick(200,83,true,30)==82,"delayed start and end hold");

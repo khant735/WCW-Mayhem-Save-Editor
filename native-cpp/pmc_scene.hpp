@@ -65,9 +65,23 @@ struct PmcSceneSlot {
  bool visible=true,weapon=true,rootTravel=false;
  unsigned responseVariant=0;
  unsigned responseDelay=0; // user inspection offset, not native timing
+ bool manualOneShot=false;
  PoseVec position{};
  int yawDegrees=180;
 };
+// A blank first opponent is implicit only when it remains a visible Auto
+// Response slot. Preserve the user's variant, delay, yaw and positioning.
+inline bool pmcImplicitResponse(const PmcSceneSlot& slot,bool autoFirst){
+ return autoFirst&&slot.model.empty()&&slot.visible&&slot.mode==PmcSceneMode::AutoResponse;
+}
+inline PmcSceneSlot pmcResolveImplicitResponse(PmcSceneSlot slot,const std::string& model,bool primaryRoot){
+ slot.model=model;
+ slot.rootTravel=primaryRoot||slot.rootTravel;
+ return slot;
+}
+inline bool pmcSceneHoldTrack(const PmcSceneSlot& slot,bool flaggedResponse){
+ return flaggedResponse||(slot.mode==PmcSceneMode::Manual&&slot.manualOneShot);
+}
 inline PoseVec pmcSceneGrid(size_t slot){
  pmc_require(slot<pmcAdditionalSlots,"PMC scene: slot out of range");
  if(pmcSlotRole(slot)==PmcSceneRole::Commentator)return {double((int(slot-pmcOpponentSlots)*2-3)*750),0.,-2250.};
@@ -123,6 +137,9 @@ inline std::optional<unsigned> pmcSceneResponse(const PmcMetadataTable& metadata
  if(actorId>=metadata.size()||variant>=5||metadata[actorId].responseRole)return {};
  int id=metadata[actorId].responses[variant];
  if(id<0||size_t(id)>=metadata.size()||unsigned(id)==actorId)return {};
+ // A contextual ID is not necessarily a victim animation. Keep unflagged
+ // transitions available for manual inspection; never auto-cast them as victims.
+ if(!metadata[size_t(id)].responseRole)return {};
  return unsigned(id);
 }
 inline std::optional<size_t> pmcSceneUniqueRow(const PmcDirectory& dir,unsigned id){

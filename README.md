@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-28 — PMC playback corrections and native parity audit (WIP)
+
+Corrected a reproducible same-sign angle interpolation defect, automatic first-opponent controls and response-role filtering. Manual companion tracks can optionally delay and hold their first/final poses instead of looping; F8 reports actual animated scene tracks, local ticks, root flags and manual transforms. Six portable suites pass, including synthetic July and retail profile fixtures. No wrestler-specific overrides or original game changes. Native world placement, mirror/contact timing, submission loops and chained moves remain unresolved; original binaries and emulator runtime were unavailable for this pass. [Evidence, regression tests and remaining verification](research/2026-12-28-pmc-playback-corrections.md).
+
 ## 2026-12-28 — Billy Kidman contextual aerial candidate (WIP)
 
 Kidman and Rey share byte-identical equipped HURAA/HURAA_D records in each revision (61/61 ticks). Kidman's separate 72-tick TBKSHOT (July 315 / retail 321) is referenced in six roster halfwords and has two contextual candidates without victim-role flags. It is also present in four other active wrestler banks; it is not yet verified as the Shooting Star Press. F8 now shows raw contextual PCH offset matches and target action classes/response-role flags. The separate Hogan LEGDROP and both Sting leg-lock assignments were rechecked against the committed fingerprints. Native input dispatch, actual finisher identity and chained playback remain WIP. [Verified comparisons and diagnostic controls](research/2026-12-28-pmc-kidman-context.md).

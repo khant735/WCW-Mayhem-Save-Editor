@@ -252,6 +252,15 @@ inline PmcClip decodePmcClip(std::span<const uint8_t> bank,const PmcEntry& entry
  }
  return clip;
 }
+// Native opposite-sign wrap; retain the documented linear preview fallback
+// for same-sign out-of-range endpoints rather than introducing a full turn.
+inline int16_t pmcInterpolateAngle(int x,int y,int weight) {
+ if(std::abs(x-y)>2048){
+  if(x<0&&y>=0)x+=4096;
+  else if(y<0&&x>=0)y+=4096;
+ }
+ return std::bit_cast<int16_t>(uint16_t((int64_t(x)*(4096-weight)+int64_t(y)*weight)>>12));
+}
 inline PmcAngles samplePmc(const PmcClip& clip,double tick) {
  pmc_require(!clip.ticks.empty()&&clip.keys.size()==clip.ticks.size()&&std::isfinite(tick),"PMC: invalid animation time");
  auto hi=std::lower_bound(clip.ticks.begin(),clip.ticks.end(),tick);
@@ -265,8 +274,7 @@ inline PmcAngles samplePmc(const PmcClip& clip,double tick) {
  PmcAngles out{};
  for(unsigned bone=0;bone<20;++bone)for(unsigned a=0;a<3;++a){
   int x=int(clip.keys[i][bone][a]),y=int(clip.keys[j][bone][a]);
-  if(std::abs(x-y)>2048){if(x<0)x+=4096;else if(y<0)y+=4096;}
-  out[bone][a]=std::bit_cast<int16_t>(uint16_t((x*(4096-weight)+y*weight)>>12));
+  out[bone][a]=pmcInterpolateAngle(x,y,weight);
  }
  return out;
 }
