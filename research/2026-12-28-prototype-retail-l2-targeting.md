@@ -2,6 +2,8 @@
 
 **Current status (all four binaries supplied):** The overlays differ. L2 input mapping and the central opponent-cycling algorithm are equivalent, but the called eligibility helper changed. A synthetic execution of the original instructions demonstrates a conditional targeting difference. Real match-state reachability and the visible meaning of state 0x49 still require emulator validation. See section 6 for the final binary comparison. No original game binary was modified, patched or redistributed.
 
+**Subsequent full PMC archive audit:** state 0x49 requests native RPRN (prototype motion 81, retail 87); its exact visible meaning is unverified. The conditional L2 eligibility difference below is unchanged. See [full PMC bank audit](2026-12-28-gameplay-state-pmc-audit.md).
+
 ## 1. Direct comparison of the supplied loading screens
 
 All twelve user-supplied WebP images (512 × 240) were opened and visually compared by combat situation rather than numeric filename. The six prototype screens are prefixed `P-`.
