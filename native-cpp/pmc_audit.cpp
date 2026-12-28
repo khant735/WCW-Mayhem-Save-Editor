@@ -12,8 +12,8 @@ static Bytes readFile(const std::filesystem::path& p){
  if(!f.read(reinterpret_cast<char*>(b.data()),std::streamsize(b.size())))throw std::runtime_error("Cannot read file");
  return b;
 }
-struct Totals {size_t banks{},entries{},decoded{},failures{};};
-static bool listRecords=false, fingerprints=false;
+struct Totals {size_t banks{},entries{},decoded{},failures{},angleIntervals{},sameNegativeWrap{},affectedClips{};int minAngle=32767,maxAngle=-32768;};
+static bool listRecords=false, fingerprints=false, angleAudit=false;
 static PmcMetadataTable metadata;
 static PmcRosterRoles roles;
 static PmcTitles titles;
@@ -45,6 +45,15 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
    }try{
     if(!e.valid)throw std::runtime_error(e.error);
     auto clip=decodePmcClip(b,e,profile);
+    if(angleAudit){
+     bool affected=false;
+     for(size_t k=1;k<clip.keys.size();++k)for(size_t j=0;j<20;++j)for(size_t a=0;a<3;++a){
+      int x=int(clip.keys[k-1][j][a]),y=int(clip.keys[k][j][a]);
+      ++total.angleIntervals;total.minAngle=std::min({total.minAngle,x,y});total.maxAngle=std::max({total.maxAngle,x,y});
+      if(x<0&&y<0&&std::abs(x-y)>2048){++total.sameNegativeWrap;affected=true;}
+     }
+     total.affectedClips+=affected;
+    }
     if(fingerprints){
      auto raw=pmcRecordBytes(b,e);auto id=pmcIdentity(raw,clip);
      std::cout<<"PMC_RECORD_V1\t"<<(profile.prototype?"prototype":"retail")<<"\t"<<profile.fromExecutable<<"\t"<<profile.scale<<"\t"<<profile.scaleFromExecutable
@@ -59,14 +68,14 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
      // Exercise both tracks, including the held sample of the shorter clip.
      for(unsigned tick=0;tick<duration;++tick){
       auto a=pmcHoldTick(tick,clip.duration),v=pmcHoldTick(tick,response.duration);
-      (void)samplePmc(clip,a);(void)samplePmcRoot(clip,a);(void)samplePmc(response,v);(void)samplePmcRoot(response,v);
+      (void)samplePmc(clip,a);(void)samplePmcRootDefault(clip,a);(void)samplePmc(response,v);(void)samplePmcRootDefault(response,v);
      }
      // Inspection offsets are deliberately arbitrary, not native timing estimates.
      for(unsigned delay:{1u,30u,pmcMaxResponseDelay}){
       auto span=std::max(clip.duration,pmcSceneSpan(response.duration,true,delay));
       for(unsigned tick=0;tick<span;++tick){
        auto a=pmcHoldTick(tick,clip.duration),v=pmcSceneTick(tick,response.duration,true,delay);
-       (void)samplePmc(clip,a);(void)samplePmcRoot(clip,a);(void)samplePmc(response,v);(void)samplePmcRoot(response,v);
+       (void)samplePmc(clip,a);(void)samplePmcRootDefault(clip,a);(void)samplePmc(response,v);(void)samplePmcRootDefault(response,v);
       }
      }
      std::cout<<name<<" pair-preview id="<<e.id<<" response="<<response.id<<" ticks="<<clip.duration<<"/"<<response.duration<<" span="<<duration<<" equipped="<<(c.category==PmcCategory::Finisher)<<"\n";}catch(const std::exception& ex){++total.failures;std::cout<<name<<" pair-preview error: "<<ex.what()<<"\n";} }
@@ -87,11 +96,12 @@ static void dataReport(std::span<const uint8_t> b,const PmcProfile& profile,Tota
  for(auto e:entries)if(obj_lower(e.name).ends_with(".pmc"))bankReport(e.name,b.subspan(e.offset,e.size),profile,total);
 }
 int main(int argc,char**argv){try{
- if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--fingerprints] [--prototype] [--prototype-exe PSX.EXE] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
+ if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--angle-audit] [--fingerprints] [--prototype] [--prototype-exe PSX.EXE] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
  PmcProfile profile;Totals total;
  for(int i=1;i<argc;++i){
   std::filesystem::path path(argv[i]);auto ext=obj_lower(path.extension().string());
   if(path=="--list"){listRecords=true;continue;}
+  if(path=="--angle-audit"){angleAudit=true;continue;}
   if(path=="--fingerprints"){fingerprints=true;std::cout<<"PMC_RECORD_COLUMNS_V1\trevision\texecutable_anchors\tscale\texecutable_scale\tbank\trow\tid\tlabel\tlayout\toffset\tbytes\tduration\trotation_keys\troot_keys\tmode\tcrc32\traw_sha256\ttiming_sha256\trotation_sha256\troot_sha256\tdecoded_sha256\tchannel_map\n";continue;}
   if(path=="--prototype"){profile=pmcPrototypePreviewProfile();continue;}
   if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");profile=pmcProfileFromPrototypeExe(readFile(argv[i]));continue;}
@@ -111,5 +121,6 @@ int main(int argc,char**argv){try{
   }else throw std::runtime_error("Use a PMC bank, DATA.BIG or disc image");
  }
  std::cout<<"banks="<<total.banks<<" entries="<<total.entries<<" decoded="<<total.decoded<<" rejected="<<total.failures<<" channel_map="<<(profile.prototype?(profile.fromExecutable?"prototype executable lookup":"prototype compatibility default"):(profile.fromExecutable?"retail executable":"retail default"))<<" scale="<<profile.scale<<(profile.scaleFromExecutable?" (executable)":(profile.prototype?" (prototype compatibility default)":" (retail default)"))<<"\n";
+ if(angleAudit)std::cout<<"angle intervals="<<total.angleIntervals<<" same-sign negative wraps="<<total.sameNegativeWrap<<" affected clips="<<total.affectedClips<<" range="<<total.minAngle<<".."<<total.maxAngle<<"\n";
  return total.banks&&total.failures==0?0:1;
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 2;}}

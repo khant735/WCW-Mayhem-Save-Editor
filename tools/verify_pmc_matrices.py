@@ -4,7 +4,7 @@ Requires user-supplied executables; prints counts, never distributes tables.
 import sys,struct,math,random
 from pathlib import Path
 from verify_prototype_pmc import read_exe,at,signed
-def native(exe,entry,angles,mat=None,interp=None):
+def native(exe,entry,angles,mat=None,interp=None,root_key=None,root_interp=None):
     # bounded MIPS + GPF (signed, sf=12, lm=0) subset.
     reg=[0]*32;mem=bytearray(256);lo=0;gte=[0]*32
     if mat is None:struct.pack_into('<3h',mem,0,*angles);reg[4]=0
@@ -18,7 +18,24 @@ def native(exe,entry,angles,mat=None,interp=None):
         struct.pack_into('<3h',mem,24,*left);struct.pack_into('<3h',mem,32,*right)
         struct.pack_into('<I',mem,168 if entry==0x8005590c else 164,4096-weight)
 
-    def load(a,n):return int.from_bytes(exe[a-0x80010000:a-0x80010000+n] if a>=0x80010000 else mem[a:a+n],'little')
+    mapped={}
+    if root_key is not None:
+        key,table,countdown,y_scale=root_key
+        mem=bytearray(2048);rec=0x100;data=0x300;output=0x20
+        struct.pack_into('<H',mem,rec+0x14c,data-rec)
+        struct.pack_into('<3h',mem,data+6,*key)
+        reg[4:8]=[20,1,output,0] # ordinary action, second key
+        mapped[table+20*4]=rec
+        mapped[countdown]=0 # stable default branch, not whole actor state
+        assert struct.unpack_from('<I',exe,y_scale-0x80010000)[0]==3800
+    if root_interp is not None:
+        left,right,weight,end=root_interp
+        mem=bytearray(256);reg[16]=weight;reg[20]=0x40
+        struct.pack_into('<3h',mem,0x10,*left)
+        struct.pack_into('<3h',mem,0x18,*right)
+    def load(a,n):
+        if a in mapped:return mapped[a]
+        return int.from_bytes(exe[a-0x80010000:a-0x80010000+n] if a>=0x80010000 else mem[a:a+n],'little')
     for _ in range(300):
         w=at(exe,pc);op=w>>26;rs=w>>21&31;rt=w>>16&31;rd=w>>11&31;sh=w>>6&31;fn=w&63;si=signed(w&65535,16);a=reg[rs];b=reg[rt];target=None
         if op==0:
@@ -56,7 +73,10 @@ def native(exe,entry,angles,mat=None,interp=None):
         reg[0]=0;reg=[v&0xffffffff for v in reg]
         pc=(pc+4 if pending is None else pending);pending=target
         if interp is not None and pc==end:return struct.unpack_from("<3h",mem,out)
-        if pc==0xffffffff:return struct.unpack_from('<9h',mem,32)
+        if root_interp is not None and pc==end:return struct.unpack_from('<3h',mem,0x40)
+        if pc==0xffffffff:
+            if root_key is not None:return struct.unpack_from('<3h',mem,0x20)
+            return struct.unpack_from('<9h',mem,32)
     raise ValueError('limit')
 def sc(x):return round(math.sin(x*math.tau/4096)*4096),round(math.cos(x*math.tau/4096)*4096)
 def q(a,b):return a*b>>12
@@ -91,4 +111,20 @@ def main():
                 expected.append((x*(4096-weight)+y*weight)>>12)
             assert native(e,start,(0,0,0),interp=(left,right,weight,40,end))==tuple(expected)
         print(name,'4096 sin/cos entries; 1000 local and 1000 root matrices; 1000 interpolation vectors, exact match')
+        # Root decoder's record pointer table and stable-state global addresses.
+        # Scaled endpoints feed the separate native interpolation tail.
+        entry,table,countdown,y_scale,blend,blend_end=(
+            (0x80054cb0,0x800a6260,0x8008f4c4,0x8008f4cc,0x80044ba8,0x80044c30)
+            if name=='retail' else (0x80057cb0,0x800a9c28,0x800938c4,0x800938cc,0x80047f68,0x80047ff0))
+        for _ in range(1000):
+            keys=[tuple(rng.randint(-32768,32767) for _ in range(3)) for _ in range(2)]
+            scaled=[]
+            for key in keys:
+                expected=tuple(x*s>>12 for x,s in zip(key,(3686,3800,3686)))
+                assert native(e,entry,(0,0,0),root_key=(key,table,countdown,y_scale))==expected
+                scaled.append(expected)
+            weight=rng.randrange(4097)
+            expected=tuple((a*(4096-weight)+b*weight)>>12 for a,b in zip(*scaled))
+            assert native(e,blend,(0,0,0),root_interp=(*scaled,weight,blend_end))==expected
+        print(name,'2000 default-state root key vectors + 1000 Q12 root blend vectors, exact match')
 if __name__=='__main__':main()

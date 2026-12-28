@@ -38,7 +38,7 @@ int main(int argc,char** argv){try{
    auto clip=decodePmcClip(bank,row,p);size_t checks=0;
    for(unsigned tick=0;tick<clip.duration;++tick)for(double frac:{0.,.5}){
     auto a=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick+frac));
-    auto b=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick+frac),samplePmcRoot(clip,tick+frac));
+    auto b=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick+frac),samplePmcRootDefault(clip,tick+frac));
     if(a.vertices.size()!=bind.vertices.size()||b.vertices.size()!=bind.vertices.size()||a.faces.size()!=bind.faces.size())throw std::runtime_error("FE pose topology changed");
     checks+=2;
    }
@@ -62,7 +62,7 @@ int main(int argc,char** argv){try{
     auto clip=decodePmcClip(bank,row,p);++records;
     auto ticks=std::array<unsigned,3>{0,clip.duration/2,clip.duration-1};
     bool motion=false;
-    for(auto tick:ticks){auto a=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick));auto b=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick),samplePmcRoot(clip,tick));if(a.vertices.size()!=bind.vertices.size()||b.vertices.size()!=bind.vertices.size()||a.faces.size()!=bind.faces.size())throw std::runtime_error("mesh topology changed");motion|=a.vertices!=bind.vertices;poses+=2;}
+    for(auto tick:ticks){auto a=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick));auto b=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick),samplePmcRootDefault(clip,tick));if(a.vertices.size()!=bind.vertices.size()||b.vertices.size()!=bind.vertices.size()||a.faces.size()!=bind.faces.size())throw std::runtime_error("mesh topology changed");motion|=a.vertices!=bind.vertices;poses+=2;}
     changed+=motion;
    }catch(std::exception& ex){std::cout<<name<<" "<<row.id<<" "<<ex.what()<<"\n";++failed;}
   }catch(std::exception& ex){std::cout<<name<<" model "<<ex.what()<<"\n";++failed;}

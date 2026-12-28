@@ -110,6 +110,13 @@ int main(){try{
  wrap.keys[0][8][0]=-10;wrap.keys[1][8][0]=5;
  need(samplePmc(wrap,5)[8][0]==-3,"native signed floor");
  need(pmcPlaybackTick(0,999,175)==29&&pmcPlaybackTick(0,1000,175)==30&&pmcPlaybackTick(174,34,175)==0,"30 Hz playback");
+ // Default root-key scaling precedes interpolation and relative offset.
+ PmcClip travel;travel.ticks={0,4};travel.rootKeys={{10,-10,20},{30,30,-20}};travel.duration=5;
+ need(samplePmcRootDefault(travel,0)==PoseVec{0,0,0},"scaled root start");
+ need(samplePmcRootDefault(travel,2)==PoseVec{9,18,-18},"native scaled endpoints and signed interpolation");
+ need(samplePmcRootDefault(travel,4)==PoseVec{18,37,-35},"scaled root end");
+ need(samplePmcRootDefault(travel,99)==samplePmcRootDefault(travel,4),"scaled root final hold");
+ need(samplePmcRoot(travel,2)==PoseVec{10,20,-20},"raw root diagnostic unchanged");
  PmcDirectory fe;PmcEntry first;first.valid=first.hasId=true;first.label="FEIDLE1";first.id=0;auto second=first;second.label="FEIDLE2";second.id=1;
  fe.entries={second,first};
  need(pmcRosterIdleRow(fe,false)==1&&pmcRosterIdleRow(fe,true)==0,"revision default by label and ID");

@@ -2038,7 +2038,7 @@ static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out)
    if(inserted){
     try{
      if(asset.bind.skeletalPose&&choice.clip){
-      p->second.model=mayhem::posePmcModel(asset.raw,asset.bytes,asset.joints,mayhem::samplePmc(*choice.clip,tick),slot.rootTravel?mayhem::samplePmcRoot(*choice.clip,tick):mayhem::PoseVec{},&p->second.joints);
+      p->second.model=mayhem::posePmcModel(asset.raw,asset.bytes,asset.joints,mayhem::samplePmc(*choice.clip,tick),slot.rootTravel?mayhem::samplePmcRootDefault(*choice.clip,tick):mayhem::PoseVec{},&p->second.joints);
       p->second.model.previewReference=asset.bind.vertices;
      }else p->second.model=asset.bind;
     }catch(const std::exception& e){p->second.model=asset.bind;p->second.joints={};p->second.failed=true;if(sceneNote.empty())sceneNote=mayhem::pmcSceneSlotLabel(i)+" pose unavailable; bind pose: "+e.what();choice={};}
@@ -2099,7 +2099,7 @@ static mayhem::ObjModel current_motion_model(const ResourceNode& n){
   if(motionStandalone)return activePropMotion?mayhem::posePmoModel(*bindModel,*activePropMotion,motionTick):*bindModel;
   if(!localModel)return *bindModel;
   std::array<mayhem::PoseVec,20> joints{};
-  auto posed=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*activeMotion,mayhem::pmcHoldTick(motionTick,activeMotion->duration)),preview_root_motion()?mayhem::samplePmcRoot(*activeMotion,mayhem::pmcHoldTick(motionTick,activeMotion->duration)):mayhem::PoseVec{},&joints);
+  auto posed=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*activeMotion,mayhem::pmcHoldTick(motionTick,activeMotion->duration)),preview_root_motion()?mayhem::samplePmcRootDefault(*activeMotion,mayhem::pmcHoldTick(motionTick,activeMotion->duration)):mayhem::PoseVec{},&joints);
   posed.previewReference=bindModel->vertices;
   if(activePropMotion&&motionPropModel&&SendMessageA(motionPair,BM_GETCHECK,0,0)==BST_CHECKED){
    auto attached=mayhem::posePmoModel(*motionPropModel,*activePropMotion,motionTick,mayhem::pmoAttachment(joints,activePropMotion->entry.family()=='T'));
@@ -2107,7 +2107,7 @@ static mayhem::ObjModel current_motion_model(const ResourceNode& n){
   }
   auto combined=append_scene(n,std::move(posed));
   if(!sceneVisibleCount&&simple_pair_selected()){
-   auto response=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*pairedMotion,mayhem::pmcHoldTick(motionTick,pairedMotion->duration)),preview_root_motion()?mayhem::samplePmcRoot(*pairedMotion,mayhem::pmcHoldTick(motionTick,pairedMotion->duration)):mayhem::PoseVec{});
+   auto response=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*pairedMotion,mayhem::pmcHoldTick(motionTick,pairedMotion->duration)),preview_root_motion()?mayhem::samplePmcRootDefault(*pairedMotion,mayhem::pmcHoldTick(motionTick,pairedMotion->duration)):mayhem::PoseVec{});
    return mayhem::pmcComparePoses(std::move(combined),std::move(response),*bindModel);
   }
   return combined;
@@ -2283,7 +2283,7 @@ static void preview(ResourceNode* n){
   modelReport=std::string(activeMotion?(motionStandalone?"PMO standalone rigid rotation":preview_root_motion()?"PMC experimental root travel":"PMC experimental in-place pose"):model.skeletalPose?"V6 wrestler identity pose (candidate)":"Static/local coordinates")+" | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.faces.size())+" faces | "+std::to_string(mapped)+" linked PTL faces.\nBind-pose OBJ export remains unchanged. Exact PS1 UV, CLUT and PMC transform behavior remain WIP.";
   if(motion_model_available()){
    modelReport+="\nPMC profile: "+motionProfileNote;
-   if(activeMotion)modelReport+="\n"+motion_caption()+" | frame "+std::to_string(std::min(motionTick,activeMotion->duration-1)+1)+"/"+std::to_string(activeMotion->duration)+" | "+std::to_string(activeMotion->keys.size())+" keyframes | 30 ticks/s Q12 pose preview | "+(preview_root_motion()?"relative raw XYZ root travel":"root displacement omitted");
+   if(activeMotion)modelReport+="\n"+motion_caption()+" | frame "+std::to_string(std::min(motionTick,activeMotion->duration-1)+1)+"/"+std::to_string(activeMotion->duration)+" | "+std::to_string(activeMotion->keys.size())+" keyframes | 30 ticks/s Q12 pose preview | "+(preview_root_motion()?"relative default-state Q12 root travel":"root displacement omitted");
    if(!motionError.empty())modelReport+="\nPMC unavailable: "+motionError;
    if(!motionStandalone)modelReport+="\nScene: "+std::to_string(1+sceneVisibleCount)+" / "+std::to_string(mayhem::pmcSceneCapacity)+" characters | "+std::to_string(sceneAutoCount)+" response tracks | "+std::to_string(sceneStaticCount)+" static/bind | "+std::to_string(sceneUniquePoses)+" distinct character poses | "+std::to_string(sceneTextureSlots.size())+" shared texture sets | "+std::to_string(motionDuration)+" scene ticks"+(sceneNote.empty()?"":" | "+sceneNote);
   }

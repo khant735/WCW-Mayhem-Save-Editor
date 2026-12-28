@@ -292,6 +292,29 @@ inline std::array<double,3> samplePmcRoot(const PmcClip& clip,double tick) {
  for(unsigned a=0;a<3;++a)out[a]=clip.rootKeys[left][a]*(1-f)+clip.rootKeys[right][a]*f-clip.rootKeys.front()[a];
  return out;
 }
+// Both original executables scale each root key before Q12 interpolation.
+// This is the stable/default path (countdown zero, no action-ID 45 special
+// branch). Retain the raw key stream and subtract the first scaled key for
+// relative viewer travel; this does not reproduce native actor placement.
+inline std::array<double,3> samplePmcRootDefault(const PmcClip& clip,double tick) {
+ pmc_require(!clip.ticks.empty()&&clip.rootKeys.size()==clip.ticks.size()&&std::isfinite(tick),"PMC: invalid root track");
+ constexpr std::array<int,3> scale{3686,3800,3686};
+ auto key=[&](size_t i,unsigned a){return int64_t(clip.rootKeys[i][a])*scale[a]>>12;};
+ auto hi=std::lower_bound(clip.ticks.begin(),clip.ticks.end(),tick);
+ size_t right=size_t(hi-clip.ticks.begin());
+ std::array<double,3> out{};
+ if(!right||clip.ticks.size()==1)return out;
+ if(right==clip.ticks.size())right--;
+ size_t left=right-1;
+ double t=std::clamp(tick,double(clip.ticks[left]),double(clip.ticks[right]));
+ int weight=int((uint64_t(t*4096)-uint64_t(clip.ticks[left])*4096)/(clip.ticks[right]-clip.ticks[left]));
+ for(unsigned a=0;a<3;++a){
+  auto sampled=(key(left,a)*(4096-weight)+key(right,a)*weight)>>12;
+  out[a]=double(sampled-key(0,a));
+ }
+ return out;
+}
+
 // Native rotation routines use signed Q12 matrix coefficients, arithmetic
 // shifts and integer anchor transforms. Keep original mesh coordinates.
 using PoseVec=std::array<double,3>;

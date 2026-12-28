@@ -86,6 +86,11 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
      <<" | clip length "<<std::fixed<<std::setprecision(3)<<clip->duration/30.0<<" s\n";
   out<<"Decoded rotation keys: "<<clip->keys.size()<<" | root keys: "<<clip->rootKeys.size()
      <<" | root travel preview "<<(rootEnabled?"on":"off")<<"\n";
+  if(rootEnabled){
+   const auto local=pmcHoldTick(tick,clip->duration);
+   const auto raw=samplePmcRoot(*clip,local),scaled=samplePmcRootDefault(*clip,local);
+   out<<"Relative root raw XYZ: "<<raw[0]<<","<<raw[1]<<","<<raw[2]<<" | default-scaled Q12 XYZ: "<<scaled[0]<<","<<scaled[1]<<","<<scaled[2]<<" (not actor world position)\n";
+  }
   if(clip->hasId!=e.hasId||(clip->hasId&&clip->id!=e.id))out<<"WARNING: decoded clip ID differs from selected record.\n";
   if(pair){
    out<<"Loaded compare response: ID "<<pair->id<<" | "<<pair->duration<<" ticks | "<<(pair->duration==clip->duration?"equal duration":"unequal duration")<<"\n";
