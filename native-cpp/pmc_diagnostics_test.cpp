@@ -1,0 +1,27 @@
+#include "pmc_diagnostics.hpp"
+#include <iostream>
+using namespace mayhem;
+void check(bool value){if(!value)throw std::runtime_error("PMC diagnostic regression");}
+int main(){try{
+ PmcDirectory d; PmcEntry e;e.valid=e.hasId=true;e.id=10;e.label="TEST";e.offset=64;e.end=512;e.footer=344;
+ d.entries.push_back(e);e.id=11;e.label="RESP";d.entries.push_back(e);
+ PmcRosterRoles roles{{"hh_pw",{10,{-1,-1},3,23}}};PmcTitles titles{{3,"Advertised move"}};
+ PmcRosterTitles rt{{"hh_pw","Roster move"}};
+ PmcMetadataTable metadata(570);metadata[10].actionClass=4;metadata[10].responses[0]=11;metadata[11].responseRole=true;
+ PmcProfile p; PmcClip clip;clip.hasId=true;clip.id=10;clip.duration=90;clip.ticks={0,89};clip.keys.resize(2);clip.rootKeys.resize(2);
+ auto report=[&](std::string b,std::string expected,std::optional<size_t> row){return pmcDiagnosticReport(b,expected,d,row,p,metadata,roles,titles,rt,&clip,nullptr,30,90,false);};
+ auto r=report("HH_pw.pmc","hh_pw.pmc",0);
+ check(r.find("equipped finisher ID: 10")!=std::string::npos&&r.find("Advertised roster title: Roster move")!=std::string::npos);
+ check(r.find("Response candidate +14: 11")!=std::string::npos&&r.find("row #2")!=std::string::npos);
+ check(r.find("clip length 3.000 s")!=std::string::npos);
+ check(report("base_pw.pmc","hh_pw.pmc",0).find("differs from model")!=std::string::npos);
+ check(report("external:hh_pw.pmc","",0).find("Native response metadata unavailable")!=std::string::npos);
+ for(auto b:{"fluff.pmc","BA_pw.pmc","LM_pw.pmc","SR_pw.pmc","anim01.pmc","animfe.pmc"})check(report(b,"",0).find("Native response metadata unavailable")!=std::string::npos);
+ d.entries.push_back(d.entries[1]);check(report("hh_pw.pmc","hh_pw.pmc",0).find("not uniquely verified")!=std::string::npos);
+ check(report("hh_pw.pmc","hh_pw.pmc",std::nullopt).find("bind pose")!=std::string::npos);
+ p.prototype=true;check(report("hh_pw.pmc","hh_pw.pmc",0).find("Native response metadata unavailable")!=std::string::npos);
+ metadata.resize(564);check(report("hh_pw.pmc","hh_pw.pmc",0).find("Response candidate +14: 11")!=std::string::npos);
+ check(pmcPlaybackTick(0,1000,90)==30&&pmcPlaybackTick(0,3000,90)==0);
+ clip.id=12;check(report("hh_pw.pmc","hh_pw.pmc",0).find("WARNING")!=std::string::npos);
+ std::cout<<"PMC diagnostics verified on synthetic fixtures\n";return 0;
+ }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

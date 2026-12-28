@@ -1,0 +1,85 @@
+#pragma once
+// Read-only diagnostics for the existing viewer. No animation data is emitted
+// or altered; IDs, metadata and timing summaries are kept distinct.
+#include "pmc_catalog.hpp"
+#include <sstream>
+#include <iomanip>
+namespace mayhem {
+inline std::vector<size_t> pmcDiagnosticRows(const PmcDirectory& d,unsigned id){
+ std::vector<size_t> rows;
+ for(size_t i=0;i<d.entries.size();++i){
+  const auto& e=d.entries[i];
+  if(e.valid&&e.hasId&&e.id==id)rows.push_back(i);
+ }
+ return rows;
+}
+inline std::string pmcDiagnosticReport(const std::string& bank,const std::string& expectedBank,
+ const PmcDirectory& d,std::optional<size_t> row,const PmcProfile& profile,
+ const PmcMetadataTable& allMetadata,const PmcRosterRoles& roles,
+ const PmcTitles& titles,const PmcRosterTitles& rosterTitles,
+ const PmcClip* clip,const PmcClip* pair,unsigned tick,unsigned sceneDuration,bool rootEnabled){
+ std::ostringstream out;
+ out<<"Revision profile: "<<(profile.prototype?"July prototype":"USA retail/default")
+    <<" | executable anchors: "<<(profile.fromExecutable?"matched":"not established")
+    <<" | scale: "<<profile.scale<<(profile.scaleFromExecutable?" (executable)":" (fallback/default)")<<"\n";
+ out<<"Selected bank: "<<(bank.empty()?"none":bank)<<"\n";
+ const bool external=bank.starts_with("external:");
+ const auto stem=pmcBankStem(bank);
+ const bool gameplay=!external&&pmcPrototypeGameplayBank(bank);
+ const bool expected=!expectedBank.empty()&&pmcBankStem(expectedBank)==stem;
+ out<<"Bank classification: "<<(external?"external; no native metadata assumption":pmcBankAssociation(bank))<<"\n";
+ out<<"Model-associated bank: "<<(expectedBank.empty()?"unavailable":expectedBank)<<"\n";
+ if(!external&&!expectedBank.empty()&&!expected)out<<"NOTICE: selected bank differs from model association.\n";
+ out<<"Directory rows: "<<d.entries.size()<<" | layout "<<d.layout<<"\n";
+ auto describe=[&](unsigned id){
+  auto matches=pmcDiagnosticRows(d,id);
+  out<<matches.size()<<" valid row(s)";
+  for(size_t i:matches)out<<" #"<<i+1<<" ["<<d.entries[i].label<<"]";
+ };
+ if(!external&&!expectedBank.empty()){
+  auto it=roles.find(pmcBankStem(expectedBank));
+  if(it!=roles.end()){
+   out<<"PCH roster index: "<<it->second.rosterIndex<<" | equipped finisher ID: "<<it->second.finisher
+      <<" | CAW title key: "<<it->second.titleKey<<"\n";
+   auto rt=rosterTitles.find(it->first);auto ct=titles.find(it->second.titleKey);
+   out<<"Advertised roster title: "<<(rt==rosterTitles.end()?"unavailable":rt->second)<<"\n";
+   out<<"CAW title: "<<(ct==titles.end()?"unavailable":ct->second)<<"\n";
+   if(expected&&it->second.finisher>=0){out<<"Equipped finisher lookup: ";describe(unsigned(it->second.finisher));out<<"\n";}
+  }else out<<"PCH roster assignment unavailable.\n";
+ }
+ if(!row||*row>=d.entries.size()){out<<"Record: none selected (bind pose).\n";return out.str();}
+ const auto& e=d.entries[*row];
+ out<<"Record: #"<<*row+1<<" | label: "<<(e.label.empty()?"(none)":e.label)
+    <<" | footer ID: "<<(e.hasId?std::to_string(e.id):"none")<<"\n";
+ out<<"Byte range: 0x"<<std::hex<<e.offset<<"..0x"<<e.end<<" | relative footer: 0x"<<e.footer<<std::dec<<"\n";
+ if(!e.valid){out<<"Invalid record: "<<e.error<<"\n";return out.str();}
+ if(e.hasId){out<<"Selected ID lookup: ";describe(e.id);out<<"\n";}
+ static const PmcMetadataTable empty;
+ const auto& metadata=gameplay?pmcMetadataForBank(bank,allMetadata,profile.prototype):empty;
+ if(e.hasId&&e.id<metadata.size()){
+  const auto& m=metadata[e.id];
+  out<<"PCH native action class: "<<m.actionClass<<" | response-role flag: "<<m.responseRole<<"\n";
+  constexpr std::array<int,5> fields{14,16,18,20,26};
+  for(size_t i=0;i<fields.size();++i){
+   out<<"Response candidate +"<<fields[i]<<": ";
+   if(m.responses[i]<0)out<<"unavailable / filtered";
+   else{out<<m.responses[i]<<" | ";describe(unsigned(m.responses[i]));}
+   out<<"\n";
+  }
+  auto pairedRow=pmcPairedRow(d,*row,metadata);
+  out<<"Strict same-bank response lookup: "<<(pairedRow?"row #"+std::to_string(*pairedRow+1):"not uniquely verified")<<"\n";
+ }else out<<"Native response metadata unavailable for this record/namespace.\n";
+ if(clip){
+  out<<"Decoded clip: "<<clip->duration<<" ticks | "<<clip->ticks.size()<<" keyframes | mode "<<clip->mode<<"\n";
+  out<<"Viewer clock: 30 ticks/s | scene tick "<<tick<<" of "<<sceneDuration
+     <<" | clip length "<<std::fixed<<std::setprecision(3)<<clip->duration/30.0<<" s\n";
+  out<<"Decoded rotation keys: "<<clip->keys.size()<<" | root keys: "<<clip->rootKeys.size()
+     <<" | root travel preview "<<(rootEnabled?"on":"off")<<"\n";
+  if(clip->hasId!=e.hasId||(clip->hasId&&clip->id!=e.id))out<<"WARNING: decoded clip ID differs from selected record.\n";
+  if(pair)out<<"Loaded compare response: ID "<<pair->id<<" | "<<pair->duration<<" ticks | "<<(pair->duration==clip->duration?"equal duration":"unequal duration")<<"\n";
+  else out<<"Loaded compare response: none (this does not rule out a native response).\n";
+ }else out<<"Decoded clip: unavailable.\n";
+ out<<"Diagnostic only: record labels are not move identities; same ID/duration does not prove contact, state transitions or chaining.\n";
+ return out.str();
+}
+}

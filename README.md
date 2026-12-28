@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-28 — PMC Animation Diagnostics (WIP)
+
+Open **Animation Diagnostics (F8)** from the asset browser or Graphics menu. The optional modeless snapshot reports the selected and model-associated banks, equipped finisher ID, separate roster/CAW titles, record identity and byte range, duplicate IDs, metadata response candidates, 30-tick timing and decoder profile. Refresh manually while playing or paused; copy the read-only report for comparison. Existing preview behaviour and original game data are unchanged. Hogan's reported powerslam/leg-drop discrepancy and the remaining native state and legacy bank investigations are still open; original disc inputs were not available for a new verification run. [Research, diagnostic procedure and test scope](research/2026-12-28-pmc-diagnostics.md).
+
 ## 2026-12-27 — Arena Lighting Editor and environment lighting (WIP)
 
 F9 → Graphics → Arena Lighting Editor opens a modeless dedicated window for any validated V16 lighting rig. Independently edit each fixture (or apply one property to all), static yaw/pitch/roll, independent / synchronized sweep, custom RGB, beam angle and length, intensity, haze, rotation and RGB speed (0–10,000%), presets and live preview. Fixture-only mode removes default lighting; total blackout overrides all sources including TitanTron emission and bloom, while the UI remains usable. Ambient colour, exposure and LDR bloom are adjustable. Shared CPU/GPU rendering; no shadow maps, physical volumetric lighting, reflections or PS1 compatibility claimed. [Controls and validation](research/2026-12-27-arena-lighting-editor.md).

@@ -21,6 +21,7 @@
 #include "p3o_render.hpp"
 #include "pmc_motion.hpp"
 #include "pmc_catalog.hpp"
+#include "pmc_diagnostics.hpp"
 #include "pmc_weapon.hpp"
 #include "pmc_scene.hpp"
 #include "p3o_opengl.hpp"
@@ -1805,6 +1806,52 @@ static std::string motion_caption(){
  return caption;
 }
 static bool preview_root_motion(){return motionRoot&&SendMessageA(motionRoot,BM_GETCHECK,0,0)==BST_CHECKED;}
+// Modeless, read-only diagnostic snapshot. Refresh is explicit so selection
+// and clipboard contents are not disrupted by the 30 Hz preview clock.
+static HWND animationDiagnosticsWindow=nullptr;
+static std::string animation_diagnostic_text(){
+ if(!motion_model_available()||!selected)return "Select an animated model and PMC bank in the asset browser.";
+ std::optional<size_t> row;
+ auto index=SendMessageA(motionClip,CB_GETCURSEL,0,0);
+ if(index>0&&size_t(index)<=motionVisibleEntries.size())row=motionVisibleEntries[size_t(index-1)];
+ auto expected=external_active()?std::string{}:mayhem::pmcModelBank(selected->name,native_model_banks);
+ auto text=mayhem::pmcDiagnosticReport(motion_bank_name(),expected,motionDirectory,row,motionProfile,
+  motionMetadata,motionRoles,motionTitles,motionRosterTitles,activeMotion?&*activeMotion:nullptr,
+  pairedMotion?&*pairedMotion:nullptr,motionTick,motionDuration,preview_root_motion());
+ text="Model: "+selected->name+"\nProfile: "+motionProfileNote+"\n"+text;
+ if(!motionError.empty())text+="Preview error: "+motionError+"\n";
+ std::string windows;for(char c:text){if(c=='\n')windows+='\r';windows+=c;}return windows;
+}
+static void refresh_animation_diagnostics(HWND h){
+ auto text=animation_diagnostic_text();SetWindowTextA(GetDlgItem(h,1),text.c_str());
+}
+static LRESULT CALLBACK animation_diagnostics_proc(HWND h,UINT m,WPARAM w,LPARAM l){
+ switch(m){
+ case WM_CREATE:{
+  auto edit=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","",WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|ES_AUTOHSCROLL,0,0,1,1,h,(HMENU)1,GetModuleHandleA(nullptr),nullptr);
+  auto refresh=CreateWindowA("BUTTON","Refresh snapshot",WS_CHILD|WS_VISIBLE,0,0,1,1,h,(HMENU)2,GetModuleHandleA(nullptr),nullptr);
+  if(!edit||!refresh)return -1;
+  SendMessageA(edit,WM_SETFONT,WPARAM(GetStockObject(DEFAULT_GUI_FONT)),TRUE);
+  SendMessageA(refresh,WM_SETFONT,WPARAM(GetStockObject(DEFAULT_GUI_FONT)),TRUE);
+  refresh_animation_diagnostics(h);return 0;}
+ case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);MoveWindow(GetDlgItem(h,1),8,8,std::max(1,width-16),std::max(1,height-52),TRUE);
+  MoveWindow(GetDlgItem(h,2),8,std::max(8,height-36),150,28,TRUE);return 0;}
+ case WM_COMMAND:if(LOWORD(w)==2){refresh_animation_diagnostics(h);return 0;}break;
+ case WM_CLOSE:DestroyWindow(h);return 0;
+ case WM_NCDESTROY:if(animationDiagnosticsWindow==h)animationDiagnosticsWindow=nullptr;break;
+ }
+ return DefWindowProcA(h,m,w,l);
+}
+static void open_animation_diagnostics(HWND owner){
+ if(animationDiagnosticsWindow&&IsWindow(animationDiagnosticsWindow)){refresh_animation_diagnostics(animationDiagnosticsWindow);ShowWindow(animationDiagnosticsWindow,SW_SHOW);SetForegroundWindow(animationDiagnosticsWindow);return;}
+ WNDCLASSA wc{};wc.lpfnWndProc=animation_diagnostics_proc;wc.hInstance=GetModuleHandleA(nullptr);
+ wc.lpszClassName="MayhemAnimationDiagnostics";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_BTNFACE+1);
+ if(!RegisterClassA(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return;
+ animationDiagnosticsWindow=CreateWindowExA(WS_EX_TOOLWINDOW,wc.lpszClassName,"Animation Diagnostics - read-only snapshot",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,
+  CW_USEDEFAULT,CW_USEDEFAULT,780,620,owner,nullptr,wc.hInstance,nullptr);
+ if(animationDiagnosticsWindow)ShowWindow(animationDiagnosticsWindow,SW_SHOW);
+}
+
 static const ResourceNode& scene_caw_archive(){
  if(!sceneCawChecked){
   sceneCawChecked=true;
@@ -2713,11 +2760,13 @@ static void graphics_menu(HWND h){
  submenu(backend,"Renderer");
  item(osd,1070,"Off",diagnosticMode==0);item(osd,1071,"Compact",diagnosticMode==1);item(osd,1072,"Detailed",diagnosticMode==2);submenu(osd,"Diagnostics (F10)");
  item(menu,1090,"Export full render PNG (F12)");
+ if(motion_model_available())item(menu,1101,"Animation Diagnostics (F8)...");
  if(!arenaRig.fixtures.empty())item(menu,1100,"Arena Lighting Editor...");
  POINT pt{};GetCursorPos(&pt);auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,pt.x,pt.y,0,h,nullptr);DestroyMenu(menu);
  if(!cmd)return;
  if(cmd==1090){save(true);return;}
  if(cmd==1100){openLightingEditor(h);return;}
+ if(cmd==1101){open_animation_diagnostics(h);return;}
  if(cmd>=1070&&cmd<=1072){diagnosticMode=cmd-1070;refresh_diagnostics();return;}
  if(cmd==1000){renderPreset=0;renderCustom={0,0};}
  else if(cmd>=1001&&cmd<1001+mayhem::resolutionHeights.size()){renderPreset=mayhem::resolutionHeights[cmd-1001];renderCustom={0,0};}
@@ -2860,6 +2909,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case EXT_CLEAR:if(previewFullscreen)toggle_fullscreen(h);external_clear(h);break;
  case EXT_CATEGORY:if(HIWORD(w)==CBN_SELCHANGE&&external_active()){auto cat=external_current_category();if(externalCategoryItems[cat])TreeView_SelectItem(tree,externalCategoryItems[cat]);}break;
  case 52:open_scene_editor(h);break;
+ case 53:open_animation_diagnostics(h);break;
  case 41:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){select_motion_bank();preview(selected);}break;
  case 50:case 49:case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){filter_motion_clips();preview(selected);}break;
  case 42:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){select_motion_clip();preview(selected);}break;
@@ -2919,7 +2969,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  }return 0;}
  case WM_KILLFOCUS:cameraFocus=false;break;
  case WM_CAPTURECHANGED:cameraDrag=0;break;
- case WM_KEYDOWN:if(w==VK_F12&&camera_active()){if(!(l&(1L<<30)))save(true);return 0;}if(w==VK_F9&&camera_active()){if(!(l&(1L<<30)))graphics_menu(h);return 0;}if(w==VK_F10&&camera_active()){if(!(l&(1L<<30))){diagnosticMode=(diagnosticMode+1)%3;refresh_diagnostics();}return 0;}if(w==VK_F11&&camera_active()){if(!(l&(1L<<30)))toggle_fullscreen(h);return 0;}if(w==VK_ESCAPE&&previewFullscreen){toggle_fullscreen(h);return 0;}if(cameraFocus&&camera_active()){
+ case WM_KEYDOWN:if(w==VK_F8&&camera_active()){if(!(l&(1L<<30)))open_animation_diagnostics(h);return 0;}if(w==VK_F12&&camera_active()){if(!(l&(1L<<30)))save(true);return 0;}if(w==VK_F9&&camera_active()){if(!(l&(1L<<30)))graphics_menu(h);return 0;}if(w==VK_F10&&camera_active()){if(!(l&(1L<<30))){diagnosticMode=(diagnosticMode+1)%3;refresh_diagnostics();}return 0;}if(w==VK_F11&&camera_active()){if(!(l&(1L<<30)))toggle_fullscreen(h);return 0;}if(w==VK_ESCAPE&&previewFullscreen){toggle_fullscreen(h);return 0;}if(cameraFocus&&camera_active()){
  bool shift=(GetKeyState(VK_SHIFT)&0x8000)!=0;
  switch(w){
  case VK_LEFT:if(shift)modelCamera.panX-=16;else modelCamera.yaw-=5;break;
@@ -2971,6 +3021,7 @@ static HMENU external_window_menu(){
   AppendMenuA(external,MF_STRING,EXT_CLEAR,"Clear external assets")&&AppendMenuA(external,MF_SEPARATOR,0,nullptr)&&
   AppendMenuA(external,MF_STRING,EXT_OPTIONS,"External asset options...");
  if(!ok||!AppendMenuA(menu,MF_POPUP,reinterpret_cast<UINT_PTR>(external),"&External Assets")){DestroyMenu(external);DestroyMenu(menu);return nullptr;}
+ AppendMenuA(menu,MF_STRING,53,"&Animation Diagnostics (F8)");
  return menu;
 }
 // Run with --external-gui-smoke on a real Windows runner. Use real HWNDs,
@@ -3038,6 +3089,15 @@ static int external_gui_smoke(HWND h){
   SendMessageA(externalClearButton,BM_CLICK,0,0);
   check(externalAssets.files.empty()&&std::filesystem::exists(a)&&std::filesystem::exists(b)&&std::filesystem::exists(d)&&std::filesystem::exists(e)&&!IsWindowEnabled(externalReloadButton),"Clear failed or source removed");
   for(auto item:externalCategoryItems)check(item!=nullptr,"Category not rebuilt after clear");
+  // Exercise the diagnostic window and refresh command with no disc mounted.
+  SendMessageA(h,WM_COMMAND,MAKEWPARAM(53,0),0);
+  auto animationPanel=animationDiagnosticsWindow;
+  check(animationPanel&&IsWindowVisible(animationPanel)&&IsWindowEnabled(h),"Animation diagnostics is not modeless");
+  char diagnosticText[256]{};
+  SendMessageA(animationPanel,WM_COMMAND,MAKEWPARAM(2,BN_CLICKED),0);
+  GetWindowTextA(GetDlgItem(animationPanel,1),diagnosticText,256);
+  check(std::string(diagnosticText).find("Select an animated model")!=std::string::npos,"Diagnostics no-disc message missing");
+  SendMessageA(animationPanel,WM_CLOSE,0,0);check(!animationDiagnosticsWindow,"Diagnostics window did not close");
   // Test modeless lighting editor with synthetic fixture IDs, no commercial assets.
   arenaRig.fixtures={{"floor_1",0,6,{0,40,500},{0,1,0},96},{"floor_2",12,18,{100,40,500},{0,1,0},96}};
   openLightingEditor(h);auto editor=arenaEditorWindow;
@@ -3070,7 +3130,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR args,int show){
  WNDCLASSA wc{};wc.style=CS_DBLCLKS;wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
  RECT work{};SystemParametersInfoA(SPI_GETWORKAREA,0,&work,0);int initialW=std::min(ui_px(1100),int(work.right-work.left)),initialH=std::min(ui_px(720),int(work.bottom-work.top));
  auto menu=external_window_menu();
- auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,menu,instance,nullptr);if(!h){if(menu)DestroyMenu(menu);return 1;}ShowWindow(h,externalSmoke?SW_SHOW:show);if(!externalSmoke)show_external();if(externalSmoke){SetActiveWindow(h);return external_gui_smoke(h);}MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(arenaEditorWindow&&(msg.hwnd==arenaEditorWindow||IsChild(arenaEditorWindow,msg.hwnd))){if(IsDialogMessageA(arenaEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
+ auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,menu,instance,nullptr);if(!h){if(menu)DestroyMenu(menu);return 1;}ShowWindow(h,externalSmoke?SW_SHOW:show);if(!externalSmoke)show_external();if(externalSmoke){SetActiveWindow(h);return external_gui_smoke(h);}MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(arenaEditorWindow&&(msg.hwnd==arenaEditorWindow||IsChild(arenaEditorWindow,msg.hwnd))){if(IsDialogMessageA(arenaEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F8||msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
 
 
