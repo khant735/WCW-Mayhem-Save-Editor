@@ -2,6 +2,8 @@
 
 **Status:** Complete state-dispatch slot inventory (94/94 in each build); state names and full transition semantics are still WIP. Read-only inspection of all four previously supplied binaries. No original data or code was modified, distributed, or patched.
 
+**Later full-archive correction:** See the [complete PMC bank audit](2026-12-28-gameplay-state-pmc-audit.md) and its [raw state-to-motion join](state-pmc-audit/state_motion_join.csv). These supersede the selected move-family labels below and in the original CSV. State 0x49 requests RPRN, not TBKLJUM; the L2 behavioral finding remains unchanged.
+
 ## Native state namespace
 
 The current wrestler gameplay state is a **32-bit field at wrestler +0x60** in both revisions, not a PMC animation number. The setter reads an unsigned 8-bit requested state, compares to the current state, writes the new state to +0x60 and the old value to +0x64; upon a real transition it resets signed halfword +0xC8 to -1 and clears other fields. These are independently located from the verified overlay bytes.
@@ -23,7 +25,7 @@ Both dispatchers explicitly use unsigned state < 0x5E; state values 0x00–0x5D 
 
 The state setter is referenced by 158 aligned JAL words in each overlay. No aligned direct JAL/J word to the corresponding setter was found in either main executable, which does not exclude indirect calls, raw writes, aliases or other state-handling functions. Other structures use offset +0x60 too; an indiscriminate scan of LW/SW immediates is not a valid state catalogue. Main executables also supply motion lookup functions, not a second copy of this verified dispatch table.
 
-## Priority state 0x49 (decimal 73): turnbuckle-jump candidate
+## Priority state 0x49 (decimal 73): RPRN motion request
 
 | Evidence | Prototype | Retail |
 | --- | --- | --- |
@@ -34,9 +36,9 @@ The state setter is referenced by 158 aligned JAL words in each overlay. No alig
 | Transition to state 0x06 | 0x800CC318 | 0x800CA1D8 |
 | Alternate path through shared state 0x02 code, then 0x03 | 0x800CD0BC | 0x800CB02C |
 
-The six-slot motion-ID shift is consistent with the previously verified [prototype PMC comparison](2026-12-23-prototype-pmc-native-verification.md). The existing [retail move-family catalogue](../native-cpp/pmc_move_families.inc) identifies motion ID 87 as **tbkljum** (corner/environment candidate). Thus this is strong direct animation-selection evidence for a **turnbuckle-jump-related gameplay state**; the exact phase, which button combination starts it, and whether every requested motion resolves to the same clip still require runtime confirmation. The request wrapper can substitute another motion via lookup/fallback, so requested ID is not an unconditional statement about rendered animation. No raw prototype PMC bank was available in this turn to independently read the label.
+The six-slot motion-ID shift is consistent with the previously verified [prototype PMC comparison](2026-12-23-prototype-pmc-native-verification.md). The subsequently supplied DATA.BIG archives establish that these are **RPRN** records in base_pw.pmc (prototype row 85, retail row 91), rather than TBKLJUM. See the [full audit](2026-12-28-gameplay-state-pmc-audit.md). The rendered phase and input path remain unknown. The request wrapper can substitute another motion via lookup/fallback.
 
-The retail handler also adds orientation/entry setup before its motion request. The [prior L2 investigation](2026-12-28-prototype-retail-l2-targeting.md#6-both-gameovr-files-compared--2026-12-28) already verified the prototype state-0x49 gate allows selection when +0xC8 >= 23, whereas retail rejects this state; a synthetic original-instruction execution demonstrates a conditional target change. The dispatch trace now links the state to a plausible corner jump, but not to a user-observed frame or exact gameplay reachability. Do not translate +0xC8 directly into frames or seconds until its increment and timing source are traced.
+The retail handler also adds orientation/entry setup before its motion request. The [prior L2 investigation](2026-12-28-prototype-retail-l2-targeting.md#6-both-gameovr-files-compared--2026-12-28) already verified the prototype state-0x49 gate allows selection when +0xC8 >= 23, whereas retail rejects this state; a synthetic original-instruction execution demonstrates a conditional target change. The dispatch trace links the state to a request for RPRN, but not to a user-observed frame or exact gameplay reachability. Do not translate +0xC8 directly into frames or seconds until its increment and timing source are traced.
 
 **Namespace correction:** the separate retail eligibility test at 0x800BA694 reads signed halfword +0xD0 and compares 0x39; this is distinct from state +0x60 = 0x39. The state 0x39 shares a handler with 0x38, and state 0x44 requests motions 0x41 or 0x42 dynamically and can set target state 0x45. These are not established human-readable state names. The +0xD0 comparison must not be catalogued as a state restriction merely because its numeric value matches a state ID.
 
@@ -47,9 +49,9 @@ The retail handler also adds orientation/entry setup before its motion request. 
 
 Format of local call cells: virtual call-site address = receiver:requested hexadecimal ID; multiple candidates are separated by /. Receiver self/target/partner/linked means an abstract local pointer origin, ? means unresolved. A blank cell means no direct call of the tracked type found in that bounded local walk, not absence of transitions or animations. Both revisions' local walks resolved all direct control transfers inside the bounded dispatch region; subsidiary calls remain outside scope.
 
-### Animation label cross-reference (21 state slots)
+### Historical selected-label candidates (21 state slots; superseded)
 
-All entries below are **requested retail animation ID: label candidates**, not unique state names or assertions of runtime pose. Labels are sourced from the existing selected move-family inventory; repeated IDs with multiple labels remain ambiguous. For prototype motions above the insertion boundary use the previously verified +6 crosswalk, not blind equality.
+The entries below are retained as the original selected-family inference, **not verified raw PMC labels**. For verified current labels use the [full archive join](state-pmc-audit/state_motion_join.csv). All entries below are **requested retail animation ID: historical label candidates**, not unique state names or assertions of runtime pose. Labels are sourced from the existing selected move-family inventory; repeated IDs with multiple labels remain ambiguous. For prototype motions above the insertion boundary use the previously verified +6 crosswalk, not blind equality.
 
 | State hex | Decimal | Retail requested motion candidates (decimal ID: native label) |
 | --- | ---: | --- |
@@ -85,4 +87,4 @@ Run with original extracted overlays, without modifying files:
 python tools/audit_gameplay_states.py /path/to/prototype/GAME.OVR /path/to/retail/GAME.OVR --move-labels native-cpp/pmc_move_families.inc > gameplay_states.csv
 ```
 
-Audit generated 94 ordered rows, all pointers aligned/in the verified dispatch region, 21 rows with label candidates; state 0x49 cross-reference resolves to 87:tbkljum. The original four SHA-256 digests were rechecked unchanged. No emulator run or in-game testing was performed for this milestone.
+Original audit generated 94 ordered rows, all pointers aligned/in the verified dispatch region, 21 rows with selected-family label candidates. Subsequent raw PMC verification supersedes those labels and confirms state 0x49 requests 87:RPRN; 34 state slots have raw label associations. The original four SHA-256 digests were rechecked unchanged. No emulator run or in-game testing was performed for this milestone.
