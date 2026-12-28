@@ -76,7 +76,13 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
   out<<"Decoded rotation keys: "<<clip->keys.size()<<" | root keys: "<<clip->rootKeys.size()
      <<" | root travel preview "<<(rootEnabled?"on":"off")<<"\n";
   if(clip->hasId!=e.hasId||(clip->hasId&&clip->id!=e.id))out<<"WARNING: decoded clip ID differs from selected record.\n";
-  if(pair)out<<"Loaded compare response: ID "<<pair->id<<" | "<<pair->duration<<" ticks | "<<(pair->duration==clip->duration?"equal duration":"unequal duration")<<"\n";
+  if(pair){
+   out<<"Loaded compare response: ID "<<pair->id<<" | "<<pair->duration<<" ticks | "<<(pair->duration==clip->duration?"equal duration":"unequal duration")<<"\n";
+   auto total=pmcPairDuration(clip->duration,pair->duration);
+   out<<"Pair preview span: "<<total<<" ticks | sample ticks "<<pmcHoldTick(tick,clip->duration)<<"/"<<pmcHoldTick(tick,pair->duration)
+      <<" | end holds "<<total-clip->duration<<"/"<<total-pair->duration<<" ticks (no time stretch)\n";
+   out<<"Pair clock starts together for inspection only; native trigger/contact offset not established.\n";
+  }
   else out<<"Loaded compare response: none (this does not rule out a native response).\n";
  }else out<<"Decoded clip: unavailable.\n";
  out<<"Diagnostic only: record labels are not move identities; same ID/duration does not prove contact, state transitions or chaining.\n";

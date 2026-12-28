@@ -154,6 +154,15 @@ inline std::optional<size_t> pmcRosterIdleRow(const PmcDirectory& directory,bool
  return std::nullopt;
 }
 inline constexpr unsigned pmcPreviewFPS=30;
+// Preview only: both tracks keep their native 30 Hz timing. The shorter
+// track holds its last sample; no contact trigger or time stretch is inferred.
+inline unsigned pmcHoldTick(unsigned tick,unsigned duration){
+ pmc_require(duration>0,"PMC preview: zero duration");return std::min(tick,duration-1);
+}
+inline unsigned pmcPairDuration(unsigned primary,unsigned response){
+ pmc_require(primary>0&&response>0,"PMC preview: zero pair duration");return std::max(primary,response);
+}
+
 inline unsigned pmcPlaybackTick(unsigned start,uint64_t milliseconds,unsigned duration){
  pmc_require(duration!=0,"PMC: zero duration");
  // Split before multiplying to avoid overflow even for a long-running clock.

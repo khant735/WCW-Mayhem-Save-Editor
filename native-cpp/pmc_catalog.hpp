@@ -230,7 +230,7 @@ inline std::string pmcMoveTypeLabel(uint32_t mask){
  return result;
 }
 // Strict comparison: default response, same bank, unique ID on both sides,
-// opponent-role flag and identical native durations. No spatial alignment claim.
+// opponent-role flag. Durations are independent; no spatial alignment claim.
 inline std::optional<size_t> pmcPairedRow(const PmcDirectory& d,size_t row,const PmcMetadataTable& m){
  if(row>=d.entries.size())return {};
  const auto& e=d.entries[row];if(!e.valid||!e.hasId||e.id>=m.size()||m[e.id].responseRole)return {};

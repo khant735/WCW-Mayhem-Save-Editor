@@ -134,7 +134,7 @@ inline std::optional<size_t> pmcSceneUniqueRow(const PmcDirectory& dir,unsigned 
 // are unknown; hold the final response frame instead of restarting mid-move.
 inline unsigned pmcSceneTick(unsigned tick,unsigned duration,bool response){
  pmc_require(duration>0,"PMC scene: zero duration");
- return response?std::min(tick,duration-1):tick%duration;
+ return response?pmcHoldTick(tick,duration):tick%duration;
 }
 struct PmcSceneMaterialRange {unsigned first{},count{};};
 inline void appendPmcSceneInstance(ObjModel& scene,const ObjModel& instance,

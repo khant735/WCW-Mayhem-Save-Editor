@@ -54,7 +54,13 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
      std::cout<<"\n";
     }
     ++good;if(clip.hasId)ids.insert(clip.id);keys+=clip.keys.size();
-    if(listRecords&&pmcBankStem(name)!="fluff")if(auto row=pmcPairedRow(d,i,bankMetadata)){try{auto response=decodePmcClip(b,d.entries[*row],profile);if(response.duration==clip.duration)std::cout<<name<<" synchronized id="<<e.id<<" response="<<response.id<<" ticks="<<clip.duration<<"\n";}catch(const std::exception&){} }
+    if(listRecords&&pmcBankStem(name)!="fluff")if(auto row=pmcPairedRow(d,i,bankMetadata)){try{auto response=decodePmcClip(b,d.entries[*row],profile);auto duration=pmcPairDuration(clip.duration,response.duration);
+     // Exercise both tracks, including the held sample of the shorter clip.
+     for(unsigned tick=0;tick<duration;++tick){
+      auto a=pmcHoldTick(tick,clip.duration),v=pmcHoldTick(tick,response.duration);
+      (void)samplePmc(clip,a);(void)samplePmcRoot(clip,a);(void)samplePmc(response,v);(void)samplePmcRoot(response,v);
+     }
+     std::cout<<name<<" pair-preview id="<<e.id<<" response="<<response.id<<" ticks="<<clip.duration<<"/"<<response.duration<<" span="<<duration<<" equipped="<<(c.category==PmcCategory::Finisher)<<"\n";}catch(const std::exception& ex){++total.failures;std::cout<<name<<" pair-preview error: "<<ex.what()<<"\n";} }
     minTick=std::min(minTick,clip.duration);maxTick=std::max(maxTick,clip.duration);
    }catch(const std::exception& ex){++bad;std::cout<<name<<" row="<<i+1<<" id="<<e.id<<" rejected: "<<ex.what()<<"\n";
     if(fingerprints&&e.valid){auto raw=pmcRecordBytes(b,e);std::cout<<"PMC_RAW_ONLY_V1\t"<<(profile.prototype?"prototype":"retail")<<"\t"<<name<<"\t"<<i+1<<"\t"<<raw.size()<<"\t"<<pmcCrcHex(pmcCrc32(raw))<<"\t"<<pmcHex(pmcSha256(raw))<<"\n";}

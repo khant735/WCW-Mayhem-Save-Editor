@@ -27,6 +27,12 @@ int main(){try{
  check(positions.size()==66,"grid overlap");slots[0].model="st_psx.p3o";check(slots[1].model=="go_psx.p3o","independent model assignment");
  PmcMetadataTable metadata(6);metadata[1].responses={2,3,-1,4,5};check(pmcSceneResponse(metadata,1,0)==2&&pmcSceneResponse(metadata,1,1)==3&&!pmcSceneResponse(metadata,1,2),"response IDs");
  check(pmcSceneTick(30,12,true)==11&&pmcSceneTick(30,12,false)==6,"different duration timing");
+ check(pmcPairDuration(105,83)==105&&pmcPairDuration(61,65)==65,"pair spans both directions");
+ check(pmcHoldTick(104,105)==104&&pmcHoldTick(104,83)==82&&pmcHoldTick(64,61)==60,"pair final hold");
+ check(pmcHoldTick(0,1)==0&&pmcHoldTick(10,1)==0,"one-tick track");
+ bool badDuration=false;try{(void)pmcPairDuration(0,65);}catch(const std::exception&){badDuration=true;}
+ check(badDuration,"zero-duration rejection");
+
  PmcDirectory dir;PmcEntry entry;entry.id=2;entry.valid=entry.hasId=true;dir.entries={entry};check(pmcSceneUniqueRow(dir,2)==0,"native ID lookup");dir.entries.push_back(entry);check(!pmcSceneUniqueRow(dir,2),"ambiguous ID rejection");
  ObjModel actor;actor.vertices={{0,0,0},{100,0,0},{0,100,0}};actor.groups={{0,3}};actor.skeletalPose=true;ObjFace f;f.count=3;f.index={0,1,2,0};f.material=0;f.alternateMaterial=9;actor.faces={f};
  ObjModel scene=actor;scene.previewReference=actor.vertices;

@@ -14,6 +14,10 @@ int main(){try{
  check(r.find("equipped finisher ID: 10")!=std::string::npos&&r.find("Advertised roster title: Roster move")!=std::string::npos);
  check(r.find("Response candidate +14: 11")!=std::string::npos&&r.find("row #2")!=std::string::npos);
  check(r.find("clip length 3.000 s")!=std::string::npos);
+ PmcClip pair=clip;pair.id=11;pair.duration=65;pair.ticks={0,64};
+ auto timing=pmcDiagnosticReport("HH_pw.pmc","hh_pw.pmc",d,0,p,metadata,roles,titles,rt,&clip,&pair,89,90,false);
+ check(timing.find("unequal duration")!=std::string::npos&&timing.find("sample ticks 89/64")!=std::string::npos&&timing.find("end holds 0/25")!=std::string::npos);
+
  check(report("base_pw.pmc","hh_pw.pmc",0).find("differs from model")!=std::string::npos);
  check(report("external:hh_pw.pmc","",0).find("Native response metadata unavailable")!=std::string::npos);
  for(auto b:{"fluff.pmc","BA_pw.pmc","LM_pw.pmc","SR_pw.pmc","anim01.pmc","animfe.pmc"})check(report(b,"",0).find("Native response metadata unavailable")!=std::string::npos);

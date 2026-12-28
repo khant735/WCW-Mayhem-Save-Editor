@@ -1771,7 +1771,7 @@ static void select_motion_clip(){
   }
   if(!motionStandalone&&!activePropMotion&&!motion_bank_name().starts_with("external:")&&lower_asset(motion_bank_name())!="fluff.pmc")if(auto row=mayhem::pmcPairedRow(motionDirectory,motionVisibleEntries[size_t(index-1)],mayhem::pmcMetadataForBank(motion_bank_name(),motionMetadata,motionProfile.prototype))){
    try{auto pair=mayhem::decodePmcClip(motion_bank_bytes(),motionDirectory.entries[*row],motionProfile);
-    if(pair.duration==activeMotion->duration)pairedMotion=std::move(pair);
+    pairedMotion=std::move(pair);
    }catch(const std::exception&){}
   }
  }catch(const std::exception& e){motionError=e.what();clear_motion_prop();}
@@ -1803,7 +1803,7 @@ static std::string motion_caption(){
   if(!response.empty())caption+=" | Native response ID candidates: "+response;
  }
  if(activePropMotion){caption+=" | PMO "+activePropMotion->entry.label+(motionStandalone?" (rigid rotation only)":motionPropName.empty()?" (prop model unavailable)":" ("+motionPropName+(motionNativePropLink?"; native model slot, preview attachment)":"; candidate family attachment)"));if(activePropMotion->spillKeys)caption+=" | native cross-record key";}
- if(pairedMotion)caption+=" | Compare pair: response ID "+std::to_string(pairedMotion->id)+" (same duration; no contact alignment)";
+ if(pairedMotion)caption+=" | Compare pair: response ID "+std::to_string(pairedMotion->id)+" ("+std::to_string(activeMotion->duration)+"/"+std::to_string(pairedMotion->duration)+" ticks; preview only, no contact alignment)";
  return caption;
 }
 static bool preview_root_motion(){return motionRoot&&SendMessageA(motionRoot,BM_GETCHECK,0,0)==BST_CHECKED;}
@@ -2004,9 +2004,16 @@ static std::string scene_prop_model(char family){
  if(external_active()&&externalAssets.files.count(name))return external_slot_key(name);
  return name;
 }
+// The side-by-side comparator is separate from the configured opponent scene.
+static bool simple_pair_selected(){
+ return activeMotion&&pairedMotion&&!activePropMotion&&!motionStandalone&&!sceneAutoFirst&&
+  !std::any_of(sceneSlots.begin(),sceneSlots.end(),[](const auto& s){return !s.model.empty()&&s.visible;})&&
+  motionPair&&IsWindowEnabled(motionPair)&&SendMessageA(motionPair,BM_GETCHECK,0,0)==BST_CHECKED;
+}
 static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out){
  sceneVisibleCount=sceneAutoCount=sceneStaticCount=sceneUniquePoses=0;sceneNote.clear();
  unsigned duration=activeMotion?activeMotion->duration:1;
+ if(simple_pair_selected())duration=mayhem::pmcPairDuration(duration,pairedMotion->duration);
  scene_begin_textures(n);
  if(motionStandalone||!bindModel||!bindModel->skeletalPose)return out;
  // Cache skinning once per distinct mesh/clip/clock/root setting per frame;
@@ -2079,15 +2086,15 @@ static mayhem::ObjModel current_motion_model(const ResourceNode& n){
   if(motionStandalone)return activePropMotion?mayhem::posePmoModel(*bindModel,*activePropMotion,motionTick):*bindModel;
   if(!localModel)return *bindModel;
   std::array<mayhem::PoseVec,20> joints{};
-  auto posed=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*activeMotion,motionTick),preview_root_motion()?mayhem::samplePmcRoot(*activeMotion,motionTick):mayhem::PoseVec{},&joints);
+  auto posed=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*activeMotion,mayhem::pmcHoldTick(motionTick,activeMotion->duration)),preview_root_motion()?mayhem::samplePmcRoot(*activeMotion,mayhem::pmcHoldTick(motionTick,activeMotion->duration)):mayhem::PoseVec{},&joints);
   posed.previewReference=bindModel->vertices;
   if(activePropMotion&&motionPropModel&&SendMessageA(motionPair,BM_GETCHECK,0,0)==BST_CHECKED){
    auto attached=mayhem::posePmoModel(*motionPropModel,*activePropMotion,motionTick,mayhem::pmoAttachment(joints,activePropMotion->entry.family()=='T'));
    posed=mayhem::appendPmoModel(std::move(posed),attached,unsigned(motionBaseTextureCount),unsigned(motionPrimaryPropCount));
   }
   auto combined=append_scene(n,std::move(posed));
-  if(!activePropMotion&&!sceneVisibleCount&&!sceneAutoFirst&&pairedMotion&&motionPair&&IsWindowEnabled(motionPair)&&SendMessageA(motionPair,BM_GETCHECK,0,0)==BST_CHECKED){
-   auto response=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*pairedMotion,motionTick),preview_root_motion()?mayhem::samplePmcRoot(*pairedMotion,motionTick):mayhem::PoseVec{});
+  if(!sceneVisibleCount&&simple_pair_selected()){
+   auto response=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*pairedMotion,mayhem::pmcHoldTick(motionTick,pairedMotion->duration)),preview_root_motion()?mayhem::samplePmcRoot(*pairedMotion,mayhem::pmcHoldTick(motionTick,pairedMotion->duration)):mayhem::PoseVec{});
    return mayhem::pmcComparePoses(std::move(combined),std::move(response),*bindModel);
   }
   return combined;

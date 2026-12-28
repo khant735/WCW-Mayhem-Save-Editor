@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-28 — PMC unequal-duration comparison and contextual response trace (WIP)
+
+The optional side-by-side Compare pair preview now accepts a unique verified response record even if its duration differs, retaining both 30 Hz clocks and holding the shorter clip's final pose/root sample through the longer inspection span. The new full pair audit evaluates 1,330 prototype and 1,326 retail strict candidates (all 56 equipped pairs in each); six portable regression suites passed. Native contextual response selectors were verified in both original GAME.OVR files, including the distinct July overlay base. Hogan's equipped PWRSLAM and separate LEGDROP records remain unchanged; actual contact timing, native action chains and legacy ownership are still unresolved. [Trace, tested timing and numbered-slot gap inventory](research/2026-12-28-pmc-response-timing.md).
+
 ## 2026-12-28 — Retail / prototype PMC fingerprint census (verified)
 
 Both supplied DATA.BIG files and their respective executables passed the full read-only native audit: **67 PMC banks in each revision, 5,550 prototype and 5,556 retail directory rows, zero rejected decodes**. All 56 equipped finishers and their 56 +14 response candidates have identical stored record bytes except for the native footer ID (+6 retail), and matching decoded fingerprints. Only 25 of the 56 pairs have equal durations. The alternate-bank walking pairs have exact root/timing fingerprints and at most 9 units of rotation difference. Six entire banks are byte-identical, including the five legacy/alternate banks. [Verified census and downloadable metadata crosswalks](research/2026-12-28-pmc-census.md).
