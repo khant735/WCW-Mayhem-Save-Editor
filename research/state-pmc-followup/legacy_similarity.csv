@@ -1,0 +1,367 @@
+revision,legacy_bank,active_bank,legacy_rows,active_rows,shared_label_multiset_count,exact_record_hash_matches_excluding_footer_id,active_roster_name
+prototype,ba_pw.pmc,aa_pw.pmc,113,88,47,8,ARN ANDERSON
+prototype,ba_pw.pmc,aw_pw.pmc,113,91,44,9,ALEX WRIGHT
+prototype,ba_pw.pmc,base_pw.pmc,113,111,4,0,
+prototype,ba_pw.pmc,bb_pw.pmc,113,84,53,10,BAM BAM BIGELOW
+prototype,ba_pw.pmc,bd_pw.pmc,113,88,34,7,BOBBY DUNCUM JR.
+prototype,ba_pw.pmc,be_pw.pmc,113,90,52,9,BOBBY EATON
+prototype,ba_pw.pmc,bh_pw.pmc,113,89,46,9,BRET HART
+prototype,ba_pw.pmc,bk_pw.pmc,113,92,45,7,KIDMAN
+prototype,ba_pw.pmc,bl_pw.pmc,113,86,40,8,BOBBY BLAZE
+prototype,ba_pw.pmc,bt_pw.pmc,113,84,43,9,BOOKER-T
+prototype,ba_pw.pmc,bw_pw.pmc,113,86,43,9,BARRY WINDHAM
+prototype,ba_pw.pmc,cb_pw.pmc,113,85,46,9,CHRIS BENOIT
+prototype,ba_pw.pmc,cg_pw.pmc,113,90,34,8,CHAVO GUERRERO JR.
+prototype,ba_pw.pmc,ch_pw.pmc,113,88,54,10,CURT HENNIG
+prototype,ba_pw.pmc,cj_pw.pmc,113,92,50,9,CHRIS JERICHO
+prototype,ba_pw.pmc,dd_pw.pmc,113,85,45,9,DOUG DELLINGER
+prototype,ba_pw.pmc,di_pw.pmc,113,87,50,8,DISCO INFERNO
+prototype,ba_pw.pmc,dm_pw.pmc,113,94,40,8,DEAN MALENKO
+prototype,ba_pw.pmc,dp_pw.pmc,113,88,41,9,DIAMOND DALLAS PAGE
+prototype,ba_pw.pmc,eb_pw.pmc,113,91,48,7,ERIC BISCHOFF
+prototype,ba_pw.pmc,eg_pw.pmc,113,88,36,6,EDDY GUERRERO
+prototype,ba_pw.pmc,em_pw.pmc,113,89,42,8,ERNEST MILLER
+prototype,ba_pw.pmc,go_pw.pmc,113,85,41,9,GOLDBERG
+prototype,ba_pw.pmc,hh_pw.pmc,113,86,70,9,HOLLYWOOD HOGAN
+prototype,ba_pw.pmc,ho_pw.pmc,113,88,65,10,HORACE
+prototype,ba_pw.pmc,jg_pw.pmc,113,94,40,9,JUVENTUD GUERRERA
+prototype,ba_pw.pmc,jh_pw.pmc,113,84,38,8,JIMMY HART
+prototype,ba_pw.pmc,ka_pw.pmc,113,86,46,10,KANYON
+prototype,ba_pw.pmc,kk_pw.pmc,113,86,39,9,KENNY KAOS
+prototype,ba_pw.pmc,kn_pw.pmc,113,87,54,8,KEVIN NASH
+prototype,ba_pw.pmc,ko_pw.pmc,113,90,41,8,KONNAN
+prototype,ba_pw.pmc,kz_pw.pmc,113,89,38,9,KAZ HAYASHI
+prototype,ba_pw.pmc,lj_pw.pmc,113,88,35,8,LIZMARK JR.
+prototype,ba_pw.pmc,ll_pw.pmc,113,86,53,9,LEX LUGER
+prototype,ba_pw.pmc,lp_pw.pmc,113,93,43,6,LA PARKA
+prototype,ba_pw.pmc,lx_pw.pmc,113,95,39,8,LASH LEROUX
+prototype,ba_pw.pmc,mb_pw.pmc,113,85,41,9,BUFF BAGWELL
+prototype,ba_pw.pmc,mg_pw.pmc,113,80,41,8,"""MEAN"" GENE OKERLUND"
+prototype,ba_pw.pmc,mm_pw.pmc,113,84,50,8,RANDY SAVAGE
+prototype,ba_pw.pmc,ns_pw.pmc,113,86,46,8,NORMAN SMILEY
+prototype,ba_pw.pmc,pi_pw.pmc,113,89,33,7,PRINCE IAUKEA
+prototype,ba_pw.pmc,ps_pw.pmc,113,92,41,8,PSYCHOSIS
+prototype,ba_pw.pmc,ra_pw.pmc,113,91,46,9,RAVEN
+prototype,ba_pw.pmc,rev1_pw.pmc,113,32,16,0,
+prototype,ba_pw.pmc,rev2_pw.pmc,113,22,16,0,
+prototype,ba_pw.pmc,rev3_pw.pmc,113,22,6,0,
+prototype,ba_pw.pmc,rf_pw.pmc,113,89,48,8,RIC FLAIR
+prototype,ba_pw.pmc,rm_pw.pmc,113,97,42,8,REY MYSTERIO JR.
+prototype,ba_pw.pmc,rs_pw.pmc,113,87,47,10,RICK STEINER
+prototype,ba_pw.pmc,sa_pw.pmc,113,87,41,8,SATURN
+prototype,ba_pw.pmc,sg_pw.pmc,113,87,35,7,SGT. BUDDY LEE PARKER
+prototype,ba_pw.pmc,sh_pw.pmc,113,87,52,10,SCOTT HALL
+prototype,ba_pw.pmc,sm_pw.pmc,113,87,50,9,STEVE MCMICHAEL
+prototype,ba_pw.pmc,sn_pw.pmc,113,92,51,9,SCOTT NORTON
+prototype,ba_pw.pmc,so_pw.pmc,113,90,44,9,SONNY ONOO
+prototype,ba_pw.pmc,ss_pw.pmc,113,87,48,9,SCOTT STEINER
+prototype,ba_pw.pmc,st_pw.pmc,113,92,50,8,WOLFPAC STING
+prototype,ba_pw.pmc,sy_pw.pmc,113,85,44,9,STEVIE RAY
+prototype,ba_pw.pmc,wpn_pw.pmc,113,33,6,1,
+prototype,ba_pw.pmc,wr_pw.pmc,113,87,45,9,WRATH
+prototype,ba_pw.pmc,ws_pw.pmc,113,92,50,8,STING
+prototype,lm_pw.pmc,aa_pw.pmc,89,88,38,0,ARN ANDERSON
+prototype,lm_pw.pmc,aw_pw.pmc,89,91,41,0,ALEX WRIGHT
+prototype,lm_pw.pmc,base_pw.pmc,89,111,4,0,
+prototype,lm_pw.pmc,bb_pw.pmc,89,84,28,0,BAM BAM BIGELOW
+prototype,lm_pw.pmc,bd_pw.pmc,89,88,34,0,BOBBY DUNCUM JR.
+prototype,lm_pw.pmc,be_pw.pmc,89,90,41,0,BOBBY EATON
+prototype,lm_pw.pmc,bh_pw.pmc,89,89,41,0,BRET HART
+prototype,lm_pw.pmc,bk_pw.pmc,89,92,39,0,KIDMAN
+prototype,lm_pw.pmc,bl_pw.pmc,89,86,30,0,BOBBY BLAZE
+prototype,lm_pw.pmc,bt_pw.pmc,89,84,32,0,BOOKER-T
+prototype,lm_pw.pmc,bw_pw.pmc,89,86,28,0,BARRY WINDHAM
+prototype,lm_pw.pmc,cb_pw.pmc,89,85,35,0,CHRIS BENOIT
+prototype,lm_pw.pmc,cg_pw.pmc,89,90,43,0,CHAVO GUERRERO JR.
+prototype,lm_pw.pmc,ch_pw.pmc,89,88,32,0,CURT HENNIG
+prototype,lm_pw.pmc,cj_pw.pmc,89,92,42,0,CHRIS JERICHO
+prototype,lm_pw.pmc,dd_pw.pmc,89,85,34,0,DOUG DELLINGER
+prototype,lm_pw.pmc,di_pw.pmc,89,87,30,0,DISCO INFERNO
+prototype,lm_pw.pmc,dm_pw.pmc,89,94,39,0,DEAN MALENKO
+prototype,lm_pw.pmc,dp_pw.pmc,89,88,35,0,DIAMOND DALLAS PAGE
+prototype,lm_pw.pmc,eb_pw.pmc,89,91,40,0,ERIC BISCHOFF
+prototype,lm_pw.pmc,eg_pw.pmc,89,88,39,0,EDDY GUERRERO
+prototype,lm_pw.pmc,em_pw.pmc,89,89,37,0,ERNEST MILLER
+prototype,lm_pw.pmc,go_pw.pmc,89,85,32,0,GOLDBERG
+prototype,lm_pw.pmc,hh_pw.pmc,89,86,28,0,HOLLYWOOD HOGAN
+prototype,lm_pw.pmc,ho_pw.pmc,89,88,34,0,HORACE
+prototype,lm_pw.pmc,jg_pw.pmc,89,94,43,0,JUVENTUD GUERRERA
+prototype,lm_pw.pmc,jh_pw.pmc,89,84,37,0,JIMMY HART
+prototype,lm_pw.pmc,ka_pw.pmc,89,86,33,0,KANYON
+prototype,lm_pw.pmc,kk_pw.pmc,89,86,34,0,KENNY KAOS
+prototype,lm_pw.pmc,kn_pw.pmc,89,87,28,0,KEVIN NASH
+prototype,lm_pw.pmc,ko_pw.pmc,89,90,40,0,KONNAN
+prototype,lm_pw.pmc,kz_pw.pmc,89,89,41,0,KAZ HAYASHI
+prototype,lm_pw.pmc,lj_pw.pmc,89,88,74,0,LIZMARK JR.
+prototype,lm_pw.pmc,ll_pw.pmc,89,86,31,0,LEX LUGER
+prototype,lm_pw.pmc,lp_pw.pmc,89,93,35,0,LA PARKA
+prototype,lm_pw.pmc,lx_pw.pmc,89,95,43,0,LASH LEROUX
+prototype,lm_pw.pmc,mb_pw.pmc,89,85,38,0,BUFF BAGWELL
+prototype,lm_pw.pmc,mg_pw.pmc,89,80,28,0,"""MEAN"" GENE OKERLUND"
+prototype,lm_pw.pmc,mm_pw.pmc,89,84,31,0,RANDY SAVAGE
+prototype,lm_pw.pmc,ns_pw.pmc,89,86,31,0,NORMAN SMILEY
+prototype,lm_pw.pmc,pi_pw.pmc,89,89,59,0,PRINCE IAUKEA
+prototype,lm_pw.pmc,ps_pw.pmc,89,92,63,0,PSYCHOSIS
+prototype,lm_pw.pmc,ra_pw.pmc,89,91,35,0,RAVEN
+prototype,lm_pw.pmc,rev1_pw.pmc,89,32,2,0,
+prototype,lm_pw.pmc,rev2_pw.pmc,89,22,2,0,
+prototype,lm_pw.pmc,rev3_pw.pmc,89,22,2,0,
+prototype,lm_pw.pmc,rf_pw.pmc,89,89,37,0,RIC FLAIR
+prototype,lm_pw.pmc,rm_pw.pmc,89,97,44,0,REY MYSTERIO JR.
+prototype,lm_pw.pmc,rs_pw.pmc,89,87,29,0,RICK STEINER
+prototype,lm_pw.pmc,sa_pw.pmc,89,87,35,0,SATURN
+prototype,lm_pw.pmc,sg_pw.pmc,89,87,32,0,SGT. BUDDY LEE PARKER
+prototype,lm_pw.pmc,sh_pw.pmc,89,87,32,0,SCOTT HALL
+prototype,lm_pw.pmc,sm_pw.pmc,89,87,32,0,STEVE MCMICHAEL
+prototype,lm_pw.pmc,sn_pw.pmc,89,92,32,0,SCOTT NORTON
+prototype,lm_pw.pmc,so_pw.pmc,89,90,43,0,SONNY ONOO
+prototype,lm_pw.pmc,ss_pw.pmc,89,87,29,0,SCOTT STEINER
+prototype,lm_pw.pmc,st_pw.pmc,89,92,36,0,WOLFPAC STING
+prototype,lm_pw.pmc,sy_pw.pmc,89,85,29,0,STEVIE RAY
+prototype,lm_pw.pmc,wpn_pw.pmc,89,33,3,0,
+prototype,lm_pw.pmc,wr_pw.pmc,89,87,35,0,WRATH
+prototype,lm_pw.pmc,ws_pw.pmc,89,92,36,0,STING
+prototype,sr_pw.pmc,aa_pw.pmc,81,88,37,0,ARN ANDERSON
+prototype,sr_pw.pmc,aw_pw.pmc,81,91,32,0,ALEX WRIGHT
+prototype,sr_pw.pmc,base_pw.pmc,81,111,5,0,
+prototype,sr_pw.pmc,bb_pw.pmc,81,84,35,0,BAM BAM BIGELOW
+prototype,sr_pw.pmc,bd_pw.pmc,81,88,39,0,BOBBY DUNCUM JR.
+prototype,sr_pw.pmc,be_pw.pmc,81,90,41,0,BOBBY EATON
+prototype,sr_pw.pmc,bh_pw.pmc,81,89,36,0,BRET HART
+prototype,sr_pw.pmc,bk_pw.pmc,81,92,27,0,KIDMAN
+prototype,sr_pw.pmc,bl_pw.pmc,81,86,42,0,BOBBY BLAZE
+prototype,sr_pw.pmc,bt_pw.pmc,81,84,47,0,BOOKER-T
+prototype,sr_pw.pmc,bw_pw.pmc,81,86,49,0,BARRY WINDHAM
+prototype,sr_pw.pmc,cb_pw.pmc,81,85,32,0,CHRIS BENOIT
+prototype,sr_pw.pmc,cg_pw.pmc,81,90,32,0,CHAVO GUERRERO JR.
+prototype,sr_pw.pmc,ch_pw.pmc,81,88,37,0,CURT HENNIG
+prototype,sr_pw.pmc,cj_pw.pmc,81,92,38,0,CHRIS JERICHO
+prototype,sr_pw.pmc,dd_pw.pmc,81,85,33,0,DOUG DELLINGER
+prototype,sr_pw.pmc,di_pw.pmc,81,87,43,0,DISCO INFERNO
+prototype,sr_pw.pmc,dm_pw.pmc,81,94,33,0,DEAN MALENKO
+prototype,sr_pw.pmc,dp_pw.pmc,81,88,38,0,DIAMOND DALLAS PAGE
+prototype,sr_pw.pmc,eb_pw.pmc,81,91,35,0,ERIC BISCHOFF
+prototype,sr_pw.pmc,eg_pw.pmc,81,88,27,0,EDDY GUERRERO
+prototype,sr_pw.pmc,em_pw.pmc,81,89,33,0,ERNEST MILLER
+prototype,sr_pw.pmc,go_pw.pmc,81,85,38,0,GOLDBERG
+prototype,sr_pw.pmc,hh_pw.pmc,81,86,35,0,HOLLYWOOD HOGAN
+prototype,sr_pw.pmc,ho_pw.pmc,81,88,34,0,HORACE
+prototype,sr_pw.pmc,jg_pw.pmc,81,94,31,0,JUVENTUD GUERRERA
+prototype,sr_pw.pmc,jh_pw.pmc,81,84,37,0,JIMMY HART
+prototype,sr_pw.pmc,ka_pw.pmc,81,86,33,0,KANYON
+prototype,sr_pw.pmc,kk_pw.pmc,81,86,36,0,KENNY KAOS
+prototype,sr_pw.pmc,kn_pw.pmc,81,87,39,0,KEVIN NASH
+prototype,sr_pw.pmc,ko_pw.pmc,81,90,31,0,KONNAN
+prototype,sr_pw.pmc,kz_pw.pmc,81,89,30,0,KAZ HAYASHI
+prototype,sr_pw.pmc,lj_pw.pmc,81,88,28,0,LIZMARK JR.
+prototype,sr_pw.pmc,ll_pw.pmc,81,86,35,0,LEX LUGER
+prototype,sr_pw.pmc,lp_pw.pmc,81,93,29,0,LA PARKA
+prototype,sr_pw.pmc,lx_pw.pmc,81,95,34,0,LASH LEROUX
+prototype,sr_pw.pmc,mb_pw.pmc,81,85,33,0,BUFF BAGWELL
+prototype,sr_pw.pmc,mg_pw.pmc,81,80,30,0,"""MEAN"" GENE OKERLUND"
+prototype,sr_pw.pmc,mm_pw.pmc,81,84,33,0,RANDY SAVAGE
+prototype,sr_pw.pmc,ns_pw.pmc,81,86,31,0,NORMAN SMILEY
+prototype,sr_pw.pmc,pi_pw.pmc,81,89,29,0,PRINCE IAUKEA
+prototype,sr_pw.pmc,ps_pw.pmc,81,92,36,0,PSYCHOSIS
+prototype,sr_pw.pmc,ra_pw.pmc,81,91,38,0,RAVEN
+prototype,sr_pw.pmc,rev1_pw.pmc,81,32,2,0,
+prototype,sr_pw.pmc,rev2_pw.pmc,81,22,2,0,
+prototype,sr_pw.pmc,rev3_pw.pmc,81,22,2,0,
+prototype,sr_pw.pmc,rf_pw.pmc,81,89,35,0,RIC FLAIR
+prototype,sr_pw.pmc,rm_pw.pmc,81,97,31,0,REY MYSTERIO JR.
+prototype,sr_pw.pmc,rs_pw.pmc,81,87,43,0,RICK STEINER
+prototype,sr_pw.pmc,sa_pw.pmc,81,87,29,0,SATURN
+prototype,sr_pw.pmc,sg_pw.pmc,81,87,32,0,SGT. BUDDY LEE PARKER
+prototype,sr_pw.pmc,sh_pw.pmc,81,87,34,0,SCOTT HALL
+prototype,sr_pw.pmc,sm_pw.pmc,81,87,38,0,STEVE MCMICHAEL
+prototype,sr_pw.pmc,sn_pw.pmc,81,92,41,0,SCOTT NORTON
+prototype,sr_pw.pmc,so_pw.pmc,81,90,38,0,SONNY ONOO
+prototype,sr_pw.pmc,ss_pw.pmc,81,87,39,0,SCOTT STEINER
+prototype,sr_pw.pmc,st_pw.pmc,81,92,34,0,WOLFPAC STING
+prototype,sr_pw.pmc,sy_pw.pmc,81,85,69,0,STEVIE RAY
+prototype,sr_pw.pmc,wpn_pw.pmc,81,33,4,0,
+prototype,sr_pw.pmc,wr_pw.pmc,81,87,33,0,WRATH
+prototype,sr_pw.pmc,ws_pw.pmc,81,92,34,0,STING
+retail,ba_pw.pmc,aa_pw.pmc,113,88,47,8,ARN ANDERSON
+retail,ba_pw.pmc,aw_pw.pmc,113,91,44,9,ALEX WRIGHT
+retail,ba_pw.pmc,base_pw.pmc,113,117,9,0,
+retail,ba_pw.pmc,bb_pw.pmc,113,84,53,10,BAM BAM BIGELOW
+retail,ba_pw.pmc,bd_pw.pmc,113,88,35,7,BOBBY DUNCUM JR.
+retail,ba_pw.pmc,be_pw.pmc,113,90,52,9,BOBBY EATON
+retail,ba_pw.pmc,bh_pw.pmc,113,89,46,9,BRET HART
+retail,ba_pw.pmc,bk_pw.pmc,113,92,45,7,KIDMAN
+retail,ba_pw.pmc,bl_pw.pmc,113,87,41,8,BOBBY BLAZE
+retail,ba_pw.pmc,bt_pw.pmc,113,84,43,9,BOOKER-T
+retail,ba_pw.pmc,bw_pw.pmc,113,87,45,9,BARRY WINDHAM
+retail,ba_pw.pmc,cb_pw.pmc,113,85,46,9,CHRIS BENOIT
+retail,ba_pw.pmc,cg_pw.pmc,113,90,34,8,CHAVO GUERRERO JR.
+retail,ba_pw.pmc,ch_pw.pmc,113,88,54,10,CURT HENNIG
+retail,ba_pw.pmc,cj_pw.pmc,113,92,50,9,CHRIS JERICHO
+retail,ba_pw.pmc,dd_pw.pmc,113,85,45,9,DOUG DELLINGER
+retail,ba_pw.pmc,di_pw.pmc,113,87,50,8,DISCO INFERNO
+retail,ba_pw.pmc,dm_pw.pmc,113,94,41,8,DEAN MALENKO
+retail,ba_pw.pmc,dp_pw.pmc,113,88,41,9,DIAMOND DALLAS PAGE
+retail,ba_pw.pmc,eb_pw.pmc,113,91,48,7,ERIC BISCHOFF
+retail,ba_pw.pmc,eg_pw.pmc,113,87,36,6,EDDY GUERRERO
+retail,ba_pw.pmc,em_pw.pmc,113,89,42,8,ERNEST MILLER
+retail,ba_pw.pmc,go_pw.pmc,113,85,41,9,GOLDBERG
+retail,ba_pw.pmc,hh_pw.pmc,113,86,70,9,HOLLYWOOD HOGAN
+retail,ba_pw.pmc,ho_pw.pmc,113,88,65,10,HORACE
+retail,ba_pw.pmc,jg_pw.pmc,113,94,42,10,JUVENTUD GUERRERA
+retail,ba_pw.pmc,jh_pw.pmc,113,84,38,8,JIMMY HART
+retail,ba_pw.pmc,ka_pw.pmc,113,86,46,10,KANYON
+retail,ba_pw.pmc,kk_pw.pmc,113,86,41,10,KENNY KAOS
+retail,ba_pw.pmc,kn_pw.pmc,113,87,54,8,KEVIN NASH
+retail,ba_pw.pmc,ko_pw.pmc,113,90,41,8,KONNAN
+retail,ba_pw.pmc,kz_pw.pmc,113,89,38,9,KAZ HAYASHI
+retail,ba_pw.pmc,lj_pw.pmc,113,88,35,8,LIZMARK JR.
+retail,ba_pw.pmc,ll_pw.pmc,113,86,53,9,LEX LUGER
+retail,ba_pw.pmc,lp_pw.pmc,113,93,45,7,LA PARKA
+retail,ba_pw.pmc,lx_pw.pmc,113,95,39,8,LASH LEROUX
+retail,ba_pw.pmc,mb_pw.pmc,113,85,41,9,BUFF BAGWELL
+retail,ba_pw.pmc,mg_pw.pmc,113,80,41,8,"""MEAN"" GENE OKERLUND"
+retail,ba_pw.pmc,mm_pw.pmc,113,82,50,8,RANDY SAVAGE
+retail,ba_pw.pmc,ns_pw.pmc,113,86,48,9,NORMAN SMILEY
+retail,ba_pw.pmc,pi_pw.pmc,113,89,33,7,PRINCE IAUKEA
+retail,ba_pw.pmc,ps_pw.pmc,113,92,41,8,PSYCHOSIS
+retail,ba_pw.pmc,ra_pw.pmc,113,89,45,9,RAVEN
+retail,ba_pw.pmc,rev1_pw.pmc,113,32,16,0,
+retail,ba_pw.pmc,rev2_pw.pmc,113,22,16,0,
+retail,ba_pw.pmc,rev3_pw.pmc,113,22,6,0,
+retail,ba_pw.pmc,rf_pw.pmc,113,89,48,8,RIC FLAIR
+retail,ba_pw.pmc,rm_pw.pmc,113,97,42,8,REY MYSTERIO JR.
+retail,ba_pw.pmc,rs_pw.pmc,113,88,48,10,RICK STEINER
+retail,ba_pw.pmc,sa_pw.pmc,113,88,43,8,SATURN
+retail,ba_pw.pmc,sg_pw.pmc,113,87,35,7,SGT. BUDDY LEE PARKER
+retail,ba_pw.pmc,sh_pw.pmc,113,87,52,10,SCOTT HALL
+retail,ba_pw.pmc,sm_pw.pmc,113,87,50,9,STEVE MCMICHAEL
+retail,ba_pw.pmc,sn_pw.pmc,113,92,51,9,SCOTT NORTON
+retail,ba_pw.pmc,so_pw.pmc,113,90,44,9,SONNY ONOO
+retail,ba_pw.pmc,ss_pw.pmc,113,87,50,9,SCOTT STEINER
+retail,ba_pw.pmc,st_pw.pmc,113,92,50,8,WOLFPAC STING
+retail,ba_pw.pmc,sy_pw.pmc,113,85,44,9,STEVIE RAY
+retail,ba_pw.pmc,wpn_pw.pmc,113,33,6,1,
+retail,ba_pw.pmc,wr_pw.pmc,113,88,46,9,WRATH
+retail,ba_pw.pmc,ws_pw.pmc,113,92,50,8,STING
+retail,lm_pw.pmc,aa_pw.pmc,89,88,38,0,ARN ANDERSON
+retail,lm_pw.pmc,aw_pw.pmc,89,91,41,0,ALEX WRIGHT
+retail,lm_pw.pmc,base_pw.pmc,89,117,7,0,
+retail,lm_pw.pmc,bb_pw.pmc,89,84,28,0,BAM BAM BIGELOW
+retail,lm_pw.pmc,bd_pw.pmc,89,88,34,0,BOBBY DUNCUM JR.
+retail,lm_pw.pmc,be_pw.pmc,89,90,41,0,BOBBY EATON
+retail,lm_pw.pmc,bh_pw.pmc,89,89,41,0,BRET HART
+retail,lm_pw.pmc,bk_pw.pmc,89,92,39,0,KIDMAN
+retail,lm_pw.pmc,bl_pw.pmc,89,87,31,0,BOBBY BLAZE
+retail,lm_pw.pmc,bt_pw.pmc,89,84,32,0,BOOKER-T
+retail,lm_pw.pmc,bw_pw.pmc,89,87,28,0,BARRY WINDHAM
+retail,lm_pw.pmc,cb_pw.pmc,89,85,35,0,CHRIS BENOIT
+retail,lm_pw.pmc,cg_pw.pmc,89,90,43,0,CHAVO GUERRERO JR.
+retail,lm_pw.pmc,ch_pw.pmc,89,88,32,0,CURT HENNIG
+retail,lm_pw.pmc,cj_pw.pmc,89,92,42,0,CHRIS JERICHO
+retail,lm_pw.pmc,dd_pw.pmc,89,85,34,0,DOUG DELLINGER
+retail,lm_pw.pmc,di_pw.pmc,89,87,30,0,DISCO INFERNO
+retail,lm_pw.pmc,dm_pw.pmc,89,94,40,0,DEAN MALENKO
+retail,lm_pw.pmc,dp_pw.pmc,89,88,35,0,DIAMOND DALLAS PAGE
+retail,lm_pw.pmc,eb_pw.pmc,89,91,40,0,ERIC BISCHOFF
+retail,lm_pw.pmc,eg_pw.pmc,89,87,39,0,EDDY GUERRERO
+retail,lm_pw.pmc,em_pw.pmc,89,89,37,0,ERNEST MILLER
+retail,lm_pw.pmc,go_pw.pmc,89,85,32,0,GOLDBERG
+retail,lm_pw.pmc,hh_pw.pmc,89,86,28,0,HOLLYWOOD HOGAN
+retail,lm_pw.pmc,ho_pw.pmc,89,88,34,0,HORACE
+retail,lm_pw.pmc,jg_pw.pmc,89,94,43,0,JUVENTUD GUERRERA
+retail,lm_pw.pmc,jh_pw.pmc,89,84,37,0,JIMMY HART
+retail,lm_pw.pmc,ka_pw.pmc,89,86,33,0,KANYON
+retail,lm_pw.pmc,kk_pw.pmc,89,86,34,0,KENNY KAOS
+retail,lm_pw.pmc,kn_pw.pmc,89,87,30,0,KEVIN NASH
+retail,lm_pw.pmc,ko_pw.pmc,89,90,40,0,KONNAN
+retail,lm_pw.pmc,kz_pw.pmc,89,89,41,0,KAZ HAYASHI
+retail,lm_pw.pmc,lj_pw.pmc,89,88,74,0,LIZMARK JR.
+retail,lm_pw.pmc,ll_pw.pmc,89,86,31,0,LEX LUGER
+retail,lm_pw.pmc,lp_pw.pmc,89,93,35,0,LA PARKA
+retail,lm_pw.pmc,lx_pw.pmc,89,95,43,0,LASH LEROUX
+retail,lm_pw.pmc,mb_pw.pmc,89,85,38,0,BUFF BAGWELL
+retail,lm_pw.pmc,mg_pw.pmc,89,80,28,0,"""MEAN"" GENE OKERLUND"
+retail,lm_pw.pmc,mm_pw.pmc,89,82,31,0,RANDY SAVAGE
+retail,lm_pw.pmc,ns_pw.pmc,89,86,31,0,NORMAN SMILEY
+retail,lm_pw.pmc,pi_pw.pmc,89,89,59,0,PRINCE IAUKEA
+retail,lm_pw.pmc,ps_pw.pmc,89,92,63,0,PSYCHOSIS
+retail,lm_pw.pmc,ra_pw.pmc,89,89,34,0,RAVEN
+retail,lm_pw.pmc,rev1_pw.pmc,89,32,2,0,
+retail,lm_pw.pmc,rev2_pw.pmc,89,22,2,0,
+retail,lm_pw.pmc,rev3_pw.pmc,89,22,2,0,
+retail,lm_pw.pmc,rf_pw.pmc,89,89,37,0,RIC FLAIR
+retail,lm_pw.pmc,rm_pw.pmc,89,97,44,0,REY MYSTERIO JR.
+retail,lm_pw.pmc,rs_pw.pmc,89,88,29,0,RICK STEINER
+retail,lm_pw.pmc,sa_pw.pmc,89,88,35,0,SATURN
+retail,lm_pw.pmc,sg_pw.pmc,89,87,32,0,SGT. BUDDY LEE PARKER
+retail,lm_pw.pmc,sh_pw.pmc,89,87,32,0,SCOTT HALL
+retail,lm_pw.pmc,sm_pw.pmc,89,87,32,0,STEVE MCMICHAEL
+retail,lm_pw.pmc,sn_pw.pmc,89,92,32,0,SCOTT NORTON
+retail,lm_pw.pmc,so_pw.pmc,89,90,43,0,SONNY ONOO
+retail,lm_pw.pmc,ss_pw.pmc,89,87,29,0,SCOTT STEINER
+retail,lm_pw.pmc,st_pw.pmc,89,92,36,0,WOLFPAC STING
+retail,lm_pw.pmc,sy_pw.pmc,89,85,29,0,STEVIE RAY
+retail,lm_pw.pmc,wpn_pw.pmc,89,33,3,0,
+retail,lm_pw.pmc,wr_pw.pmc,89,88,38,0,WRATH
+retail,lm_pw.pmc,ws_pw.pmc,89,92,36,0,STING
+retail,sr_pw.pmc,aa_pw.pmc,81,88,37,0,ARN ANDERSON
+retail,sr_pw.pmc,aw_pw.pmc,81,91,32,0,ALEX WRIGHT
+retail,sr_pw.pmc,base_pw.pmc,81,117,8,0,
+retail,sr_pw.pmc,bb_pw.pmc,81,84,35,0,BAM BAM BIGELOW
+retail,sr_pw.pmc,bd_pw.pmc,81,88,40,0,BOBBY DUNCUM JR.
+retail,sr_pw.pmc,be_pw.pmc,81,90,41,0,BOBBY EATON
+retail,sr_pw.pmc,bh_pw.pmc,81,89,36,0,BRET HART
+retail,sr_pw.pmc,bk_pw.pmc,81,92,27,0,KIDMAN
+retail,sr_pw.pmc,bl_pw.pmc,81,87,43,0,BOBBY BLAZE
+retail,sr_pw.pmc,bt_pw.pmc,81,84,47,0,BOOKER-T
+retail,sr_pw.pmc,bw_pw.pmc,81,87,49,0,BARRY WINDHAM
+retail,sr_pw.pmc,cb_pw.pmc,81,85,32,0,CHRIS BENOIT
+retail,sr_pw.pmc,cg_pw.pmc,81,90,32,0,CHAVO GUERRERO JR.
+retail,sr_pw.pmc,ch_pw.pmc,81,88,37,0,CURT HENNIG
+retail,sr_pw.pmc,cj_pw.pmc,81,92,38,0,CHRIS JERICHO
+retail,sr_pw.pmc,dd_pw.pmc,81,85,33,0,DOUG DELLINGER
+retail,sr_pw.pmc,di_pw.pmc,81,87,43,0,DISCO INFERNO
+retail,sr_pw.pmc,dm_pw.pmc,81,94,34,0,DEAN MALENKO
+retail,sr_pw.pmc,dp_pw.pmc,81,88,38,0,DIAMOND DALLAS PAGE
+retail,sr_pw.pmc,eb_pw.pmc,81,91,35,0,ERIC BISCHOFF
+retail,sr_pw.pmc,eg_pw.pmc,81,87,28,0,EDDY GUERRERO
+retail,sr_pw.pmc,em_pw.pmc,81,89,33,0,ERNEST MILLER
+retail,sr_pw.pmc,go_pw.pmc,81,85,38,0,GOLDBERG
+retail,sr_pw.pmc,hh_pw.pmc,81,86,35,0,HOLLYWOOD HOGAN
+retail,sr_pw.pmc,ho_pw.pmc,81,88,34,0,HORACE
+retail,sr_pw.pmc,jg_pw.pmc,81,94,32,0,JUVENTUD GUERRERA
+retail,sr_pw.pmc,jh_pw.pmc,81,84,37,0,JIMMY HART
+retail,sr_pw.pmc,ka_pw.pmc,81,86,33,0,KANYON
+retail,sr_pw.pmc,kk_pw.pmc,81,86,38,0,KENNY KAOS
+retail,sr_pw.pmc,kn_pw.pmc,81,87,39,0,KEVIN NASH
+retail,sr_pw.pmc,ko_pw.pmc,81,90,31,0,KONNAN
+retail,sr_pw.pmc,kz_pw.pmc,81,89,30,0,KAZ HAYASHI
+retail,sr_pw.pmc,lj_pw.pmc,81,88,28,0,LIZMARK JR.
+retail,sr_pw.pmc,ll_pw.pmc,81,86,35,0,LEX LUGER
+retail,sr_pw.pmc,lp_pw.pmc,81,93,30,0,LA PARKA
+retail,sr_pw.pmc,lx_pw.pmc,81,95,34,0,LASH LEROUX
+retail,sr_pw.pmc,mb_pw.pmc,81,85,33,0,BUFF BAGWELL
+retail,sr_pw.pmc,mg_pw.pmc,81,80,31,0,"""MEAN"" GENE OKERLUND"
+retail,sr_pw.pmc,mm_pw.pmc,81,82,33,0,RANDY SAVAGE
+retail,sr_pw.pmc,ns_pw.pmc,81,86,33,0,NORMAN SMILEY
+retail,sr_pw.pmc,pi_pw.pmc,81,89,29,0,PRINCE IAUKEA
+retail,sr_pw.pmc,ps_pw.pmc,81,92,36,0,PSYCHOSIS
+retail,sr_pw.pmc,ra_pw.pmc,81,89,38,0,RAVEN
+retail,sr_pw.pmc,rev1_pw.pmc,81,32,2,0,
+retail,sr_pw.pmc,rev2_pw.pmc,81,22,2,0,
+retail,sr_pw.pmc,rev3_pw.pmc,81,22,2,0,
+retail,sr_pw.pmc,rf_pw.pmc,81,89,35,0,RIC FLAIR
+retail,sr_pw.pmc,rm_pw.pmc,81,97,31,0,REY MYSTERIO JR.
+retail,sr_pw.pmc,rs_pw.pmc,81,88,43,0,RICK STEINER
+retail,sr_pw.pmc,sa_pw.pmc,81,88,29,0,SATURN
+retail,sr_pw.pmc,sg_pw.pmc,81,87,33,0,SGT. BUDDY LEE PARKER
+retail,sr_pw.pmc,sh_pw.pmc,81,87,34,0,SCOTT HALL
+retail,sr_pw.pmc,sm_pw.pmc,81,87,38,0,STEVE MCMICHAEL
+retail,sr_pw.pmc,sn_pw.pmc,81,92,41,0,SCOTT NORTON
+retail,sr_pw.pmc,so_pw.pmc,81,90,38,0,SONNY ONOO
+retail,sr_pw.pmc,ss_pw.pmc,81,87,39,0,SCOTT STEINER
+retail,sr_pw.pmc,st_pw.pmc,81,92,34,0,WOLFPAC STING
+retail,sr_pw.pmc,sy_pw.pmc,81,85,69,0,STEVIE RAY
+retail,sr_pw.pmc,wpn_pw.pmc,81,33,4,0,
+retail,sr_pw.pmc,wr_pw.pmc,81,88,34,0,WRATH
+retail,sr_pw.pmc,ws_pw.pmc,81,92,34,0,STING
