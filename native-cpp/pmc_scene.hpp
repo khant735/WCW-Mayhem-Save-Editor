@@ -64,6 +64,7 @@ struct PmcSceneSlot {
  PmcSceneMode mode=PmcSceneMode::AutoResponse;
  bool visible=true,weapon=true,rootTravel=false;
  unsigned responseVariant=0;
+ unsigned responseDelay=0; // user inspection offset, not native timing
  PoseVec position{};
  int yawDegrees=180;
 };
@@ -130,11 +131,18 @@ inline std::optional<size_t> pmcSceneUniqueRow(const PmcDirectory& dir,unsigned 
   if(row.valid&&row.hasId&&row.id==id){if(out)return {};out=i;}}
  return out;
 }
-// One integer 30 Hz clock, no time stretching. Native reaction trigger delays
-// are unknown; hold the final response frame instead of restarting mid-move.
-inline unsigned pmcSceneTick(unsigned tick,unsigned duration,bool response){
+// One integer 30 Hz clock, no time stretching. Inspection-only phase offset:
+// hold the first response pose before its start and its final pose afterward.
+inline constexpr unsigned pmcMaxResponseDelay=255;
+inline unsigned pmcSceneSpan(unsigned duration,bool response,unsigned delay=0){
  pmc_require(duration>0,"PMC scene: zero duration");
- return response?pmcHoldTick(tick,duration):tick%duration;
+ pmc_require(delay<=pmcMaxResponseDelay,"PMC scene: response delay out of range");
+ pmc_require(!response||duration<=UINT32_MAX-delay,"PMC scene: span overflow");
+ return duration+(response?delay:0);
+}
+inline unsigned pmcSceneTick(unsigned tick,unsigned duration,bool response,unsigned delay=0){
+ (void)pmcSceneSpan(duration,response,delay);
+ return response?pmcHoldTick(tick>delay?tick-delay:0,duration):tick%duration;
 }
 struct PmcSceneMaterialRange {unsigned first{},count{};};
 inline void appendPmcSceneInstance(ObjModel& scene,const ObjModel& instance,

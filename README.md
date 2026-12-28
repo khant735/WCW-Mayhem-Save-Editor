@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-28 — Linked response countdown and contact inspection (WIP)
+
+Both original GAME.OVR revisions initialize a context-dependent linked-response countdown (+0xCE = 5) and gate a subsequent pending-to-current action ID transfer. This is not yet verified as a five-frame visual reaction delay. The Character scene now has a per-slot manual response delay (0–255 native 30 Hz ticks), preserving each clip's root/rotation sampling and extending the scene without stretching or restarting the shorter response. Default zero preserves prior behaviour. Static contact calculations, orientation evidence, Hogan's separate LEGDROP and the 30/40 numbered namespace gaps are documented, not guessed into automatic gameplay rules. Both original archives passed the delayed audit (777,005 July and 774,310 retail inspection ticks); Build 135 passed its Windows workflow. [Trace, controls, evidence boundaries and validation](research/2026-12-28-pmc-contact-countdown.md).
+
 ## 2026-12-28 — PMC unequal-duration comparison and contextual response trace (WIP)
 
 The optional side-by-side Compare pair preview now accepts a unique verified response record even if its duration differs, retaining both 30 Hz clocks and holding the shorter clip's final pose/root sample through the longer inspection span. The new full pair audit evaluates 1,330 prototype and 1,326 retail strict candidates (all 56 equipped pairs in each); six portable regression suites passed. Native contextual response selectors were verified in both original GAME.OVR files, including the distinct July overlay base. Hogan's equipped PWRSLAM and separate LEGDROP records remain unchanged; actual contact timing, native action chains and legacy ownership are still unresolved. [Trace, tested timing and numbered-slot gap inventory](research/2026-12-28-pmc-response-timing.md).

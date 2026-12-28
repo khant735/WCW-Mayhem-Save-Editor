@@ -27,6 +27,10 @@ int main(){try{
  check(positions.size()==66,"grid overlap");slots[0].model="st_psx.p3o";check(slots[1].model=="go_psx.p3o","independent model assignment");
  PmcMetadataTable metadata(6);metadata[1].responses={2,3,-1,4,5};check(pmcSceneResponse(metadata,1,0)==2&&pmcSceneResponse(metadata,1,1)==3&&!pmcSceneResponse(metadata,1,2),"response IDs");
  check(pmcSceneTick(30,12,true)==11&&pmcSceneTick(30,12,false)==6,"different duration timing");
+ check(pmcSceneSpan(83,true,30)==113&&pmcSceneSpan(83,false,30)==83,"delayed span, idle unaffected");
+ check(pmcSceneTick(0,83,true,30)==0&&pmcSceneTick(29,83,true,30)==0&&pmcSceneTick(30,83,true,30)==0&&pmcSceneTick(31,83,true,30)==1&&pmcSceneTick(112,83,true,30)==82&&pmcSceneTick(200,83,true,30)==82,"delayed start and end hold");
+ check(pmcSceneTick(30,12,false,30)==6&&pmcSceneTick(300,1,true,255)==0,"idle and one tick response");
+ bool invalidDelay=false;try{(void)pmcSceneSpan(83,true,256);}catch(const std::exception&){invalidDelay=true;}check(invalidDelay,"delay bounds");
  check(pmcPairDuration(105,83)==105&&pmcPairDuration(61,65)==65,"pair spans both directions");
  check(pmcHoldTick(104,105)==104&&pmcHoldTick(104,83)==82&&pmcHoldTick(64,61)==60,"pair final hold");
  check(pmcHoldTick(0,1)==0&&pmcHoldTick(10,1)==0,"one-tick track");

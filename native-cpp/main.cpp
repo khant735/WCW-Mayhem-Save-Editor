@@ -2029,7 +2029,7 @@ static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out)
    else if(slot.model.empty()||!slot.visible)continue;
    else try{choice=scene_choose(slot);}catch(const std::exception& e){if(sceneNote.empty())sceneNote=mayhem::pmcSceneSlotLabel(i)+" clip unavailable; bind pose: "+e.what();}
    auto& asset=scene_asset(slot.model);
-   unsigned tick=choice.clip?mayhem::pmcSceneTick(motionTick,choice.clip->duration,choice.reaction):0;
+   unsigned tick=choice.clip?mayhem::pmcSceneTick(motionTick,choice.clip->duration,choice.reaction,slot.responseDelay):0;
    Key key{slot.model,choice.bank,choice.row,tick,slot.rootTravel};
    auto [p,inserted]=poses.try_emplace(key);
    if(inserted){
@@ -2046,7 +2046,7 @@ static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out)
    // not suppress a valid wrestler.
    mayhem::appendPmcSceneInstance(out,p->second.model,slot.position,slot.yawDegrees,range);
    ++sceneVisibleCount;if(choice.reaction)++sceneAutoCount;if(!asset.bind.skeletalPose||!choice.clip)++sceneStaticCount;
-   if(choice.clip&&asset.bind.skeletalPose&&(choice.reaction||slot.mode==mayhem::PmcSceneMode::Manual||!activeMotion))duration=std::max(duration,choice.clip->duration);
+   if(choice.clip&&asset.bind.skeletalPose&&(choice.reaction||slot.mode==mayhem::PmcSceneMode::Manual||!activeMotion))duration=std::max(duration,mayhem::pmcSceneSpan(choice.clip->duration,choice.reaction,slot.responseDelay));
    if(slot.weapon&&choice.clip&&asset.bind.skeletalPose){
     try{
      const auto& entry=scene_directory(choice.bank).entries[choice.row];
@@ -2559,7 +2559,7 @@ struct SceneEditor {
  size_t current=0;bool autoFirst=sceneAutoFirst;
  std::string primary=selected?selected->name:"";
 };
-enum { SE_LIST=210,SE_MODEL,SE_MODE,SE_VARIANT,SE_BANK,SE_CLIP,SE_X,SE_Y,SE_Z,SE_YAW,SE_VISIBLE,SE_WEAPON,SE_ROOT,SE_AUTO,SE_FILL,SE_ROSTER,SE_ARRANGE,SE_CLEAR,SE_APPLY,SE_INCLUDE_CAW,SE_DUPLICATES,SE_JOBBERS,SE_DEVELOPERS,SE_BODY,SE_HAIR,SE_PRIMARY_BODY,SE_PRIMARY_HAIR,SE_PALETTE,SE_PRIMARY_PALETTE };
+enum { SE_LIST=210,SE_MODEL,SE_MODE,SE_VARIANT,SE_BANK,SE_CLIP,SE_X,SE_Y,SE_Z,SE_YAW,SE_VISIBLE,SE_WEAPON,SE_ROOT,SE_AUTO,SE_FILL,SE_ROSTER,SE_ARRANGE,SE_CLEAR,SE_APPLY,SE_INCLUDE_CAW,SE_DUPLICATES,SE_JOBBERS,SE_DEVELOPERS,SE_BODY,SE_HAIR,SE_PRIMARY_BODY,SE_PRIMARY_HAIR,SE_PALETTE,SE_PRIMARY_PALETTE ,SE_DELAY};
 static int scene_combo(HWND h,int id){return int(SendDlgItemMessageA(h,id,CB_GETCURSEL,0,0));}
 static void scene_add(HWND h,int id,const std::string& label){SendDlgItemMessageA(h,id,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));}
 static void scene_select(HWND h,int id,int row){SendDlgItemMessageA(h,id,CB_SETCURSEL,row,0);}
@@ -2605,7 +2605,7 @@ static void scene_editor_records(HWND h,size_t selectedRow=SIZE_MAX){
  }catch(const std::exception&){}
 }
 static void scene_editor_mode(HWND h){
- auto mode=scene_combo(h,SE_MODE);EnableWindow(GetDlgItem(h,SE_VARIANT),mode==0);EnableWindow(GetDlgItem(h,SE_BANK),mode==2);EnableWindow(GetDlgItem(h,SE_CLIP),mode==2);
+ auto mode=scene_combo(h,SE_MODE);EnableWindow(GetDlgItem(h,SE_VARIANT),mode==0);EnableWindow(GetDlgItem(h,SE_DELAY),mode==0);EnableWindow(GetDlgItem(h,SE_BANK),mode==2);EnableWindow(GetDlgItem(h,SE_CLIP),mode==2);
 }
 static void scene_editor_list(HWND h,SceneEditor& ed){
  auto list=GetDlgItem(h,SE_LIST);SendMessageA(list,WM_SETREDRAW,FALSE,0);SendMessageA(list,LB_RESETCONTENT,0,0);
@@ -2613,6 +2613,7 @@ static void scene_editor_list(HWND h,SceneEditor& ed){
   auto& s=ed.slots[i];std::string name=s.model.empty()?(i==0&&ed.autoFirst?"Auto (when response exists)":"Unused"):asset_label(s.model);
   if(mayhem::pmcUnresolvedTemplate(s.model)&&!caw_composition_recipe(s.model)){name="CAW "+s.model.substr(4)+" (assembly unverified)";if(auto r=std::find_if(ed.roster.begin(),ed.roster.end(),[&](const auto& entry){return entry.first==s.model;});r!=ed.roster.end())name=r->second;}
   auto label=mayhem::pmcSceneSlotLabel(i)+": "+name+(s.model.empty()||s.visible?"":" (hidden)");
+  if(s.mode==mayhem::PmcSceneMode::AutoResponse&&s.responseDelay)label+=" [+"+std::to_string(s.responseDelay)+" ticks]";
   SendMessageA(list,LB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));
  }
  SendMessageA(list,LB_SETCURSEL,ed.current,0);SendMessageA(list,WM_SETREDRAW,TRUE,0);InvalidateRect(list,nullptr,TRUE);
@@ -2620,7 +2621,7 @@ static void scene_editor_list(HWND h,SceneEditor& ed){
 static void scene_editor_load(HWND h,SceneEditor& ed){
  auto& s=ed.slots[ed.current];int model=0;
  for(size_t i=0;i<ed.roster.size();++i)if(ed.roster[i].first==caw_preset_id(s.model)){model=int(i+1);break;}
- scene_select(h,SE_MODEL,model);scene_variant_controls(h,SE_BODY,SE_HAIR,SE_PALETTE,s.model);scene_select(h,SE_MODE,int(s.mode));scene_select(h,SE_VARIANT,int(s.responseVariant));
+ scene_select(h,SE_MODEL,model);scene_variant_controls(h,SE_BODY,SE_HAIR,SE_PALETTE,s.model);scene_select(h,SE_MODE,int(s.mode));scene_select(h,SE_VARIANT,int(s.responseVariant));SetDlgItemInt(h,SE_DELAY,s.responseDelay,FALSE);
  auto bankName=s.bank.empty()?mayhem::pmcModelBank(s.model,native_model_banks):s.bank;
  if(s.bank.empty()&&external_model_key(s.model)){auto k=s.model.substr(9);auto b=externalAssets.association(k,externalAssets.models[k].pmc,".pmc");if(!b.empty())bankName="external:"+b;}
  int bank=0;for(size_t i=0;i<motionBanks.size();++i)if(lower_asset(motionBanks[i].name)==bankName){bank=int(i);break;}
@@ -2633,6 +2634,7 @@ static bool scene_editor_read(HWND h,SceneEditor& ed){
  auto s=ed.slots[ed.current];int model=scene_combo(h,SE_MODEL),mode=scene_combo(h,SE_MODE),variant=scene_combo(h,SE_VARIANT);
  if(model<0||size_t(model)>ed.roster.size()||mode<0||mode>3||variant<0||variant>4)return false;
  s.model=model?ed.roster[size_t(model-1)].first:"";if(model>0&&ed.roster[size_t(model-1)].available&&!scene_variant_read(h,SE_BODY,SE_HAIR,SE_PALETTE,s.model))return false;s.mode=mayhem::PmcSceneMode(mode);s.responseVariant=unsigned(variant);
+ if(s.mode==mayhem::PmcSceneMode::AutoResponse){BOOL ok=FALSE;auto delay=GetDlgItemInt(h,SE_DELAY,&ok,FALSE);if(!ok||delay>mayhem::pmcMaxResponseDelay){MessageBoxA(h,"Response inspection delay must be 0 to 255 ticks.","Invalid response delay",MB_OK|MB_ICONWARNING);return false;}s.responseDelay=delay;}
  for(int i=0;i<4;++i){BOOL ok=FALSE;int value=int(GetDlgItemInt(h,SE_X+i,&ok,TRUE));int limit=i==3?360:24000;
   if(!ok||value< -limit||value>limit){MessageBoxA(h,"Position must be -24000 to 24000; yaw -360 to 360 degrees.","Invalid scene transform",MB_OK|MB_ICONWARNING);return false;}
   if(i==3)s.yawDegrees=value;else s.position[size_t(i)]=value;
@@ -2666,8 +2668,9 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
   make("BUTTON","Visible",BS_AUTOCHECKBOX|WS_TABSTOP,327,256,100,24,SE_VISIBLE);
   make("BUTTON","Attach prop",BS_AUTOCHECKBOX|WS_TABSTOP,435,256,115,24,SE_WEAPON);
   make("BUTTON","Root travel",BS_AUTOCHECKBOX|WS_TABSTOP,555,256,150,24,SE_ROOT);
-  label("Position in model units; shared 30 Hz scene clock.",327,289,378);
-  label("Shorter responses hold final frame; contact alignment is WIP.",327,312,378);
+  label("Response delay (30 Hz ticks; manual)",327,289,264);
+  make("EDIT","0",WS_BORDER|WS_TABSTOP|ES_NUMBER,600,286,105,24,SE_DELAY);
+  label("Inspection only: holds first/final pose; contact WIP.",327,312,378);
   make("BUTTON","Apply slot",WS_TABSTOP,327,345,112,28,SE_APPLY);
   make("BUTTON","Fill opponents",WS_TABSTOP,445,345,130,28,SE_FILL);
   make("BUTTON","Fill roster",WS_TABSTOP,581,345,124,28,SE_ROSTER);

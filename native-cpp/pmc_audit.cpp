@@ -1,6 +1,7 @@
 #include "psx_disc.hpp"
 #include "pmc_catalog.hpp"
 #include "pmc_identity.hpp"
+#include "pmc_scene.hpp"
 #include <iostream>
 using namespace wcw;
 using namespace mayhem;
@@ -59,6 +60,14 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
      for(unsigned tick=0;tick<duration;++tick){
       auto a=pmcHoldTick(tick,clip.duration),v=pmcHoldTick(tick,response.duration);
       (void)samplePmc(clip,a);(void)samplePmcRoot(clip,a);(void)samplePmc(response,v);(void)samplePmcRoot(response,v);
+     }
+     // Inspection offsets are deliberately arbitrary, not native timing estimates.
+     for(unsigned delay:{1u,30u,pmcMaxResponseDelay}){
+      auto span=std::max(clip.duration,pmcSceneSpan(response.duration,true,delay));
+      for(unsigned tick=0;tick<span;++tick){
+       auto a=pmcHoldTick(tick,clip.duration),v=pmcSceneTick(tick,response.duration,true,delay);
+       (void)samplePmc(clip,a);(void)samplePmcRoot(clip,a);(void)samplePmc(response,v);(void)samplePmcRoot(response,v);
+      }
      }
      std::cout<<name<<" pair-preview id="<<e.id<<" response="<<response.id<<" ticks="<<clip.duration<<"/"<<response.duration<<" span="<<duration<<" equipped="<<(c.category==PmcCategory::Finisher)<<"\n";}catch(const std::exception& ex){++total.failures;std::cout<<name<<" pair-preview error: "<<ex.what()<<"\n";} }
     minTick=std::min(minTick,clip.duration);maxTick=std::max(maxTick,clip.duration);
