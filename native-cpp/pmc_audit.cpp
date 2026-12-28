@@ -1,5 +1,6 @@
 #include "psx_disc.hpp"
 #include "pmc_catalog.hpp"
+#include "pmc_identity.hpp"
 #include <iostream>
 using namespace wcw;
 using namespace mayhem;
@@ -11,7 +12,7 @@ static Bytes readFile(const std::filesystem::path& p){
  return b;
 }
 struct Totals {size_t banks{},entries{},decoded{},failures{};};
-static bool listRecords=false;
+static bool listRecords=false, fingerprints=false;
 static PmcMetadataTable metadata;
 static PmcRosterRoles roles;
 static PmcTitles titles;
@@ -26,6 +27,7 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
  ++total.banks;
  const auto& bankMetadata=pmcMetadataForBank(name,metadata,profile.prototype);
  try{
+  if(fingerprints)std::cout<<"PMC_BANK_V1\t"<<name<<"\t"<<b.size()<<"\t"<<pmcCrcHex(pmcCrc32(b))<<"\t"<<pmcHex(pmcSha256(b))<<"\n";
   auto d=inspectPmcBank(b,name,profile);size_t good=0,bad=0,keys=0;std::set<unsigned> ids;unsigned minTick=255,maxTick=0;
   total.entries+=d.entries.size();std::array<size_t,pmcCategoryNames.size()> categories{};
   for(size_t i=0;i<d.entries.size();++i){const auto& e=d.entries[i];auto c=classifyPmc(name,e,bankMetadata,roles);++categories[size_t(c.category)];
@@ -41,10 +43,22 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
     std::cout<<"\n";
    }try{
     if(!e.valid)throw std::runtime_error(e.error);
-    auto clip=decodePmcClip(b,e,profile);++good;if(clip.hasId)ids.insert(clip.id);keys+=clip.keys.size();
+    auto clip=decodePmcClip(b,e,profile);
+    if(fingerprints){
+     auto raw=pmcRecordBytes(b,e);auto id=pmcIdentity(raw,clip);
+     std::cout<<"PMC_RECORD_V1\t"<<(profile.prototype?"prototype":"retail")<<"\t"<<profile.fromExecutable<<"\t"<<profile.scale<<"\t"<<profile.scaleFromExecutable
+      <<"\t"<<name<<"\t"<<i+1<<"\t"<<(e.hasId?std::to_string(e.id):"-")<<"\t"<<e.label<<"\t"<<d.layout<<"\t"<<e.offset<<"\t"<<raw.size()
+      <<"\t"<<clip.duration<<"\t"<<clip.keys.size()<<"\t"<<clip.rootKeys.size()<<"\t"<<clip.mode
+      <<"\t"<<pmcCrcHex(id.crc)<<"\t"<<pmcHex(id.raw)<<"\t"<<pmcHex(id.timing)<<"\t"<<pmcHex(id.rotation)<<"\t"<<pmcHex(id.root)<<"\t"<<pmcHex(id.decoded)<<"\t";
+     for(auto channel:profile.channel)std::cout<<channel<<",";
+     std::cout<<"\n";
+    }
+    ++good;if(clip.hasId)ids.insert(clip.id);keys+=clip.keys.size();
     if(listRecords&&pmcBankStem(name)!="fluff")if(auto row=pmcPairedRow(d,i,bankMetadata)){try{auto response=decodePmcClip(b,d.entries[*row],profile);if(response.duration==clip.duration)std::cout<<name<<" synchronized id="<<e.id<<" response="<<response.id<<" ticks="<<clip.duration<<"\n";}catch(const std::exception&){} }
     minTick=std::min(minTick,clip.duration);maxTick=std::max(maxTick,clip.duration);
-   }catch(const std::exception& ex){++bad;std::cout<<name<<" row="<<i<<" id="<<e.id<<" rejected: "<<ex.what()<<"\n";}}
+   }catch(const std::exception& ex){++bad;std::cout<<name<<" row="<<i+1<<" id="<<e.id<<" rejected: "<<ex.what()<<"\n";
+    if(fingerprints&&e.valid){auto raw=pmcRecordBytes(b,e);std::cout<<"PMC_RAW_ONLY_V1\t"<<(profile.prototype?"prototype":"retail")<<"\t"<<name<<"\t"<<i+1<<"\t"<<raw.size()<<"\t"<<pmcCrcHex(pmcCrc32(raw))<<"\t"<<pmcHex(pmcSha256(raw))<<"\n";}
+   }}
   total.decoded+=good;total.failures+=bad;
   std::cout<<name<<" layout="<<d.layout<<" entries="<<d.entries.size()<<" decoded="<<good<<" rejected="<<bad<<" unique_ids="<<ids.size()<<" keys="<<keys;
   if(good)std::cout<<" ticks="<<minTick<<".."<<maxTick;
@@ -58,11 +72,12 @@ static void dataReport(std::span<const uint8_t> b,const PmcProfile& profile,Tota
  for(auto e:entries)if(obj_lower(e.name).ends_with(".pmc"))bankReport(e.name,b.subspan(e.offset,e.size),profile,total);
 }
 int main(int argc,char**argv){try{
- if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--prototype] [--prototype-exe PSX.EXE] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
+ if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--fingerprints] [--prototype] [--prototype-exe PSX.EXE] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
  PmcProfile profile;Totals total;
  for(int i=1;i<argc;++i){
   std::filesystem::path path(argv[i]);auto ext=obj_lower(path.extension().string());
   if(path=="--list"){listRecords=true;continue;}
+  if(path=="--fingerprints"){fingerprints=true;std::cout<<"PMC_RECORD_COLUMNS_V1\trevision\texecutable_anchors\tscale\texecutable_scale\tbank\trow\tid\tlabel\tlayout\toffset\tbytes\tduration\trotation_keys\troot_keys\tmode\tcrc32\traw_sha256\ttiming_sha256\trotation_sha256\troot_sha256\tdecoded_sha256\tchannel_map\n";continue;}
   if(path=="--prototype"){profile=pmcPrototypePreviewProfile();continue;}
   if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");profile=pmcProfileFromPrototypeExe(readFile(argv[i]));continue;}
   if(path=="--fluff"){if(++i==argc)throw std::runtime_error("Missing FLUFF argument");titles=inspectPmcFinisherTitles(readFile(argv[i]));std::cout<<"CAW title keys="<<titles.size()<<"\n";continue;}

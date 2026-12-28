@@ -22,6 +22,7 @@
 #include "pmc_motion.hpp"
 #include "pmc_catalog.hpp"
 #include "pmc_diagnostics.hpp"
+#include "pmc_identity.hpp"
 #include "pmc_weapon.hpp"
 #include "pmc_scene.hpp"
 #include "p3o_opengl.hpp"
@@ -1809,7 +1810,7 @@ static bool preview_root_motion(){return motionRoot&&SendMessageA(motionRoot,BM_
 // Modeless, read-only diagnostic snapshot. Refresh is explicit so selection
 // and clipboard contents are not disrupted by the 30 Hz preview clock.
 static HWND animationDiagnosticsWindow=nullptr;
-static std::string animation_diagnostic_text(){
+static std::string animation_diagnostic_text(bool search=false){
  if(!motion_model_available()||!selected)return "Select an animated model and PMC bank in the asset browser.";
  std::optional<size_t> row;
  auto index=SendMessageA(motionClip,CB_GETCURSEL,0,0);
@@ -1820,23 +1821,46 @@ static std::string animation_diagnostic_text(){
   pairedMotion?&*pairedMotion:nullptr,motionTick,motionDuration,preview_root_motion());
  text="Model: "+selected->name+"\nProfile: "+motionProfileNote+"\n"+text;
  if(!motionError.empty())text+="Preview error: "+motionError+"\n";
+ if(row&&*row<motionDirectory.entries.size()&&motionDirectory.entries[*row].valid)try{
+  auto bank=motion_bank_bytes();const auto& entry=motionDirectory.entries[*row];
+  auto clip=mayhem::decodePmcClip(bank,entry,motionProfile);
+  text+=mayhem::pmcIdentityReport(bank,entry,clip);
+  if(search){
+   mayhem::PmcIdentityScan results;size_t rejectedBanks=0;
+   const auto selectedIndex=SendMessageA(motionBank,CB_GETCURSEL,0,0);
+   for(size_t i=0;i<motionBanks.size();++i)try{
+    const auto& source=motionBanks[i];
+    auto bytes=std::span<const uint8_t>(motionData).subspan(source.offset,source.size);
+    auto directory=mayhem::inspectPmcBank(bytes,external_bank_native(source.name),motionProfile);
+    mayhem::pmcScanIdentityBank(results,source.name,bytes,directory,motionProfile,
+     mayhem::pmcRecordBytes(bank,entry),clip,selectedIndex==int(i+1)?row:std::nullopt);
+   }catch(const std::exception&){++rejectedBanks;}
+   text+=mayhem::pmcIdentityScanReport(results);
+   text+="Rejected banks: "+std::to_string(rejectedBanks)+"\n";
+  }
+ }catch(const std::exception& e){text+="PMC identity unavailable: "+std::string(e.what())+"\n";}
+ else if(search)text+="Select a valid decoded PMC record before searching.\n";
  std::string windows;for(char c:text){if(c=='\n')windows+='\r';windows+=c;}return windows;
 }
-static void refresh_animation_diagnostics(HWND h){
- auto text=animation_diagnostic_text();SetWindowTextA(GetDlgItem(h,1),text.c_str());
+static void refresh_animation_diagnostics(HWND h,bool search=false){
+ auto text=animation_diagnostic_text(search);SetWindowTextA(GetDlgItem(h,1),text.c_str());
 }
 static LRESULT CALLBACK animation_diagnostics_proc(HWND h,UINT m,WPARAM w,LPARAM l){
  switch(m){
  case WM_CREATE:{
   auto edit=CreateWindowExA(WS_EX_CLIENTEDGE,"EDIT","",WS_CHILD|WS_VISIBLE|WS_VSCROLL|WS_HSCROLL|ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|ES_AUTOHSCROLL,0,0,1,1,h,(HMENU)1,GetModuleHandleA(nullptr),nullptr);
   auto refresh=CreateWindowA("BUTTON","Refresh snapshot",WS_CHILD|WS_VISIBLE,0,0,1,1,h,(HMENU)2,GetModuleHandleA(nullptr),nullptr);
-  if(!edit||!refresh)return -1;
+  auto compare=CreateWindowA("BUTTON","Find matching PMC records",WS_CHILD|WS_VISIBLE,0,0,1,1,h,(HMENU)3,GetModuleHandleA(nullptr),nullptr);
+  if(!edit||!refresh||!compare)return -1;
+  SendMessageA(compare,WM_SETFONT,WPARAM(GetStockObject(DEFAULT_GUI_FONT)),TRUE);
+  SendMessageA(edit,EM_SETLIMITTEXT,1024*1024,0);
   SendMessageA(edit,WM_SETFONT,WPARAM(GetStockObject(DEFAULT_GUI_FONT)),TRUE);
   SendMessageA(refresh,WM_SETFONT,WPARAM(GetStockObject(DEFAULT_GUI_FONT)),TRUE);
   refresh_animation_diagnostics(h);return 0;}
  case WM_SIZE:{int width=LOWORD(l),height=HIWORD(l);MoveWindow(GetDlgItem(h,1),8,8,std::max(1,width-16),std::max(1,height-52),TRUE);
-  MoveWindow(GetDlgItem(h,2),8,std::max(8,height-36),150,28,TRUE);return 0;}
- case WM_COMMAND:if(LOWORD(w)==2){refresh_animation_diagnostics(h);return 0;}break;
+  MoveWindow(GetDlgItem(h,2),8,std::max(8,height-36),150,28,TRUE);
+  MoveWindow(GetDlgItem(h,3),166,std::max(8,height-36),200,28,TRUE);return 0;}
+ case WM_COMMAND:if(LOWORD(w)==2||LOWORD(w)==3){refresh_animation_diagnostics(h,LOWORD(w)==3);return 0;}break;
  case WM_CLOSE:DestroyWindow(h);return 0;
  case WM_NCDESTROY:if(animationDiagnosticsWindow==h)animationDiagnosticsWindow=nullptr;break;
  }
@@ -3097,6 +3121,10 @@ static int external_gui_smoke(HWND h){
   SendMessageA(animationPanel,WM_COMMAND,MAKEWPARAM(2,BN_CLICKED),0);
   GetWindowTextA(GetDlgItem(animationPanel,1),diagnosticText,256);
   check(std::string(diagnosticText).find("Select an animated model")!=std::string::npos,"Diagnostics no-disc message missing");
+  check(GetDlgItem(animationPanel,3)!=nullptr,"PMC match button missing");
+  SendMessageA(animationPanel,WM_COMMAND,MAKEWPARAM(3,BN_CLICKED),0);
+  GetWindowTextA(GetDlgItem(animationPanel,1),diagnosticText,256);
+  check(std::string(diagnosticText).find("Select an animated model")!=std::string::npos,"PMC match no-disc guard missing");
   SendMessageA(animationPanel,WM_CLOSE,0,0);check(!animationDiagnosticsWindow,"Diagnostics window did not close");
   // Test modeless lighting editor with synthetic fixture IDs, no commercial assets.
   arenaRig.fixtures={{"floor_1",0,6,{0,40,500},{0,1,0},96},{"floor_2",12,18,{100,40,500},{0,1,0},96}};

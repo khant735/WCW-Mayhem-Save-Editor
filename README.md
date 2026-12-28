@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-28 — PMC animation identification and comparison (WIP)
+
+Select a PMC record, open **Animation Diagnostics (F8)** and choose **Find matching PMC records**. The editor reads the banks already indexed inside the mounted disc's `DATA.BIG` (including the legacy/alternate banks and imported external PMC files), compares duration, exact timing, rotation and root keys, and separates byte-exact, decoded-exact, near and metadata-only candidates. Bank/record CRC32 and SHA-256 plus versioned timing/rotation/root/decoded SHA-256 fingerprints are copyable from the snapshot. Different record IDs, directory layouts and modes do not prevent a decoded comparison. For full cross-revision inventories, use `MayhemPmcAudit --fingerprints` and `tools/compare_pmc_fingerprints.py`. No game data or playback behaviour is changed. The reported walking and finishing-move examples are candidate comparisons, not automatically assigned moves. [Method, examples and test scope](research/2026-12-28-pmc-identification.md).
+
 ## 2026-12-28 — PMC Animation Diagnostics (WIP)
 
 Open **Animation Diagnostics (F8)** from the asset browser or Graphics menu. The optional modeless snapshot reports the selected and model-associated banks, equipped finisher ID, separate roster/CAW titles, record identity and byte range, duplicate IDs, metadata response candidates, 30-tick timing and decoder profile. Refresh manually while playing or paused; copy the read-only report for comparison. Existing preview behaviour and original game data are unchanged. Hogan's reported powerslam/leg-drop discrepancy and the remaining native state and legacy bank investigations are still open; original disc inputs were not available for a new verification run. [Research, diagnostic procedure and test scope](research/2026-12-28-pmc-diagnostics.md).
