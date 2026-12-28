@@ -104,6 +104,9 @@ struct PmcRosterRole {
  std::array<int,2> taunts{-1,-1};
  unsigned titleKey{};
  size_t rosterIndex{};
+ // Aligned raw halfwords in the observed contextual slot region.
+ // Their individual input/context semantics are not yet established.
+ std::vector<std::pair<size_t,int>> contextualFields;
 };
 using PmcRosterRoles=std::map<std::string,PmcRosterRole>;
 using PmcTitles=std::map<unsigned,std::string>;
@@ -116,7 +119,8 @@ inline PmcRosterRoles inspectPmcRosterRoles(std::span<const uint8_t> p){
   size_t q=12+i*508;std::string code{char(p[q+0x1f8]),char(p[q+0x1f9])};code=obj_lower(code);
   if(code.size()!=2||!std::all_of(code.begin(),code.end(),[](char c){return c>='a'&&c<='z';}))continue;
   PmcRosterRole r;r.finisher=pmc_s16(p,q+0x1ec);r.taunts={pmc_s16(p,q+0x1e8),pmc_s16(p,q+0x1ea)};r.titleKey=pmc_u16(p,q+0x1f2);r.rosterIndex=i;
-  out.emplace(code+"_pw",r);
+  for(size_t off=0x98;off<=0x112;off+=2)r.contextualFields.emplace_back(off,pmc_s16(p,q+off));
+  out.emplace(code+"_pw",std::move(r));
  }
  return out;
 }

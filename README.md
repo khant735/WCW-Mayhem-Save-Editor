@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-28 — Billy Kidman contextual aerial candidate (WIP)
+
+Kidman and Rey share byte-identical equipped HURAA/HURAA_D records in each revision (61/61 ticks). Kidman's separate 72-tick TBKSHOT (July 315 / retail 321) is referenced in six roster halfwords and has two contextual candidates without victim-role flags. It is also present in four other active wrestler banks; it is not yet verified as the Shooting Star Press. F8 now shows raw contextual PCH offset matches and target action classes/response-role flags. The separate Hogan LEGDROP and both Sting leg-lock assignments were rechecked against the committed fingerprints. Native input dispatch, actual finisher identity and chained playback remain WIP. [Verified comparisons and diagnostic controls](research/2026-12-28-pmc-kidman-context.md).
+
 ## 2026-12-28 — Linked response countdown and contact inspection (WIP)
 
 Both original GAME.OVR revisions initialize a context-dependent linked-response countdown (+0xCE = 5) and gate a subsequent pending-to-current action ID transfer. This is not yet verified as a five-frame visual reaction delay. The Character scene now has a per-slot manual response delay (0–255 native 30 Hz ticks), preserving each clip's root/rotation sampling and extending the scene without stretching or restarting the shorter response. Default zero preserves prior behaviour. Static contact calculations, orientation evidence, Hogan's separate LEGDROP and the 30/40 numbered namespace gaps are documented, not guessed into automatic gameplay rules. Both original archives passed the delayed audit (777,005 July and 774,310 retail inspection ticks); Build 135 passed its Windows workflow. [Trace, controls, evidence boundaries and validation](research/2026-12-28-pmc-contact-countdown.md).

@@ -33,12 +33,14 @@ int main(){try{
  std::vector<uint8_t> p(base+32);
  put(p,0,0x5248434b);put(p,4,1);put(p,8,508);put(p,block,4);put(p,block+8,2);
  put(p,12+0x1e8,524,2);put(p,12+0x1ea,0xffff,2);
+ put(p,12+0xc4,321,2);put(p,12+0xf0,321,2);
  put(p,12+0x1ec,379,2);put(p,12+0x1f2,43,2);p[12+0x1f8]='B';p[12+0x1f9]='B';
  put(p,table+14,1,2);
  for(unsigned i:{16u,18u,20u,26u})put(p,table+i,0xffff,2);
  p[table+28+25]=1;
  auto meta=inspectPmcMetadata(p);check(meta.size()==2&&meta[0].responses[0]==1&&meta[0].responses[1]==-1&&meta[1].responseRole);
  auto roles=inspectPmcRosterRoles(p);check(roles.at("bb_pw").titleKey==43&&roles.at("bb_pw").finisher==379);
+ check(roles.at("bb_pw").contextualFields.size()==62&&roles.at("bb_pw").contextualFields.at((0xc4-0x98)/2)==std::make_pair(size_t(0xc4),321)&&roles.at("bb_pw").contextualFields.at((0xf0-0x98)/2)==std::make_pair(size_t(0xf0),321));
  check(classifyPmc("BB_pw.pmc",d.entries[0],meta,roles).category==PmcCategory::Finisher);
  check(classifyPmc("XX_pw.pmc",d.entries[0],meta,roles).category==PmcCategory::Move);
  check(classifyPmc("fluff.pmc",d.entries[2],meta,roles).category==PmcCategory::Idle);

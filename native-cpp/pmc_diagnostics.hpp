@@ -53,7 +53,13 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
     <<" | footer ID: "<<(e.hasId?std::to_string(e.id):"none")<<"\n";
  out<<"Byte range: 0x"<<std::hex<<e.offset<<"..0x"<<e.end<<" | relative footer: 0x"<<e.footer<<std::dec<<"\n";
  if(!e.valid){out<<"Invalid record: "<<e.error<<"\n";return out.str();}
- if(e.hasId){out<<"Selected ID lookup: ";describe(e.id);out<<"\n";}
+ if(e.hasId){out<<"Selected ID lookup: ";describe(e.id);out<<"\n";
+  if(expected&&gameplay)if(auto it=roles.find(stem);it!=roles.end()&&!it->second.contextualFields.empty()){
+   out<<"PCH raw contextual halfword matches (0x98..0x112, meanings unverified):";
+   bool any=false;for(const auto& [off,value]:it->second.contextualFields)if(value==int(e.id)){out<<" +0x"<<std::hex<<off<<std::dec;any=true;}
+   if(!any)out<<" none";out<<"\n";
+  }
+ }
  static const PmcMetadataTable empty;
  const auto& metadata=gameplay?pmcMetadataForBank(bank,allMetadata,profile.prototype):empty;
  if(e.hasId&&e.id<metadata.size()){
@@ -63,7 +69,12 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
   for(size_t i=0;i<fields.size();++i){
    out<<"Response candidate +"<<fields[i]<<": ";
    if(m.responses[i]<0)out<<"unavailable / filtered";
-   else{out<<m.responses[i]<<" | ";describe(unsigned(m.responses[i]));}
+   else{auto id=unsigned(m.responses[i]);out<<id<<" | ";describe(id);
+    if(id<metadata.size()){
+     const auto& target=metadata[id];out<<" | target class: "<<target.actionClass<<" | target response-role flag: "<<target.responseRole;
+     if(!target.responseRole)out<<" (not a flagged victim; contextual relation unverified)";
+    }
+   }
    out<<"\n";
   }
   auto pairedRow=pmcPairedRow(d,*row,metadata);
