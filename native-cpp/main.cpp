@@ -1066,7 +1066,8 @@ static void open_disc(){
  auto next=std::make_unique<PSXDisc>(path);
  TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes})ShowWindow(h,SW_HIDE);disc=std::move(next);reset_motion_catalog();load_roster_names();load_model_links();verified_asset_identities.clear();native_model_banks.clear();verified_caw_labels=false;
  if(!disc->prototype){
- try{auto exe=disc->read("SLUS_009.63");auto fluff=disc->read("FLUFF.OVR");verified_caw_labels=caw_retail_revision_matches(exe,fluff);}catch(const std::exception&){}
+ try{auto exe=disc->read("SLUS_009.63");auto fluff=disc->read("FLUFF.OVR");
+  if(motionContextRules)motionContextRules->abilityFluffVerified=mayhem::pmcVerifyAbilityFluff(fluff,disc->prototype);verified_caw_labels=caw_retail_revision_matches(exe,fluff);}catch(const std::exception&){}
  verified_asset_identities["port0037.tim"]="Stevie Ray (retail portrait)";
  try{auto exe=disc->read("SLUS_009.63");constexpr std::size_t table=0x7f4d8;
  if(exe.size()>=table+56&&exe[table+42]==0x10&&exe[table+35]==0xba&&exe[table+39]==0x34){
@@ -1600,6 +1601,7 @@ static void load_motion_catalog(){
   auto exe=disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63");
   motionContextRules->controllerPadVerified=mayhem::pmcVerifyDefaultController(exe,disc->prototype);
   motionContextRules->reversalExeVerified=mayhem::pmcVerifyReversalExecutable(exe,disc->prototype);
+  motionContextRules->abilityExeVerified=mayhem::pmcVerifyAbilityExecutable(exe,disc->prototype);
   try{for(auto e:big_entries(motionData,true))if(lower_asset(e.name)=="wrestler.pch"){
    motionContextRules->reversalTable=mayhem::inspectPmcReversalTable(std::span<const uint8_t>(motionData).subspan(e.offset,e.size));break;
   }}catch(const std::exception&){motionContextRules->reversalTable.reset();}

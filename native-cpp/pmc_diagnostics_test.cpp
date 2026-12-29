@@ -36,8 +36,12 @@ int main(){try{
  auto running=report("HH_pw.pmc","hh_pw.pmc",0);
  check(running.find("release R1, then face-button")!=std::string::npos&&running.find("Running context 3:")!=std::string::npos&&running.find("Native controls: running and rebound")!=std::string::npos);
  rules.holdPathVerified=rules.escapePathVerified=rules.ropePathVerified=true;metadata[10].transitionA=6;
+ rules.abilityOverlayVerified=rules.abilityExeVerified=rules.abilityFluffVerified=rules.interruptVerified=true;
+ roles["hh_pw"].abilities={1,2,3,4,5,6,7,8,9};metadata[10].transitionB=255;metadata[10].abilityMultiplier=3;
  auto hold=report("HH_pw.pmc","hh_pw.pmc",0);
  check(hold.find("attacker state 19 and victim state 20")!=std::string::npos&&hold.find("release all face buttons")!=std::string::npos&&hold.find("revision margin 144")!=std::string::npos);
+ check(hold.find("total 45")!=std::string::npos&&hold.find("(Submission + Strength) x 3 = 24")!=std::string::npos&&hold.find("Conditional third-party hit")!=std::string::npos);
+ rules.abilityFluffVerified=false;check(report("HH_pw.pmc","hh_pw.pmc",0).find("Native initial +0xE6")==std::string::npos);
  rules.holdPathVerified=false;
  check(report("HH_pw.pmc","hh_pw.pmc",0).find("attacker state 19 and victim state 20")==std::string::npos);
  rules.runningPathVerified=false;

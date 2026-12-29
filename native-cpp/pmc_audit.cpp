@@ -146,13 +146,14 @@ int main(int argc,char**argv){try{
   if(path=="--fingerprints"){fingerprints=true;std::cout<<"PMC_RECORD_COLUMNS_V1\trevision\texecutable_anchors\tscale\texecutable_scale\tbank\trow\tid\tlabel\tlayout\toffset\tbytes\tduration\trotation_keys\troot_keys\tmode\tcrc32\traw_sha256\ttiming_sha256\trotation_sha256\troot_sha256\tdecoded_sha256\tchannel_map\n";continue;}
   if(path=="--game"){if(++i==argc)throw std::runtime_error("Missing GAME.OVR");
    auto rules=inspectPmcContextRules(readFile(argv[i]),profile.prototype);
-   rules.controllerPadVerified=pmcVerifyDefaultController(controllerExe,profile.prototype);rules.reversalExeVerified=pmcVerifyReversalExecutable(controllerExe,profile.prototype);controllerRules=rules;
+   rules.controllerPadVerified=pmcVerifyDefaultController(controllerExe,profile.prototype);rules.reversalExeVerified=pmcVerifyReversalExecutable(controllerExe,profile.prototype);rules.abilityExeVerified=pmcVerifyAbilityExecutable(controllerExe,profile.prototype);controllerRules=rules;
    std::cout<<"Controller overlay/default pad anchors: "<<rules.controllerOverlayVerified<<"/"<<rules.controllerPadVerified<<"\n";
    std::cout<<"Loading route / target cycle / run latch anchors: "<<rules.loadingRoutesVerified<<"/"<<rules.targetCycleVerified<<"/"<<rules.runLatchVerified<<" | reversal overlay/exe: "<<rules.reversalOverlayVerified<<"/"<<rules.reversalExeVerified<<" | running path: "<<rules.runningPathVerified<<" | hold/escape/rope: "<<rules.holdPathVerified<<"/"<<rules.escapePathVerified<<"/"<<rules.ropePathVerified<<"\n";
+   std::cout<<"Ability overlay/exe / interrupt / pin transitions: "<<rules.abilityOverlayVerified<<"/"<<rules.abilityExeVerified<<"/"<<rules.interruptVerified<<"/"<<rules.pinTransitionVerified<<"\n";
    std::cout<<"GAME.OVR mask/routing table: "<<rules.masks.size()<<" masks, "<<rules.route.size()<<" rows; anchors matched\n";continue;}
   if(path=="--prototype"){profile=pmcPrototypePreviewProfile();continue;}
   if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");controllerExe=readFile(argv[i]);profile=pmcProfileFromPrototypeExe(controllerExe);continue;}
-  if(path=="--fluff"){if(++i==argc)throw std::runtime_error("Missing FLUFF argument");titles=inspectPmcFinisherTitles(readFile(argv[i]));std::cout<<"CAW title keys="<<titles.size()<<"\n";continue;}
+  if(path=="--fluff"){if(++i==argc)throw std::runtime_error("Missing FLUFF argument");auto b=readFile(argv[i]);if(controllerRules){controllerRules->abilityFluffVerified=pmcVerifyAbilityFluff(b,profile.prototype);std::cout<<"Ability FLUFF anchors: "<<controllerRules->abilityFluffVerified<<"\n";}titles.clear();try{titles=inspectPmcFinisherTitles(b);}catch(const std::exception&){if(!profile.prototype)throw;}std::cout<<"CAW title keys="<<titles.size()<<"\n";continue;}
   if(path=="--stats"){if(++i==argc)throw std::runtime_error("Missing stats argument");stats=readFile(argv[i]);joinStats();continue;}
   if(path=="--pch"){if(++i==argc)throw std::runtime_error("Missing PCH argument");readMetadata(readFile(argv[i]));continue;}
   if(path=="--exe"){if(++i==argc)throw std::runtime_error("Missing executable argument");controllerExe=readFile(argv[i]);profile=pmcProfileFromExe(controllerExe);continue;}

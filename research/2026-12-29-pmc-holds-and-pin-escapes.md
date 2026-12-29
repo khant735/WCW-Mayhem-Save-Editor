@@ -4,7 +4,7 @@ Build 169 follow-up. Read-only audit of the archived originals; no game bytes ex
 
 ## Linked hold entry
 
-The contact helper's **PCH metadata bytes +10 and +11 are transition selectors**, not assumed ability scores. Either equal to 6 requests attacker state 19 and linked victim state 20 after preceding contact/reversal/animation gates:
+The contact helper tests **PCH metadata bytes +10 and +11**. Build 171 additionally verified these signed ability selectors in the initial +0xE6 calculation; see [ability and interruption follow-up](2026-12-29-pmc-abilities-and-interrupts.md). Either equal to 6 requests attacker state 19 and linked victim state 20 after preceding contact/reversal/animation gates:
 
 | Path | USA retail | July |
 |---|---|---|

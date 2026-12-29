@@ -14,7 +14,7 @@ def signed(v,n):
 def execute(code,base,start,end,regs,mem,lookup=None,terminal=None):
     r=[0]*32
     for k,v in regs.items():r[k]=v
-    pending=None;pc=start;calls=[]
+    pending=None;pc=start;calls=[];lo=0
     def load(a,n):return sum(mem.get(a+i,0)<<(8*i) for i in range(n))
     def store(a,n,v):
         for i in range(n):mem[a+i]=(v>>(8*i))&255
@@ -30,6 +30,9 @@ def execute(code,base,start,end,regs,mem,lookup=None,terminal=None):
         a,b=r[rs],r[rt];i=signed(w,16);target=None
         if op==0:
             if fn==0:r[rd]=b<<sh
+            elif fn==2:r[rd]=b>>sh
+            elif fn==24:lo=(signed(a,32)*signed(b,32))&0xffffffff
+            elif fn==18:r[rd]=lo
             elif fn==3:r[rd]=signed(b,32)>>sh
             elif fn==33:r[rd]=a+b
             elif fn==35:r[rd]=a-b

@@ -72,6 +72,10 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    if(controlsVerified&&pmcReversalVerified(contextRules)){
     out<<"PCH reversal set (+0x23): "<<it->second.reversalSet<<" | native 4-participant path forces set 3 (original saved in actor +0xB2)\n";
    }
+   if(contextVerified&&contextRules->abilityExeVerified&&contextRules->abilityFluffVerified)if(auto total=pmcAbilityTotal(it->second)){
+    out<<"PCH abilities (+0x10..18): ";for(size_t j=0;j<9;++j)out<<(j?", ":"")<<pmcAbilityNames[j]<<" "<<it->second.abilities[j];
+    out<<" | total "<<*total<<". New CAW budget: 55 (saved budget - sum); built-in roster is not capped at 55.\n";
+   }
    auto rt=rosterTitles.find(it->first);auto ct=titles.find(it->second.titleKey);
    out<<"Advertised roster title: "<<(rt==rosterTitles.end()?"unavailable":rt->second)<<"\n";
    out<<"CAW title: "<<(ct==titles.end()?"unavailable":ct->second)<<"\n";
@@ -149,6 +153,10 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
     out<<"Native pin states 68/69: exhausted escape countdown requests state 41; count uses +0xCA / 45, third-count branch checks attacker +0xDA >= "<<(profile.prototype?70:65)<<" with referee, health and rule gates. Not a wall-clock timer.\n";
    if(contextRules->ropePathVerified&&(tags&pmcTypeBit(PmcMoveType::NativeHoldEntry)))
     out<<"Native hold rope geometry: revision margin "<<(profile.prototype?8:144)<<" in game units; linked actors move together. Rule/location/hold gates apply; no world geometry simulated.\n";
+   if(contextRules->interruptVerified&&(tags&pmcTypeBit(PmcMoveType::NativeHoldEntry)))
+    out<<"Conditional third-party hit: target +0xAA != 0 or state 19 clears both linked +0xF2 counters and sets target +0xCC = -1. July also clears partner +0xBE bit 0x2000; not a universal interruption rule.\n";
+   if(tags&pmcTypeBit(PmcMoveType::NativePinTransition))
+    out<<(e.id==58?"Native state 41: KIKMAJO 58 if linked actor remains state 68 with +0xA3 nonzero; missing/non-68 link requests state 59.":"Native interrupted state 68 requests state 63 and PINSPLT 63 if +0xB2 == 2, otherwise 64.")<<" Conditional clip request only; contact and timing not simulated.\n";
    if(contextRules->targetCycleVerified)out<<"L2: target pointer cycles on a new press (both revisions); prototype CHANGE ATTACKER / retail CHANGE OPPONENT. Eligibility conditions apply; not a PMC clip.\n";
    if(contextRules->runLatchVerified)out<<"R1: conditional run-start request state 6 on new press; release clears latch. Rope rebound / attack runtime timing not simulated.\n";
    if(contextRules->runningPathVerified){
@@ -163,7 +171,11 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    out<<"Default controller masks verified (both revisions); L1 0x100, R1 0x200, L2 0x400 are separate from the 11-column table.\n";
   }
   out<<"PCH native action class: "<<m.actionClass<<" | response-role flag: "<<m.responseRole<<"\n";
-  if(m.transitionA>=0)out<<"PCH transition bytes +10/+11: "<<m.transitionA<<"/"<<m.transitionB<<"\n";
+  if(m.transitionA>=0)out<<"PCH raw selector bytes +10/+11: "<<m.transitionA<<"/"<<m.transitionB<<"\n";
+  if(contextVerified&&contextRules->abilityOverlayVerified&&contextRules->abilityExeVerified&&contextRules->abilityFluffVerified&&expected&&gameplay&&!m.responseRole)if(auto it=roles.find(stem);it!=roles.end()){
+   int a=pmcAbilityIndex(m.transitionA,4),b=pmcAbilityIndex(m.transitionB,0);
+   if(auto value=pmcAbilityBase(it->second,m))out<<"Native initial +0xE6 calculation: ("<<pmcAbilityNames[a]<<" + "<<pmcAbilityNames[b]<<") x "<<int(int16_t(m.abilityMultiplier))<<" = "<<*value<<" (metadata multiplier; caller override and later modifiers possible; not final damage).\n";
+  }
   if(contextVerified&&(m.actionClass==5||m.actionClass==12)){
    out<<"Native eligibility branch (not a complete evaluator): opponent state +0x68 = 2 or 3 requires matching actor state.\n";
    out<<"Native contact component limits (+0x0C/+0x0E): "<<(m.actionClass==12?640:(profile.prototype?480:320))
