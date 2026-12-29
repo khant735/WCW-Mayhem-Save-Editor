@@ -209,6 +209,7 @@ static mayhem::PmcProfile motionProfile{};
 static mayhem::PmcDirectory motionDirectory;
 static mayhem::PmcMetadataTable motionMetadata;
 static mayhem::PmcRosterRoles motionRoles;
+static std::optional<mayhem::PmcContextRules> motionContextRules;
 static mayhem::PmcTitles motionTitles;
 static mayhem::PmcRosterTitles motionRosterTitles;
 static bool motion_controls_visible(){return motionType&&IsWindowVisible(motionType);}
@@ -309,7 +310,7 @@ static void reset_motion_selection(){
 }
 static void reset_motion_catalog(){
  reset_scene();
- motionPropBank.reset();motionPropSlots.reset();motionPropRows.clear();motionData.clear();motionBanks.clear();motionMetadata.clear();motionRoles.clear();motionTitles.clear();motionRosterTitles.clear();motionCatalogLoaded=false;verifiedPrototypeIdleCycle=false;motionProfile={};motionProfileNote.clear();
+ motionPropBank.reset();motionPropSlots.reset();motionPropRows.clear();motionData.clear();motionBanks.clear();motionMetadata.clear();motionRoles.clear();motionContextRules.reset();motionTitles.clear();motionRosterTitles.clear();motionCatalogLoaded=false;verifiedPrototypeIdleCycle=false;motionProfile={};motionProfileNote.clear();
 }
 
 static bool is_model_name(const std::string& name){return mayhem::p3o_name(name)||caw_composition_recipe(name)!=nullptr;}
@@ -1592,7 +1593,11 @@ static void load_motion_catalog(){
   }
   std::sort(motionBanks.begin(),motionBanks.end(),[](const auto& a,const auto& b){return lower_asset(a.name)<lower_asset(b.name);});
  }catch(const std::exception& e){motionProfileNote=e.what();motionData.clear();motionBanks.clear();}
- if(!disc->prototype)try{motionPropSlots=mayhem::pmoRetailModelSlots(disc->read("GAME.OVR"));}catch(const std::exception&){}
+ try{
+  auto game=disc->read("GAME.OVR");
+  if(!disc->prototype)try{motionPropSlots=mayhem::pmoRetailModelSlots(game);}catch(const std::exception&){}
+  motionContextRules=mayhem::inspectPmcContextRules(game,disc->prototype);
+ }catch(const std::exception&){motionContextRules.reset();}
  try{
   auto fluff=disc->read("FLUFF.OVR");
   verifiedPrototypeIdleCycle=disc->prototype&&mayhem::pmcVerifiedPrototypeIdleCycle(fluff);
@@ -1847,7 +1852,7 @@ static std::string animation_diagnostic_text(bool search=false){
  if(rosterIdleAlternate){sampled=primary_motion_sample(sampleTick);row=mayhem::pmcRosterIdleIdRow(motionDirectory,sampled->id);}
  auto text=mayhem::pmcDiagnosticReport(motion_bank_name(),expected,motionDirectory,row,motionProfile,
   motionMetadata,motionRoles,motionTitles,motionRosterTitles,sampled,
-  pairedMotion?&*pairedMotion:nullptr,sampleTick,rosterIdleAlternate?sampled->duration:motionDuration,preview_root_motion());
+  pairedMotion?&*pairedMotion:nullptr,sampleTick,rosterIdleAlternate?sampled->duration:motionDuration,preview_root_motion(),motionContextRules?&*motionContextRules:nullptr);
  // An explicit scene opponent is only an inspection source. Native taunt
  // theft uses the linked opponent PCH plus the game's loaded-ID table.
  if(!external_active()&&sceneSlots[0].visible&&!sceneSlots[0].model.empty()){
