@@ -1848,6 +1848,16 @@ static std::string animation_diagnostic_text(bool search=false){
  auto text=mayhem::pmcDiagnosticReport(motion_bank_name(),expected,motionDirectory,row,motionProfile,
   motionMetadata,motionRoles,motionTitles,motionRosterTitles,sampled,
   pairedMotion?&*pairedMotion:nullptr,sampleTick,rosterIdleAlternate?sampled->duration:motionDuration,preview_root_motion());
+ // An explicit scene opponent is only an inspection source. Native taunt
+ // theft uses the linked opponent PCH plus the game's loaded-ID table.
+ if(!external_active()&&sceneSlots[0].visible&&!sceneSlots[0].model.empty()){
+  const auto opponent=mayhem::pmcModelBank(sceneSlots[0].model,native_model_banks);
+  if(auto it=motionRoles.find(mayhem::pmcBankStem(opponent));it!=motionRoles.end()){
+   text+="\nOpponent 1 contextual taunt source ("+opponent+"; manual scene slot):\n";
+   text+=mayhem::pmcTauntSourceReport(it->second,nullptr);
+   text+="Native opponent-table use is conditional; no bank switch or stolen-taunt playback implied.\n";
+  }
+ }
  if(rosterIdleAlternate)text+="July automatic idle cycle | scene tick "+std::to_string(motionTick)+" / "+std::to_string(motionDuration)+" | displayed record is the actual sampled phase.\n";
  text+=std::string("Native rotation mirror: ")+(motionProfile.mirrorFromExecutable?(scenePrimaryMirror?"on":"off"):"unavailable (executable not verified)")+"; root unchanged; compare track normal.\n";
  text="Model: "+selected->name+"\nProfile: "+motionProfileNote+"\n"+text;
