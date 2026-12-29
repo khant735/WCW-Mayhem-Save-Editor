@@ -94,6 +94,20 @@ static void dataReport(std::span<const uint8_t> b,const PmcProfile& profile,Tota
  auto entries=big_entries(b,true);metadata.clear();roles.clear();rosterTitles.clear();
  for(auto e:entries)if(obj_lower(e.name)=="wrestler.pch")readMetadata(b.subspan(e.offset,e.size));
  for(auto e:entries)if(obj_lower(e.name).ends_with(".pmc"))bankReport(e.name,b.subspan(e.offset,e.size),profile,total);
+ size_t contextual=0,equipped=0,localContext=0,localEquipped=0,class18=0;
+ for(const auto& [stem,role]:roles){
+  std::set<unsigned> ids;
+  for(const auto& e:entries)if(obj_lower(e.name)==stem+".pmc"){
+   auto dir=inspectPmcBank(b.subspan(e.offset,e.size),e.name,profile);
+   for(const auto& row:dir.entries)if(row.valid&&row.hasId)ids.insert(row.id);
+   break;
+  }
+  auto count=[&](int id,size_t& total,size_t& own){if(id<0)return;++total;if(ids.count(unsigned(id)))++own;if(size_t(id)<metadata.size()&&metadata[id].actionClass==18)++class18;};
+  for(auto id:role.contextualTaunts)count(id,contextual,localContext);
+  for(auto id:role.taunts)count(id,equipped,localEquipped);
+ }
+ std::cout<<"taunt contextual slots="<<contextual<<" own-bank matches="<<localContext<<" equipped slots="<<equipped<<" own-bank matches="<<localEquipped<<" class18="<<class18<<"\n";
+
 }
 int main(int argc,char**argv){try{
  if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--angle-audit] [--fingerprints] [--prototype] [--prototype-exe PSX.EXE] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
