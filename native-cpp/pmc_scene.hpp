@@ -66,6 +66,7 @@ struct PmcSceneSlot {
  unsigned responseVariant=0;
  unsigned responseDelay=0; // user inspection offset, not native timing
  bool manualOneShot=false;
+ bool mirrorPose=false; // manual native rotation mirror; not world placement
  PoseVec position{};
  int yawDegrees=180;
 };
