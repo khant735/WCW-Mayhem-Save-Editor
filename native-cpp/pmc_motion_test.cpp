@@ -47,6 +47,16 @@ int main(){try{
   need(b==original,"bank remains unchanged");
  }
  fails([]{inspectPmc(wcw::Bytes(3));});
+ // Mirror after interpolation: averaging -1 and 0 floors to -1,
+ // then mirrored Y/Z are +1, not zero. Halfword negation wraps.
+ PmcClip mir;mir.duration=3;mir.ticks={0,2};mir.keys.resize(2);
+ mir.keys[0][12]={7,-1,-32768};mir.keys[1][12]={9,0,-32768};
+ PmcProfile mp;mp.mirrorFromExecutable=true;std::swap(mp.mirrorChannel[2],mp.mirrorChannel[12]);
+ need(samplePmcPose(mir,1,mp,true)[2]==std::array<double,3>{8,1,-32768},"native mirror after interpolation");
+ need(samplePmcPose(mir,0,mp,true)[2]==std::array<double,3>{7,1,-32768},"native exact mirror");
+ need(samplePmcPose(mir,1,mp,false)==samplePmc(mir,1),"ordinary pose unchanged");
+ fails([&]{samplePmcPose(mir,1,PmcProfile{},true);});
+ auto badMirror=mp;badMirror.mirrorChannel[1]=2;fails([&]{samplePmcPose(mir,1,badMirror,true);});
  // Fake executable profile: independently constructed bytes, not a game file.
  wcw::Bytes exe(2048+0x80000);const std::string magic="PS-X EXE";
  std::copy(magic.begin(),magic.end(),exe.begin());put(exe,0x18,0x80010000,4);put(exe,0x1c,0x80000,4);
@@ -56,6 +66,14 @@ int main(){try{
  put(exe,addr(0x8008b344),336,4);
  auto profile=pmcProfileFromExe(exe);
  need(profile.fromExecutable&&profile.scaleFromExecutable&&profile.channel[0]==19&&profile.scale==336,"executable profile");
+ need(!profile.mirrorFromExecutable,"unverified mirror disabled");
+ put(exe,addr(0x800554cc),0x92830051,4);
+ put(exe,addr(0x800554e8),0x2442f3b4,4);
+ put(exe,addr(0x80055698),0x00021023,4);
+ put(exe,addr(0x80055ae4),0x00031023,4);
+ for(unsigned j=0;j<20;++j)exe[addr(0x8008f3b4)+j]=uint8_t(19-j);
+ std::swap(exe[addr(0x8008f3b4)+2],exe[addr(0x8008f3b4)+12]);
+ need(pmcProfileFromExe(exe).mirrorFromExecutable,"verified mirror map");
  exe[addr(0x8008f3a0)]=18;fails([&]{pmcProfileFromExe(exe);});
  exe[addr(0x8008f3a0)]=19;exe[addr(0x80055bd4)]^=1;fails([&]{pmcProfileFromExe(exe);});
  // Synthetic July address/operand fixtures, no executable or game bytes embedded.
