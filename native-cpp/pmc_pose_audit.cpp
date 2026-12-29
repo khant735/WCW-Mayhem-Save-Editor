@@ -13,8 +13,8 @@ static Bytes file(const char* p){
 int main(int argc,char** argv){try{
  bool retail=argc>1&&std::string_view(argv[1])=="--retail";
  if(retail){++argv;--argc;}
- if(argc!=3&&argc!=4){std::cerr<<"Usage: MayhemPmcPoseAudit [--retail] <DATA.BIG> <MOTEX.BIG> [executable]\n";return 2;}
- auto d=file(argv[1]),m=file(argv[2]);auto p=retail?(argc==4?pmcProfileFromExe(file(argv[3])):PmcProfile{}):(argc==4?pmcProfileFromPrototypeExe(file(argv[3])):pmcPrototypePreviewProfile());std::map<std::string,BigEntry> models;
+ if(argc<3||argc>5){std::cerr<<"Usage: MayhemPmcPoseAudit [--retail] <DATA.BIG> <MOTEX.BIG> [executable [FLUFF.OVR]]\n";return 2;}
+ auto d=file(argv[1]),m=file(argv[2]);auto p=retail?(argc>=4?pmcProfileFromExe(file(argv[3])):PmcProfile{}):(argc>=4?pmcProfileFromPrototypeExe(file(argv[3])):pmcPrototypePreviewProfile());std::map<std::string,BigEntry> models;
  auto span=[](const Bytes& b,const BigEntry&e){return std::span<const uint8_t>(b).subspan(e.offset,e.size);};
  for(auto e:big_entries(m,true))models.emplace(obj_lower(e.name),e);
  size_t modelCount=0,records=0,poses=0,failed=0,changed=0;
@@ -26,6 +26,24 @@ int main(int argc,char** argv){try{
   auto layout=decodeP3OLayout(rawBytes);auto dir=inspectPmcBank(bank,e.name,p);
   auto selected=pmcRosterIdleRow(dir,p.prototype);if(!selected)throw std::runtime_error("default roster idle missing");
   auto idle=decodePmcClip(bank,dir.entries[*selected],p);
+  if(argc==5){
+   auto overlay=file(argv[4]);const bool verified=pmcVerifiedPrototypeIdleCycle(overlay);
+   if(verified==retail)throw std::runtime_error("FLUFF revision/cycle anchor mismatch");
+   if(verified){
+    auto other=pmcRosterIdleIdRow(dir,0);if(!other)throw std::runtime_error("Missing FEIDLE1");
+    auto alternate=decodePmcClip(bank,dir.entries[*other],p);
+    const unsigned cycle=idle.duration+alternate.duration;
+    if(idle.id!=1||alternate.id!=0||cycle!=340)throw std::runtime_error("Unexpected FE cycle duration");
+    for(unsigned t=0;t<cycle*2;++t){
+     auto phase=pmcPrototypeIdleSample(t,idle.duration,alternate.duration);
+     const auto& clip=phase.id==1?idle:alternate;
+     if(phase.tick>=clip.duration||phase.id!=clip.id)throw std::runtime_error("Invalid FE phase");
+     auto posed=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,phase.tick));
+     if(posed.vertices.size()!=bind.vertices.size())throw std::runtime_error("FE cycle topology changed");
+    }
+    std::cout<<"Prototype FE cycle: "<<idle.duration<<"/"<<alternate.duration<<" ticks, "<<cycle*2<<" poses\n";
+   }else std::cout<<"Retail: no prototype cycle anchors; FEIDLE1 default unchanged\n";
+  }
   auto first=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(idle,0));
   bool moving=false;
   for(unsigned tick=1;tick<idle.duration;++tick){
