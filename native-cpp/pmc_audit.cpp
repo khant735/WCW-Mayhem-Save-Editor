@@ -143,7 +143,7 @@ int main(int argc,char**argv){try{
    auto rules=inspectPmcContextRules(readFile(argv[i]),profile.prototype);
    rules.controllerPadVerified=pmcVerifyDefaultController(controllerExe,profile.prototype);controllerRules=rules;
    std::cout<<"Controller overlay/default pad anchors: "<<rules.controllerOverlayVerified<<"/"<<rules.controllerPadVerified<<"\n";
-   std::cout<<"Loading route / target cycle / run latch anchors: "<<rules.loadingRoutesVerified<<"/"<<rules.targetCycleVerified<<"/"<<rules.runLatchVerified<<"\n";
+   std::cout<<"Loading route / target cycle / run latch anchors: "<<rules.loadingRoutesVerified<<"/"<<rules.targetCycleVerified<<"/"<<rules.runLatchVerified<<" | running path: "<<rules.runningPathVerified<<"\n";
    std::cout<<"GAME.OVR mask/routing table: "<<rules.masks.size()<<" masks, "<<rules.route.size()<<" rows; anchors matched\n";continue;}
   if(path=="--prototype"){profile=pmcPrototypePreviewProfile();continue;}
   if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");controllerExe=readFile(argv[i]);profile=pmcProfileFromPrototypeExe(controllerExe);continue;}

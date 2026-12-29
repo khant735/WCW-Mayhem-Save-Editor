@@ -26,6 +26,15 @@ int main(){try{
  check(!pmcLoadingRoute(controls,0,9)&&!pmcLoadingRoute(controls,21,0));
  check(pmcFilteredEntries("hh_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeStanding,PmcParticipants::All,&controls)==(std::vector<size_t>{3}));
  check(pmcFilteredEntries("hh_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeDocumentedFace,PmcParticipants::All,&controls)==(std::vector<size_t>{3}));
+ controls.runningPathVerified=true;controls.route[3][2]=13;
+ cadd(400,"CLTHRUN",5);cr["hh_pw"].contextualMoves[3][2]=400;
+ check(pmcFilteredEntries("hh_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeRunning,PmcParticipants::All,&controls)==(std::vector<size_t>{4}));
+ PmcEntry run;run.valid=run.hasId=true;run.id=89;run.label="RUN_ORP";cm[89].actionClass=0;
+ check(pmcControlMask("base_pw",run,cm,cr,&controls)==pmcTypeBit(PmcMoveType::NativeRunning));
+ check(!pmcControlMask("hh_pw",run,cm,cr,&controls));
+ controls.runningPathVerified=false;
+ check(!pmcControlMask("base_pw",run,cm,cr,&controls));
+ check(!pmcControlMask("hh_pw",cd.entries[4],cm,cr,&controls));
  controls.loadingRoutesVerified=false;
  check(pmcFilteredEntries("hh_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeStanding,PmcParticipants::All,&controls).empty());
  controls.controllerPadVerified=false;check(!pmcControlMask("wpn_pw",cd.entries[0],cm,cr,&controls));controls.controllerPadVerified=true;

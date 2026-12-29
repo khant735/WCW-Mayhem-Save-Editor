@@ -11,7 +11,7 @@ def signed(v,n):
     v &= (1<<n)-1
     return (v^(1<<(n-1)))-(1<<(n-1))
 
-def execute(code,base,start,end,regs,mem,lookup=None):
+def execute(code,base,start,end,regs,mem,lookup=None,terminal=None):
     r=[0]*32
     for k,v in regs.items():r[k]=v
     pending=None;pc=start;calls=[]
@@ -19,7 +19,9 @@ def execute(code,base,start,end,regs,mem,lookup=None):
     def store(a,n,v):
         for i in range(n):mem[a+i]=(v>>(8*i))&255
     for _ in range(12000):
-        if pc==end or (isinstance(end,tuple) and pc in end):return r,mem,calls
+        if pc==end or (isinstance(end,tuple) and pc in end):
+            if terminal is not None:terminal.append(pc)
+            return r,mem,calls
         if lookup and pc==lookup[0]:
             ident=signed(r[4],32);calls.append(ident)
             r[2]=int(ident in lookup[1]);pc=r[31];continue
@@ -31,6 +33,7 @@ def execute(code,base,start,end,regs,mem,lookup=None):
             elif fn==3:r[rd]=signed(b,32)>>sh
             elif fn==33:r[rd]=a+b
             elif fn==35:r[rd]=a-b
+            elif fn==36:r[rd]=a&b
             elif fn==8:target=a
             elif fn==42:r[rd]=int(signed(a,32)<signed(b,32))
             else:raise AssertionError(hex(w))

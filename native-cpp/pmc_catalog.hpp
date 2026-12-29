@@ -105,7 +105,7 @@ struct PmcContextRules {
  std::array<std::array<uint8_t,11>,21> route{};
  bool prototype=false;
  bool controllerOverlayVerified=false, controllerPadVerified=false;
- bool loadingRoutesVerified=false, targetCycleVerified=false, runLatchVerified=false;
+ bool loadingRoutesVerified=false, targetCycleVerified=false, runLatchVerified=false, runningPathVerified=false;
  std::array<uint8_t,11> fallback1{}, fallback2{};
  bool controllerVerified() const {return controllerOverlayVerified&&controllerPadVerified;}
 };
@@ -169,6 +169,22 @@ inline PmcContextRules inspectPmcContextRules(std::span<const uint8_t> game,bool
   word(prototype?0x800c20e0:0x800bf2e0)==0xa062000d&&
   word(prototype?0x800c20e8:0x800bf2e8)==0x24020006&&
   word(prototype?0x800c20f4:0x800bf2f4)==0xa040000d;
+ out.runningPathVerified=
+  word(jump+4*6)==(prototype?0x800c900cu:0x800c69b8u)&&
+  word(jump+4*73)==(prototype?0x800cc258u:0x800ca0e0u)&&
+  word(prototype?0x800c78ac:0x800c50ac)==0x32220200&&
+  word(prototype?0x800c78b4:0x800c50b4)==0x322200f0&&
+  word(prototype?0x800c78c8:0x800c50c8)==0x30420200&&
+  word(prototype?0x800c78e4:0x800c50e4)==0xa2020083&&
+  word(prototype?0x800c78e8:0x800c50e8)==(prototype?0x0c03099du:0x0c02fe36u)&&
+  word(prototype?0x800c1db4:0x800bef78)==0x00431024&&
+  word(prototype?0x800c1dd0:0x800bef94)==0x24020003&&
+  word(prototype?0x800c75dc:0x800c4ddc)==(prototype?0x24050053u:0x24050059u)&&
+  word(prototype?0x800cc270:0x800ca10c)==(prototype?0x24050051u:0x24050057u)&&
+  word(prototype?0x800cc278:0x800ca114)==(prototype?0x0c0314fbu:0x0c030a84u)&&
+  word(prototype?0x800cc31c:0x800ca1dc)==0x24050006&&
+  word(prototype?0x800bac0c:0x800b7874)==0x24050049&&
+  out.route[3]==std::array<uint8_t,11>{1,13,13,1,13,13,1,13,13,1,1};
  return out;
 }
 inline bool pmcVerifyDefaultController(std::span<const uint8_t> exe,bool proto){
@@ -190,7 +206,7 @@ inline bool pmcVerifyDefaultController(std::span<const uint8_t> exe,bool proto){
 }
 inline constexpr std::array<const char*,11> pmcDefaultActionNames{"Square","Triangle","Triangle + effective direction 0x04","Triangle + effective direction 0x08","Circle","Circle + effective direction 0x04","Circle + effective direction 0x08","X","X + effective direction 0x04","X + effective direction 0x08","R2"};
 inline const char* pmcControllerContextName(size_t c){
- switch(c){case 0:return "context 0 (default standing table)";case 1:return "context 1 (equipped-finisher/grapple table)";case 5:return "context 5 (opponent prone / SPLAT_F)";case 6:return "context 6 (opponent supine / SPLAT_B)";case 8:return "context 8 (opponent against turnbuckle)";case 13:return "context 13 (opponent state 51 / elevated corner)";default:return "context semantics unresolved";}
+ switch(c){case 0:return "context 0 (default standing table)";case 1:return "context 1 (equipped-finisher/grapple table)";case 3:return "context 3 (running face-attack path)";case 5:return "context 5 (opponent prone / SPLAT_F)";case 6:return "context 6 (opponent supine / SPLAT_B)";case 8:return "context 8 (opponent against turnbuckle)";case 13:return "context 13 (opponent state 51 / elevated corner)";default:return "context semantics unresolved";}
 }
 // Resolves only the initialized table and two fallback passes, not earlier or later gameplay gates.
 struct PmcLoadingRoute {size_t column;unsigned state;};
@@ -298,8 +314,8 @@ inline std::string pmcTitleComparison(const std::string& roster,const std::strin
  if(roster.empty()||caw.empty())return "Title comparison unavailable";
  return roster==caw?"Titles match":"Titles differ (literal text)";
 }
-enum class PmcMoveType {All, Submission, Sleeper, Other, Unknown, Grapple, Punch, Kick, Strike, Running, GroundAttack, GroundGrapple, Aerial, Corner, Climb, Rope, Apron, Whip, Reversal, Weapon, Environment, CornerStrike, CornerGrapple, TopRopeAttack, TopRopeGrapple, RingEntryExit, NativeProne, NativeSupine, NativeCorner, NativeGrapple, NativeWeapon, NativeWhip, NativeStanding, NativeDocumentedFace};
-inline constexpr std::array<const char*,34> pmcMoveTypeNames{"All move types","Submission holds","Sleeper holds","Other known moves","Unclassified type","Grapples (WIP)","Punches (WIP)","Kicks (WIP)","Strikes (WIP)","Running moves (WIP)","Ground attacks (WIP)","Ground grapples (WIP)","Aerial moves (WIP)","Turnbuckle / corner (WIP)","Climbing (WIP)","Rope moves (WIP)","Apron interactions (WIP)","Irish whips (WIP)","Reversals / counters (WIP)","Weapon moves (WIP)","Environment / ring (WIP)","Corner strikes (WIP)","Corner grapples (WIP)","Top-rope attacks (WIP)","Top-rope grapples (WIP)","Ring entry / exit (WIP)","Native controls: prone grounded","Native controls: supine grounded","Native controls: corner","Native controls: context 1 / grapple","Native controls: weapon","Native controls: Irish whip","Native controls: standing face strikes","Native controls: documented face routes"};
+enum class PmcMoveType {All, Submission, Sleeper, Other, Unknown, Grapple, Punch, Kick, Strike, Running, GroundAttack, GroundGrapple, Aerial, Corner, Climb, Rope, Apron, Whip, Reversal, Weapon, Environment, CornerStrike, CornerGrapple, TopRopeAttack, TopRopeGrapple, RingEntryExit, NativeProne, NativeSupine, NativeCorner, NativeGrapple, NativeWeapon, NativeWhip, NativeStanding, NativeDocumentedFace, NativeRunning};
+inline constexpr std::array<const char*,35> pmcMoveTypeNames{"All move types","Submission holds","Sleeper holds","Other known moves","Unclassified type","Grapples (WIP)","Punches (WIP)","Kicks (WIP)","Strikes (WIP)","Running moves (WIP)","Ground attacks (WIP)","Ground grapples (WIP)","Aerial moves (WIP)","Turnbuckle / corner (WIP)","Climbing (WIP)","Rope moves (WIP)","Apron interactions (WIP)","Irish whips (WIP)","Reversals / counters (WIP)","Weapon moves (WIP)","Environment / ring (WIP)","Corner strikes (WIP)","Corner grapples (WIP)","Top-rope attacks (WIP)","Top-rope grapples (WIP)","Ring entry / exit (WIP)","Native controls: prone grounded","Native controls: supine grounded","Native controls: corner","Native controls: context 1 / grapple","Native controls: weapon","Native controls: Irish whip","Native controls: standing face strikes","Native controls: documented face routes","Native controls: running and rebound"};
 // Verified retail ID/label/class/response combinations; type names are
 // interpretations of the animation family, not names for whole native classes.
 inline PmcMoveType classifyPmcMoveType(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& metadata){
@@ -350,7 +366,7 @@ inline uint32_t pmcMoveTypeMask(const std::string& bank,const PmcEntry& e,const 
 }
 // Evidence-backed control joins, independent of the label-based move-family tags.
 // Exact bank namespace, original metadata, and both executable/overlay anchors required.
-struct PmcControlLink {unsigned retailId;std::string_view label;uint32_t tags;const char* detail;};
+struct PmcControlLink {unsigned retailId;std::string_view label;uint64_t tags;const char* detail;};
 inline const PmcControlLink* pmcSharedControlLink(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& m,const PmcContextRules* rules){
  if(!rules||!rules->controllerVerified()||m.size()!=(rules->prototype?564u:570u)||!e.valid||!e.hasId||e.id>=m.size())return nullptr;
  constexpr auto prone=pmcTypeBit(PmcMoveType::NativeProne),supine=pmcTypeBit(PmcMoveType::NativeSupine),corner=pmcTypeBit(PmcMoveType::NativeCorner),whip=pmcTypeBit(PmcMoveType::NativeWhip),weapon=pmcTypeBit(PmcMoveType::NativeWeapon);
@@ -384,7 +400,14 @@ inline const PmcControlLink* pmcSharedControlLink(const std::string& bank,const 
   for(const auto& link:list)if(pmcNativeRuleId(link.retailId,m)==e.id&&link.label==label)return &link;
   return nullptr;
  };
- if(stem=="base_pw"&&m[e.id].actionClass==0)return find(base);
+ if(stem=="base_pw"&&m[e.id].actionClass==0){
+  static constexpr PmcControlLink running[]{
+   {87,"rprn",pmcTypeBit(PmcMoveType::NativeRunning),"Conditional state 73: rope/boundary rebound clip"},
+   {89,"run_orp",pmcTypeBit(PmcMoveType::NativeRunning),"State 6: running helper clip request"}
+  };
+  if(rules->runningPathVerified)if(auto l=find(running))return l;
+  return find(base);
+ }
  if(stem=="wpn_pw"&&m[e.id].actionClass==15)return find(weapons);
  return nullptr;
 }
@@ -405,6 +428,12 @@ inline uint64_t pmcControlMask(const std::string& bank,const PmcEntry& e,const P
    if(ctx==0)tags|=pmcTypeBit(PmcMoveType::NativeStanding);
   }
  }
+ if(rules->runningPathVerified&&m[e.id].actionClass==5)
+  for(size_t input=1;input<10;++input){
+   auto route=pmcLoadingRoute(*rules,3,input);
+   if(route&&route->state==13&&route->column<10&&it->second.contextualMoves[3][route->column]==int(e.id))
+    tags|=pmcTypeBit(PmcMoveType::NativeRunning);
+  }
  // Finisher context is an explicit native field, not the ordinary row.
  if(it->second.finisher==int(e.id)&&it->second.finisherContext==1)tags|=pmcTypeBit(PmcMoveType::NativeGrapple);
  return tags;

@@ -32,6 +32,11 @@ int main(){try{
  for(auto& row:rules.route)row.fill(1);rules.route[5][2]=13;
  auto loading=report("HH_pw.pmc","hh_pw.pmc",0);
  check(loading.find("column 3 -> 2 (fallback)")!=std::string::npos&&loading.find("L2: target pointer cycles")!=std::string::npos&&loading.find("run-start request state 6")!=std::string::npos);
+ rules.runningPathVerified=true;rules.route[3][2]=13;roles["hh_pw"].contextualMoves[3][2]=10;
+ auto running=report("HH_pw.pmc","hh_pw.pmc",0);
+ check(running.find("release R1, then face-button")!=std::string::npos&&running.find("Running context 3:")!=std::string::npos&&running.find("Native controls: running and rebound")!=std::string::npos);
+ rules.runningPathVerified=false;
+ check(report("HH_pw.pmc","hh_pw.pmc",0).find("Running context 3:")==std::string::npos);
  rules.controllerPadVerified=false;check(report("HH_pw.pmc","hh_pw.pmc",0).find("opponent prone / SPLAT_F")==std::string::npos);
  rules.controllerPadVerified=true;
   p.prototype=true;rules.prototype=true;metadata.resize(564);

@@ -125,7 +125,16 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    auto tags=pmcControlMask(bank,e,metadata,roles,contextRules);
    if(tags)out<<"Native contextual filter tags: "<<pmcMoveTypeLabel(tags)<<"\n";
    if(contextRules->targetCycleVerified)out<<"L2: target pointer cycles on a new press (both revisions); prototype CHANGE ATTACKER / retail CHANGE OPPONENT. Eligibility conditions apply; not a PMC clip.\n";
-   if(contextRules->runLatchVerified)out<<"R1: conditional run-start request state 6 on new press; release clears latch. Rope rebound / attack timing not simulated.\n";
+   if(contextRules->runLatchVerified)out<<"R1: conditional run-start request state 6 on new press; release clears latch. Rope rebound / attack runtime timing not simulated.\n";
+   if(contextRules->runningPathVerified){
+    out<<"Running hand-off (static): release R1, then face-button mask 0xf0; actor flag 0x200 clear and state != 14. Context 3 requires running flag 0x80, no 0x20, eligible location and opponent +0xAE = 0. Other gates apply.\n";
+    if(tags&pmcTypeBit(PmcMoveType::NativeRunning))if(auto it=roles.find(stem);it!=roles.end())
+     for(size_t input=1;input<10;++input){
+      auto route=pmcLoadingRoute(*contextRules,3,input);
+      if(route&&route->state==13&&it->second.contextualMoves[3][route->column]==int(e.id))
+       out<<"  Running context 3: "<<pmcDefaultActionNames[input]<<" -> column "<<route->column<<(input!=route->column?" (fallback)":" (direct)")<<" | state 13\n";
+     }
+   }
    out<<"Default controller masks verified (both revisions); L1 0x100, R1 0x200, L2 0x400 are separate from the 11-column table.\n";
   }
   out<<"PCH native action class: "<<m.actionClass<<" | response-role flag: "<<m.responseRole<<"\n";
