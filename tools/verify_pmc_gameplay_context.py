@@ -19,7 +19,7 @@ def execute(code,base,start,end,regs,mem,lookup=None):
     def store(a,n,v):
         for i in range(n):mem[a+i]=(v>>(8*i))&255
     for _ in range(12000):
-        if pc==end:return r,mem,calls
+        if pc==end or (isinstance(end,tuple) and pc in end):return r,mem,calls
         if lookup and pc==lookup[0]:
             ident=signed(r[4],32);calls.append(ident)
             r[2]=int(ident in lookup[1]);pc=r[31];continue
@@ -31,19 +31,25 @@ def execute(code,base,start,end,regs,mem,lookup=None):
             elif fn==3:r[rd]=signed(b,32)>>sh
             elif fn==33:r[rd]=a+b
             elif fn==35:r[rd]=a-b
+            elif fn==8:target=a
+            elif fn==42:r[rd]=int(signed(a,32)<signed(b,32))
             else:raise AssertionError(hex(w))
         elif op in (2,3):
             if op==3:r[31]=pc+8
             target=(pc&0xf0000000)|((w&0x3ffffff)<<2)
+        elif op==1 and rt in (0,1):
+            if (signed(a,32)>=0)==bool(rt):target=pc+4+i*4
         elif op in (4,5):
             if (a==b)==(op==4):target=pc+4+i*4
         elif op==9:r[rt]=a+i
         elif op==10:r[rt]=int(signed(a,32)<i)
+        elif op==11:r[rt]=int(a<(i&0xffffffff))
         elif op==12:r[rt]=a&(w&65535)
         elif op==13:r[rt]=a|(w&65535)
-        elif op in (33,35,36,37):
+        elif op==15:r[rt]=(w&65535)<<16
+        elif op in (32,33,35,36,37):
             a=(a+i)&0xffffffff
-            r[rt]=signed(load(a,2),16) if op==33 else load(a,4 if op==35 else 1 if op==36 else 2)
+            r[rt]=signed(load(a,1),8) if op==32 else signed(load(a,2),16) if op==33 else load(a,4 if op==35 else 1 if op==36 else 2)
         elif op in (40,41,43):store((a+i)&0xffffffff,{40:1,41:2,43:4}[op],b)
         else:raise AssertionError((hex(pc),hex(w)))
         r[0]=0;r=[v&0xffffffff for v in r]
