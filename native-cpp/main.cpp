@@ -1597,6 +1597,7 @@ static void load_motion_catalog(){
   auto game=disc->read("GAME.OVR");
   if(!disc->prototype)try{motionPropSlots=mayhem::pmoRetailModelSlots(game);}catch(const std::exception&){}
   motionContextRules=mayhem::inspectPmcContextRules(game,disc->prototype);
+  motionContextRules->controllerPadVerified=mayhem::pmcVerifyDefaultController(disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63"),disc->prototype);
  }catch(const std::exception&){motionContextRules.reset();}
  try{
   auto fluff=disc->read("FLUFF.OVR");
@@ -1652,7 +1653,7 @@ static void filter_motion_clips(bool preserveSelection=true){
  auto type=typeIndex>=0&&size_t(typeIndex)<mayhem::pmcMoveTypeNames.size()?mayhem::PmcMoveType(typeIndex):mayhem::PmcMoveType::All;
  auto participantIndex=SendMessageA(motionParticipants,CB_GETCURSEL,0,0);
  auto participants=participantIndex>=0&&size_t(participantIndex)<mayhem::pmcParticipantNames.size()?mayhem::PmcParticipants(participantIndex):mayhem::PmcParticipants::All;
- motionVisibleEntries=mayhem::pmcFilteredEntries(bank,motionDirectory,filter,metadata,motionRoles,type,participants);
+ motionVisibleEntries=mayhem::pmcFilteredEntries(bank,motionDirectory,filter,metadata,motionRoles,type,participants,motionProfile.fromExecutable&&motionContextRules?&*motionContextRules:nullptr);
  if(motionStandalone)std::erase_if(motionVisibleEntries,[&](size_t j){
   const auto* rows=&motionPropRows;std::vector<mayhem::PmoEntry> local;
   if(external_active()&&selected){auto k=external_key(selected->name);auto i=externalAssets.models.find(k);auto p=externalAssets.association(k,i==externalAssets.models.end()?"":i->second.pmo,".pmo");if(!p.empty()){local=mayhem::inspectPmo(externalAssets.get(p).original);rows=&local;}}
@@ -1669,7 +1670,7 @@ static void filter_motion_clips(bool preserveSelection=true){
   auto c=mayhem::classifyPmc(bank,e,metadata,motionRoles);
   label+=" | "+std::string(mayhem::pmcCategoryNames[size_t(c.category)]);
   if(std::string_view(c.evidence).find("candidate")!=std::string_view::npos)label+=" (?)";
-  auto tags=mayhem::pmcMoveTypeMask(bank,e,metadata);
+  auto tags=mayhem::pmcMoveTypeMask(bank,e,metadata)|mayhem::pmcControlMask(bank,e,metadata,motionRoles,motionProfile.fromExecutable&&motionContextRules?&*motionContextRules:nullptr);
   label+=" | "+mayhem::pmcMoveTypeLabel(tags);
   label+=" | "+std::string(mayhem::pmcParticipantNames[size_t(mayhem::classifyPmcParticipants(bank,e,metadata))]);
   if(c.category==mayhem::PmcCategory::Finisher){

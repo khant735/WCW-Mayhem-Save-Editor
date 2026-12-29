@@ -24,7 +24,12 @@ int main(){try{
  check(r.find("(5,2) +0x9a")!=std::string::npos&&r.find("required native context (+0x1EE): 1")!=std::string::npos);
  p.fromExecutable=true;metadata[10].actionClass=5;
  check(report("HH_pw.pmc","hh_pw.pmc",0).find("320 inclusive")!=std::string::npos&&report("HH_pw.pmc","hh_pw.pmc",0).find("mask 0x44, route 0xd")!=std::string::npos);
- p.prototype=true;rules.prototype=true;metadata.resize(564);
+ rules.controllerOverlayVerified=true;rules.controllerPadVerified=true;
+ auto cr=report("HH_pw.pmc","hh_pw.pmc",0);
+ check(cr.find("opponent prone / SPLAT_F")!=std::string::npos&&cr.find("Triangle + effective direction 0x04")!=std::string::npos&&cr.find("Native controls: prone grounded")!=std::string::npos);
+ rules.controllerPadVerified=false;check(report("HH_pw.pmc","hh_pw.pmc",0).find("opponent prone / SPLAT_F")==std::string::npos);
+ rules.controllerPadVerified=true;
+  p.prototype=true;rules.prototype=true;metadata.resize(564);
  check(report("HH_pw.pmc","hh_pw.pmc",0).find("480 inclusive")!=std::string::npos);
  p.prototype=false;rules.prototype=false;metadata.resize(570);metadata[10].actionClass=12;
  check(report("HH_pw.pmc","hh_pw.pmc",0).find("640 inclusive; retail also calls")!=std::string::npos);

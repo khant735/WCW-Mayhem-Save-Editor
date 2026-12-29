@@ -5,7 +5,22 @@ static void check(bool b){if(!b)throw std::runtime_error("PMC catalogue regressi
 static void put(std::vector<uint8_t>& b,size_t p,uint32_t v,unsigned n=4){for(unsigned i=0;i<n;++i)b.at(p+i)=uint8_t(v>>(i*8));}
 int main(){try{
  bool invalidOverlay=false;try{(void)inspectPmcContextRules(std::vector<uint8_t>(64),false);}catch(const std::exception&){invalidOverlay=true;}check(invalidOverlay);
- PmcDirectory d;
+ // Controller filters require both original revision anchors and a qualified bank.
+ PmcContextRules controls;controls.controllerOverlayVerified=true;controls.controllerPadVerified=true;
+ PmcMetadataTable cm(570);PmcRosterRoles cr;PmcDirectory cd;
+ auto cadd=[&](unsigned id,const char* label,int cls){PmcEntry e;e.valid=e.hasId=true;e.id=id;e.label=label;cd.entries.push_back(e);cm[id].actionClass=cls;};
+ cadd(155,"BATHEDA",15);cadd(150,"BATDROP",15);cadd(155,"wrong label",15);cadd(334,"LEGDROP",9);
+ cr["hh_pw"].contextualMoves[5][2]=334;
+ check(pmcFilteredEntries("wpn_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeWeapon,PmcParticipants::All,&controls)==(std::vector<size_t>{0,1}));
+ check(pmcFilteredEntries("hh_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeProne,PmcParticipants::All,&controls)==(std::vector<size_t>{3}));
+ check(!pmcControlMask("hh_pw",cd.entries[0],cm,cr,&controls));
+ check(!pmcControlMask("external:wpn_pw",cd.entries[0],cm,cr,&controls));
+ check(!pmcControlMask("wpn_pw",cd.entries[0],cm,cr,nullptr));
+ controls.controllerPadVerified=false;check(!pmcControlMask("wpn_pw",cd.entries[0],cm,cr,&controls));controls.controllerPadVerified=true;
+ controls.prototype=true;check(!pmcControlMask("wpn_pw",cd.entries[0],cm,cr,&controls));
+ cm.resize(564);cm[149].actionClass=15;auto july=cd.entries[0];july.id=149;
+ check(pmcControlMask("wpn_pw",july,cm,cr,&controls)==pmcTypeBit(PmcMoveType::NativeWeapon));
+  PmcDirectory d;
  auto add=[&](unsigned id,std::string label,bool valid=true,bool numbered=true){
   PmcEntry e;e.id=id;e.label=label;e.valid=valid;e.hasId=numbered;d.entries.push_back(e);
  };

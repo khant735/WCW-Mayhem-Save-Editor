@@ -54,6 +54,7 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
  const bool gameplay=!external&&pmcPrototypeGameplayBank(bank);
  const bool expected=!expectedBank.empty()&&pmcBankStem(expectedBank)==stem;
  const bool contextVerified=contextRules&&contextRules->prototype==profile.prototype&&profile.fromExecutable;
+ const bool controlsVerified=contextVerified&&contextRules->controllerVerified();
  out<<"Bank classification: "<<(external?"external; no native metadata assumption":pmcBankAssociation(bank))<<"\n";
  out<<"Model-associated bank: "<<(expectedBank.empty()?"unavailable":expectedBank)<<"\n";
  if(!external&&!expectedBank.empty()&&!expected)out<<"NOTICE: selected bank differs from model association.\n";
@@ -89,13 +90,15 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    out<<"PCH raw contextual halfword matches (0x98..0x112, meanings unverified):";
    bool any=false;for(const auto& [off,value]:it->second.contextualFields)if(value==int(e.id)){out<<" +0x"<<std::hex<<off<<std::dec;any=true;}
    if(!any)out<<" none";out<<"\n";
-   out<<"Native context/action table matches (row,column; location/button labels unverified):";
+   out<<"Native context/action table matches (row,column; actual dispatch may be conditional):";
    bool slotMatch=false;
    for(size_t ctx=0;ctx<pmcContextRows;++ctx)for(size_t action=0;action<pmcMoveColumns;++action)
     if(it->second.contextualMoves[ctx][action]==int(e.id)){
      out<<" ("<<ctx<<","<<action<<") +0x"<<std::hex<<pmcContextMoveOffset(ctx,action);
      if(contextVerified)out<<" [mask 0x"<<contextRules->masks[action]<<", route 0x"<<unsigned(contextRules->route[ctx][action])<<"]";
-     out<<std::dec;slotMatch=true;
+     out<<std::dec;
+     if(controlsVerified)out<<" ["<<pmcControllerContextName(ctx)<<"; "<<pmcDefaultActionNames[action]<<" effective mask, not guaranteed input]";
+     slotMatch=true;
     }
    if(!slotMatch)out<<" none";out<<"\n";
 
@@ -105,6 +108,12 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
  const auto& metadata=gameplay?pmcMetadataForBank(bank,allMetadata,profile.prototype):empty;
  if(e.hasId&&e.id<metadata.size()){
   const auto& m=metadata[e.id];
+  if(controlsVerified){
+   if(auto link=pmcSharedControlLink(bank,e,metadata,contextRules))out<<"Native controller pathway (static): "<<link->detail<<". Conditions and runtime alignment not simulated.\n";
+   auto tags=pmcControlMask(bank,e,metadata,roles,contextRules);
+   if(tags)out<<"Native contextual filter tags: "<<pmcMoveTypeLabel(tags)<<"\n";
+   out<<"Default controller masks verified (both revisions); L1 0x100, R1 0x200, L2 0x400 are separate from the 11-column table.\n";
+  }
   out<<"PCH native action class: "<<m.actionClass<<" | response-role flag: "<<m.responseRole<<"\n";
   if(contextVerified&&(m.actionClass==5||m.actionClass==12)){
    out<<"Native eligibility branch (not a complete evaluator): opponent state +0x68 = 2 or 3 requires matching actor state.\n";

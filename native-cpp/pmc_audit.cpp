@@ -15,6 +15,9 @@ static Bytes readFile(const std::filesystem::path& p){
 struct Totals {size_t banks{},entries{},decoded{},failures{},angleIntervals{},sameNegativeWrap{},affectedClips{};int minAngle=32767,maxAngle=-32768;};
 static bool listRecords=false, fingerprints=false, angleAudit=false;
 static PmcMetadataTable metadata;
+static std::optional<PmcContextRules> controllerRules;
+static Bytes controllerExe;
+static std::array<size_t,32> controlCounts{};
 static PmcRosterRoles roles;
 static PmcTitles titles;
 static Bytes stats;
@@ -32,6 +35,8 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
   auto d=inspectPmcBank(b,name,profile);size_t good=0,bad=0,keys=0;std::set<unsigned> ids;unsigned minTick=255,maxTick=0;
   total.entries+=d.entries.size();std::array<size_t,pmcCategoryNames.size()> categories{};
   for(size_t i=0;i<d.entries.size();++i){const auto& e=d.entries[i];auto c=classifyPmc(name,e,bankMetadata,roles);++categories[size_t(c.category)];
+   auto control=pmcControlMask(name,e,bankMetadata,roles,controllerRules?&*controllerRules:nullptr);
+   for(size_t k=26;k<32;++k)if(control&(uint32_t(1)<<k))++controlCounts[k];
    if(listRecords){
     std::cout<<name<<" row="<<i+1<<" id="<<(e.hasId?std::to_string(e.id):"-")<<" label="<<e.label<<" category="<<pmcCategoryNames[size_t(c.category)]<<" ["<<c.evidence<<"]";
     auto title=pmcFinisherTitle(name,e,roles,titles);
@@ -136,13 +141,15 @@ int main(int argc,char**argv){try{
   if(path=="--fingerprints"){fingerprints=true;std::cout<<"PMC_RECORD_COLUMNS_V1\trevision\texecutable_anchors\tscale\texecutable_scale\tbank\trow\tid\tlabel\tlayout\toffset\tbytes\tduration\trotation_keys\troot_keys\tmode\tcrc32\traw_sha256\ttiming_sha256\trotation_sha256\troot_sha256\tdecoded_sha256\tchannel_map\n";continue;}
   if(path=="--game"){if(++i==argc)throw std::runtime_error("Missing GAME.OVR");
    auto rules=inspectPmcContextRules(readFile(argv[i]),profile.prototype);
+   rules.controllerPadVerified=pmcVerifyDefaultController(controllerExe,profile.prototype);controllerRules=rules;
+   std::cout<<"Controller overlay/default pad anchors: "<<rules.controllerOverlayVerified<<"/"<<rules.controllerPadVerified<<"\n";
    std::cout<<"GAME.OVR mask/routing table: "<<rules.masks.size()<<" masks, "<<rules.route.size()<<" rows; anchors matched\n";continue;}
   if(path=="--prototype"){profile=pmcPrototypePreviewProfile();continue;}
-  if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");profile=pmcProfileFromPrototypeExe(readFile(argv[i]));continue;}
+  if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");controllerExe=readFile(argv[i]);profile=pmcProfileFromPrototypeExe(controllerExe);continue;}
   if(path=="--fluff"){if(++i==argc)throw std::runtime_error("Missing FLUFF argument");titles=inspectPmcFinisherTitles(readFile(argv[i]));std::cout<<"CAW title keys="<<titles.size()<<"\n";continue;}
   if(path=="--stats"){if(++i==argc)throw std::runtime_error("Missing stats argument");stats=readFile(argv[i]);joinStats();continue;}
   if(path=="--pch"){if(++i==argc)throw std::runtime_error("Missing PCH argument");readMetadata(readFile(argv[i]));continue;}
-  if(path=="--exe"){if(++i==argc)throw std::runtime_error("Missing executable argument");profile=pmcProfileFromExe(readFile(argv[i]));continue;}
+  if(path=="--exe"){if(++i==argc)throw std::runtime_error("Missing executable argument");controllerExe=readFile(argv[i]);profile=pmcProfileFromExe(controllerExe);continue;}
   if(ext==".pmc")bankReport(path.filename().string(),readFile(path),profile,total);
   else if(ext==".big"){auto b=readFile(path);dataReport(b,profile,total);}
   else if(ext==".bin"||ext==".cue"||ext==".ccd"||ext==".img"||ext==".iso"){
@@ -155,6 +162,7 @@ int main(int argc,char**argv){try{
   }else throw std::runtime_error("Use a PMC bank, DATA.BIG or disc image");
  }
  std::cout<<"banks="<<total.banks<<" entries="<<total.entries<<" decoded="<<total.decoded<<" rejected="<<total.failures<<" channel_map="<<(profile.prototype?(profile.fromExecutable?"prototype executable lookup":"prototype compatibility default"):(profile.fromExecutable?"retail executable":"retail default"))<<" scale="<<profile.scale<<(profile.scaleFromExecutable?" (executable)":(profile.prototype?" (prototype compatibility default)":" (retail default)"))<<"\n";
+ if(controllerRules&&controllerRules->controllerVerified())for(size_t k=26;k<32;++k)std::cout<<pmcMoveTypeNames[k]<<": "<<controlCounts[k]<<" records\n";
  if(angleAudit)std::cout<<"angle intervals="<<total.angleIntervals<<" same-sign negative wraps="<<total.sameNegativeWrap<<" affected clips="<<total.affectedClips<<" range="<<total.minAngle<<".."<<total.maxAngle<<"\n";
  return total.banks&&total.failures==0?0:1;
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 2;}}
