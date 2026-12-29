@@ -4,6 +4,7 @@ using namespace mayhem;
 static void check(bool b){if(!b)throw std::runtime_error("PMC catalogue regression");}
 static void put(std::vector<uint8_t>& b,size_t p,uint32_t v,unsigned n=4){for(unsigned i=0;i<n;++i)b.at(p+i)=uint8_t(v>>(i*8));}
 int main(){try{
+ bool invalidOverlay=false;try{(void)inspectPmcContextRules(std::vector<uint8_t>(64),false);}catch(const std::exception&){invalidOverlay=true;}check(invalidOverlay);
  PmcDirectory d;
  auto add=[&](unsigned id,std::string label,bool valid=true,bool numbered=true){
   PmcEntry e;e.id=id;e.label=label;e.valid=valid;e.hasId=numbered;d.entries.push_back(e);
@@ -35,12 +36,14 @@ int main(){try{
  put(p,12+0x3c,524,2);put(p,12+0x3c+22*13,0xffff,2);
  put(p,12+0x1e8,524,2);put(p,12+0x1ea,0xffff,2);
  put(p,12+0xc4,321,2);put(p,12+0xf0,321,2);
- put(p,12+0x1ec,379,2);put(p,12+0x1f2,43,2);p[12+0x1f8]='B';p[12+0x1f9]='B';
+ put(p,12+0x1ec,379,2);p[12+0x1ee]=1;put(p,12+0x1f2,43,2);p[12+0x1f8]='B';p[12+0x1f9]='B';
  put(p,table+14,1,2);
  for(unsigned i:{16u,18u,20u,26u})put(p,table+i,0xffff,2);
  p[table+28+25]=1;
  auto meta=inspectPmcMetadata(p);check(meta.size()==2&&meta[0].responses[0]==1&&meta[0].responses[1]==-1&&meta[1].responseRole);
  auto roles=inspectPmcRosterRoles(p);check(roles.at("bb_pw").titleKey==43&&roles.at("bb_pw").finisher==379);
+ check(roles.at("bb_pw").finisherContext==1&&roles.at("bb_pw").contextualMoves[7][1]==321&&roles.at("bb_pw").contextualMoves[9][1]==321);
+ check(pmcContextMoveOffset(7,1)==0xc4&&pmcContextMoveOffset(9,1)==0xf0&&pmcContextMoveOffset(13,9)==0x158);
  check(roles.at("bb_pw").contextualTaunts[0]==524&&roles.at("bb_pw").contextualTaunts[13]==-1);
  check(roles.at("bb_pw").contextualFields.size()==62&&roles.at("bb_pw").contextualFields.at((0xc4-0x98)/2)==std::make_pair(size_t(0xc4),321)&&roles.at("bb_pw").contextualFields.at((0xf0-0x98)/2)==std::make_pair(size_t(0xf0),321));
  check(classifyPmc("BB_pw.pmc",d.entries[0],meta,roles).category==PmcCategory::Finisher);
