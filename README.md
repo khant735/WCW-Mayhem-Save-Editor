@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-29 — Native mirrored skeletal rotation preview (WIP)
+
+Both executables select a second joint-descriptor map via actor +0x51 bit 0, then negate Y/Z angles after native Q12 interpolation. The Character scene now exposes independent primary and slot rotation mirroring when the executable map is available, with F8 diagnostics; normal playback and fingerprints remain unchanged. Both revisions passed 2,400 native mirror angle vectors each and 14,835 mirrored real-asset poses each, plus six portable regression suites. This is a rotation-only manual preview: native flag dispatch, contact placement, world root mirroring and move chaining remain unverified. [Native trace, controls and validation](research/2026-12-29-pmc-native-mirror.md).
+
 ## 2026-12-29 — Native front-end idle sequence correction (WIP)
 
 The newly available original July FLUFF.OVR and retail FLUFF.OVR establish a real revision-specific playback difference: July initializes FEIDLE2 (ID 1), then alternates with FEIDLE1 (ID 0), whereas retail initializes and resets to FEIDLE1. The default 30 Hz July preview now follows the two local clips (165 + 175 = 340 ticks), including automatic idle scene actors; explicit clip selection still plays one record. F8 reports the actually sampled phase. Both original revisions passed the real-asset pose audit, with six portable suites passing. This verifies the front-end scheduler, not gameplay finishers, contact or emulator-rendered poses. [Native addresses, provenance and tests](research/2026-12-29-pmc-fe-idle-cycle.md).
