@@ -95,6 +95,13 @@ static void dataReport(std::span<const uint8_t> b,const PmcProfile& profile,Tota
  for(auto e:entries)if(obj_lower(e.name)=="wrestler.pch")readMetadata(b.subspan(e.offset,e.size));
  for(auto e:entries)if(obj_lower(e.name).ends_with(".pmc"))bankReport(e.name,b.subspan(e.offset,e.size),profile,total);
  size_t contextual=0,equipped=0,localContext=0,localEquipped=0,class18=0;
+ std::set<unsigned> sharedIds;
+ for(const auto& e:entries)if(obj_lower(e.name)=="base_pw.pmc"){
+  auto dir=inspectPmcBank(b.subspan(e.offset,e.size),e.name,profile);
+  for(const auto& row:dir.entries)if(row.valid&&row.hasId)sharedIds.insert(row.id);
+ }
+ std::array<size_t,pmcContextRows> assigned{},own{},shared{},missing{};
+ std::map<int,size_t> finContexts;
  for(const auto& [stem,role]:roles){
   std::set<unsigned> ids;
   for(const auto& e:entries)if(obj_lower(e.name)==stem+".pmc"){
@@ -105,18 +112,31 @@ static void dataReport(std::span<const uint8_t> b,const PmcProfile& profile,Tota
   auto count=[&](int id,size_t& total,size_t& own){if(id<0)return;++total;if(ids.count(unsigned(id)))++own;if(size_t(id)<metadata.size()&&metadata[id].actionClass==18)++class18;};
   for(auto id:role.contextualTaunts)count(id,contextual,localContext);
   for(auto id:role.taunts)count(id,equipped,localEquipped);
+  ++finContexts[role.finisherContext];
+  for(size_t ctx=0;ctx<pmcContextRows;++ctx)for(auto id:role.contextualMoves[ctx]){
+   if(id<0)continue;++assigned[ctx];
+   if(ids.count(unsigned(id)))++own[ctx];
+   else if(sharedIds.count(unsigned(id)))++shared[ctx];
+   else ++missing[ctx];
+  }
  }
+ for(size_t ctx=0;ctx<pmcContextRows;++ctx)
+  std::cout<<"context "<<ctx<<" assigned="<<assigned[ctx]<<" own="<<own[ctx]<<" shared-only="<<shared[ctx]<<" unmatched="<<missing[ctx]<<"\n";
+ for(const auto& [ctx,count]:finContexts)std::cout<<"equipped finisher context "<<ctx<<" roster count="<<count<<"\n";
  std::cout<<"taunt contextual slots="<<contextual<<" own-bank matches="<<localContext<<" equipped slots="<<equipped<<" own-bank matches="<<localEquipped<<" class18="<<class18<<"\n";
 
 }
 int main(int argc,char**argv){try{
- if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--angle-audit] [--fingerprints] [--prototype] [--prototype-exe PSX.EXE] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
+ if(argc<2){std::cerr<<"Usage: MayhemPmcAudit [--list] [--angle-audit] [--fingerprints] [--game GAME.OVR (after executable option)] [--prototype] [--prototype-exe PSX.EXE] [--stats stats.psx] [--fluff FLUFF.OVR] [--pch wrestler.pch] [--exe SLUS_009.63] <PMC|DATA.BIG|disc image> ...\n";return 2;}
  PmcProfile profile;Totals total;
  for(int i=1;i<argc;++i){
   std::filesystem::path path(argv[i]);auto ext=obj_lower(path.extension().string());
   if(path=="--list"){listRecords=true;continue;}
   if(path=="--angle-audit"){angleAudit=true;continue;}
   if(path=="--fingerprints"){fingerprints=true;std::cout<<"PMC_RECORD_COLUMNS_V1\trevision\texecutable_anchors\tscale\texecutable_scale\tbank\trow\tid\tlabel\tlayout\toffset\tbytes\tduration\trotation_keys\troot_keys\tmode\tcrc32\traw_sha256\ttiming_sha256\trotation_sha256\troot_sha256\tdecoded_sha256\tchannel_map\n";continue;}
+  if(path=="--game"){if(++i==argc)throw std::runtime_error("Missing GAME.OVR");
+   auto rules=inspectPmcContextRules(readFile(argv[i]),profile.prototype);
+   std::cout<<"GAME.OVR mask/routing table: "<<rules.masks.size()<<" masks, "<<rules.route.size()<<" rows; anchors matched\n";continue;}
   if(path=="--prototype"){profile=pmcPrototypePreviewProfile();continue;}
   if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");profile=pmcProfileFromPrototypeExe(readFile(argv[i]));continue;}
   if(path=="--fluff"){if(++i==argc)throw std::runtime_error("Missing FLUFF argument");titles=inspectPmcFinisherTitles(readFile(argv[i]));std::cout<<"CAW title keys="<<titles.size()<<"\n";continue;}
