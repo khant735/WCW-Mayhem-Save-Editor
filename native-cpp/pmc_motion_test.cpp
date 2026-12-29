@@ -66,7 +66,7 @@ int main(){try{
  put(exe,addr(0x8008b344),336,4);
  auto profile=pmcProfileFromExe(exe);
  need(profile.fromExecutable&&profile.scaleFromExecutable&&profile.channel[0]==19&&profile.scale==336,"executable profile");
- need(!profile.mirrorFromExecutable,"unverified mirror disabled");
+ need(!profile.mirrorFromExecutable&&!profile.rootPlacementFromExecutable,"unverified mirror and root placement disabled");
  put(exe,addr(0x800554cc),0x92830051,4);
  put(exe,addr(0x800554e8),0x2442f3b4,4);
  put(exe,addr(0x80055698),0x00021023,4);
@@ -130,6 +130,9 @@ int main(){try{
  need(pmcPlaybackTick(0,999,175)==29&&pmcPlaybackTick(0,1000,175)==30&&pmcPlaybackTick(174,34,175)==0,"30 Hz playback");
  // Default root-key scaling precedes interpolation and relative offset.
  PmcClip travel;travel.ticks={0,4};travel.rootKeys={{10,-10,20},{30,30,-20}};travel.duration=5;
+ need(samplePmcRootAbsolute(travel,0)==PoseVec{8,-10,17},"native absolute start");
+ need(samplePmcRootAbsolute(travel,2)==PoseVec{17,8,-1},"native absolute interpolation");
+ need(samplePmcRootAbsolute(travel,2,true)==PoseVec{-17,8,-1},"native sampled root X mirror");
  need(samplePmcRootDefault(travel,0)==PoseVec{0,0,0},"scaled root start");
  need(samplePmcRootDefault(travel,2)==PoseVec{9,18,-18},"native scaled endpoints and signed interpolation");
  need(samplePmcRootDefault(travel,4)==PoseVec{18,37,-35},"scaled root end");

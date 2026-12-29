@@ -149,6 +149,25 @@ inline std::optional<size_t> pmcSceneUniqueRow(const PmcDirectory& dir,unsigned 
   if(row.valid&&row.hasId&&row.id==id){if(out)return {};out=i;}}
  return out;
 }
+// Shared authored-frame preview. Native root accessor and render mirror
+// anchors are required; only the unique, same-class +14 pair qualifies.
+inline bool pmcAuthoredPairEligible(const std::string& bank,const PmcDirectory& d,
+ const PmcMetadataTable& metadata,const PmcProfile& profile,const PmcClip& actor,const PmcClip& victim){
+ if(!profile.fromExecutable||!profile.rootPlacementFromExecutable||!profile.mirrorFromExecutable||
+    pmcBankAssociation(bank)!="retail wrestler bank"||metadata.size()!=(profile.prototype?564u:570u)||
+    !actor.hasId||!victim.hasId||actor.id>=metadata.size()||victim.id>=metadata.size())return false;
+ // The stateful root-scale ID 45 path is not a stable-state preview.
+ if(actor.id==45||victim.id==45||actor.id==(profile.prototype?118u:124u)||victim.id==(profile.prototype?118u:124u))return false;
+ if(metadata[actor.id].actionClass<=0||metadata[actor.id].actionClass!=metadata[victim.id].actionClass)return false;
+ auto row=pmcSceneUniqueRow(d,actor.id),response=pmcSceneUniqueRow(d,victim.id);
+ return row&&response&&pmcPairedRow(d,*row,metadata)==response;
+}
+inline PoseVec pmcAuthoredPairRoot(const PmcClip& actor,const PmcClip& track,unsigned tick,bool mirror){
+ auto root=samplePmcRootAbsolute(track,pmcHoldTick(tick,track.duration),mirror);
+ auto common=samplePmcRootAbsolute(actor,0,mirror);
+ for(unsigned a=0;a<3;++a)root[a]-=common[a];
+ return root;
+}
 // One integer 30 Hz clock, no time stretching. Inspection-only phase offset:
 // hold the first response pose before its start and its final pose afterward.
 inline constexpr unsigned pmcMaxResponseDelay=255;

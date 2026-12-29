@@ -79,8 +79,21 @@ struct PmcProfile {
  bool scaleFromExecutable=false;
  bool prototype=false;
  bool mirrorFromExecutable=false;
+ bool rootPlacementFromExecutable=false;
  PmcProfile(){for(unsigned j=0;j<20;++j)channel[j]=mirrorChannel[j]=j;}
 };
+inline bool pmcVerifyRootPlacement(std::span<const uint8_t> exe,bool prototype){
+ if(exe.size()<2048||pmc_u32(exe,0x18)!=0x80010000||pmc_u32(exe,0x1c)>exe.size()-2048)return false;
+ auto w=[&](size_t a){return a>=0x80010000&&a-0x80010000+4<=pmc_u32(exe,0x1c)?pmc_u32(exe,2048+a-0x80010000):0u;};
+ const size_t read=prototype?0x80057cb0:0x80054cb0, render=prototype?0x800482f0:0x80044f30;
+ const size_t blend=prototype?0x80047f68:0x80044ba8;
+ return w(read+0x1c)==0x9462014c&&w(read+0xdc)==0x24040e66&&
+  w(prototype?0x800938cc:0x8008f4cc)==3800&&
+  w(blend)==0x24031000&&w(blend+0x2c)==0xa6820000&&w(blend+0x58)==0xa6820002&&w(blend+0x84)==0xa6820004&&
+  w(render)==(prototype?0x0c011f8eu:0x0c01129eu)&&w(render+8)==0x92620051&&
+  w(render+0x10)==0x30420001&&w(render+0x24)==0x00021023&&w(render+0x28)==0xa6020000&&
+  w(render+0x4c)==0x00621823&&w(render+0x50)==(prototype?0x0c011ee5u:0x0c0111f5u);
+}
 inline PmcProfile pmcProfileFromExe(std::span<const uint8_t> exe) {
  // Static configuration is read from the user's disc, never a guessed
  // channel ordering. The retail instruction anchors reject other revisions.
@@ -111,6 +124,7 @@ inline PmcProfile pmcProfileFromExe(std::span<const uint8_t> exe) {
    p.mirrorFromExecutable=p.channel[1]==p.mirrorChannel[1];
   }
  }catch(const std::runtime_error&){p.mirrorFromExecutable=false;}
+ p.rootPlacementFromExecutable=pmcVerifyRootPlacement(exe,false);
  p.fromExecutable=true;return p;
 }
 // Verified July PSX.EXE: the previous generic scanner missed the
@@ -147,7 +161,7 @@ inline PmcProfile pmcProfileFromPrototypeExe(std::span<const uint8_t> exe){
  };
  readMap(0x800937a0,p.channel);readMap(0x800937b4,p.mirrorChannel);
  auto scale=word(0x8008f764);pmc_require(scale>0&&scale<=4096,"PMC: invalid prototype scale");
- p.scale=int(scale);p.fromExecutable=p.scaleFromExecutable=p.mirrorFromExecutable=true;return p;
+ p.scale=int(scale);p.fromExecutable=p.scaleFromExecutable=p.mirrorFromExecutable=true;p.rootPlacementFromExecutable=pmcVerifyRootPlacement(exe,true);return p;
 }
 inline PmcProfile pmcPrototypePreviewProfile(){PmcProfile p;p.prototype=true;return p;}
 inline bool pmcSpecialScale(const PmcEntry& entry,const PmcProfile& profile){
@@ -346,25 +360,31 @@ inline std::array<double,3> samplePmcRoot(const PmcClip& clip,double tick) {
 }
 // Both original executables scale each root key before Q12 interpolation.
 // This is the stable/default path (countdown zero, no action-ID 45 special
-// branch). Retain the raw key stream and subtract the first scaled key for
-// relative viewer travel; this does not reproduce native actor placement.
-inline std::array<double,3> samplePmcRootDefault(const PmcClip& clip,double tick) {
+// branch). Retain the absolute scaled sample; the caller chooses its origin.
+// This does not reproduce native world placement.
+inline std::array<double,3> samplePmcRootAbsolute(const PmcClip& clip,double tick,bool mirror=false) {
  pmc_require(!clip.ticks.empty()&&clip.rootKeys.size()==clip.ticks.size()&&std::isfinite(tick),"PMC: invalid root track");
  constexpr std::array<int,3> scale{3686,3800,3686};
  auto key=[&](size_t i,unsigned a){return int64_t(clip.rootKeys[i][a])*scale[a]>>12;};
  auto hi=std::lower_bound(clip.ticks.begin(),clip.ticks.end(),tick);
  size_t right=size_t(hi-clip.ticks.begin());
  std::array<double,3> out{};
- if(!right||clip.ticks.size()==1)return out;
+ if(!right||clip.ticks.size()==1){for(unsigned a=0;a<3;++a)out[a]=double(key(0,a));if(mirror)out[0]=-out[0];return out;}
  if(right==clip.ticks.size())right--;
  size_t left=right-1;
  double t=std::clamp(tick,double(clip.ticks[left]),double(clip.ticks[right]));
  int weight=int((uint64_t(t*4096)-uint64_t(clip.ticks[left])*4096)/(clip.ticks[right]-clip.ticks[left]));
  for(unsigned a=0;a<3;++a){
   auto sampled=(key(left,a)*(4096-weight)+key(right,a)*weight)>>12;
-  out[a]=double(sampled-key(0,a));
+  out[a]=double(sampled);
  }
+ // Main executable mirrors the sampled signed X halfword before world transform.
+ if(mirror)out[0]=-out[0];
  return out;
+}
+inline std::array<double,3> samplePmcRootDefault(const PmcClip& clip,double tick){
+ auto out=samplePmcRootAbsolute(clip,tick),origin=samplePmcRootAbsolute(clip,0);
+ for(unsigned a=0;a<3;++a)out[a]-=origin[a];return out;
 }
 
 // Native rotation routines use signed Q12 matrix coefficients, arithmetic

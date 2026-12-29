@@ -58,6 +58,22 @@ int main(){try{
  check(badDuration,"zero-duration rejection");
 
  PmcDirectory dir;PmcEntry entry;entry.id=2;entry.valid=entry.hasId=true;dir.entries={entry};check(pmcSceneUniqueRow(dir,2)==0,"native ID lookup");dir.entries.push_back(entry);check(!pmcSceneUniqueRow(dir,2),"ambiguous ID rejection");
+ // Same authored frame: subtract ONE common origin, never each track's first key.
+ PmcClip attack,victim;attack.hasId=victim.hasId=true;attack.id=335;victim.id=336;
+ attack.ticks={0,4};attack.duration=5;attack.rootKeys={{0,343,0},{100,200,200}};
+ victim.ticks={0,2};victim.duration=3;victim.rootKeys={{150,75,184},{140,70,200}};
+ PmcProfile auth;auth.fromExecutable=auth.mirrorFromExecutable=auth.rootPlacementFromExecutable=true;
+ PmcMetadataTable am(570);am[335].actionClass=am[336].actionClass=9;am[335].responses[0]=336;am[336].responseRole=true;
+ PmcDirectory ad;PmcEntry ae,ve;ae.valid=ve.valid=ae.hasId=ve.hasId=true;ae.id=335;ve.id=336;ad.entries={ae,ve};
+ check(pmcAuthoredPairEligible("st_pw.pmc",ad,am,auth,attack,victim),"verified default pair");
+ check(!pmcAuthoredPairEligible("base_pw.pmc",ad,am,auth,attack,victim),"shared bank fallback remains independent");
+ auth.rootPlacementFromExecutable=false;check(!pmcAuthoredPairEligible("st_pw.pmc",ad,am,auth,attack,victim),"unverified profile stays independent");auth.rootPlacementFromExecutable=true;
+ am[336].actionClass=4;check(!pmcAuthoredPairEligible("st_pw.pmc",ad,am,auth,attack,victim),"different class stays independent");am[336].actionClass=9;
+ ad.entries.push_back(ve);check(!pmcAuthoredPairEligible("st_pw.pmc",ad,am,auth,attack,victim),"ambiguous pair rejected");ad.entries.pop_back();
+ check(pmcAuthoredPairRoot(attack,attack,0,false)==PoseVec{0,0,0},"common origin primary start");
+ check(pmcAuthoredPairRoot(attack,victim,0,false)==PoseVec{134,-249,165},"victim preserves authored relative XYZ");
+ check(pmcAuthoredPairRoot(attack,victim,0,true)==PoseVec{-134,-249,165},"shared mirrored X");
+ check(pmcAuthoredPairRoot(attack,victim,99,false)==pmcAuthoredPairRoot(attack,victim,2,false),"unequal terminal root holds");
  ObjModel actor;actor.vertices={{0,0,0},{100,0,0},{0,100,0}};actor.groups={{0,3}};actor.skeletalPose=true;ObjFace f;f.count=3;f.index={0,1,2,0};f.material=0;f.alternateMaterial=9;actor.faces={f};
  ObjModel scene=actor;scene.previewReference=actor.vertices;
  for(size_t i=0;i<slots.size();++i)appendPmcSceneInstance(scene,actor,slots[i].position,slots[i].yawDegrees,{unsigned(i%2),1});
