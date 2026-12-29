@@ -120,6 +120,14 @@ int main(){try{
  PmcDirectory fe;PmcEntry first;first.valid=first.hasId=true;first.label="FEIDLE1";first.id=0;auto second=first;second.label="FEIDLE2";second.id=1;
  fe.entries={second,first};
  need(pmcRosterIdleRow(fe,false)==1&&pmcRosterIdleRow(fe,true)==0,"revision default by label and ID");
+ need(pmcRosterIdleIdRow(fe,0)==1&&pmcRosterIdleIdRow(fe,1)==0&&!pmcRosterIdleIdRow(fe,2),"FE local ID selection");
+ for(unsigned t=0;t<1020;++t){
+  const auto actual=pmcPrototypeIdleSample(t,165,175);
+  auto local=t%340;
+  need(actual.id==(local<165?1u:0u)&&actual.tick==(local<165?local:local-165),"FE cycle timing");
+ }
+ fails([]{pmcPrototypeIdleSample(0,0,175);});
+ need(!pmcVerifiedPrototypeIdleCycle({}),"no overlay, no auto sequence");
  fe.entries[0].valid=false;need(!pmcRosterIdleRow(fe,true),"missing idle fallback");
  need(pmcRotation({0,0,0},false)==PoseMat{{{4096,0,0},{0,4096,0},{0,0,4096}}},"Q12 identity");
  need(pmcRotation({1024,1024,0},false)==pmcRotation({1024,1024,0},true),"zero Z order equivalence");
