@@ -53,8 +53,44 @@ def execute(code,base,start,end,regs,mem,lookup=None):
 def pack(mem,address,size,value):
     for i in range(size):mem[address+i]=(value>>(8*i))&255
 
+def verify_default_pad(name, ex, code, base):
+    # Both SDK paths complement the active-low pad packet halfword before polling.
+    retail=name=='retail'
+    table,init,poll,query,normal,packet = (
+        (0x8008e338,0x8003bab4,0x80048be0,0x8003b834,0x80014e24,0x8006d1a8)
+        if retail else
+        (0x80092738,0x8003f3d4,0x8004bd40,0x8003f154,0x800163d4,0x8006ffc0))
+    raw=struct.unpack_from('<16I',ex,table-0x80010000)
+    assert raw==(1,8,16,32,64,128,256,512,1024,2048,4096,8192,16384,32768,0,0)
+    def addr(hi,lo):return ((hi&65535)<<16)+signed(lo,16)
+    mapping=addr(at(ex,init+4),at(ex,init+8))
+    assert addr(at(ex,init+12),at(ex,init+16))==table
+    assert at(ex,init+24)==0x8ca30000 and at(ex,init+40)==0xac430000
+    assert at(ex,init+44)==0x28c20010
+    assert addr(at(ex,poll-0x44),at(ex,poll-0x40))==mapping
+    assert at(ex,poll+44)==0x01021024 and at(ex,poll+68)==0xac620000
+    assert at(ex,poll+100)==0xac400000
+    assert addr(at(ex,poll+16),at(ex,poll+20))==addr(at(ex,query+0x50),at(ex,query+0x54))
+    getter=0x80000000|((at(ex,poll)&0x3ffffff)<<2)
+    assert at(ex,getter+0x44)==0x94820004
+    assert at(ex,packet+8)==0x00021027 and at(ex,packet+16)==0xa6020004
+    for offset,index,mask in ((0,7,0x800),(0x60,1,0x2000),(0x80,0,0x1000),(0x160,13,0x10)):
+        pc=normal+offset
+        assert at(ex,pc)==(0x0c000000|((query>>2)&0x3ffffff))
+        assert at(ex,pc+4)==(0x24050000|index if index else 0x00002821)
+        assert at(ex,pc+24)==0x34420000|mask
+    def ov(a):return struct.unpack_from('<I',code,a-base)[0]
+    if not retail:
+        assert ov(0x800bf6d8)==0x30420010 and ov(0x800bf710)==0x849001ec
+    else:
+        assert ov(0x800bc73c)==0x862300e8 and ov(0x800bc740)==0x24020004
+        assert ov(0x800bc77c)==0x849001ec
+    print(name, 'default pad anchors: R2->0800, Select->1000, Start->2000, Square->0010; pass')
+
+
 def verify(name,game,exe,base,guard,guard_end,scan,end,lookup,mirror,mirror_end,transfer,transfer_end):
     code=Path(game).read_bytes();ex=read_exe(Path(exe))
+    verify_default_pad(name,ex,code,base)
     # Verify the executable lookup is a non-null table pointer test, not a duration check.
     assert at(ex,lookup+8)==0x00042080 and at(ex,lookup+16)==0x8c820000 and at(ex,lookup+24)==0x0002102b
     actor,opponent,ownpch,otherpch=0x1000,0x2000,0x3000,0x4000
