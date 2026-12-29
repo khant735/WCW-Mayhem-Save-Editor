@@ -1,4 +1,5 @@
 #include "asf_audio.hpp"
+#include "resource_tree.hpp"
 #include <array>
 #include <cassert>
 #include <vector>
@@ -8,6 +9,9 @@ int main(){
     assert(!mayhem::asf_extension("foo.psh"));
     const std::array<std::uint8_t,12> schl{'S','C','H','l',12,0,0,0,0xFF,0,0,0};
     assert(mayhem::ea_schl_header(schl));
+    wcw::TraversalBudget budget;
+    auto node=wcw::resource_tree("test.ASF",schl,budget);
+    assert(node.method=="EA SCHl ASF audio"&&node.children.empty());
     auto invalid=schl;
     invalid[0]='x';assert(!mayhem::ea_schl_header(invalid));
     invalid=schl;invalid[4]=13;assert(!mayhem::ea_schl_header(invalid));
