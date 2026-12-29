@@ -74,8 +74,8 @@ inline ResourceNode resource_tree(std::string name,std::span<const std::uint8_t>
                 }
                 node.children.push_back(std::move(entry));
             }
-        } else if(asf_extension(node.name)){
-            node.method=ea_schl_header(b)?"EA SCHl ASF audio":"ASF audio (unrecognized header)";
+        } else if(mayhem::asf_extension(node.name)){
+            node.method=mayhem::ea_schl_header(b)?"EA SCHl ASF audio":"ASF audio (unrecognized header)";
         } else if(auto decoded=candidate_decode(b)){
             node.method=decoded->method;node.provisional=decoded->provisional;child("decoded.bin",decoded->bytes);
         }
