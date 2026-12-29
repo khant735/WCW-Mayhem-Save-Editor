@@ -1,4 +1,4 @@
-#include "pmc_identity.hpp"
+#include "pmc_visual_names.hpp"
 #include <iostream>
 using namespace mayhem;
 static void check(bool ok,const char* msg){if(!ok)throw std::runtime_error(msg);}
@@ -48,5 +48,16 @@ int main(){try{
  check(pmcIdentityScanReport(scan).find("anim01.pmc #1")!=std::string::npos,"scan report");
  check(pmcIdentityReport(a,ea,x).find(pmcHex(i.decoded))!=std::string::npos,"selected report");
  check(a==originalA&&b==originalB,"source preservation");
+ for(const auto& n:pmcVisualNames){
+  check(pmcVisualLookup(n.decoded,n.mode,n.pair,n.pairMode)==&n,"exact visual group");
+  check(!pmcVisualLookup(n.decoded,999,n.pair,n.pairMode),"mode gate");
+  check(!pmcVisualLookup(n.decoded,n.mode,"wrong",n.pairMode),"response gate");
+ }
+ const auto& named=pmcVisualNames[0];
+ check(pmcVisualSearch("CRIP FAC","CRIPFAC",&named),"case-insensitive multiple token search");
+ check(pmcVisualSearch("running leg","PWRSLAM",nullptr,"RUNNING LEG DROP"),"roster title independently searchable");
+ check(!pmcVisualSearch("diamond","PWRSLAM",nullptr),"no inferred alias");
+ check(!pmcVisualLookup(pmcHex(i.decoded),x.mode),"unknown identity not visually named");
+ check(pmcVisualBankNames("external:test.pmc",a,da,{},{}).at(0)==nullptr,"unverified external not named");
  std::cout<<"PMC fingerprint and comparison regression passed\n";return 0;
  }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

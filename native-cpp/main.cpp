@@ -23,6 +23,7 @@
 #include "pmc_catalog.hpp"
 #include "pmc_diagnostics.hpp"
 #include "pmc_identity.hpp"
+#include "pmc_visual_names.hpp"
 #include "pmc_weapon.hpp"
 #include "pmc_scene.hpp"
 #include "p3o_opengl.hpp"
@@ -141,11 +142,11 @@ static WINDOWPLACEMENT savedPlacement{sizeof(WINDOWPLACEMENT)};
 static LONG_PTR savedStyle=0;
 static std::vector<HWND> fullscreenHidden;
 static bool motion_controls_visible();
-static int preview_size(HWND h){RECT r{};GetClientRect(h,&r);return std::min(int(r.right)-(previewFullscreen?0:ui_px(572)),int(r.bottom)-(previewFullscreen?0:ui_px(motion_controls_visible()?308:282)));}
+static int preview_size(HWND h){RECT r{};GetClientRect(h,&r);return std::min(int(r.right)-(previewFullscreen?0:ui_px(572)),int(r.bottom)-(previewFullscreen?0:ui_px(motion_controls_visible()?332:282)));}
 static int preview_width(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?std::max(1,int(r.right)):preview_size(h);}
 static int preview_height(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?std::max(1,int(r.bottom)):preview_size(h);}
 static int preview_x(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(564);}
-static int preview_y(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(motion_controls_visible()?236:210);}
+static int preview_y(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(motion_controls_visible()?260:210);}
 static double modelPhase=0;
 static HWND arenaEditorWindow{};
 static mayhem::ArenaLightRig arenaRig;
@@ -201,7 +202,8 @@ static std::vector<HWND> spriteControls,modelControls;
 static mayhem::P3OCamera modelCamera{};
 static HWND cameraGuide; static UINT cameraDrag=0; static POINT cameraLast{}; static bool cameraFocus=false;
 static std::string modelReport;
-static HWND motionBank{},motionClip{},motionPlay{},motionPrev{},motionNext{},motionRoot{},motionCategory{},motionPair{},motionType{},motionParticipants{},motionOpponents{};
+static HWND motionBank{},motionClip{},motionPlay{},motionPrev{},motionNext{},motionRoot{},motionCategory{},motionPair{},motionType{},motionParticipants{},motionOpponents{},motionSearch{},motionSearchLabel{};
+static std::vector<const mayhem::PmcVisualName*> motionVisualNames;
 static Bytes motionData;
 static std::vector<BigEntry> motionBanks;
 static bool motionCatalogLoaded=false,motionPlaying=false;
@@ -293,7 +295,7 @@ static void motion_buttons(){
 }
 static void show_motion_controls(bool show){
  if(previewFullscreen)return;
- for(auto h:{motionBank,motionClip,motionPlay,motionPrev,motionNext,motionRoot,motionCategory,motionPair,motionType,motionParticipants,motionOpponents})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+ for(auto h:{motionBank,motionClip,motionPlay,motionPrev,motionNext,motionRoot,motionCategory,motionPair,motionType,motionParticipants,motionOpponents,motionSearch,motionSearchLabel})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
 }
 static void reset_motion_selection(){
  stop_motion();activeMotion.reset();pairedMotion.reset();rosterIdleAlternate.reset();motionDirectory={};motionVisibleEntries.clear();motionError.clear();
@@ -1662,6 +1664,8 @@ static void filter_motion_clips(bool preserveSelection=true){
  auto participantIndex=SendMessageA(motionParticipants,CB_GETCURSEL,0,0);
  auto participants=participantIndex>=0&&size_t(participantIndex)<mayhem::pmcParticipantNames.size()?mayhem::PmcParticipants(participantIndex):mayhem::PmcParticipants::All;
  motionVisibleEntries=mayhem::pmcFilteredEntries(bank,motionDirectory,filter,metadata,motionRoles,type,participants,motionProfile.fromExecutable&&motionContextRules?&*motionContextRules:nullptr);
+ char search[256]{};if(motionSearch)GetWindowTextA(motionSearch,search,sizeof(search));
+ if(*search)std::erase_if(motionVisibleEntries,[&](size_t j){const auto& e=motionDirectory.entries[j];return !mayhem::pmcVisualSearch(search,e.label,j<motionVisualNames.size()?motionVisualNames[j]:nullptr,mayhem::pmcRosterFinisherTitle(bank,e,motionRoles,motionRosterTitles),mayhem::pmcFinisherTitle(bank,e,motionRoles,motionTitles));});
  if(motionStandalone)std::erase_if(motionVisibleEntries,[&](size_t j){
   const auto* rows=&motionPropRows;std::vector<mayhem::PmoEntry> local;
   if(external_active()&&selected){auto k=external_key(selected->name);auto i=externalAssets.models.find(k);auto p=externalAssets.association(k,i==externalAssets.models.end()?"":i->second.pmo,".pmo");if(!p.empty()){local=mayhem::inspectPmo(externalAssets.get(p).original);rows=&local;}}
@@ -1673,6 +1677,7 @@ static void filter_motion_clips(bool preserveSelection=true){
   const auto& e=motionDirectory.entries[j];std::string label;
   if(e.valid)label=e.hasId?((e.label.empty()?"Record":e.label)+std::string(" | ID ")+std::to_string(e.id)+" (#"+std::to_string(j+1)+")"):"Record "+std::to_string(j+1)+" (no ID)";
   else label="Unavailable record "+std::to_string(j+1);
+  if(j<motionVisualNames.size()&&motionVisualNames[j]){const auto& v=*motionVisualNames[j];label=std::string(v.name)+" ["+std::string(v.confidence)+"] | "+label;}
   if(e.valid&&mayhem::pmcLegacyBank(bank))label+=" [legacy]";
   if(e.valid&&mayhem::pmcAlternateBank(bank))label+=" [alternate preview]";
   auto c=mayhem::classifyPmc(bank,e,metadata,motionRoles);
@@ -1702,9 +1707,10 @@ static void filter_motion_clips(bool preserveSelection=true){
  motion_buttons();
 }
 static void select_motion_bank(){
- motionDirectory={};SendMessageA(motionCategory,CB_SETCURSEL,0,0);SendMessageA(motionType,CB_SETCURSEL,0,0);SendMessageA(motionParticipants,CB_SETCURSEL,0,0);
+ motionDirectory={};motionVisualNames.clear();SendMessageA(motionCategory,CB_SETCURSEL,0,0);SendMessageA(motionType,CB_SETCURSEL,0,0);SendMessageA(motionParticipants,CB_SETCURSEL,0,0);
  auto bytes=motion_bank_bytes();std::string error;
  if(!bytes.empty())try{motionDirectory=mayhem::inspectPmcBank(bytes,external_bank_native(motion_bank_name()),motionProfile);}catch(const std::exception& e){error=e.what();}
+ if(!bytes.empty())try{const auto bank=motion_bank_name();motionVisualNames=mayhem::pmcVisualBankNames(bank,bytes,motionDirectory,mayhem::pmcMetadataForBank(bank,motionMetadata,motionProfile.prototype),motionProfile);}catch(const std::exception&){motionVisualNames.clear();}
  EnableWindow(motionCategory,!motionDirectory.entries.empty());EnableWindow(motionType,!motionDirectory.entries.empty());EnableWindow(motionParticipants,!motionDirectory.entries.empty());
  filter_motion_clips(false);motionError=std::move(error);
 }
@@ -1862,6 +1868,7 @@ static std::string animation_diagnostic_text(bool search=false){
  auto text=mayhem::pmcDiagnosticReport(motion_bank_name(),expected,motionDirectory,row,motionProfile,
   motionMetadata,motionRoles,motionTitles,motionRosterTitles,sampled,
   pairedMotion?&*pairedMotion:nullptr,sampleTick,rosterIdleAlternate?sampled->duration:motionDuration,preview_root_motion(),motionContextRules?&*motionContextRules:nullptr);
+ if(row)text+=mayhem::pmcVisualReport(*row<motionVisualNames.size()?motionVisualNames[*row]:nullptr);
  // An explicit scene opponent is only an inspection source. Native taunt
  // theft uses the linked opponent PCH plus the game's loaded-ID table.
  if(!external_active()&&sceneSlots[0].visible&&!sceneSlots[0].model.empty()){
@@ -3042,6 +3049,9 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  SendMessageA(motionType,CB_SETCURSEL,0,0);
  SendMessageA(motionType,CB_SETDROPPEDWIDTH,ui_px(250),0);
  motionParticipants=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST|WS_VSCROLL,790,210,180,220,h,(HMENU)50,nullptr,nullptr);
+ motionSearchLabel=uiCreate("STATIC","Find move / label / title:",WS_CHILD,564,238,148,20,h,nullptr,nullptr,nullptr);
+ motionSearch=uiCreate("EDIT","",WS_CHILD|WS_BORDER|ES_AUTOHSCROLL|WS_TABSTOP,716,236,362,22,h,(HMENU)54,nullptr,nullptr);
+ SendMessageA(motionSearch,EM_SETLIMITTEXT,255,0);
  motionOpponents=uiCreate("BUTTON","Scene (67)",WS_CHILD,974,210,104,24,h,(HMENU)52,nullptr,nullptr);
  for(auto name:mayhem::pmcParticipantNames)SendMessageA(motionParticipants,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(name));
  SendMessageA(motionParticipants,CB_SETCURSEL,0,0);
@@ -3061,7 +3071,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
   if(oldFont)DeleteObject(oldFont);auto r=reinterpret_cast<RECT*>(l);SetWindowPos(h,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);return 0;
  }
  case WM_SIZE:{int width=ui_logical(LOWORD(l)),height=ui_logical(HIWORD(l));if(previewFullscreen){if(w!=SIZE_MINIMIZED&&camera_active())preview(selected);return 0;}uiMove(GetDlgItem(h,40),564,std::max(210,height-46),175,24,TRUE);int body=std::max(0,height-externalBaseTop-36);uiMove(files,8,externalBaseTop,220,body,TRUE);{int top=caw_tree_top();uiMove(tree,236,top,320,std::max(0,height-top-36),TRUE);}{int lx=camera_active()&&motion_model_available()?974:564;uiMove(frameLabel,lx,camera_active()?184:104,std::max(0,width-lx-8),24,TRUE);}uiMove(modelBackend,564,std::max(182,height-72),175,160,TRUE);uiMove(graphicsButton,744,std::max(182,height-72),225,24,TRUE);uiMove(cameraGuide,974,std::max(182,height-72),std::max(0,width-982),38,TRUE);uiMove(status,8,height-30,std::max(0,width-16),24,TRUE);
- if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?308:282)){hide_gpu();hide_diagnostics();}else preview(selected);}return 0;}
+ if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?332:282)){hide_gpu();hide_diagnostics();}else preview(selected);}return 0;}
  case WM_TIMER:if(w==7){if(camera_active()&&!IsIconic(h)&&arenaLighting.enabled&&arenaLighting.animate&&!arenaLighting.blackout&&!arenaRig.fixtures.empty()&&!motionPlaying)preview(selected);return 0;}if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&motionDuration>1&&camera_active()&&!IsIconic(h)){
   auto elapsed=GetTickCount64()-motionStarted;
   unsigned tick=mayhem::pmcPlaybackTick(motionStartTick,elapsed,motionDuration);
@@ -3079,6 +3089,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case 52:open_scene_editor(h);break;
  case 53:open_animation_diagnostics(h);break;
  case 41:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){select_motion_bank();preview(selected);}break;
+ case 54:if(HIWORD(w)==EN_CHANGE&&camera_active()&&motion_model_available()){filter_motion_clips();preview(selected);}break;
  case 50:case 49:case 47:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){filter_motion_clips();preview(selected);}break;
  case 42:if(HIWORD(w)==CBN_SELCHANGE&&camera_active()&&motion_model_available()){select_motion_clip();preview(selected);}break;
  case 43:if(camera_active()&&motionDuration>1){
@@ -3166,7 +3177,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  return 0;
  }
  case WM_PAINT:{PAINTSTRUCT p;auto target=BeginPaint(h,&p);RECT r;GetClientRect(h,&r);int pw=std::max(1,int(r.right)),ph=std::max(1,int(r.bottom));auto dc=CreateCompatibleDC(target);auto bitmap=CreateCompatibleBitmap(target,pw,ph);if(!dc||!bitmap){if(dc)DeleteDC(dc);if(bitmap)DeleteObject(bitmap);EndPaint(h,&p);return 0;}auto old=SelectObject(dc,bitmap);if(previewFullscreen){auto brush=CreateSolidBrush(RGB(24,24,24));FillRect(dc,&r,brush);DeleteObject(brush);}else FillRect(dc,&r,GetSysColorBrush(COLOR_WINDOW));
- int previewTop=camera_active()?preview_y(h):ui_px(132);int reserve=ui_px(camera_active()?(motion_controls_visible()?308:282):178);int left=previewFullscreen?preview_x(h):ui_px(564);int availW=previewFullscreen?preview_width(h):int(r.right)-ui_px(572);int availH=previewFullscreen?preview_height(h):int(r.bottom)-reserve;
+ int previewTop=camera_active()?preview_y(h):ui_px(132);int reserve=ui_px(camera_active()?(motion_controls_visible()?332:282):178);int left=previewFullscreen?preview_x(h):ui_px(564);int availW=previewFullscreen?preview_width(h):int(r.right)-ui_px(572);int availH=previewFullscreen?preview_height(h):int(r.bottom)-reserve;
  if(!bgra.empty()&&availW>0&&availH>0){double scale=std::min(double(availW)/image.width,double(availH)/image.height);BITMAPINFO bi{};bi.bmiHeader.biSize=sizeof(BITMAPINFOHEADER);bi.bmiHeader.biWidth=image.width;bi.bmiHeader.biHeight=-static_cast<LONG>(image.height);bi.bmiHeader.biPlanes=1;bi.bmiHeader.biBitCount=32;bi.bmiHeader.biCompression=BI_RGB;SetStretchBltMode(dc,COLORONCOLOR);int dw=std::max(1,int(image.width*scale)),dh=std::max(1,int(image.height*scale));int mode=(virtual_palette_index(selected)>=0)?0:int(SendMessageA(filter,CB_GETCURSEL,0,0));
  if(camera_active()){dw=int(actualPlan.output.w);dh=int(actualPlan.output.h);left=render_left(actualPlan.output);previewTop=render_top(actualPlan.output);}
  if(mode>0&&(dw!=int(image.width)||dh!=int(image.height))){auto pixels=scaled_preview(dw,dh,mode);bi.bmiHeader.biWidth=dw;bi.bmiHeader.biHeight=-dh;StretchDIBits(dc,left,previewTop,dw,dh,0,0,dw,dh,pixels.data(),&bi,DIB_RGB_COLORS,SRCCOPY);}
