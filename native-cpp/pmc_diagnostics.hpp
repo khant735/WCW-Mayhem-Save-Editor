@@ -43,7 +43,7 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
  const PmcDirectory& d,std::optional<size_t> row,const PmcProfile& profile,
  const PmcMetadataTable& allMetadata,const PmcRosterRoles& roles,
  const PmcTitles& titles,const PmcRosterTitles& rosterTitles,
- const PmcClip* clip,const PmcClip* pair,unsigned tick,unsigned sceneDuration,bool rootEnabled){
+ const PmcClip* clip,const PmcClip* pair,unsigned tick,unsigned sceneDuration,bool rootEnabled,const PmcContextRules* contextRules=nullptr){
  std::ostringstream out;
  out<<"Revision profile: "<<(profile.prototype?"July prototype":"USA retail/default")
     <<" | executable anchors: "<<(profile.fromExecutable?"matched":"not established")
@@ -53,6 +53,7 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
  const auto stem=pmcBankStem(bank);
  const bool gameplay=!external&&pmcPrototypeGameplayBank(bank);
  const bool expected=!expectedBank.empty()&&pmcBankStem(expectedBank)==stem;
+ const bool contextVerified=contextRules&&contextRules->prototype==profile.prototype&&profile.fromExecutable;
  out<<"Bank classification: "<<(external?"external; no native metadata assumption":pmcBankAssociation(bank))<<"\n";
  out<<"Model-associated bank: "<<(expectedBank.empty()?"unavailable":expectedBank)<<"\n";
  if(!external&&!expectedBank.empty()&&!expected)out<<"NOTICE: selected bank differs from model association.\n";
@@ -71,6 +72,9 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    out<<"Advertised roster title: "<<(rt==rosterTitles.end()?"unavailable":rt->second)<<"\n";
    out<<"CAW title: "<<(ct==titles.end()?"unavailable":ct->second)<<"\n";
    if(gameplay)out<<pmcTauntSourceReport(it->second,&d);
+   if(expected&&gameplay&&it->second.finisherContext>=0)
+    out<<"Equipped finisher required native context (+0x1EE): "<<it->second.finisherContext
+       <<" | original revisions: default Square and signed actor +0xDA >= 91 (not a full eligibility test).\n";
    if(expected&&it->second.finisher>=0){out<<"Equipped finisher lookup: ";describe(unsigned(it->second.finisher));out<<"\n";}
   }else out<<"PCH roster assignment unavailable.\n";
  }
@@ -85,6 +89,16 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    out<<"PCH raw contextual halfword matches (0x98..0x112, meanings unverified):";
    bool any=false;for(const auto& [off,value]:it->second.contextualFields)if(value==int(e.id)){out<<" +0x"<<std::hex<<off<<std::dec;any=true;}
    if(!any)out<<" none";out<<"\n";
+   out<<"Native context/action table matches (row,column; location/button labels unverified):";
+   bool slotMatch=false;
+   for(size_t ctx=0;ctx<pmcContextRows;++ctx)for(size_t action=0;action<pmcMoveColumns;++action)
+    if(it->second.contextualMoves[ctx][action]==int(e.id)){
+     out<<" ("<<ctx<<","<<action<<") +0x"<<std::hex<<pmcContextMoveOffset(ctx,action);
+     if(contextVerified)out<<" [mask 0x"<<contextRules->masks[action]<<", route 0x"<<unsigned(contextRules->route[ctx][action])<<"]";
+     out<<std::dec;slotMatch=true;
+    }
+   if(!slotMatch)out<<" none";out<<"\n";
+
   }
  }
  static const PmcMetadataTable empty;
@@ -92,6 +106,15 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
  if(e.hasId&&e.id<metadata.size()){
   const auto& m=metadata[e.id];
   out<<"PCH native action class: "<<m.actionClass<<" | response-role flag: "<<m.responseRole<<"\n";
+  if(contextVerified&&(m.actionClass==5||m.actionClass==12)){
+   out<<"Native eligibility branch (not a complete evaluator): opponent state +0x68 = 2 or 3 requires matching actor state.\n";
+   out<<"Native contact component limits (+0x0C/+0x0E): "<<(m.actionClass==12?640:(profile.prototype?480:320))
+      <<" inclusive; "<<(m.actionClass==12?(profile.prototype?"July distance branch":"retail also calls a separate predicate"):"additional state/flag tests apply")
+      <<". Not viewer/world units; ring/backstage names unverified.\n";
+  }
+  if(contextVerified&&stem=="base_pw"&&(e.id==1||e.id==3||e.id==5||e.id==15||e.id==20||e.id==24))
+   out<<"Shared apron selector candidate: native context "<<(e.id==1||e.id==3||e.id==24?17:12)
+      <<" can return this ID (not an automatic playback trigger).\n";
   constexpr std::array<int,5> fields{14,16,18,20,26};
   for(size_t i=0;i<fields.size();++i){
    out<<"Response candidate +"<<fields[i]<<": ";
