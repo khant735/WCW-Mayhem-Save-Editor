@@ -17,7 +17,7 @@ static bool listRecords=false, fingerprints=false, angleAudit=false;
 static PmcMetadataTable metadata;
 static std::optional<PmcContextRules> controllerRules;
 static Bytes controllerExe;
-static std::array<size_t,32> controlCounts{};
+static std::array<size_t,pmcMoveTypeNames.size()> controlCounts{};
 static PmcRosterRoles roles;
 static PmcTitles titles;
 static Bytes stats;
@@ -36,7 +36,7 @@ static void bankReport(const std::string& name,std::span<const uint8_t> b,const 
   total.entries+=d.entries.size();std::array<size_t,pmcCategoryNames.size()> categories{};
   for(size_t i=0;i<d.entries.size();++i){const auto& e=d.entries[i];auto c=classifyPmc(name,e,bankMetadata,roles);++categories[size_t(c.category)];
    auto control=pmcControlMask(name,e,bankMetadata,roles,controllerRules?&*controllerRules:nullptr);
-   for(size_t k=26;k<32;++k)if(control&(uint32_t(1)<<k))++controlCounts[k];
+   for(size_t k=26;k<controlCounts.size();++k)if(control&(uint64_t(1)<<k))++controlCounts[k];
    if(listRecords){
     std::cout<<name<<" row="<<i+1<<" id="<<(e.hasId?std::to_string(e.id):"-")<<" label="<<e.label<<" category="<<pmcCategoryNames[size_t(c.category)]<<" ["<<c.evidence<<"]";
     auto title=pmcFinisherTitle(name,e,roles,titles);
@@ -143,6 +143,7 @@ int main(int argc,char**argv){try{
    auto rules=inspectPmcContextRules(readFile(argv[i]),profile.prototype);
    rules.controllerPadVerified=pmcVerifyDefaultController(controllerExe,profile.prototype);controllerRules=rules;
    std::cout<<"Controller overlay/default pad anchors: "<<rules.controllerOverlayVerified<<"/"<<rules.controllerPadVerified<<"\n";
+   std::cout<<"Loading route / target cycle / run latch anchors: "<<rules.loadingRoutesVerified<<"/"<<rules.targetCycleVerified<<"/"<<rules.runLatchVerified<<"\n";
    std::cout<<"GAME.OVR mask/routing table: "<<rules.masks.size()<<" masks, "<<rules.route.size()<<" rows; anchors matched\n";continue;}
   if(path=="--prototype"){profile=pmcPrototypePreviewProfile();continue;}
   if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");controllerExe=readFile(argv[i]);profile=pmcProfileFromPrototypeExe(controllerExe);continue;}
@@ -162,7 +163,7 @@ int main(int argc,char**argv){try{
   }else throw std::runtime_error("Use a PMC bank, DATA.BIG or disc image");
  }
  std::cout<<"banks="<<total.banks<<" entries="<<total.entries<<" decoded="<<total.decoded<<" rejected="<<total.failures<<" channel_map="<<(profile.prototype?(profile.fromExecutable?"prototype executable lookup":"prototype compatibility default"):(profile.fromExecutable?"retail executable":"retail default"))<<" scale="<<profile.scale<<(profile.scaleFromExecutable?" (executable)":(profile.prototype?" (prototype compatibility default)":" (retail default)"))<<"\n";
- if(controllerRules&&controllerRules->controllerVerified())for(size_t k=26;k<32;++k)std::cout<<pmcMoveTypeNames[k]<<": "<<controlCounts[k]<<" records\n";
+ if(controllerRules&&controllerRules->controllerVerified())for(size_t k=26;k<controlCounts.size();++k)std::cout<<pmcMoveTypeNames[k]<<": "<<controlCounts[k]<<" records\n";
  if(angleAudit)std::cout<<"angle intervals="<<total.angleIntervals<<" same-sign negative wraps="<<total.sameNegativeWrap<<" affected clips="<<total.affectedClips<<" range="<<total.minAngle<<".."<<total.maxAngle<<"\n";
  return total.banks&&total.failures==0?0:1;
  }catch(const std::exception& e){std::cerr<<e.what()<<'\n';return 2;}}

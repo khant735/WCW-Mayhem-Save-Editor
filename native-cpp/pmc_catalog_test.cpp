@@ -16,6 +16,18 @@ int main(){try{
  check(!pmcControlMask("hh_pw",cd.entries[0],cm,cr,&controls));
  check(!pmcControlMask("external:wpn_pw",cd.entries[0],cm,cr,&controls));
  check(!pmcControlMask("wpn_pw",cd.entries[0],cm,cr,nullptr));
+ controls.loadingRoutesVerified=true;
+ controls.fallback1={4,1,1,2,4,4,5,7,7,8,10};controls.fallback2={4,1,1,1,4,4,4,7,7,7,10};
+ for(auto& row:controls.route)row.fill(1);
+ controls.route[0][2]=13;controls.route[5][2]=13;controls.route[5][4]=70;
+ cr["hh_pw"].contextualMoves[0][2]=334;
+ auto resolved=pmcLoadingRoute(controls,0,3);check(resolved&&resolved->column==2&&resolved->state==13);
+ check(pmcLoadingRoute(controls,5,6)->column==4 && pmcLoadingRoute(controls,5,6)->state==70);
+ check(!pmcLoadingRoute(controls,0,9)&&!pmcLoadingRoute(controls,21,0));
+ check(pmcFilteredEntries("hh_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeStanding,PmcParticipants::All,&controls)==(std::vector<size_t>{3}));
+ check(pmcFilteredEntries("hh_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeDocumentedFace,PmcParticipants::All,&controls)==(std::vector<size_t>{3}));
+ controls.loadingRoutesVerified=false;
+ check(pmcFilteredEntries("hh_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeStanding,PmcParticipants::All,&controls).empty());
  controls.controllerPadVerified=false;check(!pmcControlMask("wpn_pw",cd.entries[0],cm,cr,&controls));controls.controllerPadVerified=true;
  controls.prototype=true;check(!pmcControlMask("wpn_pw",cd.entries[0],cm,cr,&controls));
  cm.resize(564);cm[149].actionClass=15;auto july=cd.entries[0];july.id=149;

@@ -101,6 +101,18 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
      slotMatch=true;
     }
    if(!slotMatch)out<<" none";out<<"\n";
+   if(controlsVerified&&contextRules->loadingRoutesVerified){
+    out<<"Loading-screen face routes (documented label; static table path only):";
+    bool matched=false;
+    for(size_t ctx:{0u,1u,5u,6u,8u})for(size_t input=1;input<10;++input){
+     auto route=pmcLoadingRoute(*contextRules,ctx,input);
+     if(route&&route->state==13&&route->column<10&&it->second.contextualMoves[ctx][route->column]==int(e.id)){
+      out<<"\n  "<<pmcControllerContextName(ctx)<<": "<<pmcDefaultActionNames[input]<<" -> "<<pmcLoadingMoveName(ctx,input)
+       <<" | column "<<input<<" -> "<<route->column<<(input!=route->column?" (fallback)":" (direct)")<<" | state 13";matched=true;
+     }
+    }
+    if(!matched)out<<" none";out<<"\n";
+   }
 
   }
  }
@@ -112,6 +124,8 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    if(auto link=pmcSharedControlLink(bank,e,metadata,contextRules))out<<"Native controller pathway (static): "<<link->detail<<". Conditions and runtime alignment not simulated.\n";
    auto tags=pmcControlMask(bank,e,metadata,roles,contextRules);
    if(tags)out<<"Native contextual filter tags: "<<pmcMoveTypeLabel(tags)<<"\n";
+   if(contextRules->targetCycleVerified)out<<"L2: target pointer cycles on a new press (both revisions); prototype CHANGE ATTACKER / retail CHANGE OPPONENT. Eligibility conditions apply; not a PMC clip.\n";
+   if(contextRules->runLatchVerified)out<<"R1: conditional run-start request state 6 on new press; release clears latch. Rope rebound / attack timing not simulated.\n";
    out<<"Default controller masks verified (both revisions); L1 0x100, R1 0x200, L2 0x400 are separate from the 11-column table.\n";
   }
   out<<"PCH native action class: "<<m.actionClass<<" | response-role flag: "<<m.responseRole<<"\n";
