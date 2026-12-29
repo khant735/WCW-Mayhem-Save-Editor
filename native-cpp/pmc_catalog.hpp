@@ -100,12 +100,36 @@ inline std::string pmcModelBank(std::string model,const std::map<std::string,std
 }
 // Native CAW preset title key is distinct from the gameplay animation ID.
 // Read the original GAME.OVR dispatch table from the mounted revision.
+// The executable relocates the last metadata +4 pointer, skips its NUL-terminated
+// string, then copies 88 bytes into the native reversal table (four rows, 11 IDs).
+using PmcReversalTable=std::array<std::array<int,11>,4>;
+inline PmcReversalTable inspectPmcReversalTable(std::span<const uint8_t> p){
+ auto m=inspectPmcMetadata(p);
+ pmc_require(m.size()==564||m.size()==570,"PMC reversal: unknown namespace");
+ size_t pos=12+pmc_u32(p,4)*508;pos+=4+pmc_u32(p,pos);pos+=4;
+ const size_t end=pos+m.size()*28, payload=end+4, extent=pmc_u32(p,end);
+ pmc_require(extent<=p.size()-payload,"PMC reversal: payload bounds");
+ const size_t offset=pmc_u32(p,end-24);
+ pmc_require(offset<extent,"PMC reversal: last string pointer");
+ size_t start=payload+offset;
+ while(start<payload+extent&&p[start])++start;
+ pmc_require(start<payload+extent&&payload+extent-start-1>=88,"PMC reversal: table bounds");
+ ++start;PmcReversalTable result{};
+ for(size_t set=0;set<4;++set)for(size_t slot=0;slot<11;++slot){
+  int id=pmc_s16(p,start+2*(set*11+slot));
+  pmc_require(set<2?id==-1:(id>=0&&size_t(id)<m.size()&&!m[id].responseRole),"PMC reversal: invalid table ID");
+  result[set][slot]=id;
+ }
+ return result;
+}
 struct PmcContextRules {
  std::array<uint32_t,11> masks{};
  std::array<std::array<uint8_t,11>,21> route{};
  bool prototype=false;
  bool controllerOverlayVerified=false, controllerPadVerified=false;
- bool loadingRoutesVerified=false, targetCycleVerified=false, runLatchVerified=false, runningPathVerified=false;
+ bool loadingRoutesVerified=false, targetCycleVerified=false, runLatchVerified=false, runningPathVerified=false, reversalOverlayVerified=false, reversalExeVerified=false;
+ std::optional<PmcReversalTable> reversalTable;
+ std::array<int8_t,20> reversalColumns{};
  std::array<uint8_t,11> fallback1{}, fallback2{};
  bool controllerVerified() const {return controllerOverlayVerified&&controllerPadVerified;}
 };
@@ -185,7 +209,34 @@ inline PmcContextRules inspectPmcContextRules(std::span<const uint8_t> game,bool
   word(prototype?0x800cc31c:0x800ca1dc)==0x24050006&&
   word(prototype?0x800bac0c:0x800b7874)==0x24050049&&
   out.route[3]==std::array<uint8_t,11>{1,13,13,1,13,13,1,13,13,1,1};
+ const size_t revMap=prototype?0x800dbeb0:0x800d8624;
+ constexpr std::array<int8_t,20> knownRev{-1,2,0,1,-1,6,5,-1,3,-1,-1,7,-1,-1,-1,8,-1,-1,-1,-1};
+ for(size_t i=0;i<20;++i)out.reversalColumns[i]=int8_t(game[revMap-base+i]);
+ out.reversalOverlayVerified=out.reversalColumns==knownRev&&
+  word(prototype?0x800be1e8:0x800bb074)==0x90440023&&
+  word(prototype?0x800be20c:0x800bb098)==0x84620000&&
+  word(prototype?0x800be24c:0x800bb0d8)==(prototype?0x0c0314fbu:0x0c030a84u)&&
+  word(prototype?0x800be48c:0x800bb390)==0x325200f0&&
+  word(prototype?0x800be4a8:0x800bb3ac)==0x307400f0&&
+  word(prototype?0x800be518:0x800bb41c)==0x12540003u&&
+  word(prototype?0x800b9afc:0x800b6704)==(prototype?0xa0620023u:0xa0530023u)&&
+  word(prototype?0x800b9ae8:0x800b66f0)==0x28420004;
  return out;
+}
+inline bool pmcVerifyReversalExecutable(std::span<const uint8_t> exe,bool proto){
+ if(exe.size()<2048||std::string_view(reinterpret_cast<const char*>(exe.data()),8)!="PS-X EXE")return false;
+ if(pmc_u32(exe,0x18)!=0x80010000||pmc_u32(exe,0x1c)>exe.size()-2048)return false;
+ auto word=[&](size_t a){return a>=0x80010000&&a-0x80010000+4<=pmc_u32(exe,0x1c)?pmc_u32(exe,2048+a-0x80010000):0u;};
+ auto matches=[&](size_t offset,std::string_view name){return exe.size()>offset+name.size()&&std::string_view(reinterpret_cast<const char*>(exe.data()+offset),name.size())==name&&exe[offset+name.size()]==0;};
+ return matches(0x850,"rev3_pw.pmc")&&matches(0x85c,"rev1_pw.pmc")&&
+  word(proto?0x80015184:0x80014028)==0x24020004&&
+  word(proto?0x80015198:0x8001403c)==0x24840050&&
+  word(proto?0x800151a0:0x80014044)==0x2484005c&&
+  word(proto?0x800151a4:0x80014048)==(proto?0x0c015c28u:0x0c015028u)&&
+  word(proto?0x80022468:0x800211a8)==(proto?0x2463aad8u:0x24637cf8u)&&
+  word(proto?0x8002246c:0x800211ac)==0x24420001&&
+  word(proto?0x80022480:0x800211c0)==0x24820050&&
+  word(proto?0x80022504:0x80021244)==0x88880003;
 }
 inline bool pmcVerifyDefaultController(std::span<const uint8_t> exe,bool proto){
  if(exe.size()<2048||std::string_view(reinterpret_cast<const char*>(exe.data()),8)!="PS-X EXE")return false;
@@ -242,6 +293,7 @@ struct PmcRosterRole {
   std::array<std::array<int,pmcMoveColumns>,pmcContextRows> a{};for(auto& row:a)row.fill(-1);return a;
  }();
  int finisherContext=-1;
+ int reversalSet=-1;
 
 };
 using PmcRosterRoles=std::map<std::string,PmcRosterRole>;
@@ -254,7 +306,7 @@ inline PmcRosterRoles inspectPmcRosterRoles(std::span<const uint8_t> p){
  for(size_t i=0;i<count;++i){
   size_t q=12+i*508;std::string code{char(p[q+0x1f8]),char(p[q+0x1f9])};code=obj_lower(code);
   if(code.size()!=2||!std::all_of(code.begin(),code.end(),[](char c){return c>='a'&&c<='z';}))continue;
-  PmcRosterRole r;r.finisher=pmc_s16(p,q+0x1ec);r.taunts={pmc_s16(p,q+0x1e8),pmc_s16(p,q+0x1ea)};r.titleKey=pmc_u16(p,q+0x1f2);r.rosterIndex=i;r.finisherContext=p[q+0x1ee];
+  PmcRosterRole r;r.finisher=pmc_s16(p,q+0x1ec);r.taunts={pmc_s16(p,q+0x1e8),pmc_s16(p,q+0x1ea)};r.titleKey=pmc_u16(p,q+0x1f2);r.rosterIndex=i;r.finisherContext=p[q+0x1ee];r.reversalSet=p[q+0x23];
   for(size_t ctx=0;ctx<pmcContextRows;++ctx)for(size_t action=0;action<pmcMoveColumns;++action)
    r.contextualMoves[ctx][action]=pmc_s16(p,q+pmcContextMoveOffset(ctx,action));
   for(size_t off=0x98;off<=0x112;off+=2)r.contextualFields.emplace_back(off,pmc_s16(p,q+off));
@@ -314,8 +366,8 @@ inline std::string pmcTitleComparison(const std::string& roster,const std::strin
  if(roster.empty()||caw.empty())return "Title comparison unavailable";
  return roster==caw?"Titles match":"Titles differ (literal text)";
 }
-enum class PmcMoveType {All, Submission, Sleeper, Other, Unknown, Grapple, Punch, Kick, Strike, Running, GroundAttack, GroundGrapple, Aerial, Corner, Climb, Rope, Apron, Whip, Reversal, Weapon, Environment, CornerStrike, CornerGrapple, TopRopeAttack, TopRopeGrapple, RingEntryExit, NativeProne, NativeSupine, NativeCorner, NativeGrapple, NativeWeapon, NativeWhip, NativeStanding, NativeDocumentedFace, NativeRunning};
-inline constexpr std::array<const char*,35> pmcMoveTypeNames{"All move types","Submission holds","Sleeper holds","Other known moves","Unclassified type","Grapples (WIP)","Punches (WIP)","Kicks (WIP)","Strikes (WIP)","Running moves (WIP)","Ground attacks (WIP)","Ground grapples (WIP)","Aerial moves (WIP)","Turnbuckle / corner (WIP)","Climbing (WIP)","Rope moves (WIP)","Apron interactions (WIP)","Irish whips (WIP)","Reversals / counters (WIP)","Weapon moves (WIP)","Environment / ring (WIP)","Corner strikes (WIP)","Corner grapples (WIP)","Top-rope attacks (WIP)","Top-rope grapples (WIP)","Ring entry / exit (WIP)","Native controls: prone grounded","Native controls: supine grounded","Native controls: corner","Native controls: context 1 / grapple","Native controls: weapon","Native controls: Irish whip","Native controls: standing face strikes","Native controls: documented face routes","Native controls: running and rebound"};
+enum class PmcMoveType {All, Submission, Sleeper, Other, Unknown, Grapple, Punch, Kick, Strike, Running, GroundAttack, GroundGrapple, Aerial, Corner, Climb, Rope, Apron, Whip, Reversal, Weapon, Environment, CornerStrike, CornerGrapple, TopRopeAttack, TopRopeGrapple, RingEntryExit, NativeProne, NativeSupine, NativeCorner, NativeGrapple, NativeWeapon, NativeWhip, NativeStanding, NativeDocumentedFace, NativeRunning, NativeReversal};
+inline constexpr std::array<const char*,36> pmcMoveTypeNames{"All move types","Submission holds","Sleeper holds","Other known moves","Unclassified type","Grapples (WIP)","Punches (WIP)","Kicks (WIP)","Strikes (WIP)","Running moves (WIP)","Ground attacks (WIP)","Ground grapples (WIP)","Aerial moves (WIP)","Turnbuckle / corner (WIP)","Climbing (WIP)","Rope moves (WIP)","Apron interactions (WIP)","Irish whips (WIP)","Reversals / counters (WIP)","Weapon moves (WIP)","Environment / ring (WIP)","Corner strikes (WIP)","Corner grapples (WIP)","Top-rope attacks (WIP)","Top-rope grapples (WIP)","Ring entry / exit (WIP)","Native controls: prone grounded","Native controls: supine grounded","Native controls: corner","Native controls: context 1 / grapple","Native controls: weapon","Native controls: Irish whip","Native controls: standing face strikes","Native controls: documented face routes","Native controls: running and rebound","Native reversal-table records"};
 // Verified retail ID/label/class/response combinations; type names are
 // interpretations of the animation family, not names for whole native classes.
 inline PmcMoveType classifyPmcMoveType(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& metadata){
@@ -411,8 +463,25 @@ inline const PmcControlLink* pmcSharedControlLink(const std::string& bank,const 
  if(stem=="wpn_pw"&&m[e.id].actionClass==15)return find(weapons);
  return nullptr;
 }
+inline bool pmcReversalVerified(const PmcContextRules* rules){
+ return rules&&rules->controllerVerified()&&rules->reversalOverlayVerified&&rules->reversalExeVerified&&rules->reversalTable.has_value();
+}
+// Only qualified reversal banks, exact mounted PCH table IDs and role metadata.
+// A table match in REV2 is archive evidence, not a claim of native loading.
+inline std::vector<std::pair<size_t,size_t>> pmcReversalMatches(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& m,const PmcContextRules* rules){
+ std::vector<std::pair<size_t,size_t>> result;
+ if(!pmcReversalVerified(rules)||m.size()!=(rules->prototype?564u:570u)||!e.valid||!e.hasId||e.id>=m.size()||pmcBankAssociation(bank)!="reversal bank (name)")return result;
+ for(size_t set=2;set<4;++set)for(size_t slot=0;slot<11;++slot){
+  const int id=(*rules->reversalTable)[set][slot];
+  if(id<0||size_t(id)>=m.size()||m[id].responseRole)continue;
+  if((!m[e.id].responseRole&&id==int(e.id))||(m[e.id].responseRole&&m[id].responses[0]==int(e.id)&&m[id].actionClass==m[e.id].actionClass))
+   result.emplace_back(set,slot);
+ }
+ return result;
+}
 inline uint64_t pmcControlMask(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& m,const PmcRosterRoles& roles,const PmcContextRules* rules){
  if(auto l=pmcSharedControlLink(bank,e,m,rules))return l->tags;
+ if(!pmcReversalMatches(bank,e,m,rules).empty())return pmcTypeBit(PmcMoveType::NativeReversal);
  if(!rules||!rules->controllerVerified()||m.size()!=(rules->prototype?564u:570u)||!e.valid||!e.hasId||e.id>=m.size()||m[e.id].responseRole||pmcBankAssociation(bank)!="retail wrestler bank")return 0;
  auto it=roles.find(pmcBankStem(bank));if(it==roles.end())return 0;
  uint64_t tags=0;

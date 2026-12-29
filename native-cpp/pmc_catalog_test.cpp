@@ -35,6 +35,17 @@ int main(){try{
  controls.runningPathVerified=false;
  check(!pmcControlMask("base_pw",run,cm,cr,&controls));
  check(!pmcControlMask("hh_pw",cd.entries[4],cm,cr,&controls));
+ controls.reversalOverlayVerified=controls.reversalExeVerified=true;
+ PmcReversalTable rev{};for(auto& row:rev)row.fill(-1);rev[2][0]=413;rev[3][0]=426;
+ controls.reversalTable=rev;PmcEntry reversal;reversal.valid=reversal.hasId=true;reversal.id=413;reversal.label="PUNREVA";
+ cm[413].actionClass=14;cm[413].responses[0]=412;
+ cm[412].actionClass=14;cm[412].responseRole=true;
+ check(pmcControlMask("REV1_pw.pmc",reversal,cm,cr,&controls)==pmcTypeBit(PmcMoveType::NativeReversal));
+ check(pmcReversalMatches("REV2_pw.pmc",reversal,cm,&controls)==(std::vector<std::pair<size_t,size_t>>{{2,0}}));
+ reversal.id=412;check(pmcControlMask("REV1_pw.pmc",reversal,cm,cr,&controls)==pmcTypeBit(PmcMoveType::NativeReversal));
+ check(!pmcControlMask("external:REV1_pw.pmc",reversal,cm,cr,&controls));
+ controls.reversalExeVerified=false;check(!pmcControlMask("REV1_pw.pmc",reversal,cm,cr,&controls));
+ controls.reversalExeVerified=true;controls.reversalTable.reset();check(!pmcControlMask("REV1_pw.pmc",reversal,cm,cr,&controls));
  controls.loadingRoutesVerified=false;
  check(pmcFilteredEntries("hh_pw",cd,PmcCategory::All,cm,cr,PmcMoveType::NativeStanding,PmcParticipants::All,&controls).empty());
  controls.controllerPadVerified=false;check(!pmcControlMask("wpn_pw",cd.entries[0],cm,cr,&controls));controls.controllerPadVerified=true;
@@ -65,6 +76,14 @@ int main(){try{
  check(pmcModelBank("WF_psx.p3o").empty()&&pmcModelBank("BB_psx.ptl").empty());
  check(pmcModelBank("XX_psx.p3o",{{"xx_psx.p3o","rm_pw.pmc"}})=="rm_pw.pmc");
  check(pmcModelBank("BB_psx.p3o",{{"bb_psx.p3o",""}}).empty());
+ {
+  const size_t block=12+508,table=block+8,end=table+570*28,payload=end+4;
+  std::vector<uint8_t> rb(payload+89,0);
+  put(rb,0,0x5248434b);put(rb,4,1);put(rb,8,508);put(rb,block,0);put(rb,block+4,570);put(rb,end,89);
+  for(size_t slot=0;slot<44;++slot)put(rb,payload+1+slot*2,slot<22?0xffff:413,2);
+  auto result=inspectPmcReversalTable(rb);check(result[0][0]==-1&&result[3][10]==413);
+  rb.pop_back();bool truncated=false;try{(void)inspectPmcReversalTable(rb);}catch(const std::exception&){truncated=true;}check(truncated);
+ }
  // Synthetic native PCH, including roster move roles and opponent flag.
  size_t block=12+508,table=block+12,base=table+2*28+4;
  std::vector<uint8_t> p(base+32);

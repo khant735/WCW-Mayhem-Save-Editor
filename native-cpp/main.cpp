@@ -1597,7 +1597,12 @@ static void load_motion_catalog(){
   auto game=disc->read("GAME.OVR");
   if(!disc->prototype)try{motionPropSlots=mayhem::pmoRetailModelSlots(game);}catch(const std::exception&){}
   motionContextRules=mayhem::inspectPmcContextRules(game,disc->prototype);
-  motionContextRules->controllerPadVerified=mayhem::pmcVerifyDefaultController(disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63"),disc->prototype);
+  auto exe=disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63");
+  motionContextRules->controllerPadVerified=mayhem::pmcVerifyDefaultController(exe,disc->prototype);
+  motionContextRules->reversalExeVerified=mayhem::pmcVerifyReversalExecutable(exe,disc->prototype);
+  try{for(auto e:big_entries(motionData,true))if(lower_asset(e.name)=="wrestler.pch"){
+   motionContextRules->reversalTable=mayhem::inspectPmcReversalTable(std::span<const uint8_t>(motionData).subspan(e.offset,e.size));break;
+  }}catch(const std::exception&){motionContextRules->reversalTable.reset();}
  }catch(const std::exception&){motionContextRules.reset();}
  try{
   auto fluff=disc->read("FLUFF.OVR");

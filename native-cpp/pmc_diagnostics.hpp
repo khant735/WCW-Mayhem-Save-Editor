@@ -69,6 +69,9 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
   if(it!=roles.end()){
    out<<"PCH roster index: "<<it->second.rosterIndex<<" | equipped finisher ID: "<<it->second.finisher
       <<" | CAW title key: "<<it->second.titleKey<<"\n";
+   if(controlsVerified&&pmcReversalVerified(contextRules)){
+    out<<"PCH reversal set (+0x23): "<<it->second.reversalSet<<" | native 4-participant path forces set 3 (original saved in actor +0xB2)\n";
+   }
    auto rt=rosterTitles.find(it->first);auto ct=titles.find(it->second.titleKey);
    out<<"Advertised roster title: "<<(rt==rosterTitles.end()?"unavailable":rt->second)<<"\n";
    out<<"CAW title: "<<(ct==titles.end()?"unavailable":ct->second)<<"\n";
@@ -122,6 +125,20 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
   const auto& m=metadata[e.id];
   if(controlsVerified){
    if(auto link=pmcSharedControlLink(bank,e,metadata,contextRules))out<<"Native controller pathway (static): "<<link->detail<<". Conditions and runtime alignment not simulated.\n";
+   if(pmcReversalVerified(contextRules)){
+    out<<"Reversal input (static): exact accepted input mask, then nonzero face bits must match attacker stored +0x100 face bits on ordinary human path; skill, chance, timing and contact gates apply. Not a guaranteed counter.\n";
+    if(!m.responseRole&&m.actionClass>=0&&size_t(m.actionClass)<contextRules->reversalColumns.size()){
+     int col=contextRules->reversalColumns[m.actionClass];
+     out<<"Incoming action class nominal reversal column: "<<col<<" (negative = no nominal route; weapon, state and random branches may override)\n";
+    }
+    auto joins=pmcReversalMatches(bank,e,metadata,contextRules);
+    if(!joins.empty()){
+     out<<"Reversal table matches (set, column; PCH "<<(m.responseRole?"default response":"attacker")<<"):";
+     for(auto [set,col]:joins)out<<" ("<<set<<","<<col<<")";
+     out<<"\n";
+     out<<"Bank loader: "<<(stem=="rev1_pw"?"ordinary non-four-participant path":stem=="rev3_pw"?"four-participant path":"archive table match; no explicit REV2 loader established")<<"\n";
+    }
+   }
    auto tags=pmcControlMask(bank,e,metadata,roles,contextRules);
    if(tags)out<<"Native contextual filter tags: "<<pmcMoveTypeLabel(tags)<<"\n";
    if(contextRules->targetCycleVerified)out<<"L2: target pointer cycles on a new press (both revisions); prototype CHANGE ATTACKER / retail CHANGE OPPONENT. Eligibility conditions apply; not a PMC clip.\n";

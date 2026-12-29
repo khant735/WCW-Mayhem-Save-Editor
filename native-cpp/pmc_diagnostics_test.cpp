@@ -37,6 +37,12 @@ int main(){try{
  check(running.find("release R1, then face-button")!=std::string::npos&&running.find("Running context 3:")!=std::string::npos&&running.find("Native controls: running and rebound")!=std::string::npos);
  rules.runningPathVerified=false;
  check(report("HH_pw.pmc","hh_pw.pmc",0).find("Running context 3:")==std::string::npos);
+ rules.reversalOverlayVerified=rules.reversalExeVerified=true;
+ PmcReversalTable rev{};for(auto& row:rev)row.fill(-1);rev[2][0]=10;rules.reversalTable=rev;roles["hh_pw"].reversalSet=2;
+ auto reversal=report("REV1_pw.pmc","hh_pw.pmc",0);
+ check(reversal.find("PCH reversal set (+0x23): 2")!=std::string::npos&&reversal.find("Reversal table matches (set, column; PCH attacker): (2,0)")!=std::string::npos);
+ check(report("REV2_pw.pmc","hh_pw.pmc",0).find("no explicit REV2 loader established")!=std::string::npos);
+ rules.reversalExeVerified=false;check(report("REV1_pw.pmc","hh_pw.pmc",0).find("Reversal input (static)")==std::string::npos);
  rules.controllerPadVerified=false;check(report("HH_pw.pmc","hh_pw.pmc",0).find("opponent prone / SPLAT_F")==std::string::npos);
  rules.controllerPadVerified=true;
   p.prototype=true;rules.prototype=true;metadata.resize(564);

@@ -24,6 +24,7 @@ static Bytes stats;
 static PmcRosterTitles rosterTitles;
 static void joinStats(){rosterTitles.clear();if(!stats.empty()&&!roles.empty())try{rosterTitles=inspectPmcRosterTitles(stats,roles);}catch(const std::exception& e){std::cout<<"Roster titles unavailable: "<<e.what()<<"\n";}}
 static void readMetadata(std::span<const uint8_t> b){
+ if(controllerRules){controllerRules->reversalTable.reset();try{controllerRules->reversalTable=inspectPmcReversalTable(b);}catch(const std::exception&){} }
  try{metadata=inspectPmcMetadata(b);roles=inspectPmcRosterRoles(b);joinStats();std::cout<<"PCH metadata rows="<<metadata.size()<<" roster roles="<<roles.size()<<"\n";}
  catch(const std::exception& e){metadata.clear();roles.clear();rosterTitles.clear();std::cout<<"PCH metadata unavailable: "<<e.what()<<"\n";}
 }
@@ -99,6 +100,10 @@ static void dataReport(std::span<const uint8_t> b,const PmcProfile& profile,Tota
  auto entries=big_entries(b,true);metadata.clear();roles.clear();rosterTitles.clear();
  for(auto e:entries)if(obj_lower(e.name)=="wrestler.pch")readMetadata(b.subspan(e.offset,e.size));
  for(auto e:entries)if(obj_lower(e.name).ends_with(".pmc"))bankReport(e.name,b.subspan(e.offset,e.size),profile,total);
+ if(pmcReversalVerified(controllerRules?&*controllerRules:nullptr)){
+  std::map<int,size_t> sets;for(auto& [stem,role]:roles)++sets[role.reversalSet];
+  for(auto [set,count]:sets)std::cout<<"Reversal set "<<set<<" roster count="<<count<<"\n";
+ }
  size_t contextual=0,equipped=0,localContext=0,localEquipped=0,class18=0;
  std::set<unsigned> sharedIds;
  for(const auto& e:entries)if(obj_lower(e.name)=="base_pw.pmc"){
@@ -141,9 +146,9 @@ int main(int argc,char**argv){try{
   if(path=="--fingerprints"){fingerprints=true;std::cout<<"PMC_RECORD_COLUMNS_V1\trevision\texecutable_anchors\tscale\texecutable_scale\tbank\trow\tid\tlabel\tlayout\toffset\tbytes\tduration\trotation_keys\troot_keys\tmode\tcrc32\traw_sha256\ttiming_sha256\trotation_sha256\troot_sha256\tdecoded_sha256\tchannel_map\n";continue;}
   if(path=="--game"){if(++i==argc)throw std::runtime_error("Missing GAME.OVR");
    auto rules=inspectPmcContextRules(readFile(argv[i]),profile.prototype);
-   rules.controllerPadVerified=pmcVerifyDefaultController(controllerExe,profile.prototype);controllerRules=rules;
+   rules.controllerPadVerified=pmcVerifyDefaultController(controllerExe,profile.prototype);rules.reversalExeVerified=pmcVerifyReversalExecutable(controllerExe,profile.prototype);controllerRules=rules;
    std::cout<<"Controller overlay/default pad anchors: "<<rules.controllerOverlayVerified<<"/"<<rules.controllerPadVerified<<"\n";
-   std::cout<<"Loading route / target cycle / run latch anchors: "<<rules.loadingRoutesVerified<<"/"<<rules.targetCycleVerified<<"/"<<rules.runLatchVerified<<" | running path: "<<rules.runningPathVerified<<"\n";
+   std::cout<<"Loading route / target cycle / run latch anchors: "<<rules.loadingRoutesVerified<<"/"<<rules.targetCycleVerified<<"/"<<rules.runLatchVerified<<" | reversal overlay/exe: "<<rules.reversalOverlayVerified<<"/"<<rules.reversalExeVerified<<" | running path: "<<rules.runningPathVerified<<"\n";
    std::cout<<"GAME.OVR mask/routing table: "<<rules.masks.size()<<" masks, "<<rules.route.size()<<" rows; anchors matched\n";continue;}
   if(path=="--prototype"){profile=pmcPrototypePreviewProfile();continue;}
   if(path=="--prototype-exe"){if(++i==argc)throw std::runtime_error("Missing prototype executable argument");controllerExe=readFile(argv[i]);profile=pmcProfileFromPrototypeExe(controllerExe);continue;}
