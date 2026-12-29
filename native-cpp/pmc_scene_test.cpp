@@ -10,6 +10,7 @@ int main(){try{
  auto resolved=pmcResolveImplicitResponse(implicit,"go_psx.p3o",true);
  check(resolved.model=="go_psx.p3o"&&resolved.rootTravel&&resolved.responseVariant==3&&resolved.responseDelay==17&&resolved.position==implicit.position&&resolved.yawDegrees==90,"implicit preserves controls and inherits root");
  check(!pmcResolveImplicitResponse(implicit,"go_psx.p3o",false).rootTravel,"implicit root disabled");
+ implicit.mirrorPose=true;check(pmcResolveImplicitResponse(implicit,"go_psx.p3o",false).mirrorPose,"implicit preserves independent mirror");
  implicit.rootTravel=true;
  check(pmcResolveImplicitResponse(implicit,"go_psx.p3o",false).rootTravel,"implicit explicit root opt-in");
  implicit.visible=false;check(!pmcImplicitResponse(implicit,true),"hidden slot never implicit");
