@@ -3,6 +3,8 @@
 Baseline: 01b9af76b7d45e71db4b2e7730f3c1bfdf3ba374 (Build 151).
 The ten cached original inputs (GAME.OVR, FLUFF.OVR, DATA.BIG, MOTEX.BIG and the main executable for each revision) match the SHA-256 metadata returned by the owner's private Drive and the existing manifest. No originals modified or distributed. Static traces below refer to the respective GAME.OVR bases July 0x800B4260 and retail 0x800B08E0.
 
+> Follow-up: [Move eligibility and input routing](2026-12-29-pmc-move-eligibility.md) resolves retail Square and corrects the signed table address. That document supersedes the earlier retail input limitation below.
+
 ## Opponent taunt is a real native path
 
 | Operation | July | USA retail |
@@ -33,7 +35,7 @@ The input packet decoder complements the active-low PS pad halfword at packet +2
 
 Default mapping table / init / poll / counter query: July 0x80092738 / 0x8003F3D4 / 0x8004BD40 / 0x8003F154; retail 0x8008E338 / 0x8003BAB4 / 0x80048BE0 / 0x8003B834.
 
-Therefore default **Select + R2**, not Start + R2, reaches the conditional opponent-taunt modifier when the dispatcher allows it. This does not guarantee a successful stolen taunt in every state, or prove the user-visible meaning of the linked actor threshold. Square is a direct prototype finisher input in the traced grapple path, not sufficient by itself; retail's action-index initialization remains unresolved. These are static default-mapping findings rather than emulator controller tests, and custom mappings can differ.
+Therefore default **Select + R2**, not Start + R2, reaches the conditional opponent-taunt modifier when the dispatcher allows it. This does not guarantee a successful stolen taunt in every state, or prove the user-visible meaning of the linked actor threshold. Square is a direct prototype finisher input in the traced grapple path, not sufficient by itself; retail's upstream Square branch is now resolved in the follow-up. These are static default-mapping findings rather than emulator controller tests, and custom mappings can differ.
 
 ## PCH + PMC census
 
@@ -45,7 +47,7 @@ The editor adds the two equipped IDs and 14 contextual slots to F8, including se
 
 Static transfer +0x8F -> +0x8E is at July 0x800C517C/5198 and retail 0x800C27A0/27BC. The same pending-action transfer copies +0xD2 -> +0xD0. July 0x800C5214–5234 / retail 0x800C2838–2858 pass the current byte as the first stack argument to the executable animation start wrapper (July 0x80046E9C / retail 0x80043ADC). The setter reads that argument through the wrapper and sets or clears actor +0x51 bit zero at July 0x80047190–71B4 / retail 0x80043DD0–DDF4. Thus the pending gameplay flag determines the mirrored descriptor/rotation path; its upstream orientation/geometry conditions still need a complete trace. Manual rotation mirroring remains the safe viewer option.
 
-Retail finisher gate 0x800BC73C–7C requires +0xE8 == 4, signed +0xDA >= 91, and +0x5C equal to PCH byte +0x1EE before reading the equipped ID +0x1EC, then checks response metadata. July corresponding equipped-ID lookup 0x800BF710 directly tests normalized 0x10 at 0x800BF6D8 (default Square), with the same signed threshold and PCH context comparison. Retail instead tests the derived action index 4. The retail dispatcher 0x800BF5B0–600 writes the index after comparing the normalized mask against a runtime table at 0x800E863C; the static overlay table is zero-filled, so its initialized contents must still be traced. Neither gate proves a complete ring-position rule. Existing contact and countdown research remains applicable; no automatic position/sync correction, universal five-tick delay, submission chain or advertised-finisher substitution is introduced. In-ring, ringside, backstage availability, retail finisher action-index initialization, directional taunt meaning, reversal dispatch, contact/world motion, Hogan's chain and runtime user-visible behavior remain unresolved.
+Retail finisher gate 0x800BC73C–7C requires +0xE8 == 4, signed +0xDA >= 91, and +0x5C equal to PCH byte +0x1EE before reading the equipped ID +0x1EC, then checks response metadata. July corresponding equipped-ID lookup 0x800BF710 directly tests normalized 0x10 at 0x800BF6D8 (default Square), with the same signed threshold and PCH context comparison. Retail instead tests the derived action index 4. The retail dispatcher 0x800BF5B0–600 writes the index after comparing the normalized mask against the initialized table at 0x800D863C (corrected in the follow-up; signed ADDIU). Neither gate proves a complete ring-position rule. Existing contact and countdown research remains applicable; no automatic position/sync correction, universal five-tick delay, submission chain or advertised-finisher substitution is introduced. In-ring, ringside, backstage availability, directional taunt meaning, reversal dispatch, contact/world motion, Hogan's chain and runtime user-visible behavior remain unresolved.
 
 ## Verification
 
