@@ -99,6 +99,36 @@ inline std::string pmcModelBank(std::string model,const std::map<std::string,std
  return pmcBankAssociation(bank)=="retail wrestler bank"?bank:std::string{};
 }
 // Native CAW preset title key is distinct from the gameplay animation ID.
+// Read the original GAME.OVR dispatch table from the mounted revision.
+struct PmcContextRules {
+ std::array<uint32_t,11> masks{};
+ std::array<std::array<uint8_t,11>,21> route{};
+ bool prototype=false;
+};
+inline PmcContextRules inspectPmcContextRules(std::span<const uint8_t> game,bool prototype){
+ const size_t base=prototype?0x800b4260:0x800b08e0;
+ const size_t table=prototype?0x800dbec8:0x800d863c;
+ auto word=[&](size_t addr){pmc_require(addr>=base&&addr-base+4<=game.size(),"PMC context overlay address");return pmc_u32(game,addr-base);};
+ pmc_require(table-base+44+231<=game.size(),"PMC context table truncated");
+ // LUI and signed ADDIU resolve the table in initialized overlay data.
+ pmc_require(word(prototype?0x800c2394:0x800bf5c0)==0x3c02800e&&
+  word(prototype?0x800c2398:0x800bf5c4)==(prototype?0x2444bec8u:0x2444863cu)&&
+  word(prototype?0x800c2424:0x800bf64c)==(prototype?0x2447bef4u:0x24478668u)&&
+  word(prototype?0x800c2448:0x800bf670)==0x90430000&&
+  word(prototype?0x800bf7d8:0x800bc838)==0x94720028&&
+  word(prototype?0x800bf530:0x800bc580)==0x2462fffe&&
+  word(prototype?0x800bf564:0x800bc5bc)==0x24060280&&
+  word(prototype?0x800bf5a8:0x800bc61c)==(prototype?0x240601e0u:0x24060140u)&&
+  word(prototype?0x800bf6d8:0x800bf354)==0x30420010,
+  "PMC context overlay anchors not matched");
+ PmcContextRules out;out.prototype=prototype;
+ for(size_t i=0;i<out.masks.size();++i)out.masks[i]=word(table+4*i);
+ for(size_t r=0;r<out.route.size();++r)for(size_t c=0;c<out.masks.size();++c)
+  out.route[r][c]=game[table-base+44+11*r+c];
+ return out;
+}
+inline constexpr size_t pmcContextRows=14, pmcMoveColumns=10;
+inline constexpr size_t pmcContextMoveOffset(size_t context,size_t action){return 0x28+22*context+2*action;}
 struct PmcRosterRole {
  int finisher=-1;
  std::array<int,2> taunts{-1,-1};
@@ -109,6 +139,13 @@ struct PmcRosterRole {
  std::vector<std::pair<size_t,int>> contextualFields;
  // GAME.OVR taunt selector scans 14 halfwords at +0x3c + 22*i.
  std::array<int,14> contextualTaunts=[] {std::array<int,14> a{};a.fill(-1);return a;}();
+ // GAME.OVR fallback: +0x28 + 22*actor.context + 2*actor.actionIndex.
+ // Index names / complete selection rules remain context-dependent.
+ std::array<std::array<int,pmcMoveColumns>,pmcContextRows> contextualMoves=[] {
+  std::array<std::array<int,pmcMoveColumns>,pmcContextRows> a{};for(auto& row:a)row.fill(-1);return a;
+ }();
+ int finisherContext=-1;
+
 };
 using PmcRosterRoles=std::map<std::string,PmcRosterRole>;
 using PmcTitles=std::map<unsigned,std::string>;
@@ -120,7 +157,9 @@ inline PmcRosterRoles inspectPmcRosterRoles(std::span<const uint8_t> p){
  for(size_t i=0;i<count;++i){
   size_t q=12+i*508;std::string code{char(p[q+0x1f8]),char(p[q+0x1f9])};code=obj_lower(code);
   if(code.size()!=2||!std::all_of(code.begin(),code.end(),[](char c){return c>='a'&&c<='z';}))continue;
-  PmcRosterRole r;r.finisher=pmc_s16(p,q+0x1ec);r.taunts={pmc_s16(p,q+0x1e8),pmc_s16(p,q+0x1ea)};r.titleKey=pmc_u16(p,q+0x1f2);r.rosterIndex=i;
+  PmcRosterRole r;r.finisher=pmc_s16(p,q+0x1ec);r.taunts={pmc_s16(p,q+0x1e8),pmc_s16(p,q+0x1ea)};r.titleKey=pmc_u16(p,q+0x1f2);r.rosterIndex=i;r.finisherContext=p[q+0x1ee];
+  for(size_t ctx=0;ctx<pmcContextRows;++ctx)for(size_t action=0;action<pmcMoveColumns;++action)
+   r.contextualMoves[ctx][action]=pmc_s16(p,q+pmcContextMoveOffset(ctx,action));
   for(size_t off=0x98;off<=0x112;off+=2)r.contextualFields.emplace_back(off,pmc_s16(p,q+off));
   for(size_t slot=0;slot<r.contextualTaunts.size();++slot)r.contextualTaunts[slot]=pmc_s16(p,q+0x3c+22*slot);
   out.emplace(code+"_pw",std::move(r));
