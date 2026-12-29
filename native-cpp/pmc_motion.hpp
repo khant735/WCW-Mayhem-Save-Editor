@@ -144,14 +144,38 @@ inline bool pmcSpecialScale(const PmcEntry& entry,const PmcProfile& profile){
 }
 // FE IDs belong to fluff.pmc, not the gameplay namespace. Match both the
 // local ID and directory label, never apply an ID-only fallback.
-inline std::optional<size_t> pmcRosterIdleRow(const PmcDirectory& directory,bool prototype){
- const unsigned id=prototype?1u:0u;
- const std::string_view label=prototype?"FEIDLE2":"FEIDLE1";
+inline std::optional<size_t> pmcRosterIdleIdRow(const PmcDirectory& directory,unsigned id){
+ if(id>1)return std::nullopt;
+ const std::string_view label=id?"FEIDLE2":"FEIDLE1";
  for(size_t i=0;i<directory.entries.size();++i){
   const auto& e=directory.entries[i];
   if(e.valid&&e.hasId&&e.id==id&&e.label==label)return i;
  }
  return std::nullopt;
+}
+inline std::optional<size_t> pmcRosterIdleRow(const PmcDirectory& directory,bool prototype){
+ return pmcRosterIdleIdRow(directory,prototype?1u:0u);
+}
+// Original July FLUFF.OVR initializes ID 1 and wraps the counter at 2;
+// retail initializes ID 0 and resets every time it completes. Check the
+// exact code anchors before enabling any automatic alternating preview.
+inline bool pmcVerifiedPrototypeIdleCycle(std::span<const uint8_t> overlay){
+ constexpr size_t base=0x800b4260;
+ const auto matches=[&](size_t address,std::initializer_list<uint32_t> words){
+  size_t off=address-base;
+  if(off>overlay.size()||words.size()>(overlay.size()-off)/4)return false;
+  for(auto word:words){if(pmc_u32(overlay,off)!=word)return false;off+=4;}return true;
+ };
+ return matches(0x800cc594,{0x24020001,0x0c011ec4,0xa4820048})&&
+  matches(0x800cc5c0,{0x94850048,0x24020001,0xafa00010,0xafa00014,0xafa20018,0x0c011c46,0xafa2001c})&&
+  matches(0x800ccb0c,{0x94820048,0,0x24420001,0xa4820048,0x3042ffff,0x2c420002,0x14400002,0,0xa4800048})&&
+  matches(0x800ccb38,{0x94850048,0x00c03821,0xac800040,0xafa00010,0xafa00014,0xafb60018,0x0c011c46});
+}
+struct PmcIdleSample {unsigned id,tick;};
+inline PmcIdleSample pmcPrototypeIdleSample(unsigned sceneTick,unsigned firstDuration,unsigned secondDuration){
+ pmc_require(firstDuration>0&&secondDuration>0&&firstDuration<=255&&secondDuration<=255,"PMC idle: invalid clip duration");
+ unsigned t=sceneTick%(firstDuration+secondDuration);
+ return t<firstDuration?PmcIdleSample{1,t}:PmcIdleSample{0,t-firstDuration};
 }
 inline constexpr unsigned pmcPreviewFPS=30;
 // Preview only: both tracks keep their native 30 Hz timing. The shorter
