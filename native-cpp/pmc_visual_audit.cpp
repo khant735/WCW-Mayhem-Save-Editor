@@ -39,7 +39,12 @@ static void render(const fs::path& folder,unsigned group,const Model& model,cons
 int main(int argc,char** argv){try{
  const bool allFrames=argc==14&&std::string_view(argv[13])=="--all-frames";
  const bool indexOnly=argc==14&&std::string_view(argv[13])=="--index-only";
- if(argc!=13&&!allFrames&&!indexOnly){std::cerr<<"Usage: pmc_visual_audit output retail-DATA MOTEX EXE GAME FLUFF prototype-DATA MOTEX EXE GAME FLUFF FE_MAIN [--all-frames | --index-only]\n";return 2;}
+ const bool selectedFrames=argc==14&&std::string_view(argv[13]).starts_with("--motion-groups=");
+ std::set<unsigned> selected;
+ if(selectedFrames){std::istringstream input(std::string(argv[13]+16));std::string token;while(std::getline(input,token,',')){
+  size_t used=0;unsigned long n=std::stoul(token,&used);pmc_require(used==token.size()&&n>0&&n<=100000,"Invalid motion group");selected.insert(unsigned(n));
+ }pmc_require(!selected.empty(),"No motion groups selected");}
+ if(argc!=13&&!allFrames&&!indexOnly&&!selectedFrames){std::cerr<<"Usage: pmc_visual_audit output retail-DATA MOTEX EXE GAME FLUFF prototype-DATA MOTEX EXE GAME FLUFF FE_MAIN [--all-frames | --index-only | --motion-groups=81,197]\n";return 2;}
  fs::path out=argv[1];fs::create_directories(out);
  std::ofstream index(out/"records.tsv"),groups(out/"groups.tsv");
  index<<"revision\tbank\trow\tid\tlabel\tmode\tduration\tdecoded_sha256\tgroup\tpaired_row\tpaired_id\tpaired_sha256\tcategory\tclass\tresponse_role\tcontexts\tcontrol_mask\troster_title\tcaw_title\n";
@@ -69,12 +74,13 @@ int main(int argc,char** argv){try{
     index<<version<<'\t'<<bank<<'\t'<<i+1<<'\t'<<id<<'\t'<<clean(en.label)<<'\t'<<a.mode<<'\t'<<a.duration<<'\t'<<hashes[i]<<'\t'<<group<<'\t'<<pr<<'\t'<<pi<<'\t'<<ph<<'\t'<<pmcCategoryNames[size_t(category.category)]<<'\t'<<(en.hasId&&en.id<md.size()?std::to_string(md[en.id].actionClass):"")<<'\t'<<(en.hasId&&en.id<md.size()?std::to_string(md[en.id].responseRole):"")<<'\t'<<ctx<<'\t'<<pmcControlMask(bank,en,md,roles,&rules)<<'\t'<<clean(pmcRosterFinisherTitle(bank,en,roles,titles))<<'\t'<<clean(pmcFinisherTitle(bank,en,roles,caw))<<'\n';
     ++rows;
     if(reviewedNames[i]){++reviewed;pmc_require(reviewedNames[i]->group==group,"visual lookup group mismatch");}
-    if(fresh){std::string status=indexOnly?"index only":"rendered";try{auto label=obj_lower(en.label);bool full=label=="legloks"||label=="legloki"||label=="leglokf"||label=="cripfac"||label=="liontam"||label=="ddtinv"||label=="legdrop"||label=="tbkshot";if(!indexOnly){render(out,group,mesh,a,pair?&clips[*pair]:nullptr,p,full||allFrames);++rendered;}}catch(const std::exception& ex){++failed;status=clean(ex.what());}
+    if(fresh){std::string status=indexOnly?"index only":"rendered";try{auto label=obj_lower(en.label);bool full=label=="legloks"||label=="legloki"||label=="leglokf"||label=="cripfac"||label=="liontam"||label=="ddtinv"||label=="legdrop"||label=="tbkshot";if(!indexOnly){render(out,group,mesh,a,pair?&clips[*pair]:nullptr,p,(selectedFrames?selected.contains(group):full||allFrames));++rendered;}}catch(const std::exception& ex){++failed;status=clean(ex.what());}
      groups<<group<<'\t'<<version<<'\t'<<bank<<'\t'<<i+1<<'\t'<<id<<'\t'<<clean(en.label)<<'\t'<<a.duration<<'\t'<<pr<<'\t'<<pi<<'\t'<<model<<'\t'<<hashes[i]<<'\t'<<ph<<'\t'<<a.mode<<'\t'<<status<<'\n';
     }
    }
    std::cerr<<version<<" "<<bank<<" rows "<<rows<<" groups "<<ids.size()<<" rendered "<<rendered<<" failures "<<failed<<"\n";
   }
  }
+ if(selectedFrames)pmc_require(*selected.rbegin()<=ids.size(),"Selected motion group not found");
  std::cout<<"Records "<<rows<<" groups "<<ids.size()<<" contact sheets "<<rendered<<" failed "<<failed<<" reviewed identity matches "<<reviewed<<"\n";return failed?1:0;
 }catch(const std::exception& e){std::cerr<<e.what()<<"\n";return 1;}}

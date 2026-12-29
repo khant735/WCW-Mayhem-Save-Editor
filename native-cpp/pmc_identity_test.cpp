@@ -48,12 +48,17 @@ int main(){try{
  check(pmcIdentityScanReport(scan).find("anim01.pmc #1")!=std::string::npos,"scan report");
  check(pmcIdentityReport(a,ea,x).find(pmcHex(i.decoded))!=std::string::npos,"selected report");
  check(a==originalA&&b==originalB,"source preservation");
+ check(std::size(pmcVisualNames)==844,"complete Build 174 group catalogue");
+ std::set<unsigned> reviewedGroups;
  for(const auto& n:pmcVisualNames){
+  check(n.group>=1&&n.group<=844&&reviewedGroups.insert(n.group).second,"unique reviewed group");
+  check(!n.name.empty()&&!n.evidence.empty()&&(n.confidence=="high"||n.confidence=="medium"||n.confidence=="low"),"review evidence and confidence");
   check(pmcVisualLookup(n.decoded,n.mode,n.pair,n.pairMode)==&n,"exact visual group");
   check(!pmcVisualLookup(n.decoded,999,n.pair,n.pairMode),"mode gate");
   check(!pmcVisualLookup(n.decoded,n.mode,"wrong",n.pairMode),"response gate");
  }
- const auto& named=pmcVisualNames[0];
+ const auto& named=pmcVisualNames[55];
+ check(named.group==56&&pmcVisualSearch("crippler crossface","",&named),"descriptive search without native label");
  check(pmcVisualSearch("CRIP FAC","CRIPFAC",&named),"case-insensitive multiple token search");
  check(pmcVisualSearch("running leg","PWRSLAM",nullptr,"RUNNING LEG DROP"),"roster title independently searchable");
  check(!pmcVisualSearch("diamond","PWRSLAM",nullptr),"no inferred alias");
