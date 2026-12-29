@@ -17,7 +17,7 @@ int main(int argc,char** argv){try{
  auto d=file(argv[1]),m=file(argv[2]);auto p=retail?(argc>=4?pmcProfileFromExe(file(argv[3])):PmcProfile{}):(argc>=4?pmcProfileFromPrototypeExe(file(argv[3])):pmcPrototypePreviewProfile());std::map<std::string,BigEntry> models;
  auto span=[](const Bytes& b,const BigEntry&e){return std::span<const uint8_t>(b).subspan(e.offset,e.size);};
  for(auto e:big_entries(m,true))models.emplace(obj_lower(e.name),e);
- size_t modelCount=0,records=0,poses=0,failed=0,changed=0;
+ size_t modelCount=0,records=0,poses=0,failed=0,changed=0,mirrored=0;
  // Exercise both local FE IDs, including every integer tick of each
  // Goldberg idle and nonzero Q12 interpolation between keys.
  for(auto e:big_entries(d,true))if(obj_lower(e.name)=="fluff.pmc"){
@@ -80,10 +80,12 @@ int main(int argc,char** argv){try{
     auto clip=decodePmcClip(bank,row,p);++records;
     auto ticks=std::array<unsigned,3>{0,clip.duration/2,clip.duration-1};
     bool motion=false;
-    for(auto tick:ticks){auto a=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick));auto b=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick),samplePmcRootDefault(clip,tick));if(a.vertices.size()!=bind.vertices.size()||b.vertices.size()!=bind.vertices.size()||a.faces.size()!=bind.faces.size())throw std::runtime_error("mesh topology changed");motion|=a.vertices!=bind.vertices;poses+=2;}
+    for(auto tick:ticks){auto a=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick));auto b=posePmcModel(raw,rawBytes,layout.sections[4],samplePmc(clip,tick),samplePmcRootDefault(clip,tick));if(a.vertices.size()!=bind.vertices.size()||b.vertices.size()!=bind.vertices.size()||a.faces.size()!=bind.faces.size())throw std::runtime_error("mesh topology changed");motion|=a.vertices!=bind.vertices;poses+=2;
+     if(p.mirrorFromExecutable){auto mirror=posePmcModel(raw,rawBytes,layout.sections[4],samplePmcPose(clip,tick,p,true));if(mirror.vertices.size()!=bind.vertices.size()||mirror.faces.size()!=bind.faces.size())throw std::runtime_error("mirrored mesh topology changed");++mirrored;}
+    }
     changed+=motion;
    }catch(std::exception& ex){std::cout<<name<<" "<<row.id<<" "<<ex.what()<<"\n";++failed;}
   }catch(std::exception& ex){std::cout<<name<<" model "<<ex.what()<<"\n";++failed;}
  }
- std::cout<<"models="<<modelCount<<" clips="<<records<<" poses="<<poses<<" nonbind="<<changed<<" failures="<<failed<<"\n";return failed||!modelCount||!records?1:0;
+ std::cout<<"models="<<modelCount<<" clips="<<records<<" poses="<<poses<<" nonbind="<<changed<<" mirrored="<<mirrored<<" failures="<<failed<<"\n";return failed||!modelCount||!records?1:0;
 }catch(const std::exception& ex){std::cerr<<ex.what()<<"\n";return 2;}}
