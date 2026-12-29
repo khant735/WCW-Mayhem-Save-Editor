@@ -13,6 +13,32 @@ inline std::vector<size_t> pmcDiagnosticRows(const PmcDirectory& d,unsigned id){
  }
  return rows;
 }
+// Native selector scans a cyclic 14-slot table and skips missing loaded IDs.
+// Directory availability is a local inspection proxy, NOT the game's loaded table.
+inline std::optional<size_t> pmcTauntSlot(const PmcRosterRole& role,size_t start,const PmcDirectory& d){
+ if(start>=role.contextualTaunts.size())return {};
+ for(size_t i=0;i<role.contextualTaunts.size();++i){
+  size_t slot=(start+i)%role.contextualTaunts.size();int id=role.contextualTaunts[slot];
+  if(id>=0&&!pmcDiagnosticRows(d,unsigned(id)).empty())return slot;
+ }
+ return {};
+}
+inline std::string pmcTauntSourceReport(const PmcRosterRole& role,const PmcDirectory* d){
+ std::ostringstream out;
+ auto display=[&](int id){
+  if(id<0){out<<"unassigned";return;}
+  out<<"ID "<<id;
+  if(d){auto rows=pmcDiagnosticRows(*d,unsigned(id));out<<" | "<<rows.size()<<" selected-bank row(s)";
+   for(auto row:rows)out<<" #"<<row+1<<" ["<<d->entries[row].label<<"]";}
+ };
+ out<<"Equipped taunt +0x1E8: ";display(role.taunts[0]);out<<"\nEquipped taunt +0x1EA: ";display(role.taunts[1]);out<<"\n";
+ out<<"Contextual taunt slots (native order; context names unverified):\n";
+ for(size_t i=0;i<role.contextualTaunts.size();++i){
+  out<<"  "<<i<<" (+0x"<<std::hex<<0x3c+22*i<<std::dec<<"): ";display(role.contextualTaunts[i]);out<<"\n";
+ }
+ if(d){auto slot=pmcTauntSlot(role,0,*d);out<<"Cyclic scan from slot 0 using selected bank only: "<<(slot?std::to_string(*slot):"no match")<<"; not native loaded-table state.\n";}
+ return out.str();
+}
 inline std::string pmcDiagnosticReport(const std::string& bank,const std::string& expectedBank,
  const PmcDirectory& d,std::optional<size_t> row,const PmcProfile& profile,
  const PmcMetadataTable& allMetadata,const PmcRosterRoles& roles,
@@ -44,6 +70,7 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    auto rt=rosterTitles.find(it->first);auto ct=titles.find(it->second.titleKey);
    out<<"Advertised roster title: "<<(rt==rosterTitles.end()?"unavailable":rt->second)<<"\n";
    out<<"CAW title: "<<(ct==titles.end()?"unavailable":ct->second)<<"\n";
+   if(gameplay)out<<pmcTauntSourceReport(it->second,&d);
    if(expected&&it->second.finisher>=0){out<<"Equipped finisher lookup: ";describe(unsigned(it->second.finisher));out<<"\n";}
   }else out<<"PCH roster assignment unavailable.\n";
  }
