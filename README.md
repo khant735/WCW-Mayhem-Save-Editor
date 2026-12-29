@@ -1,3 +1,11 @@
+## 2026-12-29 — EA SCHl ASF music playback (ZZMUSIC.BIG)
+
+The native Windows asset browser now recognizes **.asf** music tracks from **ZZMUSIC.BIG**, checks their EA **SCHl** headers, and offers **Play ASF / Pause ASF / Stop ASF** controls. It extracts a selected track to a temporary file, uses [vgmstream](https://github.com/vgmstream/vgmstream) to decode EA blocked PlayStation 4-bit ADPCM to WAV, and plays it through the Windows waveaudio subsystem. It displays decoded sample rate, channel count, bit depth and track position; the original PlayStation music and archives remain unchanged. The reported Mayhem profile is 22,050 Hz, stereo; actual decoded properties are read from the WAV rather than assumed.
+
+**Windows build:** the Actions artifact includes a pinned 64-bit vgmstream CLI bundle under the \`vgmstream/\` directory. Keep that folder next to \`WCWMayhemAssetBrowser.exe\`. For a manually built copy, use the [vgmstream Windows CLI](https://github.com/vgmstream/vgmstream/releases), placing \`vgmstream-cli.exe\` and its DLL dependencies in a \`vgmstream/\` folder next to the application, or install it on \`PATH\`. Playback requires this optional decoder. Play will report a clear error if it is missing or the file cannot be decoded.
+
+Audio decoding is performed on demand (it may briefly occupy the UI on the first play of a track), with a 60-second decoder timeout. Playback stops and temporary decoded files are removed when changing assets, changing archives or exiting. No proprietary music is committed, and vgmstream remains a separately distributed third-party tool. Source tests validate ASF header recognition and decoded WAV metadata. Actual ZZMUSIC.BIG audio playback requires a legally obtained disc image for end-to-end testing.
+
 # WCW Mayhem Save Editor
 
 Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW Mayhem (1999).

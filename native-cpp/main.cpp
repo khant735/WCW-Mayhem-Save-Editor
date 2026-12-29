@@ -35,6 +35,7 @@
 #include "resource_export.hpp"
 #include "video_core.hpp"
 #include "str_probe.hpp"
+#include "asf_audio.hpp"
 #include "caw_composition.hpp"
 #include <sstream>
 #include <cstdio>
@@ -63,6 +64,8 @@ static constexpr int externalBaseTop=104;
 enum ExternalCommand { EXT_OPTIONS=60,EXT_SHOW=61,EXT_IMPORT=62,EXT_RELOAD=63,EXT_REMOVE=64,EXT_CLEAR=65,EXT_CATEGORY=66 };
 // Only enabled by the standalone CTest command-line smoke mode.
 static bool externalSmoke=false;
+static mayhem::AsfAudioPlayer asfPlayer;
+static HWND asfPlayButton{},asfStopButton{};
 static std::vector<std::filesystem::path> externalSmokePaths;
 static unsigned externalSmokeContextCommand=0;
 static int externalSmokeOptionChoice=-1;
@@ -330,10 +333,28 @@ static void palette_controls(bool show){
  if(show)for(auto h:spriteControls)ShowWindow(h,SW_HIDE);
  if(filter)EnableWindow(filter,!show);if(keyToggle)EnableWindow(keyToggle,!show);
 }
+static bool selected_asf(const ResourceNode* n){return n&&mayhem::asf_extension(n->name);}
+static void show_asf_controls(bool show){
+ if(previewFullscreen)return;
+ if(show)for(auto h:spriteControls)ShowWindow(h,SW_HIDE);
+ for(auto h:{asfPlayButton,asfStopButton})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+ if(asfStopButton)EnableWindow(asfStopButton,show&&asfPlayer.loaded());
+}
+static void update_asf_status(){
+ if(!selected_asf(selected))return;
+ if(asfPlayButton)SetWindowTextA(asfPlayButton,asfPlayer.playing()?"Pause ASF":"Play ASF");
+ if(asfStopButton)EnableWindow(asfStopButton,asfPlayer.loaded());
+ if(!asfPlayer.loaded())return;
+ auto fmt=asfPlayer.format();
+ auto timestamp=[](unsigned ms){char out[32]{};std::snprintf(out,sizeof(out),"%02u:%02u",ms/60000,(ms/1000)%60);return std::string(out);};
+ auto text=timestamp(asfPlayer.position_ms())+" / "+timestamp(asfPlayer.length_ms())+
+    " | "+std::to_string(fmt.sampleRate)+" Hz | "+std::to_string(fmt.channels)+" channels | "+std::to_string(fmt.bits)+"-bit decoded PCM";
+ SetWindowTextA(frameLabel,text.c_str());
+}
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());if(externalSmoke){externalSmokeError=e.what();return;}MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);if(!previewFullscreen){r.left=ui_px(564);r.top=ui_px(132);r.bottom=std::max(r.top,r.bottom-ui_px(36));}InvalidateRect(win,&r,FALSE);}
-static void clear_preview(){KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
+static void clear_preview(){asfPlayer.close();if(win)KillTimer(win,8);show_asf_controls(false);KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
@@ -2330,9 +2351,9 @@ static void record_render(PreviewClock::time_point started){
 static void preview(ResourceNode* n){
  if(!n||!is_model_name(n->name)){hide_gpu();hide_diagnostics();}
  bool changed=n!=selected;
- if(changed){externalPreview={};KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;}
+ if(changed){asfPlayer.close();KillTimer(win,8);externalPreview={};KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;}
  if(changed){hide_diagnostics();reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
- image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);if(!n){redraw_preview();return;}
+ image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);show_asf_controls(selected_asf(n));if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
  info((d==caw_descriptions.end()?(external_active()?n->name:asset_label(n->name)):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
@@ -2349,6 +2370,12 @@ static void preview(ResourceNode* n){
    for(unsigned i=0;i<256;++i){auto c=caw_colour(n->original,i);std::ostringstream v;v<<"Colour "<<i<<" / 0x"<<std::hex<<std::uppercase<<std::setw(4)<<std::setfill('0')<<c.word;auto label=v.str();SendMessageA(paletteIndex,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));}
    SendMessageA(paletteIndex,CB_SETCURSEL,0,0);
  }
+ }else if(selected_asf(n)){
+  if(!mayhem::ea_schl_header(n->original))throw std::runtime_error("Invalid EA SCHl .asf header");
+  info(n->name+" | EA SCHl ASF / PlayStation ADPCM | "+std::to_string(n->original.size())+" bytes | vgmstream decoding");
+  if(!asfPlayer.loaded())SetWindowTextA(frameLabel,"Select Play ASF to decode and hear this track; original archive data is unchanged.");
+  else update_asf_status();
+  redraw_preview();return;
  }else if(movie_name(n->name)){
  auto v=probe_str(n->original);std::ostringstream report;
  report<<n->name<<" | "<<v.width<<" x "<<v.height<<" | "<<v.complete<<" complete frames | "<<v.incomplete<<" incomplete | "<<v.audio<<" audio sectors | "<<v.invalid<<" invalid | "<<std::fixed<<std::setprecision(2)<<v.fps_at_2x<<" estimated FPS (2x CD)";
@@ -2997,6 +3024,8 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  playSprite=uiCreate("BUTTON","Play sprites",WS_CHILD|WS_VISIBLE,564,76,100,24,h,(HMENU)11,nullptr,nullptr);spriteControls.push_back(playSprite);
  spriteControls.push_back(uiCreate("BUTTON","<",WS_CHILD|WS_VISIBLE,668,76,30,24,h,(HMENU)12,nullptr,nullptr));spriteControls.push_back(uiCreate("BUTTON",">",WS_CHILD|WS_VISIBLE,702,76,30,24,h,(HMENU)13,nullptr,nullptr));
  spriteControls.push_back(uiCreate("STATIC","Playback Speed.",WS_CHILD|WS_VISIBLE,736,80,120,22,h,nullptr,nullptr,nullptr));
+ asfPlayButton=uiCreate("BUTTON","Play ASF",WS_CHILD,564,76,110,24,h,(HMENU)71,nullptr,nullptr);
+ asfStopButton=uiCreate("BUTTON","Stop ASF",WS_CHILD,682,76,110,24,h,(HMENU)72,nullptr,nullptr);
  fpsBox=uiCreate("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,860,76,80,140,h,(HMENU)14,nullptr,nullptr);for(auto s:{"1x","1.5x","2x"})SendMessageA(fpsBox,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(fpsBox,CB_SETCURSEL,0,0);
  spriteControls.push_back(fpsBox);
  modelMode=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,76,173,160,h,(HMENU)16,nullptr,nullptr);
@@ -3072,7 +3101,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  }
  case WM_SIZE:{int width=ui_logical(LOWORD(l)),height=ui_logical(HIWORD(l));if(previewFullscreen){if(w!=SIZE_MINIMIZED&&camera_active())preview(selected);return 0;}uiMove(GetDlgItem(h,40),564,std::max(210,height-46),175,24,TRUE);int body=std::max(0,height-externalBaseTop-36);uiMove(files,8,externalBaseTop,220,body,TRUE);{int top=caw_tree_top();uiMove(tree,236,top,320,std::max(0,height-top-36),TRUE);}{int lx=camera_active()&&motion_model_available()?974:564;uiMove(frameLabel,lx,camera_active()?184:104,std::max(0,width-lx-8),24,TRUE);}uiMove(modelBackend,564,std::max(182,height-72),175,160,TRUE);uiMove(graphicsButton,744,std::max(182,height-72),225,24,TRUE);uiMove(cameraGuide,974,std::max(182,height-72),std::max(0,width-982),38,TRUE);uiMove(status,8,height-30,std::max(0,width-16),24,TRUE);
  if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?332:282)){hide_gpu();hide_diagnostics();}else preview(selected);}return 0;}
- case WM_TIMER:if(w==7){if(camera_active()&&!IsIconic(h)&&arenaLighting.enabled&&arenaLighting.animate&&!arenaLighting.blackout&&!arenaRig.fixtures.empty()&&!motionPlaying)preview(selected);return 0;}if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&motionDuration>1&&camera_active()&&!IsIconic(h)){
+ case WM_TIMER:if(w==8){update_asf_status();return 0;}if(w==7){if(camera_active()&&!IsIconic(h)&&arenaLighting.enabled&&arenaLighting.animate&&!arenaLighting.blackout&&!arenaRig.fixtures.empty()&&!motionPlaying)preview(selected);return 0;}if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&motionDuration>1&&camera_active()&&!IsIconic(h)){
   auto elapsed=GetTickCount64()-motionStarted;
   unsigned tick=mayhem::pmcPlaybackTick(motionStartTick,elapsed,motionDuration);
   if(tick!=motionTick){motionTick=tick;preview(selected);}
@@ -3080,6 +3109,11 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_DROPFILES:external_import_drop(reinterpret_cast<HDROP>(w),h);return 0;
  case WM_CONTEXTMENU:if(reinterpret_cast<HWND>(w)==tree&&external_active()){external_context_menu(h,{short(LOWORD(l)),short(HIWORD(l))});return 0;}break;
  case WM_COMMAND: switch(LOWORD(w)){
+  case 71:if(selected_asf(selected)){
+   if(!asfPlayer.loaded())asfPlayer.load(selected->original);
+   asfPlayer.toggle();SetTimer(h,8,250,nullptr);update_asf_status();
+  }break;
+  case 72:if(selected_asf(selected)){asfPlayer.stop();update_asf_status();}break;
  case EXT_OPTIONS:if(previewFullscreen)toggle_fullscreen(h);external_menu(h);break;case EXT_SHOW:if(previewFullscreen)toggle_fullscreen(h);show_external();break;
  case EXT_IMPORT:if(previewFullscreen)toggle_fullscreen(h);external_import_selected(h);break;
  case EXT_RELOAD:if(previewFullscreen)toggle_fullscreen(h);external_reload();break;
@@ -3188,7 +3222,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  FrameRect(dc,&mark,reinterpret_cast<HBRUSH>(GetStockObject(WHITE_BRUSH)));
  }}}
  BitBlt(target,p.rcPaint.left,p.rcPaint.top,p.rcPaint.right-p.rcPaint.left,p.rcPaint.bottom-p.rcPaint.top,dc,p.rcPaint.left,p.rcPaint.top,SRCCOPY);SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);EndPaint(h,&p);return 0;}
- case WM_DESTROY:KillTimer(h,7);KillTimer(h,1);KillTimer(h,2);KillTimer(h,5);KillTimer(h,6);reset_gpu();if(uiFont)DeleteObject(uiFont);
+ case WM_DESTROY:asfPlayer.close();KillTimer(h,8);KillTimer(h,7);KillTimer(h,1);KillTimer(h,2);KillTimer(h,5);KillTimer(h,6);reset_gpu();if(uiFont)DeleteObject(uiFont);
  PostQuitMessage(0);return 0;
  }}catch(const std::exception& e){error(e);return 0;}return DefWindowProcA(h,m,w,l);
 }

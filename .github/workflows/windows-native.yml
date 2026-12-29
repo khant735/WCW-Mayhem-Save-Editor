@@ -30,10 +30,29 @@ jobs:
         run: cmake --build build --config Release --parallel
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
+      - name: Bundle pinned vgmstream Windows CLI for ASF previews
+        shell: pwsh
+        run: |
+          $url = "https://github.com/vgmstream/vgmstream/releases/download/r2168/vgmstream-win64.zip"
+          $zip = Join-Path $env:RUNNER_TEMP "vgmstream-win64.zip"
+          Invoke-WebRequest -Uri $url -OutFile $zip
+          $expected = "692d45070852a35c1fa42726aa3c9de528e44eec925d37d99b1074256b99a229"
+          $actual = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw "vgmstream release checksum mismatch" }
+          $unpacked = Join-Path $env:RUNNER_TEMP "vgmstream-cli"
+          Expand-Archive -Path $zip -DestinationPath $unpacked
+          $cli = Get-ChildItem -Path $unpacked -Filter "vgmstream-cli.exe" -File -Recurse | Select-Object -First 1
+          if (-not $cli) { throw "vgmstream-cli.exe not found in release archive" }
+          $target = Join-Path $env:GITHUB_WORKSPACE "build/Release/vgmstream"
+          New-Item -ItemType Directory -Force -Path $target | Out-Null
+          Copy-Item -Path (Join-Path $cli.DirectoryName "*") -Destination $target -Recurse -Force
+          if (-not (Test-Path (Join-Path $target "vgmstream-cli.exe"))) { throw "vgmstream staging failed" }
       - uses: actions/upload-artifact@v4
         with:
           name: WCW-Mayhem-Native-Windows
-          path: build/Release/*.exe
+          path: |
+            build/Release/*.exe
+            build/Release/vgmstream/**
           if-no-files-found: error
   vulkan-shaders:
     runs-on: ubuntu-latest
