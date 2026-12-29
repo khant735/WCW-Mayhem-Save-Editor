@@ -16,6 +16,16 @@ int main(){try{
  check(!pmcControlMask("hh_pw",cd.entries[0],cm,cr,&controls));
  check(!pmcControlMask("external:wpn_pw",cd.entries[0],cm,cr,&controls));
  check(!pmcControlMask("wpn_pw",cd.entries[0],cm,cr,nullptr));
+ controls.holdPathVerified=true;controls.escapePathVerified=true;
+ cm[334].transitionA=6;
+ check(pmcControlMask("hh_pw",cd.entries[3],cm,cr,&controls)&pmcTypeBit(PmcMoveType::NativeHoldEntry));
+ cm[334].responseRole=true;check(!(pmcControlMask("hh_pw",cd.entries[3],cm,cr,&controls)&pmcTypeBit(PmcMoveType::NativeHoldEntry)));
+ cm[334].responseRole=false;controls.holdPathVerified=false;
+ check(!(pmcControlMask("hh_pw",cd.entries[3],cm,cr,&controls)&pmcTypeBit(PmcMoveType::NativeHoldEntry)));
+ PmcEntry pin;pin.valid=pin.hasId=true;pin.id=65;pin.label="PINHNCH";cm[65].actionClass=0;
+ check(pmcControlMask("base_pw",pin,cm,cr,&controls)&pmcTypeBit(PmcMoveType::NativePin));
+ controls.escapePathVerified=false;
+ check(!(pmcControlMask("base_pw",pin,cm,cr,&controls)&pmcTypeBit(PmcMoveType::NativePin)));
  controls.loadingRoutesVerified=true;
  controls.fallback1={4,1,1,2,4,4,5,7,7,8,10};controls.fallback2={4,1,1,1,4,4,4,7,7,7,10};
  for(auto& row:controls.route)row.fill(1);

@@ -35,6 +35,11 @@ int main(){try{
  rules.runningPathVerified=true;rules.route[3][2]=13;roles["hh_pw"].contextualMoves[3][2]=10;
  auto running=report("HH_pw.pmc","hh_pw.pmc",0);
  check(running.find("release R1, then face-button")!=std::string::npos&&running.find("Running context 3:")!=std::string::npos&&running.find("Native controls: running and rebound")!=std::string::npos);
+ rules.holdPathVerified=rules.escapePathVerified=rules.ropePathVerified=true;metadata[10].transitionA=6;
+ auto hold=report("HH_pw.pmc","hh_pw.pmc",0);
+ check(hold.find("attacker state 19 and victim state 20")!=std::string::npos&&hold.find("release all face buttons")!=std::string::npos&&hold.find("revision margin 144")!=std::string::npos);
+ rules.holdPathVerified=false;
+ check(report("HH_pw.pmc","hh_pw.pmc",0).find("attacker state 19 and victim state 20")==std::string::npos);
  rules.runningPathVerified=false;
  check(report("HH_pw.pmc","hh_pw.pmc",0).find("Running context 3:")==std::string::npos);
  rules.reversalOverlayVerified=rules.reversalExeVerified=true;

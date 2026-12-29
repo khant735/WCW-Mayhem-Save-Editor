@@ -141,6 +141,14 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    }
    auto tags=pmcControlMask(bank,e,metadata,roles,contextRules);
    if(tags)out<<"Native contextual filter tags: "<<pmcMoveTypeLabel(tags)<<"\n";
+   if(contextRules->holdPathVerified&&(tags&pmcTypeBit(PmcMoveType::NativeHoldEntry)))
+    out<<"Native linked-hold entry: PCH +10 or +11 == 6 can request attacker state 19 and victim state 20 after contact gates. Not a guaranteed loop or submission name.\n";
+   if(contextRules->escapePathVerified&&(tags&(pmcTypeBit(PmcMoveType::NativeHoldEntry)|pmcTypeBit(PmcMoveType::NativePin))))
+    out<<"Native escape: release all face buttons between presses; one fresh Square/Circle/Triangle/X event subtracts 2 from both linked +0xC0 countdowns after ordinary victim decrement. In hold state 20, ten accepted events decrement the linked +0xF2 hold counter. Not playback ticks.\n";
+   if(contextRules->escapePathVerified&&(tags&pmcTypeBit(PmcMoveType::NativePin)))
+    out<<"Native pin states 68/69: exhausted escape countdown requests state 41; count uses +0xCA / 45, third-count branch checks attacker +0xDA >= "<<(profile.prototype?70:65)<<" with referee, health and rule gates. Not a wall-clock timer.\n";
+   if(contextRules->ropePathVerified&&(tags&pmcTypeBit(PmcMoveType::NativeHoldEntry)))
+    out<<"Native hold rope geometry: revision margin "<<(profile.prototype?8:144)<<" in game units; linked actors move together. Rule/location/hold gates apply; no world geometry simulated.\n";
    if(contextRules->targetCycleVerified)out<<"L2: target pointer cycles on a new press (both revisions); prototype CHANGE ATTACKER / retail CHANGE OPPONENT. Eligibility conditions apply; not a PMC clip.\n";
    if(contextRules->runLatchVerified)out<<"R1: conditional run-start request state 6 on new press; release clears latch. Rope rebound / attack runtime timing not simulated.\n";
    if(contextRules->runningPathVerified){
@@ -155,6 +163,7 @@ inline std::string pmcDiagnosticReport(const std::string& bank,const std::string
    out<<"Default controller masks verified (both revisions); L1 0x100, R1 0x200, L2 0x400 are separate from the 11-column table.\n";
   }
   out<<"PCH native action class: "<<m.actionClass<<" | response-role flag: "<<m.responseRole<<"\n";
+  if(m.transitionA>=0)out<<"PCH transition bytes +10/+11: "<<m.transitionA<<"/"<<m.transitionB<<"\n";
   if(contextVerified&&(m.actionClass==5||m.actionClass==12)){
    out<<"Native eligibility branch (not a complete evaluator): opponent state +0x68 = 2 or 3 requires matching actor state.\n";
    out<<"Native contact component limits (+0x0C/+0x0E): "<<(m.actionClass==12?640:(profile.prototype?480:320))

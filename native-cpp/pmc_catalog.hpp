@@ -10,6 +10,7 @@ struct PmcMetadata {
  int actionClass=-1;
  bool responseRole=false;
  std::array<int,5> responses{-1,-1,-1,-1,-1}; // GAME.OVR 800C2D24 response selection
+ int transitionA=-1, transitionB=-1; // PCH +10/+11; either == 6 gates linked hold states
 };
 using PmcMetadataTable=std::vector<PmcMetadata>;
 inline PmcMetadataTable inspectPmcMetadata(std::span<const uint8_t> p) {
@@ -31,6 +32,7 @@ inline PmcMetadataTable inspectPmcMetadata(std::span<const uint8_t> p) {
  for(size_t i=0;i<n;++i){
   const auto q=pos+i*28;auto& m=out[i];
   m.actionClass=p[q+9];m.responseRole=p[q+25]!=0;
+  m.transitionA=p[q+10];m.transitionB=p[q+11];
   constexpr std::array<size_t,5> fields{14,16,18,20,26};
   for(size_t j=0;j<fields.size();++j){
    int id=pmc_s16(p,q+fields[j]);if(id>=0&&size_t(id)<n&&size_t(id)!=i)m.responses[j]=id;
@@ -128,6 +130,7 @@ struct PmcContextRules {
  bool prototype=false;
  bool controllerOverlayVerified=false, controllerPadVerified=false;
  bool loadingRoutesVerified=false, targetCycleVerified=false, runLatchVerified=false, runningPathVerified=false, reversalOverlayVerified=false, reversalExeVerified=false;
+ bool holdPathVerified=false, escapePathVerified=false, ropePathVerified=false;
  std::optional<PmcReversalTable> reversalTable;
  std::array<int8_t,20> reversalColumns{};
  std::array<uint8_t,11> fallback1{}, fallback2{};
@@ -172,6 +175,36 @@ inline PmcContextRules inspectPmcContextRules(std::span<const uint8_t> game,bool
   word(prototype?0x800c1ef4:0x800bf0c4)==0x24020005&&
   word(prototype?0x800c1efc:0x800bf0cc)==0x24020006&&
   word(prototype?0x800c2508:0x800bf750)==0x2402001e;
+ // Separate revision-specific hold, escape and geometry anchors.
+ auto match=[&](size_t retail,size_t july,uint32_t rv,uint32_t pv){return word(prototype?july:retail)==(prototype?pv:rv);};
+ out.holdPathVerified=
+  match(0x800bd630,0x800c0538,0x8062000a,0x8062000a)&&
+  match(0x800bd640,0x800c0548,0x8062000b,0x8062000b)&&
+  match(0x800bd658,0x800c0560,0x24050013,0x24050013)&&
+  match(0x800bd680,0x800c0588,0x24050014,0x24050014)&&
+  word(jump+4*19)==(prototype?0x800cbea8u:0x800c9d14u)&&
+  word(jump+4*20)==(prototype?0x800cbeb8u:0x800c9d24u)&&
+  match(0x800ca08c,0x800cc204,0x2c42000a,0x2c42000a)&&
+  match(0x800ca0ac,0x800cc224,0xa20200f2,0xa20200f2);
+ out.escapePathVerified=
+  match(0x800bd8bc,0x800c07c4,0x8ca20194,0x8ca20190)&&
+  match(0x800bd8cc,0x800c07d4,0x306200f0,0x306200f0)&&
+  match(0x800bd920,0x800c0828,0x8ca20100,0x8ca20100)&&
+  match(0x800bd934,0x800c083c,0xaca30100,0xaca30100)&&
+  match(0x800bd938,0x800c0840,0x2442fffe,0x2442fffe)&&
+  match(0x800bd960,0x800c0868,0x2442fffe,0x2442fffe)&&
+  match(0x800bd988,0x800c0890,0xaca00100,0xaca00100)&&
+  match(0x800c52bc,0x800c7ae4,0x0c02f625,0x0c0301e7)&&
+  match(0x800c51e4,0x800c79e4,0x24420078,0x24420078)&&
+  match(0x800c5310,0x800c7b38,0x344260b7,0x344260b7)&&
+  match(0x800c53cc,0x800c7bf4,0x28420041,0x28420046)&&
+  match(0x800ca068,0x800cc1e0,0x0c02f625,0x0c0301e7);
+ out.ropePathVerified=
+  match(0x800c9f48,0x800cc0cc,0x0c03158d,0x0c031f97)&&
+  match(0x800c5638,0x800c7e60,0x9042c480,0x9042fe90)&&
+  match(0x800c5780,0x800c7f98,0x24050090,0x24050008)&&
+  match(0x800c5788,0x800c7fa0,0x0c02f699,0x0c03025b)&&
+  match(0x800c57a4,0x800c7fec,0xa20000f2,0xa20000f2);
  const size_t fallback=prototype?0x800dbfdc:0x800d8750;
  pmc_require(fallback-base+23<=game.size(),"PMC fallback table truncated");
  constexpr std::array<uint8_t,11> first{4,1,1,2,4,4,5,7,7,8,10},second{4,1,1,1,4,4,4,7,7,7,10};
@@ -366,8 +399,8 @@ inline std::string pmcTitleComparison(const std::string& roster,const std::strin
  if(roster.empty()||caw.empty())return "Title comparison unavailable";
  return roster==caw?"Titles match":"Titles differ (literal text)";
 }
-enum class PmcMoveType {All, Submission, Sleeper, Other, Unknown, Grapple, Punch, Kick, Strike, Running, GroundAttack, GroundGrapple, Aerial, Corner, Climb, Rope, Apron, Whip, Reversal, Weapon, Environment, CornerStrike, CornerGrapple, TopRopeAttack, TopRopeGrapple, RingEntryExit, NativeProne, NativeSupine, NativeCorner, NativeGrapple, NativeWeapon, NativeWhip, NativeStanding, NativeDocumentedFace, NativeRunning, NativeReversal};
-inline constexpr std::array<const char*,36> pmcMoveTypeNames{"All move types","Submission holds","Sleeper holds","Other known moves","Unclassified type","Grapples (WIP)","Punches (WIP)","Kicks (WIP)","Strikes (WIP)","Running moves (WIP)","Ground attacks (WIP)","Ground grapples (WIP)","Aerial moves (WIP)","Turnbuckle / corner (WIP)","Climbing (WIP)","Rope moves (WIP)","Apron interactions (WIP)","Irish whips (WIP)","Reversals / counters (WIP)","Weapon moves (WIP)","Environment / ring (WIP)","Corner strikes (WIP)","Corner grapples (WIP)","Top-rope attacks (WIP)","Top-rope grapples (WIP)","Ring entry / exit (WIP)","Native controls: prone grounded","Native controls: supine grounded","Native controls: corner","Native controls: context 1 / grapple","Native controls: weapon","Native controls: Irish whip","Native controls: standing face strikes","Native controls: documented face routes","Native controls: running and rebound","Native reversal-table records"};
+enum class PmcMoveType {All, Submission, Sleeper, Other, Unknown, Grapple, Punch, Kick, Strike, Running, GroundAttack, GroundGrapple, Aerial, Corner, Climb, Rope, Apron, Whip, Reversal, Weapon, Environment, CornerStrike, CornerGrapple, TopRopeAttack, TopRopeGrapple, RingEntryExit, NativeProne, NativeSupine, NativeCorner, NativeGrapple, NativeWeapon, NativeWhip, NativeStanding, NativeDocumentedFace, NativeRunning, NativeReversal, NativeHoldEntry, NativePin};
+inline constexpr std::array<const char*,38> pmcMoveTypeNames{"All move types","Submission holds","Sleeper holds","Other known moves","Unclassified type","Grapples (WIP)","Punches (WIP)","Kicks (WIP)","Strikes (WIP)","Running moves (WIP)","Ground attacks (WIP)","Ground grapples (WIP)","Aerial moves (WIP)","Turnbuckle / corner (WIP)","Climbing (WIP)","Rope moves (WIP)","Apron interactions (WIP)","Irish whips (WIP)","Reversals / counters (WIP)","Weapon moves (WIP)","Environment / ring (WIP)","Corner strikes (WIP)","Corner grapples (WIP)","Top-rope attacks (WIP)","Top-rope grapples (WIP)","Ring entry / exit (WIP)","Native controls: prone grounded","Native controls: supine grounded","Native controls: corner","Native controls: context 1 / grapple","Native controls: weapon","Native controls: Irish whip","Native controls: standing face strikes","Native controls: documented face routes","Native controls: running and rebound","Native reversal-table records","Native linked-hold entry (attacker)","Native pin variants"};
 // Verified retail ID/label/class/response combinations; type names are
 // interpretations of the animation family, not names for whole native classes.
 inline PmcMoveType classifyPmcMoveType(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& metadata){
@@ -480,11 +513,16 @@ inline std::vector<std::pair<size_t,size_t>> pmcReversalMatches(const std::strin
  return result;
 }
 inline uint64_t pmcControlMask(const std::string& bank,const PmcEntry& e,const PmcMetadataTable& m,const PmcRosterRoles& roles,const PmcContextRules* rules){
- if(auto l=pmcSharedControlLink(bank,e,m,rules))return l->tags;
+ if(auto l=pmcSharedControlLink(bank,e,m,rules)){
+  auto tags=l->tags;
+  if(rules->escapePathVerified&&pmcBankStem(bank)=="base_pw"&&(l->retailId==65||l->retailId==66))tags|=pmcTypeBit(PmcMoveType::NativePin);
+  return tags;
+ }
  if(!pmcReversalMatches(bank,e,m,rules).empty())return pmcTypeBit(PmcMoveType::NativeReversal);
  if(!rules||!rules->controllerVerified()||m.size()!=(rules->prototype?564u:570u)||!e.valid||!e.hasId||e.id>=m.size()||m[e.id].responseRole||pmcBankAssociation(bank)!="retail wrestler bank")return 0;
  auto it=roles.find(pmcBankStem(bank));if(it==roles.end())return 0;
  uint64_t tags=0;
+ if(rules->holdPathVerified&&(m[e.id].transitionA==6||m[e.id].transitionB==6))tags|=pmcTypeBit(PmcMoveType::NativeHoldEntry);
  for(auto [ctx,tag]:std::array<std::pair<size_t,PmcMoveType>,5>{{{1,PmcMoveType::NativeGrapple},{5,PmcMoveType::NativeProne},{6,PmcMoveType::NativeSupine},{8,PmcMoveType::NativeCorner},{13,PmcMoveType::NativeCorner}}}){
   const auto& row=it->second.contextualMoves[ctx];
   if(std::find(row.begin(),row.end(),int(e.id))!=row.end())tags|=pmcTypeBit(tag);
