@@ -99,6 +99,18 @@ inline PmcProfile pmcProfileFromExe(std::span<const uint8_t> exe) {
  }
  auto scale=pmc_u32(exe,address(0x8008b344,4));
  if(scale>0&&scale<=4096){p.scale=int(scale);p.scaleFromExecutable=true;}
+ // Mirror support is optional: require the real selector and sign branch,
+ // and reject maps that move the specially scaled joint 1.
+ try{
+  if(pmc_u32(exe,address(0x800554cc,4))==0x92830051&&
+     pmc_u32(exe,address(0x800554e8,4))==0x2442f3b4&&
+     pmc_u32(exe,address(0x80055698,4))==0x00021023&&
+     pmc_u32(exe,address(0x80055ae4,4))==0x00031023){
+   auto mirror=address(0x8008f3b4,20);seen.fill(false);
+   for(unsigned j=0;j<20;++j){unsigned v=exe[mirror+j];pmc_require(v<20&&!seen[v],"PMC: invalid retail mirror map");p.mirrorChannel[j]=v;seen[v]=true;}
+   p.mirrorFromExecutable=p.channel[1]==p.mirrorChannel[1];
+  }
+ }catch(const std::runtime_error&){p.mirrorFromExecutable=false;}
  p.fromExecutable=true;return p;
 }
 // Verified July PSX.EXE: the previous generic scanner missed the
@@ -299,6 +311,22 @@ inline PmcAngles samplePmc(const PmcClip& clip,double tick) {
  for(unsigned bone=0;bone<20;++bone)for(unsigned a=0;a<3;++a){
   int x=int(clip.keys[i][bone][a]),y=int(clip.keys[j][bone][a]);
   out[bone][a]=pmcInterpolateAngle(x,y,weight);
+ }
+ return out;
+}
+// Native actor +0x51 bit 0: select the mirrored descriptor map, then
+// negate Y/Z *after* interpolation (signed Q12 rounding is asymmetric).
+// This is a rotation-only pose option, not native world/root placement.
+inline PmcAngles samplePmcPose(const PmcClip& clip,double tick,const PmcProfile& profile,bool mirror){
+ auto normal=samplePmc(clip,tick);
+ if(!mirror)return normal;
+ pmc_require(profile.mirrorFromExecutable&&profile.channel[1]==profile.mirrorChannel[1],"PMC: mirror map unavailable");
+ std::array<unsigned,20> inverse{};std::array<bool,20> seen{};
+ for(unsigned j=0;j<20;++j){auto c=profile.channel[j];pmc_require(c<20&&!seen[c],"PMC: invalid normal map");inverse[c]=j;seen[c]=true;}
+ seen.fill(false);PmcAngles out{};
+ for(unsigned j=0;j<20;++j){auto c=profile.mirrorChannel[j];pmc_require(c<20&&!seen[c],"PMC: invalid mirror map");seen[c]=true;
+  out[j]=normal[inverse[c]];
+  for(unsigned a:{1u,2u})out[j][a]=std::bit_cast<int16_t>(uint16_t(-int(out[j][a])));
  }
  return out;
 }
