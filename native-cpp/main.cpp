@@ -244,7 +244,8 @@ static std::map<std::pair<std::string,size_t>,std::shared_ptr<const mayhem::PmcC
 static std::map<std::string,mayhem::PmcSceneMaterialRange> sceneTextureSlots;
 static mayhem::GpuP3OMaterialCache sceneMaterialCache;
 static void invalidate_scene(){scenePlaybackReport.clear();sceneDirty=true;sceneTextureSlots.clear();sceneMaterialCache.clear();}
-static void reset_scene(){sceneSlots=mayhem::pmcSceneDefaults();sceneAutoFirst=true;sceneAssets.clear();sceneCawPreviews.clear();sceneCawItems.clear();sceneCawArchive.reset();sceneCawChecked=false;sceneDirectories.clear();sceneClips.clear();invalidate_scene();}
+static bool scenePrimaryMirror=false;
+static void reset_scene(){scenePrimaryMirror=false;sceneSlots=mayhem::pmcSceneDefaults();sceneAutoFirst=true;sceneAssets.clear();sceneCawPreviews.clear();sceneCawItems.clear();sceneCawArchive.reset();sceneCawChecked=false;sceneDirectories.clear();sceneClips.clear();invalidate_scene();}
 
 static std::string motionPropName;
 static bool motion_model_available();
@@ -1848,6 +1849,7 @@ static std::string animation_diagnostic_text(bool search=false){
   motionMetadata,motionRoles,motionTitles,motionRosterTitles,sampled,
   pairedMotion?&*pairedMotion:nullptr,sampleTick,rosterIdleAlternate?sampled->duration:motionDuration,preview_root_motion());
  if(rosterIdleAlternate)text+="July automatic idle cycle | scene tick "+std::to_string(motionTick)+" / "+std::to_string(motionDuration)+" | displayed record is the actual sampled phase.\n";
+ text+=std::string("Native rotation mirror: ")+(motionProfile.mirrorFromExecutable?(scenePrimaryMirror?"on":"off"):"unavailable (executable not verified)")+"; root unchanged; compare track normal.\n";
  text="Model: "+selected->name+"\nProfile: "+motionProfileNote+"\n"+text;
  text+="Actual additional scene track samples (last draw; manual positioning):\n"+(scenePlaybackReport.empty()?std::string("none\n"):scenePlaybackReport);
  if(!sceneNote.empty())text+="Scene notice: "+sceneNote+"\n";
@@ -2064,7 +2066,7 @@ static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out)
  // the instance position/yaw is applied afterward. No duplicate texture uploads
  // into the CPU texture table for repeated models.
  struct Pose {mayhem::ObjModel model;std::array<mayhem::PoseVec,20> joints{};bool failed=false;};
- using Key=std::tuple<std::string,std::string,size_t,unsigned,bool>;
+ using Key=std::tuple<std::string,std::string,size_t,unsigned,bool,bool>;
  std::map<Key,Pose> poses;
  for(size_t i=0;i<sceneSlots.size();++i){
   auto slot=sceneSlots[i];SceneClipChoice choice;
@@ -2075,12 +2077,12 @@ static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out)
    auto& asset=scene_asset(slot.model);
    bool hold=mayhem::pmcSceneHoldTrack(slot,choice.reaction);
    unsigned tick=choice.idleCycleSpan?choice.idleCycleTick:choice.clip?mayhem::pmcSceneTick(motionTick,choice.clip->duration,hold,slot.responseDelay):0;
-   Key key{slot.model,choice.bank,choice.row,tick,slot.rootTravel};
+   Key key{slot.model,choice.bank,choice.row,tick,slot.rootTravel,slot.mirrorPose};
    auto [p,inserted]=poses.try_emplace(key);
    if(inserted){
     try{
      if(asset.bind.skeletalPose&&choice.clip){
-      p->second.model=mayhem::posePmcModel(asset.raw,asset.bytes,asset.joints,mayhem::samplePmc(*choice.clip,tick),slot.rootTravel?mayhem::samplePmcRootDefault(*choice.clip,tick):mayhem::PoseVec{},&p->second.joints);
+      p->second.model=mayhem::posePmcModel(asset.raw,asset.bytes,asset.joints,mayhem::samplePmcPose(*choice.clip,tick,motionProfile,slot.mirrorPose&&motionProfile.mirrorFromExecutable),slot.rootTravel?mayhem::samplePmcRootDefault(*choice.clip,tick):mayhem::PoseVec{},&p->second.joints);
       p->second.model.previewReference=asset.bind.vertices;
      }else p->second.model=asset.bind;
     }catch(const std::exception& e){p->second.model=asset.bind;p->second.joints={};p->second.failed=true;if(sceneNote.empty())sceneNote=mayhem::pmcSceneSlotLabel(i)+" pose unavailable; bind pose: "+e.what();choice={};}
@@ -2097,7 +2099,7 @@ static mayhem::ObjModel append_scene(const ResourceNode& n,mayhem::ObjModel out)
       <<" | scene "<<motionTick<<" / local "<<tick<<" of "<<choice.clip->duration
       <<" | "<<(choice.reaction?"flagged response":choice.idleCycleSpan?"July idle cycle":hold?"manual one-shot":"loop")
       <<" | delay "<<(hold?slot.responseDelay:0)<<" | root "<<(slot.rootTravel?"on":"off")
-      <<" | XYZ "<<slot.position[0]<<","<<slot.position[1]<<","<<slot.position[2]<<" | yaw "<<slot.yawDegrees<<"\n";
+      <<" | mirror rotations "<<(slot.mirrorPose&&motionProfile.mirrorFromExecutable?"on":"off")<<" | XYZ "<<slot.position[0]<<","<<slot.position[1]<<","<<slot.position[2]<<" | yaw "<<slot.yawDegrees<<"\n";
     scenePlaybackReport+=report.str();
    }
    ++sceneVisibleCount;if(choice.reaction)++sceneAutoCount;if(!asset.bind.skeletalPose||!choice.clip)++sceneStaticCount;
@@ -2142,7 +2144,7 @@ static mayhem::ObjModel current_motion_model(const ResourceNode& n){
   if(!localModel)return *bindModel;
   std::array<mayhem::PoseVec,20> joints{};
   unsigned localTick=motionTick;const auto* sampled=primary_motion_sample(localTick);
-  auto posed=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmc(*sampled,localTick),preview_root_motion()?mayhem::samplePmcRootDefault(*sampled,localTick):mayhem::PoseVec{},&joints);
+  auto posed=mayhem::posePmcModel(*localModel,n.original,motionJointOffset,mayhem::samplePmcPose(*sampled,localTick,motionProfile,scenePrimaryMirror&&motionProfile.mirrorFromExecutable),preview_root_motion()?mayhem::samplePmcRootDefault(*sampled,localTick):mayhem::PoseVec{},&joints);
   posed.previewReference=bindModel->vertices;
   if(activePropMotion&&motionPropModel&&SendMessageA(motionPair,BM_GETCHECK,0,0)==BST_CHECKED){
    auto attached=mayhem::posePmoModel(*motionPropModel,*activePropMotion,motionTick,mayhem::pmoAttachment(joints,activePropMotion->entry.family()=='T'));
@@ -2612,10 +2614,10 @@ static INT_PTR CALLBACK custom_resolution_proc(HWND h,UINT message,WPARAM w,LPAR
 struct SceneEditor {
  std::array<mayhem::PmcSceneSlot,mayhem::pmcAdditionalSlots> slots=sceneSlots;
  std::vector<mayhem::PmcSceneRosterEntry> roster;
- size_t current=0;bool autoFirst=sceneAutoFirst;
+ size_t current=0;bool autoFirst=sceneAutoFirst;bool primaryMirror=scenePrimaryMirror;
  std::string primary=selected?selected->name:"";
 };
-enum { SE_LIST=210,SE_MODEL,SE_MODE,SE_VARIANT,SE_BANK,SE_CLIP,SE_X,SE_Y,SE_Z,SE_YAW,SE_VISIBLE,SE_WEAPON,SE_ROOT,SE_AUTO,SE_FILL,SE_ROSTER,SE_ARRANGE,SE_CLEAR,SE_APPLY,SE_INCLUDE_CAW,SE_DUPLICATES,SE_JOBBERS,SE_DEVELOPERS,SE_BODY,SE_HAIR,SE_PRIMARY_BODY,SE_PRIMARY_HAIR,SE_PALETTE,SE_PRIMARY_PALETTE ,SE_DELAY,SE_ONESHOT};
+enum { SE_LIST=210,SE_MODEL,SE_MODE,SE_VARIANT,SE_BANK,SE_CLIP,SE_X,SE_Y,SE_Z,SE_YAW,SE_VISIBLE,SE_WEAPON,SE_ROOT,SE_AUTO,SE_FILL,SE_ROSTER,SE_ARRANGE,SE_CLEAR,SE_APPLY,SE_INCLUDE_CAW,SE_DUPLICATES,SE_JOBBERS,SE_DEVELOPERS,SE_BODY,SE_HAIR,SE_PRIMARY_BODY,SE_PRIMARY_HAIR,SE_PALETTE,SE_PRIMARY_PALETTE ,SE_DELAY,SE_ONESHOT,SE_MIRROR,SE_PRIMARY_MIRROR};
 static int scene_combo(HWND h,int id){return int(SendDlgItemMessageA(h,id,CB_GETCURSEL,0,0));}
 static void scene_add(HWND h,int id,const std::string& label){SendDlgItemMessageA(h,id,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(label.c_str()));}
 static void scene_select(HWND h,int id,int row){SendDlgItemMessageA(h,id,CB_SETCURSEL,row,0);}
@@ -2684,12 +2686,14 @@ static void scene_editor_load(HWND h,SceneEditor& ed){
  scene_select(h,SE_BANK,bank);scene_editor_records(h,s.row);
  SetDlgItemInt(h,SE_X,UINT(int(s.position[0])),TRUE);SetDlgItemInt(h,SE_Y,UINT(int(s.position[1])),TRUE);SetDlgItemInt(h,SE_Z,UINT(int(s.position[2])),TRUE);SetDlgItemInt(h,SE_YAW,UINT(s.yawDegrees),TRUE);
  CheckDlgButton(h,SE_VISIBLE,s.visible?BST_CHECKED:BST_UNCHECKED);CheckDlgButton(h,SE_WEAPON,s.weapon?BST_CHECKED:BST_UNCHECKED);CheckDlgButton(h,SE_ROOT,s.rootTravel?BST_CHECKED:BST_UNCHECKED);
+ CheckDlgButton(h,SE_MIRROR,s.mirrorPose?BST_CHECKED:BST_UNCHECKED);
  CheckDlgButton(h,SE_AUTO,ed.autoFirst?BST_CHECKED:BST_UNCHECKED);CheckDlgButton(h,SE_ONESHOT,s.manualOneShot?BST_CHECKED:BST_UNCHECKED);scene_editor_mode(h);
 }
 static bool scene_editor_read(HWND h,SceneEditor& ed){
  auto s=ed.slots[ed.current];int model=scene_combo(h,SE_MODEL),mode=scene_combo(h,SE_MODE),variant=scene_combo(h,SE_VARIANT);
  if(model<0||size_t(model)>ed.roster.size()||mode<0||mode>3||variant<0||variant>4)return false;
  s.model=model?ed.roster[size_t(model-1)].first:"";if(model>0&&ed.roster[size_t(model-1)].available&&!scene_variant_read(h,SE_BODY,SE_HAIR,SE_PALETTE,s.model))return false;s.mode=mayhem::PmcSceneMode(mode);s.responseVariant=unsigned(variant);
+ s.mirrorPose=motionProfile.mirrorFromExecutable&&IsDlgButtonChecked(h,SE_MIRROR)==BST_CHECKED;
  s.manualOneShot=IsDlgButtonChecked(h,SE_ONESHOT)==BST_CHECKED;
  if(s.mode==mayhem::PmcSceneMode::AutoResponse||mayhem::pmcSceneHoldTrack(s,false)){BOOL ok=FALSE;auto delay=GetDlgItemInt(h,SE_DELAY,&ok,FALSE);if(!ok||delay>mayhem::pmcMaxResponseDelay){MessageBoxA(h,"Track inspection delay must be 0 to 255 ticks.","Invalid response delay",MB_OK|MB_ICONWARNING);return false;}s.responseDelay=delay;}
  for(int i=0;i<4;++i){BOOL ok=FALSE;int value=int(GetDlgItemInt(h,SE_X+i,&ok,TRUE));int limit=i==3?360:24000;
@@ -2739,6 +2743,8 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
   make("BUTTON","Auto-arrange",WS_TABSTOP,12,402,145,28,SE_ARRANGE);
   make("BUTTON","Clear all",WS_TABSTOP,165,402,145,28,SE_CLEAR);
   make("BUTTON","Auto first opponent if slot 1 unused",BS_AUTOCHECKBOX|WS_TABSTOP,327,432,378,24,SE_AUTO);
+  make("BUTTON","Mirror slot rotations",BS_AUTOCHECKBOX|WS_TABSTOP,12,432,305,24,SE_MIRROR);
+  EnableWindow(GetDlgItem(h,SE_MIRROR),motionProfile.mirrorFromExecutable);
   make("BUTTON","Jobbers (test-case)",BS_AUTOCHECKBOX|WS_TABSTOP,12,463,152,24,SE_JOBBERS);
   make("BUTTON","Developers",BS_AUTOCHECKBOX|WS_TABSTOP,165,463,145,24,SE_DEVELOPERS);
   make("BUTTON","Include available CAWs",BS_AUTOCHECKBOX|WS_TABSTOP,327,463,205,24,SE_INCLUDE_CAW);
@@ -2749,6 +2755,9 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
   label("Primary working CLUT",12,535,145);make("COMBOBOX","",CBS_DROPDOWNLIST|WS_TABSTOP,160,532,195,180,SE_PRIMARY_PALETTE);
   for(unsigned i=1;i<=6;++i)scene_add(h,SE_PRIMARY_PALETTE,"Working palette "+std::to_string(i));
   scene_variant_controls(h,SE_PRIMARY_BODY,SE_PRIMARY_HAIR,SE_PRIMARY_PALETTE,ed->primary);
+  make("BUTTON","Mirror primary rotations",BS_AUTOCHECKBOX|WS_TABSTOP,370,532,335,24,SE_PRIMARY_MIRROR);
+  CheckDlgButton(h,SE_PRIMARY_MIRROR,ed->primaryMirror?BST_CHECKED:BST_UNCHECKED);
+  EnableWindow(GetDlgItem(h,SE_PRIMARY_MIRROR),motionProfile.mirrorFromExecutable);
   make("BUTTON","Save scene",BS_DEFPUSHBUTTON|WS_TABSTOP,445,565,124,30,IDOK);
   make("BUTTON","Cancel",WS_TABSTOP,581,565,124,30,IDCANCEL);
   scene_editor_list(h,*ed);scene_editor_load(h,*ed);SetFocus(GetDlgItem(h,SE_LIST));return FALSE;
@@ -2781,7 +2790,7 @@ static INT_PTR CALLBACK scene_editor_proc(HWND h,UINT msg,WPARAM w,LPARAM l){
  }return TRUE;
  case SE_ARRANGE:if(scene_editor_read(h,*ed)){for(size_t i=0;i<ed->slots.size();++i){ed->slots[i].position=mayhem::pmcSceneGrid(i);ed->slots[i].yawDegrees=mayhem::pmcSlotRole(i)==mayhem::PmcSceneRole::Opponent?180:0;}scene_editor_load(h,*ed);}return TRUE;
  case SE_CLEAR:ed->slots=mayhem::pmcSceneDefaults();ed->autoFirst=false;scene_editor_list(h,*ed);scene_editor_load(h,*ed);return TRUE;
- case IDOK:if(scene_editor_read(h,*ed)&&scene_variant_read(h,SE_PRIMARY_BODY,SE_PRIMARY_HAIR,SE_PRIMARY_PALETTE,ed->primary)){EndDialog(h,IDOK);}return TRUE;
+ case IDOK:if(scene_editor_read(h,*ed)&&scene_variant_read(h,SE_PRIMARY_BODY,SE_PRIMARY_HAIR,SE_PRIMARY_PALETTE,ed->primary)){ed->primaryMirror=motionProfile.mirrorFromExecutable&&IsDlgButtonChecked(h,SE_PRIMARY_MIRROR)==BST_CHECKED;EndDialog(h,IDOK);}return TRUE;
  }
  return FALSE;
 }
@@ -2826,7 +2835,7 @@ static void open_scene_editor(HWND h){
  struct alignas(DWORD) Template{DLGTEMPLATE dlg;WORD menu,cls,title;};
  Template t{};t.dlg.style=WS_POPUP|WS_CAPTION|WS_SYSMENU|DS_MODALFRAME|DS_CENTER;t.dlg.cx=400;t.dlg.cy=280;
  if(DialogBoxIndirectParamW(GetModuleHandleA(nullptr),&t.dlg,h,scene_editor_proc,reinterpret_cast<LPARAM>(&editor))==IDOK){
-  sceneSlots=std::move(editor.slots);sceneAutoFirst=editor.autoFirst;invalidate_scene();motion_buttons();
+  sceneSlots=std::move(editor.slots);sceneAutoFirst=editor.autoFirst;scenePrimaryMirror=editor.primaryMirror;invalidate_scene();motion_buttons();
   auto target=sceneCawItems.find(editor.primary);
   if(selected&&editor.primary!=selected->name&&target!=sceneCawItems.end())TreeView_SelectItem(tree,target->second);
   else preview(selected);
