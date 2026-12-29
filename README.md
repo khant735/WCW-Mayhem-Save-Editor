@@ -4,6 +4,10 @@ Native C++ PlayStation (PS1) save-editor and disc asset research project for WCW
 
 **Status: disc decoding in progress.** The US disc root and 11 non-audio BIGF archive containers have been verified, including byte-exact reconstruction. The native editor and cross-game asset compatibility are not yet implemented or verified.
 
+## 2026-12-29 — Native front-end idle sequence correction (WIP)
+
+The newly available original July FLUFF.OVR and retail FLUFF.OVR establish a real revision-specific playback difference: July initializes FEIDLE2 (ID 1), then alternates with FEIDLE1 (ID 0), whereas retail initializes and resets to FEIDLE1. The default 30 Hz July preview now follows the two local clips (165 + 175 = 340 ticks), including automatic idle scene actors; explicit clip selection still plays one record. F8 reports the actually sampled phase. Both original revisions passed the real-asset pose audit, with six portable suites passing. This verifies the front-end scheduler, not gameplay finishers, contact or emulator-rendered poses. [Native addresses, provenance and tests](research/2026-12-29-pmc-fe-idle-cycle.md).
+
 ## 2026-12-28 — PMC playback corrections and native parity audit (WIP)
 
 Corrected a reproducible same-sign angle interpolation defect, automatic first-opponent controls and response-role filtering. Manual companion tracks can optionally delay and hold their first/final poses instead of looping; F8 reports actual animated scene tracks, local ticks, root flags and manual transforms. Both supplied original revisions passed full archive and pose audits, and the optional Root travel now applies the verified default-state native per-key Q12 scale/interpolation (still relative preview, not world positioning). Six portable suites pass. The same-sign angle defect has no occurrences in the original banks. No wrestler-specific overrides or original game changes. Native world placement, mirror/contact timing, stateful scaling, submission loops and chained moves remain unresolved; live emulator verification is still unavailable. [Evidence, regression tests and remaining verification](research/2026-12-28-pmc-playback-corrections.md).
