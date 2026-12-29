@@ -4,7 +4,7 @@ Requires user-supplied executables; prints counts, never distributes tables.
 import sys,struct,math,random
 from pathlib import Path
 from verify_prototype_pmc import read_exe,at,signed
-def native(exe,entry,angles,mat=None,interp=None,root_key=None,root_interp=None):
+def native(exe,entry,angles,mat=None,interp=None,root_key=None,root_interp=None,mirror=None):
     # bounded MIPS + GPF (signed, sf=12, lm=0) subset.
     reg=[0]*32;mem=bytearray(256);lo=0;gte=[0]*32
     if mat is None:struct.pack_into('<3h',mem,0,*angles);reg[4]=0
@@ -18,6 +18,10 @@ def native(exe,entry,angles,mat=None,interp=None,root_key=None,root_interp=None)
         struct.pack_into('<3h',mem,24,*left);struct.pack_into('<3h',mem,32,*right)
         struct.pack_into('<I',mem,168 if entry==0x8005590c else 164,4096-weight)
 
+    if mirror is not None:
+        flag,mirror_end,mirror_kind=mirror
+        reg[20]=0x80;mem[0xd1]=flag
+        if mirror_kind=='exact':struct.pack_into('<3h',mem,24,*angles)
     mapped={}
     if root_key is not None:
         key,table,countdown,y_scale=root_key
@@ -60,7 +64,7 @@ def native(exe,entry,angles,mat=None,interp=None,root_key=None,root_interp=None)
         elif op==10:reg[rt]=int(signed(a,32)<si)
         elif op==12:reg[rt]=a&(w&65535)
         elif op==15:reg[rt]=(w&65535)<<16
-        elif op in (33,35,37):reg[rt]=signed(load((a+si)&0xffffffff,2),16) if op==33 else load((a+si)&0xffffffff,2 if op==37 else 4)
+        elif op in (33,35,36,37):reg[rt]=signed(load((a+si)&0xffffffff,2),16) if op==33 else load((a+si)&0xffffffff,1 if op==36 else 2 if op==37 else 4)
         elif op in (41,43):
             n=2 if op==41 else 4;mem[a+si:a+si+n]=(b&((1<<(8*n))-1)).to_bytes(n,'little')
         elif op==18:
@@ -72,7 +76,10 @@ def native(exe,entry,angles,mat=None,interp=None,root_key=None,root_interp=None)
         else:raise ValueError(hex(w))
         reg[0]=0;reg=[v&0xffffffff for v in reg]
         pc=(pc+4 if pending is None else pending);pending=target
-        if interp is not None and pc==end:return struct.unpack_from("<3h",mem,out)
+        if mirror is not None and pc==mirror_end:
+            if mirror_kind=='selector':return reg[2] if entry==0x800554cc else reg[30]
+            return struct.unpack_from('<3h',mem,24 if mirror_kind=='exact' else 40)
+        if interp is not None and mirror is None and pc==end:return struct.unpack_from("<3h",mem,out)
         if root_interp is not None and pc==end:return struct.unpack_from('<3h',mem,0x40)
         if pc==0xffffffff:
             if root_key is not None:return struct.unpack_from('<3h',mem,0x20)
@@ -110,6 +117,25 @@ def main():
                     elif y<0:y+=4096
                 expected.append((x*(4096-weight)+y*weight)>>12)
             assert native(e,start,(0,0,0),interp=(left,right,weight,40,end))==tuple(expected)
+        selector,selector_end,exact,exact_end,mirror_end,map_addr=(
+            (0x800554cc,0x80055500,0x8005567c,0x800556ac,0x80055aec,0x8008f3a0)
+            if name=='retail' else (0x800584bc,0x800584f0,0x80058634,0x80058660,0x80058a7c,0x800937a0))
+        maps=[e[map_addr-0x80010000+i*20:map_addr-0x80010000+(i+1)*20] for i in range(2)]
+        assert maps[0]==bytes(range(20))
+        assert maps[1]==bytes([0,1,12,13,14,15,16,17,8,18,10,11,2,3,4,5,6,7,9,19])
+        for flag in (0,1,2,3,128,255):
+            assert native(e,selector,(0,0,0),mirror=(flag,selector_end,'selector'))==map_addr+20*(flag&1)
+            for _ in range(200):
+                a=tuple(rng.choice([-32768,32767,-1,0,1,rng.randint(-32768,32767)]) for _ in range(3))
+                expected=(a[0],signed((-a[1])&65535,16),signed((-a[2])&65535,16)) if flag&1 else a
+                assert native(e,exact,a,mirror=(flag,exact_end,'exact'))==expected
+                left=tuple(rng.randint(-2048,2048) for _ in range(3))
+                right=tuple(rng.randint(-2048,2048) for _ in range(3))
+                weight=rng.randrange(4097)
+                normal=native(e,start,(0,0,0),interp=(left,right,weight,40,end))
+                expected=(normal[0],signed((-normal[1])&65535,16),signed((-normal[2])&65535,16)) if flag&1 else normal
+                assert native(e,start,(0,0,0),interp=(left,right,weight,40,end),mirror=(flag,mirror_end,'interpolated'))==expected
+        print(name,'6 map selector flags; 1200 exact and 1200 interpolated mirror vectors, exact match')
         print(name,'4096 sin/cos entries; 1000 local and 1000 root matrices; 1000 interpolation vectors, exact match')
         # Root decoder's record pointer table and stable-state global addresses.
         # Scaled endpoints feed the separate native interpolation tail.
