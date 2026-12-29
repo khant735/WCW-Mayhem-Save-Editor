@@ -8,10 +8,14 @@ int main(){try{
  PmcRosterRoles roles{{"hh_pw",{10,{-1,-1},3,23}}};PmcTitles titles{{3,"Advertised move"}};
  PmcRosterTitles rt{{"hh_pw","Roster move"}};
  PmcMetadataTable metadata(570);metadata[10].actionClass=4;metadata[10].responses[0]=11;metadata[11].responseRole=true;metadata[11].actionClass=4;roles["hh_pw"].contextualFields={{0x98,10},{0x9a,10},{0xa0,-1}};
+ roles["hh_pw"].contextualTaunts[1]=11;roles["hh_pw"].contextualTaunts[13]=10;
+ check(pmcTauntSlot(roles["hh_pw"],0,d)==1&&pmcTauntSlot(roles["hh_pw"],2,d)==13&&pmcTauntSlot(roles["hh_pw"],13,d)==13);
+ check(!pmcTauntSlot(PmcRosterRole{},0,d)&&!pmcTauntSlot(roles["hh_pw"],14,d));
  PmcProfile p; PmcClip clip;clip.hasId=true;clip.id=10;clip.duration=90;clip.ticks={0,89};clip.keys.resize(2);clip.rootKeys.resize(2);
  auto report=[&](std::string b,std::string expected,std::optional<size_t> row){return pmcDiagnosticReport(b,expected,d,row,p,metadata,roles,titles,rt,&clip,nullptr,30,90,false);};
  auto r=report("HH_pw.pmc","hh_pw.pmc",0);
  check(r.find("equipped finisher ID: 10")!=std::string::npos&&r.find("Advertised roster title: Roster move")!=std::string::npos);
+ check(r.find("Contextual taunt slots")!=std::string::npos&&r.find("ID 11 | 1 selected-bank row(s)")!=std::string::npos);
  check(r.find("Response candidate +14: 11")!=std::string::npos&&r.find("row #2")!=std::string::npos);
  check(r.find("clip length 3.000 s")!=std::string::npos);
  check(r.find("target class: 4 | target response-role flag: 1")!=std::string::npos);
