@@ -41,7 +41,7 @@ int main(){try{
  auto bad=x;bad.keys.pop_back();try{pmcIdentity(raw,bad);throw std::logic_error("accepted bad clip");}catch(const std::runtime_error&){}
  PmcIdentityScan scan;pmcScanIdentityBank(scan,"base_pw.pmc",a,da,{},raw,x,0);
  pmcScanIdentityBank(scan,"anim01.pmc",b,db,{},raw,x);
- auto far=fixture(false,0,12,12);pmcScanIdentityBank(scan,"test.pmc",far,inspectPmc(far),{},raw,x);
+ auto distant=fixture(false,0,12,12);pmcScanIdentityBank(scan,"test.pmc",distant,inspectPmc(distant),{},raw,x);
  auto longer=fixture(false,0,12,0,23);pmcScanIdentityBank(scan,"longer.pmc",longer,inspectPmc(longer),{},raw,x);
  auto invalid=da;invalid.entries[0].valid=false;pmcScanIdentityBank(scan,"invalid.pmc",a,invalid,{},raw,x);
  check(scan.banks==5&&scan.rows==5&&scan.self==1&&scan.excluded==1&&scan.invalid==1&&scan.counts[2]==1&&scan.counts[4]==1,"scan accounting");
