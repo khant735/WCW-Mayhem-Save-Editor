@@ -66,9 +66,9 @@ enum ExternalCommand { EXT_OPTIONS=60,EXT_SHOW=61,EXT_IMPORT=62,EXT_RELOAD=63,EX
 // Only enabled by the standalone CTest command-line smoke mode.
 static bool externalSmoke=false;
 static mayhem::AsfAudioPlayer asfPlayer;
-static HWND asfPlayButton{},asfStopButton{},musicSearch{};
+static HWND asfPlayButton{},asfStopButton{},musicSearch{},musicResearchSearch{},musicResearchText{};
 static bool musicIndexLayout=false;
-static std::string musicQuery;
+static std::string musicQuery, musicResearchQuery;
 static std::vector<std::filesystem::path> externalSmokePaths;
 static unsigned externalSmokeContextCommand=0;
 static int externalSmokeOptionChoice=-1;
@@ -357,7 +357,7 @@ static void update_asf_status(){
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());if(externalSmoke){externalSmokeError=e.what();return;}MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);if(!previewFullscreen){r.left=ui_px(564);r.top=ui_px(132);r.bottom=std::max(r.top,r.bottom-ui_px(36));}InvalidateRect(win,&r,FALSE);}
-static void clear_preview(){asfPlayer.close();if(win)KillTimer(win,8);show_asf_controls(false);KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
+static void clear_preview(){for(auto h:{musicResearchSearch,musicResearchText})if(h)ShowWindow(h,SW_HIDE);asfPlayer.close();if(win)KillTimer(win,8);show_asf_controls(false);KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
@@ -965,6 +965,18 @@ static int music_index(const ResourceNode* n){
  if(!music_active()||!musicIndexLayout||!n)return -1;
  for(size_t i=0;i<root->children.size();++i)if(&root->children[i]==n)return int(i);
  return -1;
+}
+static void update_music_research(){
+ if(!musicResearchText||!selected||!music_active()||previewFullscreen)return;
+ if(selected!=root.get()&&!selected_asf(selected))return;
+ auto report=mayhem::music_research_text(music_index(selected),selected->name,selected==root.get(),musicResearchQuery);
+ SetWindowTextA(musicResearchText,report.c_str());
+}
+static void show_music_research(bool show){
+ if(previewFullscreen)return;
+ if(show)for(auto h:spriteControls)ShowWindow(h,SW_HIDE);
+ for(auto h:{musicResearchSearch,musicResearchText})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+ if(show)update_music_research();
 }
 static int caw_tree_top(){return externalBaseTop+(music_active()?28:caw_active()?(palette_bank()?106:80):0);}
 static bool palettes_expanded(){return palette_bank()&&SendMessageA(expandPalettes,BM_GETCHECK,0,0)==BST_CHECKED;}
@@ -2382,7 +2394,7 @@ static void preview(ResourceNode* n){
  bool changed=n!=selected;
  if(changed){asfPlayer.close();KillTimer(win,8);externalPreview={};KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;}
  if(changed){hide_diagnostics();reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
- image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);show_asf_controls(selected_asf(n));if(!n){redraw_preview();return;}
+ image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);show_asf_controls(selected_asf(n));show_music_research(music_active()&&n&&(n==root.get()||selected_asf(n)));if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
  info((d==caw_descriptions.end()?(external_active()?n->name:asset_label(n->name)):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
@@ -3035,7 +3047,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  tree=uiCreate(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,externalBaseTop,320,400,h,(HMENU)6,nullptr,nullptr);
  for(auto c:{files,tree}){SetWindowSubclass(c,external_drop_subclass,1,0);DragAcceptFiles(c,TRUE);}
  musicSearch=uiCreate("EDIT","",WS_CHILD|WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,236,externalBaseTop,320,24,h,(HMENU)73,nullptr,nullptr);
- SendMessageW(musicSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"Name/title | switch: Hall | team: Hall | common: Hogan"));
+ SendMessageW(musicSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"Name/title | history: Hall | switch: Hall | team: Hall"));
  SendMessageA(musicSearch,EM_SETLIMITTEXT,255,0);
  cawFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,externalBaseTop,320,190,h,(HMENU)25,nullptr,nullptr);
  for(auto v:{"CAW: All records","CAW: Identical","CAW: Modified","CAW: Build-exclusive scoped keys","CAW: Unidentified menu identity","CAW: Not compared"})SendMessageA(cawFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
@@ -3059,6 +3071,11 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  spriteControls.push_back(uiCreate("STATIC","Playback Speed.",WS_CHILD|WS_VISIBLE,736,80,120,22,h,nullptr,nullptr,nullptr));
  asfPlayButton=uiCreate("BUTTON","Play ASF",WS_CHILD,564,76,110,24,h,(HMENU)71,nullptr,nullptr);
  asfStopButton=uiCreate("BUTTON","Stop ASF",WS_CHILD,682,76,110,24,h,(HMENU)72,nullptr,nullptr);
+ musicResearchSearch=uiCreate("EDIT","",WS_CHILD|WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,564,132,440,24,h,(HMENU)74,nullptr,nullptr);
+ SendMessageW(musicResearchSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"CD reference search (all 26; separate from ASF playback)"));
+ SendMessageA(musicResearchSearch,EM_SETLIMITTEXT,255,0);
+ musicResearchText=uiCreate("EDIT","",WS_CHILD|WS_BORDER|WS_TABSTOP|ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,564,160,440,400,h,nullptr,nullptr,nullptr);
+ SendMessageA(musicResearchText,EM_SETLIMITTEXT,65535,0);
  fpsBox=uiCreate("COMBOBOX","",WS_CHILD|WS_VISIBLE|CBS_DROPDOWNLIST,860,76,80,140,h,(HMENU)14,nullptr,nullptr);for(auto s:{"1x","1.5x","2x"})SendMessageA(fpsBox,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(s));SendMessageA(fpsBox,CB_SETCURSEL,0,0);
  spriteControls.push_back(fpsBox);
  modelMode=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,564,76,173,160,h,(HMENU)16,nullptr,nullptr);
@@ -3133,6 +3150,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
   if(oldFont)DeleteObject(oldFont);auto r=reinterpret_cast<RECT*>(l);SetWindowPos(h,nullptr,r->left,r->top,r->right-r->left,r->bottom-r->top,SWP_NOZORDER|SWP_NOACTIVATE);return 0;
  }
  case WM_SIZE:{int width=ui_logical(LOWORD(l)),height=ui_logical(HIWORD(l));if(previewFullscreen){if(w!=SIZE_MINIMIZED&&camera_active())preview(selected);return 0;}uiMove(GetDlgItem(h,40),564,std::max(210,height-46),175,24,TRUE);int body=std::max(0,height-externalBaseTop-36);uiMove(files,8,externalBaseTop,220,body,TRUE);{int top=caw_tree_top();uiMove(tree,236,top,320,std::max(0,height-top-36),TRUE);}{int lx=camera_active()&&motion_model_available()?974:564;uiMove(frameLabel,lx,camera_active()?184:104,std::max(0,width-lx-8),24,TRUE);}uiMove(modelBackend,564,std::max(182,height-72),175,160,TRUE);uiMove(graphicsButton,744,std::max(182,height-72),225,24,TRUE);uiMove(cameraGuide,974,std::max(182,height-72),std::max(0,width-982),38,TRUE);uiMove(status,8,height-30,std::max(0,width-16),24,TRUE);
+ uiMove(musicResearchSearch,564,132,std::max(0,width-572),24,TRUE);uiMove(musicResearchText,564,160,std::max(0,width-572),std::max(0,height-196),TRUE);
  if(camera_active()){if(w==SIZE_MINIMIZED||width<=572||height<=(motion_controls_visible()?332:282)){hide_gpu();hide_diagnostics();}else preview(selected);}return 0;}
  case WM_TIMER:if(w==8){update_asf_status();return 0;}if(w==7){if(camera_active()&&!IsIconic(h)&&arenaLighting.enabled&&arenaLighting.animate&&!arenaLighting.blackout&&!arenaRig.fixtures.empty()&&!motionPlaying)preview(selected);return 0;}if(w==5){if(gpuActive&&diagnosticMode==2)gpuCounters.collect();refresh_diagnostics();return 0;}if(w==6){KillTimer(h,6);if(camera_active()&&!IsIconic(h))preview(selected);return 0;}if(w==1&&playing&&selected&&frameCount>1){frame=(frame+1)%frameCount;preview(selected);}else if(w==2&&camera_active()&&!IsIconic(h)&&!motionPlaying){preview(selected);}else if(w==3&&motionPlaying&&motionDuration>1&&camera_active()&&!IsIconic(h)){
   auto elapsed=GetTickCount64()-motionStarted;
@@ -3147,6 +3165,10 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
    asfPlayer.toggle();SetTimer(h,8,250,nullptr);update_asf_status();
   }break;
   case 72:if(selected_asf(selected)){asfPlayer.stop();update_asf_status();}break;
+  case 74:if(HIWORD(w)==EN_CHANGE&&music_active()){
+   char query[256]{};GetWindowTextA(musicResearchSearch,query,int(sizeof(query)));musicResearchQuery=query;
+   update_music_research(); // Independent CD filtering must not reset the tree or stop ASF playback.
+  }break;
   case 73:if(HIWORD(w)==EN_CHANGE&&music_active()){
    char query[256]{};GetWindowTextA(musicSearch,query,int(sizeof(query)));musicQuery=query;
    TreeView_DeleteAllItems(tree);clear_preview();insert(*root,TVI_ROOT);preview(root.get());

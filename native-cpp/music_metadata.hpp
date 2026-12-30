@@ -6,6 +6,7 @@
 #include <cctype>
 #include <cstdint>
 #include "music_history.hpp"
+#include "music_cd_reference.hpp"
 
 namespace mayhem {
 // Native zero-based BIG directory index, identical selector in the July and retail executables.
@@ -108,6 +109,58 @@ inline constexpr std::array<MusicRosterContext,56> musicRosterContext{{
  {"WOLFPAC STING",0x3b80000u,0x390880u},
  {"WRATH",0x20000u,0x3fab130u},
 }};
+// CD reference lookup never returns playable archive entries or modifies native selectors.
+inline bool music_cd_matches(const MusicCdReference& row, std::string_view query){
+ const auto q=music_lower(query);
+ const auto start=q.find_first_not_of(" \t");
+ if(start==std::string::npos)return true;
+ const auto term=q.substr(start,q.find_last_not_of(" \t")-start+1);
+ for(const auto* field:{row.title,row.artist,row.duration,row.confidence,row.usage,row.familySearch})
+  if(music_lower(field).find(term)!=std::string::npos)return true;
+ return false;
+}
+inline std::string music_research_text(int index, std::string_view filename, bool archiveRoot, std::string_view query){
+ std::string out;
+ const bool native=index>=0&&index<int(musicMetadata.size());
+ if(!archiveRoot){
+  out=std::string(filename)+"\r\n";
+  if(native){
+   out+=music_label(index)+"\r\n";
+   const auto* title=historicalThemeTitles[std::size_t(index)];
+   if(*title)out+="Reported historical theme family: "+std::string(title)+"\r\n";
+   const auto* hypothesis=hypotheticalThemeTitles[std::size_t(index)];
+   if(*hypothesis)out+="Unverified title hypothesis: "+std::string(hypothesis)+"\r\n";
+   std::string people;
+   for(std::size_t i=0;i<musicRosterContext.size();++i)if(historicalMusicContext[i].themes&(1u<<index)){
+    if(!people.empty())people+="; ";
+    people+=musicRosterContext[i].name;
+   }
+   if(!people.empty())out+="Reported historical roster associations: "+people+"\r\n";
+   if(index==1||index==25)out+="Archive audit: thunderf.asf (#1) and thunder.asf (#25) decode to identical PCM in both audited revisions.\r\n";
+   if(index==2||index==24)out+="Archive audit: nitrofe.asf (#2) and nitro.asf (#24) decode to identical PCM in both audited revisions.\r\n";
+   if(index==7)out+="Prototype Invasion is 176.508 ms longer; only the final 28 overlapping stereo frames differ.\r\n";
+   if(index==23)out+="Rockhouse / nWo Black and White: real-world shared theme; prototype and retail have equal length but distinct PCM. Different mix/master or voice-over remains unverified.\r\n";
+  }else out+="Native index not verified; no ASF association inferred.\r\n";
+  out+="\r\n";
+ }
+ out+="WCW MAYHEM: THE MUSIC (1999) - Tommy Boy TBCD 1353\r\n";
+ out+="CD reference only. Track numbers are 1-based; ASF selectors are 0-based. No CD recording has been matched to ASF audio.\r\n";
+ out+="Search all 26 CD tracks by title, artist, wrestler, faction or confidence.\r\n";
+ const bool searching=query.find_first_not_of(" \t")!=std::string_view::npos;
+ unsigned found=0;
+ for(std::size_t i=0;i<musicCdReference.size();++i){
+  const auto& row=musicCdReference[i];
+  if(searching?!music_cd_matches(row,query):(!archiveRoot&&(!native||row.relatedAsf!=index)))continue;
+  ++found;
+  out+="\r\nCD "+std::to_string(i+1)+" | "+row.title+" | "+row.duration+"\r\nArtist: "+row.artist+"\r\nStatus: "+row.confidence+"\r\n";
+  out+=row.relatedAsf>=0?"Related native theme family: ASF #"+std::to_string(row.relatedAsf)+" (recording unverified)\r\n":"No identified native ASF match.\r\n";
+  out+=std::string(row.usage)+"\r\n";
+  if(*row.evidence)out+="Evidence: "+std::string(row.evidence)+"\r\n";
+ }
+ if(!found)out+=searching?"\r\nNo CD reference matches this search.\r\n":"\r\nNo CD theme-family link established for this ASF. Clear/select archive root or search by title, artist or person to explore the separate catalogue.\r\n";
+ out+="\r\nAlbum track listing: https://www.wrestlingmedia.ws/music_tracks.php?id=33&ms=0\r\nTOC: https://musicbrainz.org/cdtoc/6e13bTCv7w4dWBZnjHQAKQMznqU-\r\nResearch: research/2026-12-30-asf-cd-reference.md\r\n";
+ return out;
+}
 inline std::string music_context_note(std::string_view query){
  auto q=music_lower(query);
  if(q.starts_with("history:"))return " | Reported real-life theme family (recording unverified)";
@@ -132,6 +185,8 @@ inline bool music_matches(std::string_view filename,int index,std::string_view q
   if(history||candidate){
    const auto* title=history?historicalThemeTitles[std::size_t(index)]:hypotheticalThemeTitles[std::size_t(index)];
    if(music_lower(title).find(name)!=std::string::npos)return true;
+   if(history)for(const auto& row:musicCdReference)
+    if(row.relatedAsf==index&&music_lower(row.familySearch).find(name)!=std::string::npos)return true;
   }
   for(std::size_t i=0;i<musicRosterContext.size();++i){
    const auto& r=musicRosterContext[i];
