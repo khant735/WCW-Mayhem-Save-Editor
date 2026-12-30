@@ -102,3 +102,7 @@ Default search keeps its original default associations. Prefixes:
 Conditional searches are explicitly marked as such and do not relabel an
 alternative as the wrestler's own official music. No-music (-1) cannot
 match an ASF. Actual archive access and in-game playback are outstanding.
+
+## Follow-up: archive verification
+
+Both supplied original ZZMUSIC.BIG archives subsequently became available and all 52 entries decoded using pinned vgmstream r2168. See [per-entry audit](asf-vgmstream-audit.json) and [corrected audio research](2026-12-30-asf-real-life-history.md#original-archive-and-vgmstream-pcm-verification-2026-12-30). The user confirmed ASF playback in Asset Viewer; no additional in-game match-by-match playback or historical recording matches are claimed. The selector outcomes above are unchanged.

@@ -119,3 +119,7 @@ does not change native names or extraction paths. A different count,
 unknown executable or invalid header withholds the ordinal associations.
 The native label search regression was compiled and passed locally; GUI
 behavior is subject to Windows build and user validation.
+
+## Follow-up: original archive verification
+
+Both supplied original archives subsequently became available. All 52 entries were decoded successfully using the same vgmstream r2168 CLI release and options as Asset Viewer, with 24 distinct PCM hashes per archive. See [corrected audio research](2026-12-30-asf-real-life-history.md#original-archive-and-vgmstream-pcm-verification-2026-12-30) and [per-entry hashes and durations](asf-vgmstream-audit.json). The original selector trace and viewer gating described above have not changed; the viewer still does not hash a loaded archive's payload before assigning metadata. Commercial CD audio matching and match-by-match runtime verification remain open.
