@@ -14,7 +14,7 @@ inline constexpr std::array<HistoricalMusicContext,56> historicalMusicContext{{
  {0x0u,0x0u}, // BD
  {0x0u,0x0u}, // BE
  {0x0u,0x80000u}, // BT
- {0x800000u,0x0u}, // BH
+ {0x800000u,0x80000u}, // BH
  {0xa00400u,0x0u}, // MB
  {0x10u,0x0u}, // CG
  {0x108000u,0x0u}, // CB
@@ -57,7 +57,7 @@ inline constexpr std::array<HistoricalMusicContext,56> historicalMusicContext{{
  {0x0u,0x0u}, // SG
  {0x0u,0x0u}, // SO
  {0x100000u,0x0u}, // SM
- {0x800000u,0x80000u}, // SY
+ {0x800000u,0x0u}, // SY
  {0x210000u,0x0u}, // WS
  {0x210000u,0x0u}, // ST
  {0x20000u,0x0u}, // WR
@@ -110,7 +110,7 @@ inline constexpr std::array<const char*,26> hypotheticalThemeTitles{{
  "",
  "",
  "",
- "Rap Sheet / Harlem Heat",
+ "WCW Mayhem theme / Mayhem music (guide description; exact title unknown)",
  "",
  "",
  "LWO / Latino World Order",

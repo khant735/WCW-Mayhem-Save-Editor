@@ -34,7 +34,7 @@ inline constexpr std::array<MusicMetadata,26> musicMetadata{{
  {"Shared theme / Cruiserweight and Hardcore fallback","Booker-T; Bret Hart; Mean Gene Okerlund; Alex Wright; Chris Jericho; Doug Dellinger; Jimmy Hart; Lash LeRoux; Lizmark Jr.; Sonny Onoo"},
  {"Horsemen faction theme","Arn Anderson; Chris Benoit; Dean Malenko; Ric Flair; Steve McMichael"},
  {"nWo Wolfpac faction theme","Hollywood Hogan; Kevin Nash; Lex Luger; Scott Hall; Scott Steiner; Wolfpac Sting"},
- {"Shared direct-assignment theme","Eddy Guerrero / Eddie Guerrero; Juventud Guerrera; La Parka; Psychosis"},
+ {"L.W.O. theme (LWO; guide corroborated; recording unverified)","Eddy Guerrero / Eddie Guerrero; Juventud Guerrera; La Parka; Psychosis"},
  {"nWo Black and White faction theme","Eric Bischoff; Horace; Scott Norton; Stevie Ray"},
  {"WCW / arena-dependent fallback","Barry Windham; Bobby Blaze; Bobby Duncum Jr.; Bobby Eaton; Chavo Guerrero Jr.; Curt Hennig; Kaz Hayashi; Kenny Kaos; Norman Smiley; Prince Iaukea; Sgt. Buddy Lee Parker"},
  {"Arena-dependent alternate fallback","Arena selector 1: Barry Windham; Bobby Blaze; Bobby Duncum Jr.; Bobby Eaton; Chavo Guerrero Jr.; Curt Hennig; Kaz Hayashi; Kenny Kaos; Norman Smiley; Prince Iaukea; Sgt. Buddy Lee Parker"},

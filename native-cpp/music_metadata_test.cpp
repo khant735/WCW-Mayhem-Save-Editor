@@ -24,7 +24,10 @@ int main(){
     !music_matches("original.asf",4,"history: Chavo Guerrero")||
     !music_matches("original.asf",23,"history: Rockhouse")||
     !music_matches("original.asf",22,"candidate: Rey Mysterio")||
-    !music_matches("original.asf",19,"candidate: Stevie Ray")||
+    !music_matches("original.asf",19,"candidate: Bret Hart")||
+    music_matches("original.asf",19,"candidate: Stevie Ray")||
+    music_matches("original.asf",19,"candidate: Rap Sheet")||
+    !music_matches("original.asf",22,"L.W.O.")||
     !music_matches("original.asf",22,"candidate: LWO")||
     music_matches("original.asf",22,"history: LWO")||
     music_matches("original.asf",19,"history: Doug Dellinger")||
