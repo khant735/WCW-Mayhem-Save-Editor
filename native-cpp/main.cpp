@@ -66,7 +66,7 @@ enum ExternalCommand { EXT_OPTIONS=60,EXT_SHOW=61,EXT_IMPORT=62,EXT_RELOAD=63,EX
 // Only enabled by the standalone CTest command-line smoke mode.
 static bool externalSmoke=false;
 static mayhem::AsfAudioPlayer asfPlayer;
-static HWND asfPlayButton{},asfStopButton{},musicSearch{},musicResearchSearch{},musicResearchText{};
+static HWND asfPlayButton{},asfStopButton{},asfExportButton{},musicSearch{},musicResearchSearch{},musicResearchText{};
 static bool musicIndexLayout=false;
 static std::string musicQuery, musicResearchQuery;
 static std::vector<std::filesystem::path> externalSmokePaths;
@@ -341,6 +341,7 @@ static void show_asf_controls(bool show){
  if(previewFullscreen)return;
  if(show)for(auto h:spriteControls)ShowWindow(h,SW_HIDE);
  for(auto h:{asfPlayButton,asfStopButton})if(h)ShowWindow(h,show?SW_SHOW:SW_HIDE);
+ if(asfExportButton)ShowWindow(asfExportButton,show?SW_SHOW:SW_HIDE);
  if(asfStopButton)EnableWindow(asfStopButton,show&&asfPlayer.loaded());
 }
 static void update_asf_status(){
@@ -2394,7 +2395,7 @@ static void preview(ResourceNode* n){
  bool changed=n!=selected;
  if(changed){asfPlayer.close();KillTimer(win,8);externalPreview={};KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;}
  if(changed){hide_diagnostics();reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
- image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);show_asf_controls(selected_asf(n));show_music_research(music_active()&&n&&(n==root.get()||selected_asf(n)));if(!n){redraw_preview();return;}
+ image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);show_asf_controls(selected_asf(n));if(music_active()&&n==root.get())ShowWindow(asfExportButton,SW_SHOW);show_music_research(music_active()&&n&&(n==root.get()||selected_asf(n)));if(!n){redraw_preview();return;}
  if(!playing){
  auto d=caw_descriptions.find(n);
  info((d==caw_descriptions.end()?(external_active()?n->name:asset_label(n->name)):n->name+" | "+d->second)+" | "+std::to_string(n->original.size())+" bytes | "+n->method+" "+n->error);
@@ -2691,13 +2692,107 @@ static void movie(bool play){
  info("MP4 conversion complete");
  }catch(...){std::error_code ec;std::filesystem::remove(input,ec);throw;}
 }
-static void extract(){
+static void extract_detailed(){
  if(!selected)return;
  if(external_active()){info("External files are already local; use Export PNG or OBJ to a new filename.");return;}
  if(caw_composition_recipe(selected->name)){info("Virtual CAW preview is not an original archive member.");return;}
  if(virtual_palette_index(selected)>=0){info("Virtual palette: use Export raw, Export PNG or Export TIM.");return;}
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrTitle=L"Enter a NEW extraction folder name";f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
  if(GetSaveFileNameW(&f)){export_resource_tree(*selected,path);info("Recursive extraction complete");}
+}
+// Export original files directly or decode the same PCM used during playback.
+static bool audio_export_selection(){return selected_asf(selected)||(music_active()&&selected==root.get());}
+static void export_audio(unsigned choice,const std::filesystem::path* smokeDestination=nullptr){
+ using mayhem::AsfExportFormat;
+ if(!audio_export_selection()||choice<1||choice>4)return;
+ const bool archive=music_active()&&selected==root.get();
+ std::vector<const ResourceNode*> tracks;
+ if(archive){for(const auto& child:root->children)if(selected_asf(&child))tracks.push_back(&child);}
+ else tracks.push_back(selected);
+ if(tracks.empty())throw std::runtime_error("No ASF files in the selected archive");
+ std::vector<AsfExportFormat> formats;
+ if(choice==1||choice==4)formats.push_back(AsfExportFormat::Original);
+ if(choice==2||choice==4)formats.push_back(AsfExportFormat::Wav);
+ if(choice==3||choice==4)formats.push_back(AsfExportFormat::Mp3);
+ const bool makeFolder=archive||formats.size()>1;
+ wchar_t path[32768]{};
+ OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;
+ f.Flags=OFN_PATHMUSTEXIST|OFN_NOCHANGEDIR;
+ std::wstring ext;
+ if(makeFolder){
+  f.lpstrTitle=L"Enter a NEW folder name for flat audio exports";
+  auto defaultName=archive?std::wstring(disc&&disc->prototype?L"p-ZZMUSIC_audio":L"ZZMUSIC_audio"):
+     std::filesystem::path(mayhem::asf_export_filename(tracks.front()->name,AsfExportFormat::Original)).stem().wstring()+L"_audio";
+  std::copy(defaultName.begin(),defaultName.end(),path);
+ }else{
+  auto name=std::filesystem::path(mayhem::asf_export_filename(tracks.front()->name,formats.front()));
+  auto value=name.wstring();std::copy(value.begin(),value.end(),path);
+  ext=name.extension().wstring();
+  f.lpstrDefExt=ext.c_str()+1;
+  switch(formats.front()){
+  case AsfExportFormat::Original:f.lpstrFilter=L"Original ASF audio\0*.asf\0";break;
+  case AsfExportFormat::Wav:f.lpstrFilter=L"PCM WAV audio\0*.wav\0";break;
+  case AsfExportFormat::Mp3:f.lpstrFilter=L"MP3 audio\0*.mp3\0";break;
+  }
+  f.lpstrTitle=L"Export audio (new file)";
+ }
+ if(smokeDestination&&!externalSmoke)throw std::runtime_error("Invalid audio export test destination");
+ if(!smokeDestination&&!GetSaveFileNameW(&f))return;
+ const std::filesystem::path destination=smokeDestination?*smokeDestination:std::filesystem::path(path);
+ if(externalAssets.protects(destination))throw std::runtime_error("Refusing to overwrite imported source");
+ if(!makeFolder&&mayhem::asf_ascii_lower(destination.extension().string())!=mayhem::asf_ascii_lower(ext.empty()?std::string{}:std::filesystem::path(ext).string()))
+  throw std::runtime_error("Choose a filename with the selected audio format extension");
+ if(mayhem::asf_export_destination_exists(destination))throw std::runtime_error("Choose a new audio export destination");
+ std::vector<std::vector<mayhem::AsfExportTarget>> plans;
+ std::vector<mayhem::AsfExportTarget> all;
+ for(auto* track:tracks){
+  // For one file the user can choose a filename. Batch exports always retain native names.
+  auto targets=makeFolder?mayhem::asf_export_targets(destination,track->name,formats):
+    std::vector<mayhem::AsfExportTarget>{{formats.front(),destination}};
+  all.insert(all.end(),targets.begin(),targets.end());plans.push_back(std::move(targets));
+ }
+ mayhem::asf_check_export_targets(all);
+ // Resolve dependencies up front (raw-only exports never require a decoder or encoder).
+ std::filesystem::path decoder,encoder;
+ if(choice!=1)decoder=mayhem::asf_decoder_path();
+ if(choice==3||choice==4)encoder=mayhem::asf_mp3_encoder_path();
+ if(choice!=1)for(auto* track:tracks)if(!mayhem::ea_schl_header(track->original))
+  throw std::runtime_error("Invalid EA SCHl header in "+track->name);
+ bool created=false;
+ std::vector<std::filesystem::path> completed;
+ auto prior=SetCursor(LoadCursor(nullptr,IDC_WAIT));
+ try{
+  if(makeFolder){if(!std::filesystem::create_directory(destination))throw std::runtime_error("Choose a new audio export folder");created=true;}
+  for(std::size_t i=0;i<tracks.size();++i){
+   info("Exporting "+std::to_string(i+1)+" / "+std::to_string(tracks.size())+" | "+tracks[i]->name+" ...");UpdateWindow(status);
+   mayhem::asf_export_track(tracks[i]->original,plans[i],decoder,encoder);
+   for(const auto& target:plans[i])completed.push_back(target.path);
+  }
+  info("Audio export complete | "+std::to_string(completed.size())+" file(s) from "+std::to_string(tracks.size())+" ASF track(s)");
+ }catch(...){
+  for(const auto& p:completed){std::error_code ec;std::filesystem::remove(p,ec);}
+  if(created){std::error_code ec;std::filesystem::remove(destination,ec);}
+  SetCursor(prior);throw;
+ }
+ SetCursor(prior);
+}
+static void audio_export_menu(bool detailed=false){
+ if(!audio_export_selection())return;
+ auto menu=CreatePopupMenu();if(!menu)return;
+ const bool archive=music_active()&&selected==root.get();
+ AppendMenuA(menu,MF_STRING,1,archive?"Export all original ASF files":"Export original ASF");
+ AppendMenuA(menu,MF_STRING,2,archive?"Export all as WAV (vgmstream PCM)":"Export WAV (vgmstream PCM)");
+ AppendMenuA(menu,MF_STRING,3,archive?"Export all as MP3 (vgmstream + FFmpeg)":"Export MP3 (vgmstream + FFmpeg)");
+ AppendMenuA(menu,MF_STRING,4,"Export ASF + WAV + MP3");
+ if(detailed){AppendMenuA(menu,MF_SEPARATOR,0,nullptr);AppendMenuA(menu,MF_STRING,5,"Detailed archive tree (metadata + original.bin)");}
+ RECT r{};GetWindowRect(detailed?GetDlgItem(win,4):asfExportButton,&r);
+ auto choice=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_LEFTALIGN|TPM_TOPALIGN,r.left,r.bottom,0,win,nullptr);
+ DestroyMenu(menu);
+ if(choice==5)extract_detailed();else if(choice)export_audio(choice);
+}
+static void extract(){
+ if(audio_export_selection())audio_export_menu(true);
+ else extract_detailed();
 }
 static std::vector<unsigned char> scaled_preview(int w,int h,int mode){
  std::vector<unsigned char> out(std::size_t(w)*h*4);
@@ -3071,6 +3166,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  spriteControls.push_back(uiCreate("STATIC","Playback Speed.",WS_CHILD|WS_VISIBLE,736,80,120,22,h,nullptr,nullptr,nullptr));
  asfPlayButton=uiCreate("BUTTON","Play ASF",WS_CHILD,564,76,110,24,h,(HMENU)71,nullptr,nullptr);
  asfStopButton=uiCreate("BUTTON","Stop ASF",WS_CHILD,682,76,110,24,h,(HMENU)72,nullptr,nullptr);
+ asfExportButton=uiCreate("BUTTON","Export audio...",WS_CHILD|WS_TABSTOP,800,76,170,24,h,(HMENU)75,nullptr,nullptr);
  musicResearchSearch=uiCreate("EDIT","",WS_CHILD|WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,564,132,440,24,h,(HMENU)74,nullptr,nullptr);
  SendMessageW(musicResearchSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"CD reference search (all 26; separate from ASF playback)"));
  SendMessageA(musicResearchSearch,EM_SETLIMITTEXT,255,0);
@@ -3160,6 +3256,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  case WM_DROPFILES:external_import_drop(reinterpret_cast<HDROP>(w),h);return 0;
  case WM_CONTEXTMENU:if(reinterpret_cast<HWND>(w)==tree&&external_active()){external_context_menu(h,{short(LOWORD(l)),short(HIWORD(l))});return 0;}break;
  case WM_COMMAND: switch(LOWORD(w)){
+  case 75:audio_export_menu();break;
   case 71:if(selected_asf(selected)){
    if(!asfPlayer.loaded())asfPlayer.load(selected->original);
    asfPlayer.toggle();SetTimer(h,8,250,nullptr);update_asf_status();
@@ -3390,7 +3487,30 @@ static int external_gui_smoke(HWND h){
   SendDlgItemMessageA(editor,115,BM_SETCHECK,BST_CHECKED,0);SendMessageA(editor,WM_COMMAND,MAKEWPARAM(115,BN_CLICKED),0);
   check(arenaLighting.blackout&&IsWindowEnabled(h)&&IsWindowVisible(editor),"Blackout disabled UI");
   DestroyWindow(editor);arenaRig={};arenaLighting={};
-  OutputDebugStringA("External GUI smoke passed: menu, toolbar, context, drop, reload, remove, clear, lighting editor controls.\n");
+  // Synthetic archive: real preview selection and direct batch export, no game data.
+  clear_preview();root=std::make_unique<ResourceNode>();root->name="ZZMUSIC.BIG";root->method="BIGF";
+  const Bytes fixture{'S','C','H','l',12,0,0,0,0,0,0,0};
+  for(unsigned i=0;i<26;++i){
+   ResourceNode track;track.name="test_"+std::to_string(i)+".asf";track.method="EA SCHl ASF audio";track.original=fixture;
+   root->children.push_back(std::move(track));
+  }
+  musicIndexLayout=false;preview(root.get());
+  check(IsWindowVisible(asfExportButton)&&!IsWindowVisible(asfPlayButton),"Archive audio export controls missing");
+  // A tree-search filter must not silently limit a full archive export.
+  musicQuery="not present";auto audioDir=base/"flat audio";export_audio(1,&audioDir);
+  unsigned fileCount=0;
+  for(const auto& entry:std::filesystem::directory_iterator(audioDir)){
+   check(entry.is_regular_file()&&entry.path().extension()==".asf","Unexpected nested or renamed audio export");
+   std::ifstream in(entry.path(),std::ios::binary);
+   Bytes read{std::istreambuf_iterator<char>(in),std::istreambuf_iterator<char>()};
+   check(read==fixture,"Original ASF bytes changed");++fileCount;
+  }
+  check(fileCount==26,"Archive audio export did not include all 26 entries");
+  preview(&root->children.front());
+  check(IsWindowVisible(asfPlayButton)&&IsWindowVisible(asfExportButton),"ASF track controls missing");
+  auto single=base/"test_0.asf";export_audio(1,&single);check(std::filesystem::is_regular_file(single),"Single ASF export missing");
+  clear_preview();musicQuery.clear();check(!IsWindowVisible(asfExportButton),"Audio export control did not hide");
+  OutputDebugStringA("External GUI smoke passed: menu, toolbar, context, drop, reload, remove, clear, lighting editor controls, single and 26-track flat ASF export.\n");
   DestroyWindow(h);return 0;
  }catch(const std::exception& e){
   OutputDebugStringA(e.what());std::fprintf(stderr,"External GUI smoke failed: %s\n",e.what());DestroyWindow(h);return 1;
