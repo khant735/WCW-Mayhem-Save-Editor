@@ -79,7 +79,8 @@ def audit(directory, revision):
         index=direct[key]["index"] if key in direct else FALLBACK[faction]
         roster.append({"row":i,"code":row[504:506].decode("ascii"),"name":cstring(pch,strings+word(row,0)),
                        "music_key":key,"faction":FACTIONS[faction],"base_index":index,
-                       "arena_1_or_16_index":25 if index==24 else index,
+                       "arena_1_index":25 if index==24 else index,
+                       "arena_16_index":index,
                        "assignment":"direct" if key in direct else "faction fallback"})
     overlay_calls={}
     for name in ("FLUFF.OVR","GAME.OVR"):
@@ -121,3 +122,4 @@ def main():
             if x["sha256"]==y["sha256"]:cross.append([x["directory_index"],y["directory_index"]])
     print(json.dumps({"retail":r,"prototype":j,"cross_revision_exact_payload_matches":cross},indent=2))
 if __name__=="__main__":main()
+

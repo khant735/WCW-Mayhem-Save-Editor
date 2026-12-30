@@ -1012,7 +1012,7 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
   else if(selected_asf(&n)){
    const int index=music_index(&n);
    if(!mayhem::music_matches(n.name,index,musicQuery))return;
-   identity=mayhem::music_label(index);
+   identity=mayhem::music_label(index);if(index>=0)identity+=mayhem::music_context_note(musicQuery);
   }
  }
  if(identity.empty())identity=inherited;
@@ -2401,7 +2401,7 @@ static void preview(ResourceNode* n){
  }
  }else if(selected_asf(n)){
   if(!mayhem::ea_schl_header(n->original))throw std::runtime_error("Invalid EA SCHl .asf header");
-  auto metadata=mayhem::music_label(music_index(n));
+  auto metadata=mayhem::music_label(music_index(n));if(!metadata.empty())metadata+=mayhem::music_context_note(musicQuery);
   info(n->name+" | "+(metadata.empty()?"":metadata+" | ")+"EA SCHl ASF / PlayStation ADPCM | "+std::to_string(n->original.size())+" bytes | vgmstream decoding");
   if(!asfPlayer.loaded())SetWindowTextA(frameLabel,"Select Play ASF to decode and hear this track; original archive data is unchanged.");
   else update_asf_status();
@@ -3035,7 +3035,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  tree=uiCreate(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,externalBaseTop,320,400,h,(HMENU)6,nullptr,nullptr);
  for(auto c:{files,tree}){SetWindowSubclass(c,external_drop_subclass,1,0);DragAcceptFiles(c,TRUE);}
  musicSearch=uiCreate("EDIT","",WS_CHILD|WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,236,externalBaseTop,320,24,h,(HMENU)73,nullptr,nullptr);
- SendMessageW(musicSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"Search music: wrestler, faction, title, filename"));
+ SendMessageW(musicSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"Name/title | switch: Hall | team: Hall | common: Hogan"));
  SendMessageA(musicSearch,EM_SETLIMITTEXT,255,0);
  cawFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,externalBaseTop,320,190,h,(HMENU)25,nullptr,nullptr);
  for(auto v:{"CAW: All records","CAW: Identical","CAW: Modified","CAW: Build-exclusive scoped keys","CAW: Unidentified menu identity","CAW: Not compared"})SendMessageA(cawFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));

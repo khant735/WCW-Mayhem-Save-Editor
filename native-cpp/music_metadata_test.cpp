@@ -8,5 +8,11 @@ int main(){
     !music_matches("original.asf",19,"bret hart")||!music_matches("original.asf",13,"Rey Mysterio")||
     !music_matches("original.asf",-1,"ORIGINAL.ASF")||music_matches("original.asf",-1,"Goldberg")||
     music_matches("original.asf",7,"Raven")||!music_matches("original.asf",-1,""))return 2;
+ if(musicRosterContext.size()!=56||
+    !music_matches("original.asf",23,"switch: Scott Hall")||music_matches("original.asf",23,"switch: Hulk Hogan")||
+    !music_matches("original.asf",23,"common: Hulk Hogan")||music_matches("original.asf",25,"common: Hogan")||
+    !music_matches("original.asf",23,"team: Scott Hall")||
+    !music_matches("original.asf",25,"switch: Scott Hall")||
+    music_matches("original.asf",23,"switch: ")||music_matches("original.asf",-1,"team: Hall"))return 3;
  std::cout<<"26 native music slots; metadata search and unknown-file fallback passed\n";
 }

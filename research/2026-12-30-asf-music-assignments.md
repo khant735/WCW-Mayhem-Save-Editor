@@ -39,8 +39,9 @@ uses the faction jump table (WCW, nWo black and white, nWo Wolfpac, Horsemen,
 Cruiserweight, Hardcore -> 24,23,21,20,19,19). Retail FLUFF.OVR at file
 0x34330 contains these six faction label pointers in order.
 
-Index 24 is overridden to 25 for arena selector 1 or 16; other arena selector
-values return 24. Arena names are not yet traced. Index -1 is no playback,
+Index 24 is overridden to 25 for arena selector 1; other arena selector
+values return 24. A subsequent exhaustive byte-selector replay corrected
+the earlier mistaken inclusion of 16. The equal-faction team selector bypasses this override. Arena names are not yet traced. Index -1 is no playback,
 not an ASF track (retail 0x80029DD4–0x80029DE4). Both native index maps
 are exactly 0..25. At retail 0x80049050 the mapped index is loaded into a2,
 a1 is null, and the archive handle from the zzmusic.big open path at
@@ -89,7 +90,7 @@ identical native keys, faction bytes and assignments for all 56 active records.
 | 22 | Shared direct assignment | Eddy Guerrero, Juventud Guerrera, La Parka, Psychosis |
 | 23 | nWo Black and White fallback | Eric Bischoff, Horace, Scott Norton, Stevie Ray |
 | 24 | WCW / arena-dependent fallback | Barry Windham, Bobby Blaze, Bobby Duncum Jr., Bobby Eaton, Chavo Guerrero Jr., Curt Hennig, Kaz Hayashi, Kenny Kaos, Norman Smiley, Prince Iaukea, Sarge |
-| 25 | Alternate arena fallback | Same assignments as 24 under arena selector 1 or 16 |
+| 25 | Alternate arena fallback | Same assignments as 24 under arena selector 1 |
 | -1 | NONE / no playback | Bam Bam Bigelow (key 43); separate dummy key 9999 |
 
 All 26 indices have an executable selection path; that is not confirmation

@@ -164,7 +164,8 @@
         "music_key": 50,
         "faction": "Hardcore",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -174,7 +175,8 @@
         "music_key": 0,
         "faction": "Cruiserweight",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -184,7 +186,8 @@
         "music_key": 42,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -194,7 +197,8 @@
         "music_key": 43,
         "faction": "Hardcore",
         "base_index": -1,
-        "arena_1_or_16_index": -1,
+        "arena_1_index": -1,
+        "arena_16_index": -1,
         "assignment": "direct"
       },
       {
@@ -204,7 +208,8 @@
         "music_key": 69,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -214,7 +219,8 @@
         "music_key": 46,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -224,7 +230,8 @@
         "music_key": 67,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -234,7 +241,8 @@
         "music_key": 44,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -244,7 +252,8 @@
         "music_key": 5,
         "faction": "WCW",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "direct"
       },
       {
@@ -254,7 +263,8 @@
         "music_key": 2,
         "faction": "WCW",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "direct"
       },
       {
@@ -264,7 +274,8 @@
         "music_key": 25,
         "faction": "WCW",
         "base_index": 10,
-        "arena_1_or_16_index": 10,
+        "arena_1_index": 10,
+        "arena_16_index": 10,
         "assignment": "direct"
       },
       {
@@ -274,7 +285,8 @@
         "music_key": 7,
         "faction": "Cruiserweight",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "direct"
       },
       {
@@ -284,7 +296,8 @@
         "music_key": 6,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -294,7 +307,8 @@
         "music_key": 9,
         "faction": "Cruiserweight",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -304,7 +318,8 @@
         "music_key": 8,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -314,7 +329,8 @@
         "music_key": 11,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -324,7 +340,8 @@
         "music_key": 12,
         "faction": "WCW",
         "base_index": 6,
-        "arena_1_or_16_index": 6,
+        "arena_1_index": 6,
+        "arena_16_index": 6,
         "assignment": "direct"
       },
       {
@@ -334,7 +351,8 @@
         "music_key": 10,
         "faction": "nWo Wolfpac",
         "base_index": 5,
-        "arena_1_or_16_index": 5,
+        "arena_1_index": 5,
+        "arena_16_index": 5,
         "assignment": "direct"
       },
       {
@@ -344,7 +362,8 @@
         "music_key": 47,
         "faction": "Hardcore",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -354,7 +373,8 @@
         "music_key": 13,
         "faction": "Cruiserweight",
         "base_index": 22,
-        "arena_1_or_16_index": 22,
+        "arena_1_index": 22,
+        "arena_16_index": 22,
         "assignment": "direct"
       },
       {
@@ -364,7 +384,8 @@
         "music_key": 64,
         "faction": "nWo Black and White",
         "base_index": 23,
-        "arena_1_or_16_index": 23,
+        "arena_1_index": 23,
+        "arena_16_index": 23,
         "assignment": "faction fallback"
       },
       {
@@ -374,7 +395,8 @@
         "music_key": 57,
         "faction": "WCW",
         "base_index": 18,
-        "arena_1_or_16_index": 18,
+        "arena_1_index": 18,
+        "arena_16_index": 18,
         "assignment": "direct"
       },
       {
@@ -384,7 +406,8 @@
         "music_key": 15,
         "faction": "WCW",
         "base_index": 7,
-        "arena_1_or_16_index": 7,
+        "arena_1_index": 7,
+        "arena_16_index": 7,
         "assignment": "direct"
       },
       {
@@ -394,7 +417,8 @@
         "music_key": 16,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "direct"
       },
       {
@@ -404,7 +428,8 @@
         "music_key": 70,
         "faction": "nWo Black and White",
         "base_index": 23,
-        "arena_1_or_16_index": 23,
+        "arena_1_index": 23,
+        "arena_16_index": 23,
         "assignment": "faction fallback"
       },
       {
@@ -414,7 +439,8 @@
         "music_key": 48,
         "faction": "Hardcore",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -424,7 +450,8 @@
         "music_key": 17,
         "faction": "Cruiserweight",
         "base_index": 22,
-        "arena_1_or_16_index": 22,
+        "arena_1_index": 22,
+        "arena_16_index": 22,
         "assignment": "direct"
       },
       {
@@ -434,7 +461,8 @@
         "music_key": 18,
         "faction": "Hardcore",
         "base_index": 8,
-        "arena_1_or_16_index": 8,
+        "arena_1_index": 8,
+        "arena_16_index": 8,
         "assignment": "direct"
       },
       {
@@ -444,7 +472,8 @@
         "music_key": 21,
         "faction": "Cruiserweight",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "direct"
       },
       {
@@ -454,7 +483,8 @@
         "music_key": 73,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -464,7 +494,8 @@
         "music_key": 19,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "faction fallback"
       },
       {
@@ -474,7 +505,8 @@
         "music_key": 3,
         "faction": "Cruiserweight",
         "base_index": 4,
-        "arena_1_or_16_index": 4,
+        "arena_1_index": 4,
+        "arena_16_index": 4,
         "assignment": "direct"
       },
       {
@@ -484,7 +516,8 @@
         "music_key": 20,
         "faction": "WCW",
         "base_index": 9,
-        "arena_1_or_16_index": 9,
+        "arena_1_index": 9,
+        "arena_16_index": 9,
         "assignment": "direct"
       },
       {
@@ -494,7 +527,8 @@
         "music_key": 24,
         "faction": "Cruiserweight",
         "base_index": 22,
-        "arena_1_or_16_index": 22,
+        "arena_1_index": 22,
+        "arena_16_index": 22,
         "assignment": "direct"
       },
       {
@@ -504,7 +538,8 @@
         "music_key": 49,
         "faction": "Cruiserweight",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -514,7 +549,8 @@
         "music_key": 22,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "faction fallback"
       },
       {
@@ -524,7 +560,8 @@
         "music_key": 23,
         "faction": "Cruiserweight",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -534,7 +571,8 @@
         "music_key": 71,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -544,7 +582,8 @@
         "music_key": 59,
         "faction": "Cruiserweight",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "direct"
       },
       {
@@ -554,7 +593,8 @@
         "music_key": 28,
         "faction": "Cruiserweight",
         "base_index": 22,
-        "arena_1_or_16_index": 22,
+        "arena_1_index": 22,
+        "arena_16_index": 22,
         "assignment": "direct"
       },
       {
@@ -564,7 +604,8 @@
         "music_key": 27,
         "faction": "WCW",
         "base_index": 11,
-        "arena_1_or_16_index": 11,
+        "arena_1_index": 11,
+        "arena_16_index": 11,
         "assignment": "direct"
       },
       {
@@ -574,7 +615,8 @@
         "music_key": 29,
         "faction": "Hardcore",
         "base_index": 12,
-        "arena_1_or_16_index": 12,
+        "arena_1_index": 12,
+        "arena_16_index": 12,
         "assignment": "direct"
       },
       {
@@ -584,7 +626,8 @@
         "music_key": 30,
         "faction": "Cruiserweight",
         "base_index": 13,
-        "arena_1_or_16_index": 13,
+        "arena_1_index": 13,
+        "arena_16_index": 13,
         "assignment": "direct"
       },
       {
@@ -594,7 +637,8 @@
         "music_key": 52,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -604,7 +648,8 @@
         "music_key": 31,
         "faction": "WCW",
         "base_index": 14,
-        "arena_1_or_16_index": 14,
+        "arena_1_index": 14,
+        "arena_16_index": 14,
         "assignment": "direct"
       },
       {
@@ -614,7 +659,8 @@
         "music_key": 32,
         "faction": "Hardcore",
         "base_index": 15,
-        "arena_1_or_16_index": 15,
+        "arena_1_index": 15,
+        "arena_16_index": 15,
         "assignment": "direct"
       },
       {
@@ -624,7 +670,8 @@
         "music_key": 34,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "faction fallback"
       },
       {
@@ -634,7 +681,8 @@
         "music_key": 36,
         "faction": "nWo Black and White",
         "base_index": 23,
-        "arena_1_or_16_index": 23,
+        "arena_1_index": 23,
+        "arena_16_index": 23,
         "assignment": "faction fallback"
       },
       {
@@ -644,7 +692,8 @@
         "music_key": 38,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "direct"
       },
       {
@@ -654,7 +703,8 @@
         "music_key": 53,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -664,7 +714,8 @@
         "music_key": 54,
         "faction": "Hardcore",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -674,7 +725,8 @@
         "music_key": 35,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -684,7 +736,8 @@
         "music_key": 37,
         "faction": "nWo Black and White",
         "base_index": 23,
-        "arena_1_or_16_index": 23,
+        "arena_1_index": 23,
+        "arena_16_index": 23,
         "assignment": "faction fallback"
       },
       {
@@ -694,7 +747,8 @@
         "music_key": 39,
         "faction": "WCW",
         "base_index": 16,
-        "arena_1_or_16_index": 16,
+        "arena_1_index": 16,
+        "arena_16_index": 16,
         "assignment": "direct"
       },
       {
@@ -704,7 +758,8 @@
         "music_key": 94,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "faction fallback"
       },
       {
@@ -714,7 +769,8 @@
         "music_key": 56,
         "faction": "WCW",
         "base_index": 17,
-        "arena_1_or_16_index": 17,
+        "arena_1_index": 17,
+        "arena_16_index": 17,
         "assignment": "direct"
       }
     ],
@@ -909,7 +965,8 @@
         "music_key": 50,
         "faction": "Hardcore",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -919,7 +976,8 @@
         "music_key": 0,
         "faction": "Cruiserweight",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -929,7 +987,8 @@
         "music_key": 42,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -939,7 +998,8 @@
         "music_key": 43,
         "faction": "Hardcore",
         "base_index": -1,
-        "arena_1_or_16_index": -1,
+        "arena_1_index": -1,
+        "arena_16_index": -1,
         "assignment": "direct"
       },
       {
@@ -949,7 +1009,8 @@
         "music_key": 69,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -959,7 +1020,8 @@
         "music_key": 46,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -969,7 +1031,8 @@
         "music_key": 67,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -979,7 +1042,8 @@
         "music_key": 44,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -989,7 +1053,8 @@
         "music_key": 5,
         "faction": "WCW",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "direct"
       },
       {
@@ -999,7 +1064,8 @@
         "music_key": 2,
         "faction": "WCW",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "direct"
       },
       {
@@ -1009,7 +1075,8 @@
         "music_key": 25,
         "faction": "WCW",
         "base_index": 10,
-        "arena_1_or_16_index": 10,
+        "arena_1_index": 10,
+        "arena_16_index": 10,
         "assignment": "direct"
       },
       {
@@ -1019,7 +1086,8 @@
         "music_key": 7,
         "faction": "Cruiserweight",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "direct"
       },
       {
@@ -1029,7 +1097,8 @@
         "music_key": 6,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -1039,7 +1108,8 @@
         "music_key": 9,
         "faction": "Cruiserweight",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -1049,7 +1119,8 @@
         "music_key": 8,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -1059,7 +1130,8 @@
         "music_key": 11,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -1069,7 +1141,8 @@
         "music_key": 12,
         "faction": "WCW",
         "base_index": 6,
-        "arena_1_or_16_index": 6,
+        "arena_1_index": 6,
+        "arena_16_index": 6,
         "assignment": "direct"
       },
       {
@@ -1079,7 +1152,8 @@
         "music_key": 10,
         "faction": "nWo Wolfpac",
         "base_index": 5,
-        "arena_1_or_16_index": 5,
+        "arena_1_index": 5,
+        "arena_16_index": 5,
         "assignment": "direct"
       },
       {
@@ -1089,7 +1163,8 @@
         "music_key": 47,
         "faction": "Hardcore",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -1099,7 +1174,8 @@
         "music_key": 13,
         "faction": "Cruiserweight",
         "base_index": 22,
-        "arena_1_or_16_index": 22,
+        "arena_1_index": 22,
+        "arena_16_index": 22,
         "assignment": "direct"
       },
       {
@@ -1109,7 +1185,8 @@
         "music_key": 64,
         "faction": "nWo Black and White",
         "base_index": 23,
-        "arena_1_or_16_index": 23,
+        "arena_1_index": 23,
+        "arena_16_index": 23,
         "assignment": "faction fallback"
       },
       {
@@ -1119,7 +1196,8 @@
         "music_key": 57,
         "faction": "WCW",
         "base_index": 18,
-        "arena_1_or_16_index": 18,
+        "arena_1_index": 18,
+        "arena_16_index": 18,
         "assignment": "direct"
       },
       {
@@ -1129,7 +1207,8 @@
         "music_key": 15,
         "faction": "WCW",
         "base_index": 7,
-        "arena_1_or_16_index": 7,
+        "arena_1_index": 7,
+        "arena_16_index": 7,
         "assignment": "direct"
       },
       {
@@ -1139,7 +1218,8 @@
         "music_key": 16,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "direct"
       },
       {
@@ -1149,7 +1229,8 @@
         "music_key": 70,
         "faction": "nWo Black and White",
         "base_index": 23,
-        "arena_1_or_16_index": 23,
+        "arena_1_index": 23,
+        "arena_16_index": 23,
         "assignment": "faction fallback"
       },
       {
@@ -1159,7 +1240,8 @@
         "music_key": 48,
         "faction": "Hardcore",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -1169,7 +1251,8 @@
         "music_key": 17,
         "faction": "Cruiserweight",
         "base_index": 22,
-        "arena_1_or_16_index": 22,
+        "arena_1_index": 22,
+        "arena_16_index": 22,
         "assignment": "direct"
       },
       {
@@ -1179,7 +1262,8 @@
         "music_key": 18,
         "faction": "Hardcore",
         "base_index": 8,
-        "arena_1_or_16_index": 8,
+        "arena_1_index": 8,
+        "arena_16_index": 8,
         "assignment": "direct"
       },
       {
@@ -1189,7 +1273,8 @@
         "music_key": 21,
         "faction": "Cruiserweight",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "direct"
       },
       {
@@ -1199,7 +1284,8 @@
         "music_key": 73,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -1209,7 +1295,8 @@
         "music_key": 19,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "faction fallback"
       },
       {
@@ -1219,7 +1306,8 @@
         "music_key": 3,
         "faction": "Cruiserweight",
         "base_index": 4,
-        "arena_1_or_16_index": 4,
+        "arena_1_index": 4,
+        "arena_16_index": 4,
         "assignment": "direct"
       },
       {
@@ -1229,7 +1317,8 @@
         "music_key": 20,
         "faction": "WCW",
         "base_index": 9,
-        "arena_1_or_16_index": 9,
+        "arena_1_index": 9,
+        "arena_16_index": 9,
         "assignment": "direct"
       },
       {
@@ -1239,7 +1328,8 @@
         "music_key": 24,
         "faction": "Cruiserweight",
         "base_index": 22,
-        "arena_1_or_16_index": 22,
+        "arena_1_index": 22,
+        "arena_16_index": 22,
         "assignment": "direct"
       },
       {
@@ -1249,7 +1339,8 @@
         "music_key": 49,
         "faction": "Cruiserweight",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -1259,7 +1350,8 @@
         "music_key": 22,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "faction fallback"
       },
       {
@@ -1269,7 +1361,8 @@
         "music_key": 23,
         "faction": "Cruiserweight",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -1279,7 +1372,8 @@
         "music_key": 71,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -1289,7 +1383,8 @@
         "music_key": 59,
         "faction": "Cruiserweight",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "direct"
       },
       {
@@ -1299,7 +1394,8 @@
         "music_key": 28,
         "faction": "Cruiserweight",
         "base_index": 22,
-        "arena_1_or_16_index": 22,
+        "arena_1_index": 22,
+        "arena_16_index": 22,
         "assignment": "direct"
       },
       {
@@ -1309,7 +1405,8 @@
         "music_key": 27,
         "faction": "WCW",
         "base_index": 11,
-        "arena_1_or_16_index": 11,
+        "arena_1_index": 11,
+        "arena_16_index": 11,
         "assignment": "direct"
       },
       {
@@ -1319,7 +1416,8 @@
         "music_key": 29,
         "faction": "Hardcore",
         "base_index": 12,
-        "arena_1_or_16_index": 12,
+        "arena_1_index": 12,
+        "arena_16_index": 12,
         "assignment": "direct"
       },
       {
@@ -1329,7 +1427,8 @@
         "music_key": 30,
         "faction": "Cruiserweight",
         "base_index": 13,
-        "arena_1_or_16_index": 13,
+        "arena_1_index": 13,
+        "arena_16_index": 13,
         "assignment": "direct"
       },
       {
@@ -1339,7 +1438,8 @@
         "music_key": 52,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -1349,7 +1449,8 @@
         "music_key": 31,
         "faction": "WCW",
         "base_index": 14,
-        "arena_1_or_16_index": 14,
+        "arena_1_index": 14,
+        "arena_16_index": 14,
         "assignment": "direct"
       },
       {
@@ -1359,7 +1460,8 @@
         "music_key": 32,
         "faction": "Hardcore",
         "base_index": 15,
-        "arena_1_or_16_index": 15,
+        "arena_1_index": 15,
+        "arena_16_index": 15,
         "assignment": "direct"
       },
       {
@@ -1369,7 +1471,8 @@
         "music_key": 34,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "faction fallback"
       },
       {
@@ -1379,7 +1482,8 @@
         "music_key": 36,
         "faction": "nWo Black and White",
         "base_index": 23,
-        "arena_1_or_16_index": 23,
+        "arena_1_index": 23,
+        "arena_16_index": 23,
         "assignment": "faction fallback"
       },
       {
@@ -1389,7 +1493,8 @@
         "music_key": 38,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "direct"
       },
       {
@@ -1399,7 +1504,8 @@
         "music_key": 53,
         "faction": "WCW",
         "base_index": 24,
-        "arena_1_or_16_index": 25,
+        "arena_1_index": 25,
+        "arena_16_index": 24,
         "assignment": "faction fallback"
       },
       {
@@ -1409,7 +1515,8 @@
         "music_key": 54,
         "faction": "Hardcore",
         "base_index": 19,
-        "arena_1_or_16_index": 19,
+        "arena_1_index": 19,
+        "arena_16_index": 19,
         "assignment": "faction fallback"
       },
       {
@@ -1419,7 +1526,8 @@
         "music_key": 35,
         "faction": "Horsemen",
         "base_index": 20,
-        "arena_1_or_16_index": 20,
+        "arena_1_index": 20,
+        "arena_16_index": 20,
         "assignment": "faction fallback"
       },
       {
@@ -1429,7 +1537,8 @@
         "music_key": 37,
         "faction": "nWo Black and White",
         "base_index": 23,
-        "arena_1_or_16_index": 23,
+        "arena_1_index": 23,
+        "arena_16_index": 23,
         "assignment": "faction fallback"
       },
       {
@@ -1439,7 +1548,8 @@
         "music_key": 39,
         "faction": "WCW",
         "base_index": 16,
-        "arena_1_or_16_index": 16,
+        "arena_1_index": 16,
+        "arena_16_index": 16,
         "assignment": "direct"
       },
       {
@@ -1449,7 +1559,8 @@
         "music_key": 94,
         "faction": "nWo Wolfpac",
         "base_index": 21,
-        "arena_1_or_16_index": 21,
+        "arena_1_index": 21,
+        "arena_16_index": 21,
         "assignment": "faction fallback"
       },
       {
@@ -1459,7 +1570,8 @@
         "music_key": 56,
         "faction": "WCW",
         "base_index": 17,
-        "arena_1_or_16_index": 17,
+        "arena_1_index": 17,
+        "arena_16_index": 17,
         "assignment": "direct"
       }
     ],
