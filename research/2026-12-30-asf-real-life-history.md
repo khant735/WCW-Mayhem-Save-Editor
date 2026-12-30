@@ -146,3 +146,38 @@ External-roster research queue (membership/partnership leads only, NOT confirmed
 Do not label Benoit or Malenko as Filthy Animals members. Their Revolution association is distinct. Require dated broadcast evidence for each external person's actual entrance and recording variant; membership alone is insufficient. Preserve all native assignments. No new audio verification or executable changes in this follow-up.
 
 Sources: [game credit transcription](https://xylotthemes.com/forums/viewtopic.php?t=10585); [commercial album track listing](https://www.wrestlingmedia.ws/music_tracks.php?id=33&ms=0); existing historical sources above.
+
+## Commercial CD catalogue (separate from native ASF)
+
+All 26 CD tracks, in album order. Associations are not exact recording matches. Unresolved means no verified wrestler assignment in this pass.
+
+| CD # | Title | Artist | Association |
+|---:|---|---|---|
+| 1 | Make Some Noise | DJ Ran | WCW megamix |
+| 2 | Adrenaline V.1 | Purity | Nitro |
+| 3 | Take It | Insane Clown Posse | Dead Pool lead only |
+| 4 | Here Comes the Pain | Slayer | Written for Sid Vicious; entrance unverified |
+| 5 | Invasion | Poulet and Rigo | Goldberg |
+| 6 | Crush 'Em | Megadeth | Goldberg |
+| 7 | What Up Mach | Hart and Helm | Randy Savage |
+| 8 | Blast | Kid Rock | Unresolved |
+| 9 | Self High Five | Hart and Helm | DDP; Kanyon and Bigelow historical shared entrance leads |
+| 10 | Loose | Primer 55 | Unresolved |
+| 11 | Sting Theme | Hart and Helm | Sting |
+| 12 | Seek & Destroy (Live) | Metallica | Sting; exact live cut unverified |
+| 13 | Buff Daddy | Hart and Helm | Buff Bagwell; Malenko and La Parka shared entrance leads |
+| 14 | Faith (Remix) | Limp Bizkit featuring Everlast | Unresolved |
+| 15 | American Made | Jimmy Hart and JJ McGuire | Hulk Hogan |
+| 16 | Bone Crusher | Lyrical Giants | Unresolved |
+| 17 | Got Him in the Corner | Broadcast sample | Speakers unresolved |
+| 18 | Pay Per View | Ruff Ryders | WCW programming |
+| 19 | Make the Crowd Roar | Big Pun and Fat Joe | Unresolved |
+| 20 | Wolfpac Theme | Hart and Helm | Kevin Nash and Wolfpac; see historical matrix |
+| 21 | Fist Full | Cypress Hill and Defari | Unresolved |
+| 22 | Count That Man Out | Broadcast sample | Speakers unresolved |
+| 23 | Give It Up | Screwball | Unresolved |
+| 24 | Bow Wow Wow | Konnan featuring Madd-One | Konnan |
+| 25 | Rap Is Crap | West Texas Rednecks | Curt Hennig, Barry Windham, Kendall Windham, Bobby Duncum Jr. |
+| 26 | Bailando | Nitro Girls featuring Stephanie Marano | Nitro Girls |
+
+Sources: [album listing](https://www.wrestlingmedia.ws/music_tracks.php?id=33&ms=0), [contemporary Billboard, 1999-10-30](https://www.worldradiohistory.com/Archive-All-Music/Billboard/90s/1999/BB-1999-10-30.pdf#page=45). Billboard explicitly reports Slayer wrote Here Comes the Pain for Sid Vicious, not proof of broadcast entrance usage. No audio files imported or compared.
