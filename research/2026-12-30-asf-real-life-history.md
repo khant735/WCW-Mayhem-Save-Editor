@@ -126,3 +126,23 @@ A 2003 PS1 guide ([FAQ](https://gamefaqs.gamespot.com/ps/199282-wcw-mayhem/faqs/
 - [FAQ](https://gamefaqs.gamespot.com/ps/199282-wcw-mayhem/faqs/24980)
 
 **Outstanding:** broadcast-log leads need individual original-broadcast corroboration for exact cuts; the source includes explicitly uncertain dates. The historical search ranks no hypothetical index as confirmed. Retain the earlier native selectors and filenames unchanged.
+
+## Credits-first follow-up (2026-12-30)
+
+The published game-credit transcription lists 22 compositions: Mayhem (Charles Clouser, writer/producer/performer), Psycho (Mad-One/Tomas Lopez, writer/performer; Jesse Perez, producer), Invasion (Christian Poulet and Jean-Yves Rigo, writers/performers), and 19 Hart/Helm Band compositions written by Howard Helm and J. Hart Jr. The commercial 26-track album is a separate release; do not import its track numbering or assume its recordings match the ASF payloads. Album title leads include What Up Mach (#11), Adrenaline V.1 (Nitro; index unresolved), and Bow Wow Wow (compare #9, not an established identical recording).
+
+External-roster research queue (membership/partnership leads only, NOT confirmed recording usage):
+
+| Native theme family | Additional people to investigate |
+|---|---|
+| #20 Horsemen | Jeff Jarrett, J.J. Dillon, Brian Pillman; distinguish earlier recordings |
+| #21 Wolfpac | Miss Elizabeth; distinguish managers from wrestlers |
+| #22 LWO | El Dandy, Silver King, Villano IV, Villano V, Hector Garza, Ciclope, Damien |
+| #23 nWo Black and White | Brian Adams, Vincent, The Giant, Syxx, Michael Wallstreet, Big Bubba Rogers, Dennis Rodman, The Disciple |
+| #12 Raven | Lodi, Scotty Riggs, Van Hammer, Sick Boy, Reese |
+| #11 Savage | Sid Vicious, Gorgeous George, Madusa, Miss Madness |
+| #17 Wrath | Glacier, James Vandenberg |
+
+Do not label Benoit or Malenko as Filthy Animals members. Their Revolution association is distinct. Require dated broadcast evidence for each external person's actual entrance and recording variant; membership alone is insufficient. Preserve all native assignments. No new audio verification or executable changes in this follow-up.
+
+Sources: [game credit transcription](https://xylotthemes.com/forums/viewtopic.php?t=10585); [commercial album track listing](https://www.wrestlingmedia.ws/music_tracks.php?id=33&ms=0); existing historical sources above.
