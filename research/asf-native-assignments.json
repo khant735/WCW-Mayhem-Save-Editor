@@ -1,0 +1,1491 @@
+{
+  "retail": {
+    "revision": "retail",
+    "executable_sha256": "967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a",
+    "selector": "0x800302dc",
+    "loader": "0x8004900c",
+    "native_table": [
+      {
+        "key": -1,
+        "index": -1,
+        "label": "FACTION THEME"
+      },
+      {
+        "key": 3,
+        "index": 4,
+        "label": "KIDMAN THEME"
+      },
+      {
+        "key": 10,
+        "index": 5,
+        "label": "DISCO THEME"
+      },
+      {
+        "key": 12,
+        "index": 6,
+        "label": "SELF HIGH FIVE"
+      },
+      {
+        "key": 15,
+        "index": 7,
+        "label": "INVASION"
+      },
+      {
+        "key": 18,
+        "index": 8,
+        "label": "KANYON THEME"
+      },
+      {
+        "key": 20,
+        "index": 9,
+        "label": "K-DOGG THEME"
+      },
+      {
+        "key": 25,
+        "index": 10,
+        "label": "BUFF DADDY"
+      },
+      {
+        "key": 27,
+        "index": 11,
+        "label": "WHAT A MACH!"
+      },
+      {
+        "key": 29,
+        "index": 12,
+        "label": "WHAT ABOUT ME?"
+      },
+      {
+        "key": 30,
+        "index": 13,
+        "label": "PSYCHO"
+      },
+      {
+        "key": 31,
+        "index": 14,
+        "label": "DOG POUND"
+      },
+      {
+        "key": 32,
+        "index": 15,
+        "label": "SATURN THEME"
+      },
+      {
+        "key": 39,
+        "index": 16,
+        "label": "STING"
+      },
+      {
+        "key": 56,
+        "index": 17,
+        "label": "WRATH THEME"
+      },
+      {
+        "key": 57,
+        "index": 18,
+        "label": "CAT'S THE GREATEST"
+      },
+      {
+        "key": 9999,
+        "index": -1,
+        "label": "NONE"
+      },
+      {
+        "key": 43,
+        "index": -1,
+        "label": ""
+      },
+      {
+        "key": 5,
+        "index": 19,
+        "label": ""
+      },
+      {
+        "key": 2,
+        "index": 19,
+        "label": ""
+      },
+      {
+        "key": 16,
+        "index": 21,
+        "label": ""
+      },
+      {
+        "key": 38,
+        "index": 21,
+        "label": ""
+      },
+      {
+        "key": 7,
+        "index": 24,
+        "label": ""
+      },
+      {
+        "key": 13,
+        "index": 22,
+        "label": ""
+      },
+      {
+        "key": 17,
+        "index": 22,
+        "label": ""
+      },
+      {
+        "key": 21,
+        "index": 24,
+        "label": ""
+      },
+      {
+        "key": 24,
+        "index": 22,
+        "label": ""
+      },
+      {
+        "key": 59,
+        "index": 24,
+        "label": ""
+      },
+      {
+        "key": 28,
+        "index": 22,
+        "label": ""
+      },
+      {
+        "key": -1,
+        "index": -1,
+        "label": ""
+      }
+    ],
+    "roster": [
+      {
+        "row": 0,
+        "code": "MG",
+        "name": "\"MEAN\" GENE OKERLUND",
+        "music_key": 50,
+        "faction": "Hardcore",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 1,
+        "code": "AW",
+        "name": "ALEX WRIGHT",
+        "music_key": 0,
+        "faction": "Cruiserweight",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 2,
+        "code": "AA",
+        "name": "ARN ANDERSON",
+        "music_key": 42,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 3,
+        "code": "BB",
+        "name": "BAM BAM BIGELOW",
+        "music_key": 43,
+        "faction": "Hardcore",
+        "base_index": -1,
+        "arena_1_or_16_index": -1,
+        "assignment": "direct"
+      },
+      {
+        "row": 4,
+        "code": "BW",
+        "name": "BARRY WINDHAM",
+        "music_key": 69,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 5,
+        "code": "BL",
+        "name": "BOBBY BLAZE",
+        "music_key": 46,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 6,
+        "code": "BD",
+        "name": "BOBBY DUNCUM JR.",
+        "music_key": 67,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 7,
+        "code": "BE",
+        "name": "BOBBY EATON",
+        "music_key": 44,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 8,
+        "code": "BT",
+        "name": "BOOKER-T",
+        "music_key": 5,
+        "faction": "WCW",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "direct"
+      },
+      {
+        "row": 9,
+        "code": "BH",
+        "name": "BRET HART",
+        "music_key": 2,
+        "faction": "WCW",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "direct"
+      },
+      {
+        "row": 10,
+        "code": "MB",
+        "name": "BUFF BAGWELL",
+        "music_key": 25,
+        "faction": "WCW",
+        "base_index": 10,
+        "arena_1_or_16_index": 10,
+        "assignment": "direct"
+      },
+      {
+        "row": 11,
+        "code": "CG",
+        "name": "CHAVO GUERRERO JR.",
+        "music_key": 7,
+        "faction": "Cruiserweight",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "direct"
+      },
+      {
+        "row": 12,
+        "code": "CB",
+        "name": "CHRIS BENOIT",
+        "music_key": 6,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 13,
+        "code": "CJ",
+        "name": "CHRIS JERICHO",
+        "music_key": 9,
+        "faction": "Cruiserweight",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 14,
+        "code": "CH",
+        "name": "CURT HENNIG",
+        "music_key": 8,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 15,
+        "code": "DM",
+        "name": "DEAN MALENKO",
+        "music_key": 11,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 16,
+        "code": "DP",
+        "name": "DIAMOND DALLAS PAGE",
+        "music_key": 12,
+        "faction": "WCW",
+        "base_index": 6,
+        "arena_1_or_16_index": 6,
+        "assignment": "direct"
+      },
+      {
+        "row": 17,
+        "code": "DI",
+        "name": "DISCO INFERNO",
+        "music_key": 10,
+        "faction": "nWo Wolfpac",
+        "base_index": 5,
+        "arena_1_or_16_index": 5,
+        "assignment": "direct"
+      },
+      {
+        "row": 18,
+        "code": "DD",
+        "name": "DOUG DELLINGER",
+        "music_key": 47,
+        "faction": "Hardcore",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 19,
+        "code": "EG",
+        "name": "EDDY GUERRERO",
+        "music_key": 13,
+        "faction": "Cruiserweight",
+        "base_index": 22,
+        "arena_1_or_16_index": 22,
+        "assignment": "direct"
+      },
+      {
+        "row": 20,
+        "code": "EB",
+        "name": "ERIC BISCHOFF",
+        "music_key": 64,
+        "faction": "nWo Black and White",
+        "base_index": 23,
+        "arena_1_or_16_index": 23,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 21,
+        "code": "EM",
+        "name": "ERNEST MILLER",
+        "music_key": 57,
+        "faction": "WCW",
+        "base_index": 18,
+        "arena_1_or_16_index": 18,
+        "assignment": "direct"
+      },
+      {
+        "row": 22,
+        "code": "GO",
+        "name": "GOLDBERG",
+        "music_key": 15,
+        "faction": "WCW",
+        "base_index": 7,
+        "arena_1_or_16_index": 7,
+        "assignment": "direct"
+      },
+      {
+        "row": 23,
+        "code": "HH",
+        "name": "HOLLYWOOD HOGAN",
+        "music_key": 16,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "direct"
+      },
+      {
+        "row": 24,
+        "code": "HO",
+        "name": "HORACE",
+        "music_key": 70,
+        "faction": "nWo Black and White",
+        "base_index": 23,
+        "arena_1_or_16_index": 23,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 25,
+        "code": "JH",
+        "name": "JIMMY HART",
+        "music_key": 48,
+        "faction": "Hardcore",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 26,
+        "code": "JG",
+        "name": "JUVENTUD GUERRERA",
+        "music_key": 17,
+        "faction": "Cruiserweight",
+        "base_index": 22,
+        "arena_1_or_16_index": 22,
+        "assignment": "direct"
+      },
+      {
+        "row": 27,
+        "code": "KA",
+        "name": "KANYON",
+        "music_key": 18,
+        "faction": "Hardcore",
+        "base_index": 8,
+        "arena_1_or_16_index": 8,
+        "assignment": "direct"
+      },
+      {
+        "row": 28,
+        "code": "KZ",
+        "name": "KAZ HAYASHI",
+        "music_key": 21,
+        "faction": "Cruiserweight",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "direct"
+      },
+      {
+        "row": 29,
+        "code": "KK",
+        "name": "KENNY KAOS",
+        "music_key": 73,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 30,
+        "code": "KN",
+        "name": "KEVIN NASH",
+        "music_key": 19,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 31,
+        "code": "BK",
+        "name": "KIDMAN",
+        "music_key": 3,
+        "faction": "Cruiserweight",
+        "base_index": 4,
+        "arena_1_or_16_index": 4,
+        "assignment": "direct"
+      },
+      {
+        "row": 32,
+        "code": "KO",
+        "name": "KONNAN",
+        "music_key": 20,
+        "faction": "WCW",
+        "base_index": 9,
+        "arena_1_or_16_index": 9,
+        "assignment": "direct"
+      },
+      {
+        "row": 33,
+        "code": "LP",
+        "name": "LA PARKA",
+        "music_key": 24,
+        "faction": "Cruiserweight",
+        "base_index": 22,
+        "arena_1_or_16_index": 22,
+        "assignment": "direct"
+      },
+      {
+        "row": 34,
+        "code": "LX",
+        "name": "LASH LEROUX",
+        "music_key": 49,
+        "faction": "Cruiserweight",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 35,
+        "code": "LL",
+        "name": "LEX LUGER",
+        "music_key": 22,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 36,
+        "code": "LJ",
+        "name": "LIZMARK JR.",
+        "music_key": 23,
+        "faction": "Cruiserweight",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 37,
+        "code": "NS",
+        "name": "NORMAN SMILEY",
+        "music_key": 71,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 38,
+        "code": "PI",
+        "name": "PRINCE IAUKEA",
+        "music_key": 59,
+        "faction": "Cruiserweight",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "direct"
+      },
+      {
+        "row": 39,
+        "code": "PS",
+        "name": "PSYCHOSIS",
+        "music_key": 28,
+        "faction": "Cruiserweight",
+        "base_index": 22,
+        "arena_1_or_16_index": 22,
+        "assignment": "direct"
+      },
+      {
+        "row": 40,
+        "code": "MM",
+        "name": "RANDY SAVAGE",
+        "music_key": 27,
+        "faction": "WCW",
+        "base_index": 11,
+        "arena_1_or_16_index": 11,
+        "assignment": "direct"
+      },
+      {
+        "row": 41,
+        "code": "RA",
+        "name": "RAVEN",
+        "music_key": 29,
+        "faction": "Hardcore",
+        "base_index": 12,
+        "arena_1_or_16_index": 12,
+        "assignment": "direct"
+      },
+      {
+        "row": 42,
+        "code": "RM",
+        "name": "REY MYSTERIO JR.",
+        "music_key": 30,
+        "faction": "Cruiserweight",
+        "base_index": 13,
+        "arena_1_or_16_index": 13,
+        "assignment": "direct"
+      },
+      {
+        "row": 43,
+        "code": "RF",
+        "name": "RIC FLAIR",
+        "music_key": 52,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 44,
+        "code": "RS",
+        "name": "RICK STEINER",
+        "music_key": 31,
+        "faction": "WCW",
+        "base_index": 14,
+        "arena_1_or_16_index": 14,
+        "assignment": "direct"
+      },
+      {
+        "row": 45,
+        "code": "SA",
+        "name": "SATURN",
+        "music_key": 32,
+        "faction": "Hardcore",
+        "base_index": 15,
+        "arena_1_or_16_index": 15,
+        "assignment": "direct"
+      },
+      {
+        "row": 46,
+        "code": "SH",
+        "name": "SCOTT HALL",
+        "music_key": 34,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 47,
+        "code": "SN",
+        "name": "SCOTT NORTON",
+        "music_key": 36,
+        "faction": "nWo Black and White",
+        "base_index": 23,
+        "arena_1_or_16_index": 23,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 48,
+        "code": "SS",
+        "name": "SCOTT STEINER",
+        "music_key": 38,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "direct"
+      },
+      {
+        "row": 49,
+        "code": "SG",
+        "name": "SGT. BUDDY LEE PARKER",
+        "music_key": 53,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 50,
+        "code": "SO",
+        "name": "SONNY ONOO",
+        "music_key": 54,
+        "faction": "Hardcore",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 51,
+        "code": "SM",
+        "name": "STEVE MCMICHAEL",
+        "music_key": 35,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 52,
+        "code": "SY",
+        "name": "STEVIE RAY",
+        "music_key": 37,
+        "faction": "nWo Black and White",
+        "base_index": 23,
+        "arena_1_or_16_index": 23,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 53,
+        "code": "WS",
+        "name": "STING",
+        "music_key": 39,
+        "faction": "WCW",
+        "base_index": 16,
+        "arena_1_or_16_index": 16,
+        "assignment": "direct"
+      },
+      {
+        "row": 54,
+        "code": "ST",
+        "name": "WOLFPAC STING",
+        "music_key": 94,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 55,
+        "code": "WR",
+        "name": "WRATH",
+        "music_key": 56,
+        "faction": "WCW",
+        "base_index": 17,
+        "arena_1_or_16_index": 17,
+        "assignment": "direct"
+      }
+    ],
+    "overlays": {
+      "FLUFF.OVR": {
+        "sha256": "d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426",
+        "direct_jal_sites": {
+          "selector": [],
+          "frontend_pool": [
+            "0x800bcc3c",
+            "0x800c92e4",
+            "0x800e18d0"
+          ]
+        }
+      },
+      "GAME.OVR": {
+        "sha256": "9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7",
+        "direct_jal_sites": {
+          "selector": [],
+          "frontend_pool": []
+        }
+      }
+    },
+    "archive_status": "missing",
+    "archive_sha256": null,
+    "native_index_layout_matches": false,
+    "tracks": [],
+    "duplicate_payload_groups": []
+  },
+  "prototype": {
+    "revision": "prototype",
+    "executable_sha256": "e9e68ac2f9e9f71c43526ea2744555849bb5f2ae1a622e36305f1080a1cefd8a",
+    "selector": "0x80033f5c",
+    "loader": "0x8004c14c",
+    "native_table": [
+      {
+        "key": -1,
+        "index": -1,
+        "label": "FACTION THEME"
+      },
+      {
+        "key": 3,
+        "index": 4,
+        "label": "KIDMAN THEME"
+      },
+      {
+        "key": 10,
+        "index": 5,
+        "label": "DISCO THEME"
+      },
+      {
+        "key": 12,
+        "index": 6,
+        "label": "SELF HIGH FIVE"
+      },
+      {
+        "key": 15,
+        "index": 7,
+        "label": "INVASION"
+      },
+      {
+        "key": 18,
+        "index": 8,
+        "label": "KANYON THEME"
+      },
+      {
+        "key": 20,
+        "index": 9,
+        "label": "K-DOGG THEME"
+      },
+      {
+        "key": 25,
+        "index": 10,
+        "label": "BUFF DADDY"
+      },
+      {
+        "key": 27,
+        "index": 11,
+        "label": "WHAT A MACH!"
+      },
+      {
+        "key": 29,
+        "index": 12,
+        "label": "WHAT ABOUT ME?"
+      },
+      {
+        "key": 30,
+        "index": 13,
+        "label": "PSYCHO"
+      },
+      {
+        "key": 31,
+        "index": 14,
+        "label": "DOG POUND"
+      },
+      {
+        "key": 32,
+        "index": 15,
+        "label": "SATURN THEME"
+      },
+      {
+        "key": 39,
+        "index": 16,
+        "label": "STING"
+      },
+      {
+        "key": 56,
+        "index": 17,
+        "label": "WRATH THEME"
+      },
+      {
+        "key": 57,
+        "index": 18,
+        "label": "CAT'S THE GREATEST"
+      },
+      {
+        "key": 9999,
+        "index": -1,
+        "label": "NONE"
+      },
+      {
+        "key": 43,
+        "index": -1,
+        "label": ""
+      },
+      {
+        "key": 5,
+        "index": 19,
+        "label": ""
+      },
+      {
+        "key": 2,
+        "index": 19,
+        "label": ""
+      },
+      {
+        "key": 16,
+        "index": 21,
+        "label": ""
+      },
+      {
+        "key": 38,
+        "index": 21,
+        "label": ""
+      },
+      {
+        "key": 7,
+        "index": 24,
+        "label": ""
+      },
+      {
+        "key": 13,
+        "index": 22,
+        "label": ""
+      },
+      {
+        "key": 17,
+        "index": 22,
+        "label": ""
+      },
+      {
+        "key": 21,
+        "index": 24,
+        "label": ""
+      },
+      {
+        "key": 24,
+        "index": 22,
+        "label": ""
+      },
+      {
+        "key": 59,
+        "index": 24,
+        "label": ""
+      },
+      {
+        "key": 28,
+        "index": 22,
+        "label": ""
+      },
+      {
+        "key": -1,
+        "index": -1,
+        "label": ""
+      }
+    ],
+    "roster": [
+      {
+        "row": 0,
+        "code": "MG",
+        "name": "\"MEAN\" GENE OKERLUND",
+        "music_key": 50,
+        "faction": "Hardcore",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 1,
+        "code": "AW",
+        "name": "ALEX WRIGHT",
+        "music_key": 0,
+        "faction": "Cruiserweight",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 2,
+        "code": "AA",
+        "name": "ARN ANDERSON",
+        "music_key": 42,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 3,
+        "code": "BB",
+        "name": "BAM BAM BIGELOW",
+        "music_key": 43,
+        "faction": "Hardcore",
+        "base_index": -1,
+        "arena_1_or_16_index": -1,
+        "assignment": "direct"
+      },
+      {
+        "row": 4,
+        "code": "BW",
+        "name": "BARRY WINDHAM",
+        "music_key": 69,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 5,
+        "code": "BL",
+        "name": "BOBBY BLAZE",
+        "music_key": 46,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 6,
+        "code": "BD",
+        "name": "BOBBY DUNCUM JR.",
+        "music_key": 67,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 7,
+        "code": "BE",
+        "name": "BOBBY EATON",
+        "music_key": 44,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 8,
+        "code": "BT",
+        "name": "BOOKER-T",
+        "music_key": 5,
+        "faction": "WCW",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "direct"
+      },
+      {
+        "row": 9,
+        "code": "BH",
+        "name": "BRET HART",
+        "music_key": 2,
+        "faction": "WCW",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "direct"
+      },
+      {
+        "row": 10,
+        "code": "MB",
+        "name": "BUFF BAGWELL",
+        "music_key": 25,
+        "faction": "WCW",
+        "base_index": 10,
+        "arena_1_or_16_index": 10,
+        "assignment": "direct"
+      },
+      {
+        "row": 11,
+        "code": "CG",
+        "name": "CHAVO GUERRERO JR.",
+        "music_key": 7,
+        "faction": "Cruiserweight",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "direct"
+      },
+      {
+        "row": 12,
+        "code": "CB",
+        "name": "CHRIS BENOIT",
+        "music_key": 6,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 13,
+        "code": "CJ",
+        "name": "CHRIS JERICHO",
+        "music_key": 9,
+        "faction": "Cruiserweight",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 14,
+        "code": "CH",
+        "name": "CURT HENNIG",
+        "music_key": 8,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 15,
+        "code": "DM",
+        "name": "DEAN MALENKO",
+        "music_key": 11,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 16,
+        "code": "DP",
+        "name": "DIAMOND DALLAS PAGE",
+        "music_key": 12,
+        "faction": "WCW",
+        "base_index": 6,
+        "arena_1_or_16_index": 6,
+        "assignment": "direct"
+      },
+      {
+        "row": 17,
+        "code": "DI",
+        "name": "DISCO INFERNO",
+        "music_key": 10,
+        "faction": "nWo Wolfpac",
+        "base_index": 5,
+        "arena_1_or_16_index": 5,
+        "assignment": "direct"
+      },
+      {
+        "row": 18,
+        "code": "DD",
+        "name": "DOUG DELLINGER",
+        "music_key": 47,
+        "faction": "Hardcore",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 19,
+        "code": "EG",
+        "name": "EDDY GUERRERO",
+        "music_key": 13,
+        "faction": "Cruiserweight",
+        "base_index": 22,
+        "arena_1_or_16_index": 22,
+        "assignment": "direct"
+      },
+      {
+        "row": 20,
+        "code": "EB",
+        "name": "ERIC BISCHOFF",
+        "music_key": 64,
+        "faction": "nWo Black and White",
+        "base_index": 23,
+        "arena_1_or_16_index": 23,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 21,
+        "code": "EM",
+        "name": "ERNEST MILLER",
+        "music_key": 57,
+        "faction": "WCW",
+        "base_index": 18,
+        "arena_1_or_16_index": 18,
+        "assignment": "direct"
+      },
+      {
+        "row": 22,
+        "code": "GO",
+        "name": "GOLDBERG",
+        "music_key": 15,
+        "faction": "WCW",
+        "base_index": 7,
+        "arena_1_or_16_index": 7,
+        "assignment": "direct"
+      },
+      {
+        "row": 23,
+        "code": "HH",
+        "name": "HOLLYWOOD HOGAN",
+        "music_key": 16,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "direct"
+      },
+      {
+        "row": 24,
+        "code": "HO",
+        "name": "HORACE",
+        "music_key": 70,
+        "faction": "nWo Black and White",
+        "base_index": 23,
+        "arena_1_or_16_index": 23,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 25,
+        "code": "JH",
+        "name": "JIMMY HART",
+        "music_key": 48,
+        "faction": "Hardcore",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 26,
+        "code": "JG",
+        "name": "JUVENTUD GUERRERA",
+        "music_key": 17,
+        "faction": "Cruiserweight",
+        "base_index": 22,
+        "arena_1_or_16_index": 22,
+        "assignment": "direct"
+      },
+      {
+        "row": 27,
+        "code": "KA",
+        "name": "KANYON",
+        "music_key": 18,
+        "faction": "Hardcore",
+        "base_index": 8,
+        "arena_1_or_16_index": 8,
+        "assignment": "direct"
+      },
+      {
+        "row": 28,
+        "code": "KZ",
+        "name": "KAZ HAYASHI",
+        "music_key": 21,
+        "faction": "Cruiserweight",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "direct"
+      },
+      {
+        "row": 29,
+        "code": "KK",
+        "name": "KENNY KAOS",
+        "music_key": 73,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 30,
+        "code": "KN",
+        "name": "KEVIN NASH",
+        "music_key": 19,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 31,
+        "code": "BK",
+        "name": "KIDMAN",
+        "music_key": 3,
+        "faction": "Cruiserweight",
+        "base_index": 4,
+        "arena_1_or_16_index": 4,
+        "assignment": "direct"
+      },
+      {
+        "row": 32,
+        "code": "KO",
+        "name": "KONNAN",
+        "music_key": 20,
+        "faction": "WCW",
+        "base_index": 9,
+        "arena_1_or_16_index": 9,
+        "assignment": "direct"
+      },
+      {
+        "row": 33,
+        "code": "LP",
+        "name": "LA PARKA",
+        "music_key": 24,
+        "faction": "Cruiserweight",
+        "base_index": 22,
+        "arena_1_or_16_index": 22,
+        "assignment": "direct"
+      },
+      {
+        "row": 34,
+        "code": "LX",
+        "name": "LASH LEROUX",
+        "music_key": 49,
+        "faction": "Cruiserweight",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 35,
+        "code": "LL",
+        "name": "LEX LUGER",
+        "music_key": 22,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 36,
+        "code": "LJ",
+        "name": "LIZMARK JR.",
+        "music_key": 23,
+        "faction": "Cruiserweight",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 37,
+        "code": "NS",
+        "name": "NORMAN SMILEY",
+        "music_key": 71,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 38,
+        "code": "PI",
+        "name": "PRINCE IAUKEA",
+        "music_key": 59,
+        "faction": "Cruiserweight",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "direct"
+      },
+      {
+        "row": 39,
+        "code": "PS",
+        "name": "PSYCHOSIS",
+        "music_key": 28,
+        "faction": "Cruiserweight",
+        "base_index": 22,
+        "arena_1_or_16_index": 22,
+        "assignment": "direct"
+      },
+      {
+        "row": 40,
+        "code": "MM",
+        "name": "RANDY SAVAGE",
+        "music_key": 27,
+        "faction": "WCW",
+        "base_index": 11,
+        "arena_1_or_16_index": 11,
+        "assignment": "direct"
+      },
+      {
+        "row": 41,
+        "code": "RA",
+        "name": "RAVEN",
+        "music_key": 29,
+        "faction": "Hardcore",
+        "base_index": 12,
+        "arena_1_or_16_index": 12,
+        "assignment": "direct"
+      },
+      {
+        "row": 42,
+        "code": "RM",
+        "name": "REY MYSTERIO JR.",
+        "music_key": 30,
+        "faction": "Cruiserweight",
+        "base_index": 13,
+        "arena_1_or_16_index": 13,
+        "assignment": "direct"
+      },
+      {
+        "row": 43,
+        "code": "RF",
+        "name": "RIC FLAIR",
+        "music_key": 52,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 44,
+        "code": "RS",
+        "name": "RICK STEINER",
+        "music_key": 31,
+        "faction": "WCW",
+        "base_index": 14,
+        "arena_1_or_16_index": 14,
+        "assignment": "direct"
+      },
+      {
+        "row": 45,
+        "code": "SA",
+        "name": "SATURN",
+        "music_key": 32,
+        "faction": "Hardcore",
+        "base_index": 15,
+        "arena_1_or_16_index": 15,
+        "assignment": "direct"
+      },
+      {
+        "row": 46,
+        "code": "SH",
+        "name": "SCOTT HALL",
+        "music_key": 34,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 47,
+        "code": "SN",
+        "name": "SCOTT NORTON",
+        "music_key": 36,
+        "faction": "nWo Black and White",
+        "base_index": 23,
+        "arena_1_or_16_index": 23,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 48,
+        "code": "SS",
+        "name": "SCOTT STEINER",
+        "music_key": 38,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "direct"
+      },
+      {
+        "row": 49,
+        "code": "SG",
+        "name": "SGT. BUDDY LEE PARKER",
+        "music_key": 53,
+        "faction": "WCW",
+        "base_index": 24,
+        "arena_1_or_16_index": 25,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 50,
+        "code": "SO",
+        "name": "SONNY ONOO",
+        "music_key": 54,
+        "faction": "Hardcore",
+        "base_index": 19,
+        "arena_1_or_16_index": 19,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 51,
+        "code": "SM",
+        "name": "STEVE MCMICHAEL",
+        "music_key": 35,
+        "faction": "Horsemen",
+        "base_index": 20,
+        "arena_1_or_16_index": 20,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 52,
+        "code": "SY",
+        "name": "STEVIE RAY",
+        "music_key": 37,
+        "faction": "nWo Black and White",
+        "base_index": 23,
+        "arena_1_or_16_index": 23,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 53,
+        "code": "WS",
+        "name": "STING",
+        "music_key": 39,
+        "faction": "WCW",
+        "base_index": 16,
+        "arena_1_or_16_index": 16,
+        "assignment": "direct"
+      },
+      {
+        "row": 54,
+        "code": "ST",
+        "name": "WOLFPAC STING",
+        "music_key": 94,
+        "faction": "nWo Wolfpac",
+        "base_index": 21,
+        "arena_1_or_16_index": 21,
+        "assignment": "faction fallback"
+      },
+      {
+        "row": 55,
+        "code": "WR",
+        "name": "WRATH",
+        "music_key": 56,
+        "faction": "WCW",
+        "base_index": 17,
+        "arena_1_or_16_index": 17,
+        "assignment": "direct"
+      }
+    ],
+    "overlays": {
+      "FLUFF.OVR": {
+        "sha256": "c9ac5d762df33ea28646fa9364facbe8b47a2afeacb5f518320cdbfda890df73",
+        "direct_jal_sites": {
+          "selector": [],
+          "frontend_pool": [
+            "0x800bf324"
+          ]
+        }
+      },
+      "GAME.OVR": {
+        "sha256": "997d30dbe5aa2184a1d9f625ced31339073111d5a1c29917206827f8f0c534c4",
+        "direct_jal_sites": {
+          "selector": [],
+          "frontend_pool": []
+        }
+      }
+    },
+    "archive_status": "missing",
+    "archive_sha256": null,
+    "native_index_layout_matches": false,
+    "tracks": [],
+    "duplicate_payload_groups": []
+  },
+  "cross_revision_exact_payload_matches": []
+}

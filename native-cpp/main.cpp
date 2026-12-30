@@ -36,6 +36,7 @@
 #include "video_core.hpp"
 #include "str_probe.hpp"
 #include "asf_audio.hpp"
+#include "music_metadata.hpp"
 #include "caw_composition.hpp"
 #include <sstream>
 #include <cstdio>
@@ -65,7 +66,9 @@ enum ExternalCommand { EXT_OPTIONS=60,EXT_SHOW=61,EXT_IMPORT=62,EXT_RELOAD=63,EX
 // Only enabled by the standalone CTest command-line smoke mode.
 static bool externalSmoke=false;
 static mayhem::AsfAudioPlayer asfPlayer;
-static HWND asfPlayButton{},asfStopButton{};
+static HWND asfPlayButton{},asfStopButton{},musicSearch{};
+static bool musicIndexLayout=false;
+static std::string musicQuery;
 static std::vector<std::filesystem::path> externalSmokePaths;
 static unsigned externalSmokeContextCommand=0;
 static int externalSmokeOptionChoice=-1;
@@ -957,7 +960,13 @@ static ResourceNode* palette_bank(){
  for(auto& n:root->children)if(caw_is_palette_bank(n))return &n;
  return nullptr;
 }
-static int caw_tree_top(){return externalBaseTop+(caw_active()?(palette_bank()?106:80):0);}
+static bool music_active(){return root&&lower_asset(root->name)=="zzmusic.big";}
+static int music_index(const ResourceNode* n){
+ if(!music_active()||!musicIndexLayout||!n)return -1;
+ for(size_t i=0;i<root->children.size();++i)if(&root->children[i]==n)return int(i);
+ return -1;
+}
+static int caw_tree_top(){return externalBaseTop+(music_active()?28:caw_active()?(palette_bank()?106:80):0);}
 static bool palettes_expanded(){return palette_bank()&&SendMessageA(expandPalettes,BM_GETCHECK,0,0)==BST_CHECKED;}
 static char caw_state(const ResourceNode& n,const std::string& package){
  bool alternate=disc&&!disc->prototype&&SendMessageA(cawCompare,CB_GETCURSEL,0,0)==1;
@@ -998,6 +1007,14 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
  caw_descriptions[&n]=identity;
  }
  if(!external_active()&&lower_asset(n.name).ends_with(".pmc"))identity=pmc_bank_label(n.name);
+ if(music_active()){
+  if(&n==root.get())identity="Music / Entrance Themes";
+  else if(selected_asf(&n)){
+   const int index=music_index(&n);
+   if(!mayhem::music_matches(n.name,index,musicQuery))return;
+   identity=mayhem::music_label(index);
+  }
+ }
  if(identity.empty())identity=inherited;
  std::string label=n.name+(identity.empty()?"":" ["+identity+"]")+"  "+n.method;
  auto link=model_textures.find(lower_asset(n.name));if(!external_active()&&link!=model_textures.end())label+=" [Texture: "+link->second+"]";
@@ -1088,7 +1105,7 @@ static void open_disc(){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"PS1 disc images\0*.bin;*.cue;*.iso;*.ccd;*.img\0All files\0*.*\0";f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetOpenFileNameW(&f))return;
  auto next=std::make_unique<PSXDisc>(path);
- TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes})ShowWindow(h,SW_HIDE);disc=std::move(next);reset_motion_catalog();load_roster_names();load_model_links();verified_asset_identities.clear();native_model_banks.clear();verified_caw_labels=false;
+ TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes,musicSearch})ShowWindow(h,SW_HIDE);musicIndexLayout=false;disc=std::move(next);reset_motion_catalog();load_roster_names();load_model_links();verified_asset_identities.clear();native_model_banks.clear();verified_caw_labels=false;
  if(!disc->prototype){
  try{auto exe=disc->read("SLUS_009.63");auto fluff=disc->read("FLUFF.OVR");
   if(motionContextRules)motionContextRules->abilityFluffVerified=mayhem::pmcVerifyAbilityFluff(fluff,disc->prototype);verified_caw_labels=caw_retail_revision_matches(exe,fluff);}catch(const std::exception&){}
@@ -1282,6 +1299,7 @@ static void preview(ResourceNode* n);
 static void caw_layout(){
  RECT rc{};GetClientRect(win,&rc);int top=caw_tree_top();
  for(auto h:{cawFilter,cawCompare,cawPalette})ShowWindow(h,caw_active()?SW_SHOW:SW_HIDE);
+ ShowWindow(musicSearch,music_active()?SW_SHOW:SW_HIDE);
  ShowWindow(expandPalettes,palette_bank()?SW_SHOW:SW_HIDE);
  SendMessageA(cawCompare,CB_RESETCONTENT,0,0);
  if(disc&&disc->prototype)SendMessageA(cawCompare,CB_ADDSTRING,0,reinterpret_cast<LPARAM>("Compared with retail CAW_PSX.BIG"));
@@ -1305,6 +1323,17 @@ static void load_file(){
  auto b=disc->read(it->first);TraversalBudget budget;
  auto next=std::make_unique<ResourceNode>();if(movie_name(it->first)){next->name=it->first;next->method="PS1 XA movie";next->original=std::move(b);}else *next=resource_tree(it->first,b,budget);
  TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();caw_descriptions.clear();virtualPaletteItems.fill(nullptr);root=std::move(next);
+ musicIndexLayout=false;
+ if(music_active()&&root->children.size()==mayhem::musicMetadata.size()&&
+    std::all_of(root->children.begin(),root->children.end(),[](const auto& child){return selected_asf(&child)&&mayhem::ea_schl_header(child.original);})){
+   try{
+    auto exe=disc->read(disc->prototype?"PSX.EXE":"SLUS_009.63");
+    auto digest=mayhem::pmcHex(mayhem::pmcSha256(exe));
+    musicIndexLayout=digest==(disc->prototype?
+      "e9e68ac2f9e9f71c43526ea2744555849bb5f2ae1a622e36305f1080a1cefd8a":
+      "967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a");
+   }catch(const std::exception&){}
+ }
  populate_caw_previews();
  current_caw_crc=caw_active()?caw_revision_crc(root->original):0;
  if(auto* bank=palette_bank())virtualPalettes=caw_virtual_palettes(*bank);
@@ -2372,7 +2401,8 @@ static void preview(ResourceNode* n){
  }
  }else if(selected_asf(n)){
   if(!mayhem::ea_schl_header(n->original))throw std::runtime_error("Invalid EA SCHl .asf header");
-  info(n->name+" | EA SCHl ASF / PlayStation ADPCM | "+std::to_string(n->original.size())+" bytes | vgmstream decoding");
+  auto metadata=mayhem::music_label(music_index(n));
+  info(n->name+" | "+(metadata.empty()?"":metadata+" | ")+"EA SCHl ASF / PlayStation ADPCM | "+std::to_string(n->original.size())+" bytes | vgmstream decoding");
   if(!asfPlayer.loaded())SetWindowTextA(frameLabel,"Select Play ASF to decode and hear this track; original archive data is unchanged.");
   else update_asf_status();
   redraw_preview();return;
@@ -3004,6 +3034,9 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  visible_files.push_back("External Assets");SendMessageA(files,LB_ADDSTRING,0,reinterpret_cast<LPARAM>("External Assets"));
  tree=uiCreate(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,externalBaseTop,320,400,h,(HMENU)6,nullptr,nullptr);
  for(auto c:{files,tree}){SetWindowSubclass(c,external_drop_subclass,1,0);DragAcceptFiles(c,TRUE);}
+ musicSearch=uiCreate("EDIT","",WS_CHILD|WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,236,externalBaseTop,320,24,h,(HMENU)73,nullptr,nullptr);
+ SendMessageW(musicSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"Search music: wrestler, faction, title, filename"));
+ SendMessageA(musicSearch,EM_SETLIMITTEXT,255,0);
  cawFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,externalBaseTop,320,190,h,(HMENU)25,nullptr,nullptr);
  for(auto v:{"CAW: All records","CAW: Identical","CAW: Modified","CAW: Build-exclusive scoped keys","CAW: Unidentified menu identity","CAW: Not compared"})SendMessageA(cawFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
  for(auto preset:caw_named_presets){auto title="Preset sources (retail): "+std::string(preset);SendMessageA(cawFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(title.c_str()));}
@@ -3114,6 +3147,10 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
    asfPlayer.toggle();SetTimer(h,8,250,nullptr);update_asf_status();
   }break;
   case 72:if(selected_asf(selected)){asfPlayer.stop();update_asf_status();}break;
+  case 73:if(HIWORD(w)==EN_CHANGE&&music_active()){
+   char query[256]{};GetWindowTextA(musicSearch,query,int(sizeof(query)));musicQuery=query;
+   TreeView_DeleteAllItems(tree);clear_preview();insert(*root,TVI_ROOT);preview(root.get());
+  }break;
  case EXT_OPTIONS:if(previewFullscreen)toggle_fullscreen(h);external_menu(h);break;case EXT_SHOW:if(previewFullscreen)toggle_fullscreen(h);show_external();break;
  case EXT_IMPORT:if(previewFullscreen)toggle_fullscreen(h);external_import_selected(h);break;
  case EXT_RELOAD:if(previewFullscreen)toggle_fullscreen(h);external_reload();break;
