@@ -181,3 +181,7 @@ All 26 CD tracks, in album order. Associations are not exact recording matches. 
 | 26 | Bailando | Nitro Girls featuring Stephanie Marano | Nitro Girls |
 
 Sources: [album listing](https://www.wrestlingmedia.ws/music_tracks.php?id=33&ms=0), [contemporary Billboard, 1999-10-30](https://www.worldradiohistory.com/Archive-All-Music/Billboard/90s/1999/BB-1999-10-30.pdf#page=45). Billboard explicitly reports Slayer wrote Here Comes the Pain for Sid Vicious, not proof of broadcast entrance usage. No audio files imported or compared.
+
+## Original archive and decoded PCM verification
+
+Both original archives were parsed and all 52 ASF entries decoded with FFmpeg EA demuxer / PSX ADPCM decoder to stereo signed 16-bit PCM at 22050 Hz. Prototype SHA256 `8b50416def56c0ad68b4351ee47f214fce62161650af0111b4b16f0a5cd71e7f`; retail SHA256 `df30d0b89c651da6c982b2ee1ac0d4b60872cb97295e9e23a0ec6743152905a1`. Each has 26 entries and 24 distinct PCM hashes. IDs 1/25 and 2/24 are decoded duplicates. Only IDs 7 and 23 differ across revisions. ID 7 prototype 1625036 frames, retail 1621144 frames, first differing frame at 73.493333 s, 616 differing overlapping stereo frames, correlation 0.9999999977336814. ID 23 both 1516312 frames, 598999 differing frames, correlation 0.993549748088595. This is numerical comparison, not listening-based identification or CD recording verification. Original archives unchanged.
