@@ -1,0 +1,903 @@
+{
+  "scope": "56 active roster rows (55 people, Sting twice); WCW history centered on 1997–2001; not exhaustive across other promotions or every broadcast",
+  "native_revision": "July 1999 prototype and USA retail",
+  "audio_verified": false,
+  "sources": {
+    "T": "https://wcwthemecount-tonyville24.blogspot.com/2011/05/wcw-wrestlers.html",
+    "N": "https://en.wikipedia.org/wiki/List_of_New_World_Order_members",
+    "N2": "https://www.wcwsite.com/nwo-timeline",
+    "R": "https://www.voicesofwrestling.com/2022/03/17/scott-hall-was-the-bad-guy-with-great-music/",
+    "H": "https://www.thesmackdownhotel.com/wrestlers/hulk-hogan",
+    "A": "https://www.wrestlingmedia.ws/music_tracks.php?id=33&ms=0",
+    "L": "https://en.wikipedia.org/wiki/Latino_World_Order",
+    "F": "https://www.onlineworldofwrestling.com/profile/filthy-animals/",
+    "J": "https://en.wikipedia.org/wiki/Jersey_Triad",
+    "W": "https://en.wikipedia.org/wiki/Curt_Hennig",
+    "Q": "https://en.wikipedia.org/wiki/The_Four_Horsemen_%28professional_wrestling%29",
+    "E": "https://www.thesmackdownhotel.com/events-results/wcw/wcw-nitro-1999",
+    "D": "https://www.ddtdigest.com/updates/1998041m.htm",
+    "X": "https://en.wikipedia.org/wiki/Alex_Wright",
+    "S": "https://watch.plex.tv/en-GB/person/doug-dellinger",
+    "B": "https://www.worldradiohistory.com/Archive-All-Music/Billboard/90s/1999/BB-1999-10-30.pdf#page=45",
+    "P": "https://hiddenpalace.org/WCW_Mayhem_%28Jul_23%2C_1999_prototype%29",
+    "M": "https://www.mobygames.com/game/3945/wcw-mayhem/releases/",
+    "G": "https://gamefaqs.gamespot.com/ps/199282-wcw-mayhem/data"
+  },
+  "theme_families": {
+    "4": "Kidman theme",
+    "5": "Disco Fever / Disco theme",
+    "6": "Self High Five",
+    "7": "Invasion",
+    "8": "Kanyon theme / Jersey Triad",
+    "9": "Bow Wow Wow / K-Dogg theme",
+    "10": "Buff Daddy",
+    "11": "What A Mach / What Up Mach",
+    "12": "What About Me / Raven theme",
+    "13": "Psycho / Filthy Animals",
+    "14": "Dog Pound",
+    "15": "Saturn theme",
+    "16": "Sting / Crow Sting theme",
+    "17": "Wrath theme",
+    "18": "Cat's the Greatest",
+    "20": "Four Horsemen / Horsemen theme",
+    "21": "Wolfpac / nWo Red and Black / nWo Elite",
+    "23": "Rockhouse / nWo Black and White / nWo Hollywood / Outsiders"
+  },
+  "hypothesis_titles": {
+    "19": "Rap Sheet / Harlem Heat",
+    "22": "LWO / Latino World Order"
+  },
+  "rows": [
+    {
+      "code": "MG",
+      "name": "\"MEAN\" GENE OKERLUND",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Run for Your Life (A), Thunder 2000-08-16; interviewer, not routine wrestler entrance.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "AW",
+      "name": "ALEX WRIGHT",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Warped Mind (1994 onward); repackaged as Berlyn in August 1999; later Boogie Knights with Disco in 2000. No proof of Disco's solo music.",
+      "sources": [
+        "T",
+        "X"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "AA",
+      "name": "ARN ANDERSON",
+      "native_default_index": 20,
+      "historical_theme_family_indices": [
+        20
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Horsemen manager after retirement; Horsemen reunited 1998-09-14; theme logged at Souled Out 2000, not evidence of regular solo wrestling in 1999.",
+      "sources": [
+        "T",
+        "Q"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "BB",
+      "name": "BAM BAM BIGELOW",
+      "native_default_index": -1,
+      "historical_theme_family_indices": [
+        6
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Jersey Triad with DDP and Kanyon, May–September 1999; Self High Five on Thunder 1999-07-29 and with Kanyon on Nitro 1999-08-02; Skank on Thunder 1999-08-05. Native solo is silent.",
+      "sources": [
+        "T",
+        "J",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "BW",
+      "name": "BARRY WINDHAM",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "White Train with nWo quotes (Nitro 1998-11-30); Rockhouse with Hennig at Souled Out 1999; Road to Glory then Rap Is Crap / Good Old Boys with West Texas Rednecks in 1999. Earlier Horseman, but no specific use of the late Horsemen recording established.",
+      "sources": [
+        "T",
+        "W"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "BL",
+      "name": "BOBBY BLAZE",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Heavy Poop (Thunder 1999-02-18; group 1999-08-19); Highway undated 1999; Maniac Attack reported 1997. No ASF match established.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "BD",
+      "name": "BOBBY DUNCUM JR.",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Moon Valley (Thunder 1998-12-10); West Texas Rednecks with Hennig/Windham, Rap Is Crap instrumental (Nitro 1999-08-02), Good Old Boys. No established ASF for those titles.",
+      "sources": [
+        "T",
+        "W",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "BE",
+      "name": "BOBBY EATON",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Screaming Wheels (Thunder 1999-07-14); Mr. Pink with Kenny Kaos (Saturday Night 1999-01-09); earlier Midnight Express and Blue Bloods themes.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "BT",
+      "name": "BOOKER-T",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [
+        19
+      ],
+      "historical_evidence": "Rap Sheet (Harlem Heat, shared with Stevie Ray); later 2000 variations. #19 is a native generic shared index, not a verified Rap Sheet recording.",
+      "sources": [
+        "T",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "BH",
+      "name": "BRET HART",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Hitman in the House / Hitman Theme (1997–2000); Rockhouse on Nitro 1998-06-22 and 1999-12-27 (nWo 2000 period); not the same personal music as Booker T.",
+      "sources": [
+        "T",
+        "N"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "MB",
+      "name": "BUFF BAGWELL",
+      "native_default_index": 10,
+      "historical_theme_family_indices": [
+        10,
+        21,
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "American Males earlier; Tear It Up then Rockhouse (Nitro 1997-12-22), Wolfpac (Thunder 1999-03-04), Buff Daddy (Thunder 1999-04-15); left nWo Elite March 1999.",
+      "sources": [
+        "T",
+        "N"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "CG",
+      "name": "CHAVO GUERRERO JR.",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [
+        4
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Spin This (1997–2000); Kidman's theme with Kidman on Thunder 1999-01-21, with Kidman/Eddie on Nitro 1999-09-06; later Eddie's theme (Thunder 2000-12-20), MIA and Chavo's Groove. No automatic LWO association.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "CB",
+      "name": "CHRIS BENOIT",
+      "native_default_index": 20,
+      "historical_theme_family_indices": [
+        15,
+        20
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Replica (B), Coast, Horsemen (Nitro 1998-11-23), Black Knight (Thunder 1999-06-03); Saturn's theme with Saturn at Bash at the Beach 1999 and as trio with Malenko on Thunder 1999-07-22; Revolution theme by Nitro 1999-09-06.",
+      "sources": [
+        "T",
+        "Q",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "CJ",
+      "name": "CHRIS JERICHO",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Days of My Life (B), One Crazed Anarchist (1997–1999); left WCW in 1999. Native #19 does not establish either song.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "CH",
+      "name": "CURT HENNIG",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [
+        21,
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Rock Energy, Coast, Rockhouse (1997–98), Wolfpac (Nitro 1998-06-01); defected back to Hollywood in June 1998, B-Team early 1999; West Texas Rednecks with Rap Is Crap (Nitro 1999-07-26), Good Old Boys. Horsemen association brief; no late Horsemen recording assigned.",
+      "sources": [
+        "T",
+        "N",
+        "W",
+        "A"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "DM",
+      "name": "DEAN MALENKO",
+      "native_default_index": 20,
+      "historical_theme_family_indices": [
+        10,
+        15,
+        20
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Black Knight; Horsemen (Thunder 1998-10-22); Buff Daddy with Bagwell on Nitro 1999-06-28; Saturn's theme in trio on Thunder 1999-07-22; Revolution theme on Nitro 1999-09-06.",
+      "sources": [
+        "T",
+        "Q",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "DP",
+      "name": "DIAMOND DALLAS PAGE",
+      "native_default_index": 6,
+      "historical_theme_family_indices": [
+        6,
+        8
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Self High Five (1996–2001); Jersey Triad with Bigelow and Kanyon; Kanyon's theme listed for Triad (undated); later Dog instrumental (2001). #8 group link is reported but not dated.",
+      "sources": [
+        "T",
+        "J",
+        "A"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "DI",
+      "name": "DISCO INFERNO",
+      "native_default_index": 5,
+      "historical_theme_family_indices": [
+        5,
+        21
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Disco Fever; Wolfpac on Thunder 1999-02-18 and hybrid Disco Fever with Wolfpac audio; later Mamalukes, Filthy Animals and Boogie Knights (2000).",
+      "sources": [
+        "T",
+        "N"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "DD",
+      "name": "DOUG DELLINGER",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "WCW security official; no reliable personal entrance title located. Native fallback is not historical proof.",
+      "sources": [
+        "S"
+      ],
+      "confidence": "unresolved personal theme"
+    },
+    {
+      "code": "EG",
+      "name": "EDDY GUERRERO",
+      "native_default_index": 22,
+      "historical_theme_family_indices": [
+        4,
+        13
+      ],
+      "hypothesis_indices": [
+        22
+      ],
+      "historical_evidence": "LWO theme on Thunder 1998-11-05; Psycho with Rey (Nitro 1999-08-09) and solo at Halloween Havoc 1999; Kidman's theme with Chavo/Kidman (Nitro 1999-09-06); Filthy Animals music from October 1999; #22 LWO candidate only.",
+      "sources": [
+        "T",
+        "L",
+        "F",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "EB",
+      "name": "ERIC BISCHOFF",
+      "native_default_index": 23,
+      "historical_theme_family_indices": [
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Rockhouse (Nitro 1997-03-03); White Train with nWo quotes, later without quotes (Nitro 2000-04-12); nWo founder-era executive, Elite in 1999.",
+      "sources": [
+        "T",
+        "N"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "EM",
+      "name": "ERNEST MILLER",
+      "native_default_index": 18,
+      "historical_theme_family_indices": [
+        18
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Blues Breaker; Glacier theme (Nitro 1999-02-22); Cat's the Greatest (Uncensored 1999); Funk On Ah Roll (2000).",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "GO",
+      "name": "GOLDBERG",
+      "native_default_index": 7,
+      "historical_theme_family_indices": [
+        7
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Invasion from 1997; Megadeth's Crush 'Em at Road Wild 1999 (August, between prototype and retail build). Distinct commercial song, no known ASF index.",
+      "sources": [
+        "T",
+        "A"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "HH",
+      "name": "HOLLYWOOD HOGAN",
+      "native_default_index": 21,
+      "historical_theme_family_indices": [
+        21,
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Rockhouse (Road Wild 1996), Voodoo Child (Slight Return) and mix/quote variants 1997–99, Wolfpac (SuperBrawl IX and July 1999); American Made returned in 1999. Native solo #21 stays fixed even when faction changes.",
+      "sources": [
+        "T",
+        "N",
+        "H",
+        "R"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "HO",
+      "name": "HORACE",
+      "native_default_index": 23,
+      "historical_theme_family_indices": [
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Rockhouse (Nitro 1998-11-24); nWo B-Team, Hold Your Fire and Destroyer late 1999; American Made in 2000; reported Kidman theme with Kidman in 2000 (source date invalid, low confidence).",
+      "sources": [
+        "T",
+        "N"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "JH",
+      "name": "JIMMY HART",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Manager of First Family; Hugh Morrus theme reported Nitro 1999-11-15. Composer credit is not evidence of entrance use.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "JG",
+      "name": "JUVENTUD GUERRERA",
+      "native_default_index": 22,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [
+        22
+      ],
+      "historical_evidence": "Summer Night in Spain; LWO (World War 3 1998); Get Beck with Psychosis (Nitro 1999-07-26); Filthy with his quotes (2000). #22 LWO candidate only.",
+      "sources": [
+        "T",
+        "L"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "KA",
+      "name": "KANYON",
+      "native_default_index": 8,
+      "historical_theme_family_indices": [
+        6,
+        8,
+        12
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Kanyon title; Raven's theme with Raven (Thunder 1999-02-25); Self High Five with Bigelow (Nitro 1999-08-02), also Positively Kanyon in 2000; Jersey Triad.",
+      "sources": [
+        "T",
+        "J",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "KZ",
+      "name": "KAZ HAYASHI",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Tokyo Takeaway, Temple of the Dragon (Fall Brawl 1999); teamed with Saturn to Temple of the Dragon at World War 3 1998; later Jung Dragons.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "KK",
+      "name": "KENNY KAOS",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Mr. Pink with Bobby Eaton (Saturday Night 1999-01-09) and Prince Iaukea (Nitro 1999-08-30); previously High Voltage and teamed with Rick Steiner. No verified use of Dog Pound.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "KN",
+      "name": "KEVIN NASH",
+      "native_default_index": 21,
+      "historical_theme_family_indices": [
+        21,
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Rockhouse with Outsiders from 1996, Wolfpac from 1998; also with Sid and Rick Steiner on Nitro 1999-07-26; Rockhouse again in nWo 2000.",
+      "sources": [
+        "T",
+        "N",
+        "R",
+        "A"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "BK",
+      "name": "KIDMAN",
+      "native_default_index": 4,
+      "historical_theme_family_indices": [
+        4,
+        13,
+        20
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Kidman theme 1998–2000; Horsemen theme in trio with Benoit/Malenko (1999-04-22, reported); Psycho with Rey (Nitro 1999-09-20), later Filthy Animals; former Raven's Flock, no assumption of Raven's music.",
+      "sources": [
+        "T",
+        "F",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "KO",
+      "name": "KONNAN",
+      "native_default_index": 9,
+      "historical_theme_family_indices": [
+        9,
+        13,
+        21,
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Tear It Up and Rockhouse (Nitro 1998-04-20), Wolfpac (Nitro 1998-08-31); Psycho (Souled Out 1999); Bow Wow Wow (Spring Stampede 1999); Filthy Animals in late 1999. #9 title match is thematic, recording unverified.",
+      "sources": [
+        "T",
+        "N",
+        "F",
+        "A"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "LP",
+      "name": "LA PARKA",
+      "native_default_index": 22,
+      "historical_theme_family_indices": [
+        10
+      ],
+      "hypothesis_indices": [
+        22
+      ],
+      "historical_evidence": "Parental Advisory: Explicit Acts; LWO (Thunder 1999-01-07), Thunderstruck with Silver King; La Parka's music used for Psychosis/El Dandy on Nitro 1998-04-06; Buff Daddy with Bagwell (Thunder 1999-10-14). #22 LWO candidate only.",
+      "sources": [
+        "T",
+        "L",
+        "D"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "LX",
+      "name": "LASH LEROUX",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Runnin' Away instrumental, Slacker (Thunder 1999-05-27); Yadda Yadda with Norman and Iaukea (Nitro 1999-08-09); MIA in 2000.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "LL",
+      "name": "LEX LUGER",
+      "native_default_index": 21,
+      "historical_theme_family_indices": [
+        14,
+        21
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Wolfpac after joining May 1998; Total Package theme in October 1999; Dog Pound with Rick Steiner (Thunder 1999-10-14).",
+      "sources": [
+        "T",
+        "N"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "LJ",
+      "name": "LIZMARK JR.",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Yadda Yadda (1997–98), Bit By Bit (Nitro 1999-03-08); LWO membership/use not established by the checked LWO list. Do not infer from cruiserweight class.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "NS",
+      "name": "NORMAN SMILEY",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Yadda Yadda (1998–2000), used alongside Lash/Iaukea on Nitro 1999-08-09; earlier Twisted; matches Lizmark's earlier theme, not evidence for a particular ASF.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "PI",
+      "name": "PRINCE IAUKEA",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Prince Iaukea theme (1996–98); 1999 solo cues unresolved; Mr. Pink with Kenny Kaos (Nitro 1999-08-30), Yadda Yadda with Lash/Smiley (1999-08-09); later The Artist.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "PS",
+      "name": "PSYCHOSIS",
+      "native_default_index": 22,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [
+        22
+      ],
+      "historical_evidence": "Get Beck (1996–2000); LWO with Juventud on Nitro 1999-01-04; Summer Night in Spain with Juventud/Blitzkrieg (Nitro 1999-09-06); La Parka's music in trio (1998-04-06). #22 LWO candidate only.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "MM",
+      "name": "RANDY SAVAGE",
+      "native_default_index": 11,
+      "historical_theme_family_indices": [
+        11,
+        21,
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Pomp and Circumstance, Rockhouse (1997–98), Wolfpac (Nitro 1998-06-01); What A Mach / album What Up Mach from spring 1999; Team Madness in 1999.",
+      "sources": [
+        "T",
+        "N",
+        "A"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "RA",
+      "name": "RAVEN",
+      "native_default_index": 12,
+      "historical_theme_family_indices": [
+        12
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Short But Thick, What About Me (1998–99); theme with Kanyon (Thunder 1999-02-25), Saturn (1999-04-15), Saturn and Rey (1999-04-22). Flock earlier; no claim all members used recording.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "RM",
+      "name": "REY MYSTERIO JR.",
+      "native_default_index": 13,
+      "historical_theme_family_indices": [
+        4,
+        12,
+        13
+      ],
+      "hypothesis_indices": [
+        22
+      ],
+      "historical_evidence": "March of Death, LWO (Nitro 1999-01-11), Psycho (Uncensored 1999); Kidman theme with Kidman (Nitro 1999-01-04), Raven theme in trio (Thunder 1999-04-22); Filthy Animals later. #22 LWO candidate only.",
+      "sources": [
+        "T",
+        "L",
+        "F",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "RF",
+      "name": "RIC FLAIR",
+      "native_default_index": 20,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Also Sprach Zarathustra, including with Benoit (Nitro 1999-06-07); Horsemen leader (native #20) but no direct documented late Horsemen-theme entrance found in checked chronology. Do not equate classical solo theme with faction recording.",
+      "sources": [
+        "T",
+        "Q"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "RS",
+      "name": "RICK STEINER",
+      "native_default_index": 14,
+      "historical_theme_family_indices": [
+        14,
+        21
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Steinerized then Dog Pound (Thunder 1999-03-04); Wolfpac (Nitro 1999-05-24; with Nash/Sid 1999-07-26); Sid's music with Sid in August 1999.",
+      "sources": [
+        "T",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "SA",
+      "name": "SATURN",
+      "native_default_index": 15,
+      "historical_theme_family_indices": [
+        12,
+        15
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Saturn theme from 1998; Raven theme with Raven (Thunder 1999-04-15); shared own music with Benoit/Malenko July 1999, then Revolution from September 1999.",
+      "sources": [
+        "T",
+        "Q",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "SH",
+      "name": "SCOTT HALL",
+      "native_default_index": 21,
+      "historical_theme_family_indices": [
+        21,
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Rockhouse from 1996, turned on Nash and joined Hollywood May 1998; Wolfpac theme on Nitro 1999-01-11 after reunion. Outsiders originally both used Rockhouse.",
+      "sources": [
+        "T",
+        "N",
+        "R",
+        "N2"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "SN",
+      "name": "SCOTT NORTON",
+      "native_default_index": 23,
+      "historical_theme_family_indices": [
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Kamikaze, Tear It Up (Fall Brawl 1997), Rockhouse (Nitro 1998-08-24); nWo Hollywood/B-Team; Hyperdrive (Thunder 1999-09-30).",
+      "sources": [
+        "T",
+        "N"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "SS",
+      "name": "SCOTT STEINER",
+      "native_default_index": 21,
+      "historical_theme_family_indices": [
+        21,
+        23
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Steinerized with Rick; Rockhouse (Nitro 1998-11-05), Wolfpac (Nitro 1999-01-11), Rockhouse again in 2000; later siren theme. Not assumed to use Dog Pound.",
+      "sources": [
+        "T",
+        "N"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "SG",
+      "name": "SGT. BUDDY LEE PARKER",
+      "native_default_index": 24,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Rock Du Jour (Saturday Night 1999-02-06 and Thunder 1999-10-14); earlier cue unclear; Power Plant trainer.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "SO",
+      "name": "SONNY ONOO",
+      "native_default_index": 19,
+      "historical_theme_family_indices": [],
+      "hypothesis_indices": [],
+      "historical_evidence": "Pacific Zone (Nitro 1998-11-16); manager, no ASF match verified.",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "SM",
+      "name": "STEVE MCMICHAEL",
+      "native_default_index": 20,
+      "historical_theme_family_indices": [
+        20
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Coast, Unledded, Horsemen theme (Saturday Night 1999-01-09); departed WCW in 1999.",
+      "sources": [
+        "T",
+        "Q"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "SY",
+      "name": "STEVIE RAY",
+      "native_default_index": 23,
+      "historical_theme_family_indices": [
+        23
+      ],
+      "hypothesis_indices": [
+        19
+      ],
+      "historical_evidence": "Rap Sheet with Harlem Heat, Rockhouse (Nitro 1998-09-07); B-Team, reunited with Booker in 1999. #19 Rap Sheet candidate only.",
+      "sources": [
+        "T",
+        "N",
+        "E"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "WS",
+      "name": "STING",
+      "native_default_index": 16,
+      "historical_theme_family_indices": [
+        16,
+        21
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Man Called Sting, Crow-era Sting theme (Nitro 1997-12-29), Wolfpac theme in 1998; later Seek & Destroy (1999). Same human as ST, different game row.",
+      "sources": [
+        "T",
+        "N",
+        "B"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "ST",
+      "name": "WOLFPAC STING",
+      "native_default_index": 21,
+      "historical_theme_family_indices": [
+        16,
+        21
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Same human as WS; joined Wolfpac June 1998, red/black face paint; returned to Crow presentation in 1999. Did not actually join Hollywood despite shirt tease.",
+      "sources": [
+        "T",
+        "N",
+        "B"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    },
+    {
+      "code": "WR",
+      "name": "WRATH",
+      "native_default_index": 17,
+      "historical_theme_family_indices": [
+        17
+      ],
+      "hypothesis_indices": [],
+      "historical_evidence": "Wrath theme used in 1997–98; revised theme in 1998–99; later Kronik as Bryan Clark (2000).",
+      "sources": [
+        "T"
+      ],
+      "confidence": "dated secondary report or historical title; exact disc recording unverified"
+    }
+  ]
+}

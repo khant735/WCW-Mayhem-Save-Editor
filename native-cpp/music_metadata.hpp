@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
+#include "music_history.hpp"
 
 namespace mayhem {
 // Native zero-based BIG directory index, identical selector in the July and retail executables.
@@ -109,6 +110,8 @@ inline constexpr std::array<MusicRosterContext,56> musicRosterContext{{
 }};
 inline std::string music_context_note(std::string_view query){
  auto q=music_lower(query);
+ if(q.starts_with("history:"))return " | Reported real-life theme family (recording unverified)";
+ if(q.starts_with("candidate:"))return " | Historical title hypothesis only (not identified)";
  if(q.starts_with("switch:"))return " | Conditional solo faction/arena selection";
  if(q.starts_with("team:"))return " | Team selection with default roster factions (either player slot)";
  if(q.starts_with("common:"))return " | Conditional common-faction team selection";
@@ -117,17 +120,28 @@ inline std::string music_context_note(std::string_view query){
 inline bool music_matches(std::string_view filename,int index,std::string_view query){
  const auto q=music_lower(query);
  const bool solo=q.starts_with("switch:"),team=q.starts_with("team:"),common=q.starts_with("common:");
- if(solo||team||common){
+ const bool history=q.starts_with("history:"),candidate=q.starts_with("candidate:");
+ if(solo||team||common||history||candidate){
   if(index<0||index>=int(musicMetadata.size()))return false;
   auto name=q.substr(q.find(':')+1);
   const auto first=name.find_first_not_of(" \t");
   if(first==std::string::npos)return false;
   name=name.substr(first,name.find_last_not_of(" \t")-first+1);
   constexpr std::uint32_t commonMask=(1u<<19)|(1u<<20)|(1u<<21)|(1u<<23)|(1u<<24);
-  for(const auto& r:musicRosterContext)
-   if(music_lower(r.name).find(name)!=std::string::npos&&((solo?r.solo:team?r.team:commonMask)&(1u<<index)))return true;
+  static_assert(historicalMusicContext.size()==musicRosterContext.size());
+  if(history||candidate){
+   const auto* title=history?historicalThemeTitles[std::size_t(index)]:hypotheticalThemeTitles[std::size_t(index)];
+   if(music_lower(title).find(name)!=std::string::npos)return true;
+  }
+  for(std::size_t i=0;i<musicRosterContext.size();++i){
+   const auto& r=musicRosterContext[i];
+   const auto& h=historicalMusicContext[i];
+   const auto mask=history?h.themes:candidate?h.hypotheses:solo?r.solo:team?r.team:commonMask;
+   if(music_lower(r.name).find(name)!=std::string::npos&&(mask&(1u<<index)))return true;
+  }
   return false;
  }
  return q.empty()||music_lower(filename).find(q)!=std::string::npos||music_lower(music_label(index)).find(q)!=std::string::npos;
 }
 }
+
