@@ -1,3 +1,73 @@
+## 2026-12-31 — Extended Standing Stunned Time Period (200%)
+
+In the original, unmodified WCW Mayhem, performing rear (back) grapples such as Sting's **Scorpion Death Drop** can be extremely difficult. After stunning an opponent who is still standing, the normal recovery period often does not give the player enough time to walk around behind them and initiate the rear grapple before they fully recover.
+
+This GameShark modification extends the standing groggy (DAZED) recovery period to approximately **200% of its original duration** (twice as long), providing a more practical opportunity to move behind a stunned opponent and execute rear grapples and rear finishers. It targets both normal and button-assisted standing recovery, rather than slowing the entire game or the wrestlers' animations.
+
+**Compatibility:** PlayStation USA retail, SLUS-00963 only. Use the complete extended code below, not a combination with earlier standing-stun test codes.
+
+### GameShark — Standing Stunned Time Period 200%
+
+```text
+800212C4 0060
+800212C6 8CA3
+800212C8 FFFE
+800212CA 2442
+800212CC 003D
+800212CE 3863
+800212D0 0001
+800212D2 2C63
+800212D4 1021
+800212D6 0043
+800212D8 F650
+800212DA 0802
+800212DC 00C0
+800212DE A4A2
+D00BD934 0100
+800BD938 84B1
+D00BD934 0100
+800BD93A 0800
+D00BD934 0100
+800BD93C 0000
+D00BD934 0100
+800BD93E 0000
+D00C8044 0025
+800C8024 0000
+```
+
+### GameShark — Restore original standing stunned time period (100%)
+
+Disable the 200% code before enabling the restoration code. Restore the guarded gameplay instructions before clearing the injected routine, as listed below. A cold reset with the cheats disabled also restores the original unmodified game; do not resume a save state containing the modified instructions.
+
+```text
+D00BD934 0100
+800BD938 FFFE
+D00BD934 0100
+800BD93A 2442
+D00BD934 0100
+800BD93C 00C0
+D00BD934 0100
+800BD93E A4A2
+D00C8044 0025
+800C8024 FFFF
+800212C4 0000
+800212C6 0000
+800212C8 0000
+800212CA 0000
+800212CC 0000
+800212CE 0000
+800212D0 0000
+800212D2 0000
+800212D4 0000
+800212D6 0000
+800212D8 0000
+800212DA 0000
+800212DC 0000
+800212DE 0000
+```
+
+**Technical notes and verification:** The extended code uses a state-specific MIPS routine at `0x800212C4`–`0x800212DF` to reduce the extra button-assisted recovery decrement for standing DAZED state `0x3D` while retaining the stock decrement for other states. The guarded change at `0x800C8024` removes one of the two ordinary standing-groggy decrements (associated with animation `0x25`). The modification is designed to leave grounded recovery, normal strike reactions, automatic turning logic and animation speed unchanged. Original instruction values and timer arithmetic were verified offline; the preceding research reported approximately two seconds becoming four seconds in its timing model, and 1,953 non-groggy test fixtures matched the original logic. These are instruction-level results, not confirmation from a live match. In-game timing, compatibility and successful execution of Sting's Scorpion Death Drop still require gameplay testing. Enable the code before a fresh match and disable it before returning to the front end; the overlay guards reduce the chance of changing unrelated overlay data. No PPF patch is required.
+
 ## 2026-12-31 — Ring Size Scaler
 
 Select **ring.p3o**, **ringhigh.p3o** or **ringpsx.p3o**, then choose **Graphics (F9) > Ring Size Scaler**. The modeless panel has independent width (X) and length (Z) sliders from **0%–400%**, in 1% increments, with live percentage readouts and a reset to 100% on both axes. External static P3O models with ring-prefixed filenames are supported too.
