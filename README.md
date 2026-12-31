@@ -6,6 +6,8 @@ This experimental GameShark modification attempts to make gameplay more practica
 
 Unlike the preview-only Ring Size Scaler in the Asset Browser, this is an in-game RAM modification. It resizes the native ring meshes, separate turnbuckles and procedural ropes, and adjusts the identified horizontal gameplay boundaries, rope contact positions and corner movement targets.
 
+> **Work in progress (WIP) — Ring Size Modifier:** This GameShark code/hack is an experimental RAM patch, not a finished gameplay fix. Although the ring, ropes and several identified collision boundaries are resized, the overall game-world boundaries and the rest of the rendered 3D arena do not yet fully match the new scale. Additional work is needed to align wrestler movement and collision limits, the ringside floor and surrounding geometry (including barricades, steps, entrances and other arena objects) with the enlarged ring. Camera framing and remaining gameplay transitions also need further investigation. The mismatch may cause clipping, overlapping geometry or incorrect movement, especially at 150% and 200%. The 125% preset is recommended for initial testing, but all three are still WIP.
+
 **Compatibility:** PlayStation USA retail (`SLUS-00963`) only. No PPF patch is required.
 
 | Ring size | Width | Length | Height | Relative canvas area | Logical ring boundary (X/Z) | Apron boundary (X/Z) |
