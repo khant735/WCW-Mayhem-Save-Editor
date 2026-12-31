@@ -68,6 +68,7 @@ static bool externalSmoke=false;
 static mayhem::AsfAudioPlayer asfPlayer;
 static HWND asfPlayButton{},asfStopButton{},asfExportButton{},musicSearch{},musicResearchSearch{},musicResearchText{};
 static bool musicIndexLayout=false;
+static auto musicAnalysisRevision=mayhem::MusicAnalysisRevision::Unknown;
 static std::string musicQuery, musicResearchQuery;
 static std::vector<std::filesystem::path> externalSmokePaths;
 static unsigned externalSmokeContextCommand=0;
@@ -970,7 +971,7 @@ static int music_index(const ResourceNode* n){
 static void update_music_research(){
  if(!musicResearchText||!selected||!music_active()||previewFullscreen)return;
  if(selected!=root.get()&&!selected_asf(selected))return;
- auto report=mayhem::music_research_text(music_index(selected),selected->name,selected==root.get(),musicResearchQuery);
+ auto report=mayhem::music_research_text(music_index(selected),selected->name,selected==root.get(),musicResearchQuery,musicAnalysisRevision);
  SetWindowTextA(musicResearchText,report.c_str());
 }
 static void show_music_research(bool show){
@@ -1024,8 +1025,8 @@ static void insert(ResourceNode& n,HTREEITEM parent,std::string inherited={},std
   if(&n==root.get())identity="Music / Entrance Themes";
   else if(selected_asf(&n)){
    const int index=music_index(&n);
-   if(!mayhem::music_matches(n.name,index,musicQuery))return;
-   identity=mayhem::music_label(index);if(index>=0)identity+=mayhem::music_context_note(musicQuery);
+   if(!mayhem::music_matches(n.name,index,musicQuery,musicAnalysisRevision))return;
+   identity=mayhem::music_label(index,musicAnalysisRevision);if(index>=0)identity+=mayhem::music_context_note(musicQuery);
   }
  }
  if(identity.empty())identity=inherited;
@@ -1118,7 +1119,7 @@ static void open_disc(){
  wchar_t path[32768]{};OPENFILENAMEW f{};f.lStructSize=sizeof(f);f.hwndOwner=win;f.lpstrFile=path;f.nMaxFile=32768;f.lpstrFilter=L"PS1 disc images\0*.bin;*.cue;*.iso;*.ccd;*.img\0All files\0*.*\0";f.Flags=OFN_FILEMUSTEXIST|OFN_NOCHANGEDIR;
  if(!GetOpenFileNameW(&f))return;
  auto next=std::make_unique<PSXDisc>(path);
- TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes,musicSearch})ShowWindow(h,SW_HIDE);musicIndexLayout=false;disc=std::move(next);reset_motion_catalog();load_roster_names();load_model_links();verified_asset_identities.clear();native_model_banks.clear();verified_caw_labels=false;
+ TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();caw_descriptions.clear();root.reset();for(auto h:{cawFilter,cawCompare,cawPalette,expandPalettes,musicSearch})ShowWindow(h,SW_HIDE);musicIndexLayout=false;musicAnalysisRevision=mayhem::MusicAnalysisRevision::Unknown;disc=std::move(next);reset_motion_catalog();load_roster_names();load_model_links();verified_asset_identities.clear();native_model_banks.clear();verified_caw_labels=false;
  if(!disc->prototype){
  try{auto exe=disc->read("SLUS_009.63");auto fluff=disc->read("FLUFF.OVR");
   if(motionContextRules)motionContextRules->abilityFluffVerified=mayhem::pmcVerifyAbilityFluff(fluff,disc->prototype);verified_caw_labels=caw_retail_revision_matches(exe,fluff);}catch(const std::exception&){}
@@ -1336,7 +1337,7 @@ static void load_file(){
  auto b=disc->read(it->first);TraversalBudget budget;
  auto next=std::make_unique<ResourceNode>();if(movie_name(it->first)){next->name=it->first;next->method="PS1 XA movie";next->original=std::move(b);}else *next=resource_tree(it->first,b,budget);
  TreeView_DeleteAllItems(tree);externalCategoryItems.fill(nullptr);clear_preview();caw_descriptions.clear();virtualPaletteItems.fill(nullptr);root=std::move(next);
- musicIndexLayout=false;
+ musicIndexLayout=false;musicAnalysisRevision=mayhem::MusicAnalysisRevision::Unknown;
  if(music_active()&&root->children.size()==mayhem::musicMetadata.size()&&
     std::all_of(root->children.begin(),root->children.end(),[](const auto& child){return selected_asf(&child)&&mayhem::ea_schl_header(child.original);})){
    try{
@@ -1346,6 +1347,8 @@ static void load_file(){
       "e9e68ac2f9e9f71c43526ea2744555849bb5f2ae1a622e36305f1080a1cefd8a":
       "967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a");
    }catch(const std::exception&){}
+   // Native selector provenance and measured audio payload provenance are separate.
+   if(musicIndexLayout)musicAnalysisRevision=mayhem::music_analysis_revision(mayhem::pmcHex(mayhem::pmcSha256(b)));
  }
  populate_caw_previews();
  current_caw_crc=caw_active()?caw_revision_crc(root->original):0;
@@ -2414,7 +2417,7 @@ static void preview(ResourceNode* n){
  }
  }else if(selected_asf(n)){
   if(!mayhem::ea_schl_header(n->original))throw std::runtime_error("Invalid EA SCHl .asf header");
-  auto metadata=mayhem::music_label(music_index(n));if(!metadata.empty())metadata+=mayhem::music_context_note(musicQuery);
+  auto metadata=mayhem::music_label(music_index(n),musicAnalysisRevision);if(!metadata.empty())metadata+=mayhem::music_context_note(musicQuery);
   info(n->name+" | "+(metadata.empty()?"":metadata+" | ")+"EA SCHl ASF / PlayStation ADPCM | "+std::to_string(n->original.size())+" bytes | vgmstream decoding");
   if(!asfPlayer.loaded())SetWindowTextA(frameLabel,"Select Play ASF to decode and hear this track; original archive data is unchanged.");
   else update_asf_status();
@@ -3142,7 +3145,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  tree=uiCreate(WC_TREEVIEWA,"",WS_CHILD|WS_VISIBLE|WS_BORDER|TVS_HASLINES|TVS_LINESATROOT|TVS_HASBUTTONS,236,externalBaseTop,320,400,h,(HMENU)6,nullptr,nullptr);
  for(auto c:{files,tree}){SetWindowSubclass(c,external_drop_subclass,1,0);DragAcceptFiles(c,TRUE);}
  musicSearch=uiCreate("EDIT","",WS_CHILD|WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,236,externalBaseTop,320,24,h,(HMENU)73,nullptr,nullptr);
- SendMessageW(musicSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"Name/title | history: Hall | switch: Hall | team: Hall"));
+ SendMessageW(musicSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"Name/title | bpm: 110 | history: Hall | switch: Hall"));
  SendMessageA(musicSearch,EM_SETLIMITTEXT,255,0);
  cawFilter=uiCreate("COMBOBOX","",WS_CHILD|CBS_DROPDOWNLIST,236,externalBaseTop,320,190,h,(HMENU)25,nullptr,nullptr);
  for(auto v:{"CAW: All records","CAW: Identical","CAW: Modified","CAW: Build-exclusive scoped keys","CAW: Unidentified menu identity","CAW: Not compared"})SendMessageA(cawFilter,CB_ADDSTRING,0,reinterpret_cast<LPARAM>(v));
@@ -3168,7 +3171,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  asfStopButton=uiCreate("BUTTON","Stop ASF",WS_CHILD,682,76,110,24,h,(HMENU)72,nullptr,nullptr);
  asfExportButton=uiCreate("BUTTON","Export audio...",WS_CHILD|WS_TABSTOP,800,76,170,24,h,(HMENU)75,nullptr,nullptr);
  musicResearchSearch=uiCreate("EDIT","",WS_CHILD|WS_BORDER|WS_TABSTOP|ES_AUTOHSCROLL,564,132,440,24,h,(HMENU)74,nullptr,nullptr);
- SendMessageW(musicResearchSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"CD reference search (all 26; separate from ASF playback)"));
+ SendMessageW(musicResearchSearch,EM_SETCUEBANNER,FALSE,reinterpret_cast<LPARAM>(L"CD reference search | bpm: 110 | title, artist, wrestler"));
  SendMessageA(musicResearchSearch,EM_SETLIMITTEXT,255,0);
  musicResearchText=uiCreate("EDIT","",WS_CHILD|WS_BORDER|WS_TABSTOP|ES_MULTILINE|ES_READONLY|ES_AUTOVSCROLL|WS_VSCROLL,564,160,440,400,h,nullptr,nullptr,nullptr);
  SendMessageA(musicResearchText,EM_SETLIMITTEXT,65535,0);
@@ -3494,7 +3497,7 @@ static int external_gui_smoke(HWND h){
    ResourceNode track;track.name="test_"+std::to_string(i)+".asf";track.method="EA SCHl ASF audio";track.original=fixture;
    root->children.push_back(std::move(track));
   }
-  musicIndexLayout=false;preview(root.get());
+  musicIndexLayout=false;musicAnalysisRevision=mayhem::MusicAnalysisRevision::Unknown;preview(root.get());
   check(IsWindowVisible(asfExportButton)&&!IsWindowVisible(asfPlayButton),"Archive audio export controls missing");
   // A tree-search filter must not silently limit a full archive export.
   musicQuery="not present";auto audioDir=base/"flat audio";export_audio(1,&audioDir);

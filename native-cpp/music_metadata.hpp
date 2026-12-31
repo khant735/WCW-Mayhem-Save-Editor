@@ -7,6 +7,7 @@
 #include <cstdint>
 #include "music_history.hpp"
 #include "music_cd_reference.hpp"
+#include "music_analysis.hpp"
 
 namespace mayhem {
 // Native zero-based BIG directory index, identical selector in the July and retail executables.
@@ -43,10 +44,14 @@ inline constexpr std::array<MusicMetadata,26> musicMetadata{{
 inline std::string music_lower(std::string_view input){
  std::string out(input);for(auto& c:out)c=char(std::tolower(static_cast<unsigned char>(c)));return out;
 }
-inline std::string music_label(int index){
+inline std::string music_label(int index,MusicAnalysisRevision revision=MusicAnalysisRevision::Unknown){
  if(index<0||index>=int(musicMetadata.size()))return {};
  const auto& m=musicMetadata[std::size_t(index)];
- return "Music #"+std::to_string(index)+" - "+m.title+" | "+m.associations+" (native index; payload unverified)";
+ std::string out;
+ if(const auto* t=asf_tempo(index,revision))out=music_bpm_label(*t)+" | ";
+ out+="Music #"+std::to_string(index)+" - "+m.title+" | "+m.associations;
+ out+=asf_tempo(index,revision)?" (audited original payload)":" (native index; payload unverified)";
+ return out;
 }
 // Derived from native selector replay, not audio or observed real-life pairings.
 // Bit n = stream index n. No-music (-1) is deliberately absent from ASF search.
@@ -115,17 +120,22 @@ inline bool music_cd_matches(const MusicCdReference& row, std::string_view query
  const auto start=q.find_first_not_of(" \t");
  if(start==std::string::npos)return true;
  const auto term=q.substr(start,q.find_last_not_of(" \t")-start+1);
+ if(term.starts_with("bpm:")){
+  auto value=term.substr(4);const auto first=value.find_first_not_of(" \t");if(first==std::string::npos)return false;value=value.substr(first);
+  for(std::size_t i=0;i<musicCdReference.size();++i)if(std::string_view(row.title)==musicCdReference[i].title)return music_bpm_label(cdTempo[i]).find(value)!=std::string::npos;
+  return false;
+ }
  for(const auto* field:{row.title,row.artist,row.duration,row.confidence,row.usage,row.familySearch})
   if(music_lower(field).find(term)!=std::string::npos)return true;
  return false;
 }
-inline std::string music_research_text(int index, std::string_view filename, bool archiveRoot, std::string_view query){
+inline std::string music_research_text(int index, std::string_view filename, bool archiveRoot, std::string_view query,MusicAnalysisRevision revision=MusicAnalysisRevision::Unknown){
  std::string out;
  const bool native=index>=0&&index<int(musicMetadata.size());
  if(!archiveRoot){
   out=std::string(filename)+"\r\n";
   if(native){
-   out+=music_label(index)+"\r\n";
+   out+=music_label(index,revision)+"\r\n";
    const auto* title=historicalThemeTitles[std::size_t(index)];
    if(*title)out+="Reported historical theme family: "+std::string(title)+"\r\n";
    const auto* hypothesis=hypotheticalThemeTitles[std::size_t(index)];
@@ -136,29 +146,49 @@ inline std::string music_research_text(int index, std::string_view filename, boo
     people+=musicRosterContext[i].name;
    }
    if(!people.empty())out+="Reported historical roster associations: "+people+"\r\n";
-   if(index==1||index==25)out+="Archive audit: thunderf.asf (#1) and thunder.asf (#25) decode to identical PCM in both audited revisions.\r\n";
-   if(index==2||index==24)out+="Archive audit: nitrofe.asf (#2) and nitro.asf (#24) decode to identical PCM in both audited revisions.\r\n";
-   if(index==7)out+="Prototype Invasion is 176.508 ms longer; only the final 28 overlapping stereo frames differ.\r\n";
-   if(index==23)out+="Rockhouse / nWo Black and White: real-world shared theme; prototype and retail have equal length but distinct PCM. Different mix/master or voice-over remains unverified.\r\n";
-  }else out+="Native index not verified; no ASF association inferred.\r\n";
+   if(const auto* t=asf_tempo(index,revision)){
+    out+="Measured audio (vgmstream r2168): "+music_tempo_detail(*t)+"\r\n";
+    out+="Internal game audio: "+music_internal_audio_note(index)+"\r\n";
+    bool foundAudio=false;
+    for(const auto& m:audioMatches)if(m.asf==index){
+     foundAudio=true;out+="Audio comparison: CD "+std::to_string(m.cd)+" - "+musicCdReference[std::size_t(m.cd-1)].title+" | "+music_match_detail(m,revision)+"\r\n";
+    }
+    if(!foundAudio)out+="No supported CD recording match established in the full-track audit.\r\n";
+   }else out+="Measured ASF BPM and recording matches unavailable: original archive payload not verified.\r\n";
+  }else out+="Native index not verified; no ASF association or measured BPM inferred.\r\n";
+  out+="\r\n";
+ }
+ if(archiveRoot&&query.find_first_not_of(" \t")==std::string_view::npos){
+  out+="Full-track waveform/spectral audit (2026-12-31): 52 original ASF entries, 26 distinct decoded ASF recordings, 26 CD FLAC tracks; 1,326 distinct pair comparisons.\r\n";
+  if(revision!=MusicAnalysisRevision::Unknown){
+   out+="Verified archive - "+std::string(revision==MusicAnalysisRevision::Prototype?"July prototype":"USA retail")+" | ASF estimated tempo (half/double-time alternatives):\r\n";
+   for(std::size_t i=0;i<asfTempo.size();++i)out+="#"+std::to_string(i)+" "+asfTempo[i].filename+" | "+music_bpm_label(*asf_tempo(int(i),revision))+"\r\n";
+  }else out+="Original archive payload not verified; ASF measured BPM not applied.\r\n";
   out+="\r\n";
  }
  out+="WCW MAYHEM: THE MUSIC (1999) - Tommy Boy TBCD 1353\r\n";
- out+="CD reference only. Track numbers are 1-based; ASF selectors are 0-based. No CD recording has been matched to ASF audio.\r\n";
- out+="Search all 26 CD tracks by title, artist, wrestler, faction or confidence.\r\n";
+ out+="CD reference only. Track numbers are 1-based; ASF selectors are 0-based. CD BPM and audio match findings refer only to the audited original recordings, not extra playable game assets or modified ASF files.\r\n";
+ out+="Search all 26 CD tracks by title, artist, wrestler, faction, confidence or bpm: 110. Coverage is strong-window coverage, not an identity probability.\r\n";
  const bool searching=query.find_first_not_of(" \t")!=std::string_view::npos;
  unsigned found=0;
  for(std::size_t i=0;i<musicCdReference.size();++i){
   const auto& row=musicCdReference[i];
-  if(searching?!music_cd_matches(row,query):(!archiveRoot&&(!native||row.relatedAsf!=index)))continue;
+  bool audioRelated=false;for(const auto& m:audioMatches)if(m.asf==index&&m.cd==int(i+1))audioRelated=true;
+  if(searching?!music_cd_matches(row,query):(!archiveRoot&&(!native||(row.relatedAsf!=index&&!(revision!=MusicAnalysisRevision::Unknown&&audioRelated)))))continue;
   ++found;
-  out+="\r\nCD "+std::to_string(i+1)+" | "+row.title+" | "+row.duration+"\r\nArtist: "+row.artist+"\r\nStatus: "+row.confidence+"\r\n";
-  out+=row.relatedAsf>=0?"Related native theme family: ASF #"+std::to_string(row.relatedAsf)+" (recording unverified)\r\n":"No identified native ASF match.\r\n";
+  out+="\r\nCD "+std::to_string(i+1)+" | "+row.title+" | "+row.duration+"\r\nArtist: "+row.artist+"\r\nHistorical status: "+row.confidence+"\r\n";
+  out+="Measured CD tempo: "+music_tempo_detail(cdTempo[i],i==16||i==21)+"\r\n";
+  out+=row.relatedAsf>=0?"Related native theme family: ASF #"+std::to_string(row.relatedAsf)+" (historical association)\r\n":"No identified native ASF match by historical association.\r\n";
+  bool matched=false;
+  for(const auto& m:audioMatches)if(m.cd==int(i+1)){
+   matched=true;out+="Audited original ASF #"+std::to_string(m.asf)+" "+asfTempo[std::size_t(m.asf)].filename+" | "+music_match_detail(m,revision)+"\r\n";
+  }
+  if(!matched)out+="Audio audit: no supported ASF recording match established.\r\n";
   out+=std::string(row.usage)+"\r\n";
   if(*row.evidence)out+="Evidence: "+std::string(row.evidence)+"\r\n";
  }
  if(!found)out+=searching?"\r\nNo CD reference matches this search.\r\n":"\r\nNo CD theme-family link established for this ASF. Clear/select archive root or search by title, artist or person to explore the separate catalogue.\r\n";
- out+="\r\nAlbum track listing: https://www.wrestlingmedia.ws/music_tracks.php?id=33&ms=0\r\nTOC: https://musicbrainz.org/cdtoc/6e13bTCv7w4dWBZnjHQAKQMznqU-\r\nResearch: research/2026-12-30-asf-cd-reference.md\r\n";
+ out+="\r\nAlbum track listing: https://www.wrestlingmedia.ws/music_tracks.php?id=33&ms=0\r\nTOC: https://musicbrainz.org/cdtoc/6e13bTCv7w4dWBZnjHQAKQMznqU-\r\nResearch: research/2026-12-31-asf-cd-full-track-audit.md; historical sources: research/2026-12-30-asf-cd-reference.md\r\n";
  return out;
 }
 inline std::string music_context_note(std::string_view query){
@@ -170,8 +200,12 @@ inline std::string music_context_note(std::string_view query){
  if(q.starts_with("common:"))return " | Conditional common-faction team selection";
  return {};
 }
-inline bool music_matches(std::string_view filename,int index,std::string_view query){
+inline bool music_matches(std::string_view filename,int index,std::string_view query,MusicAnalysisRevision revision=MusicAnalysisRevision::Unknown){
  const auto q=music_lower(query);
+ if(q.starts_with("bpm:")){
+  auto value=q.substr(4);const auto first=value.find_first_not_of(" \t");if(first==std::string::npos)return false;value=value.substr(first,value.find_last_not_of(" \t")-first+1);
+  const auto* t=asf_tempo(index,revision);return t&&music_bpm_label(*t).find(value)!=std::string::npos;
+ }
  const bool solo=q.starts_with("switch:"),team=q.starts_with("team:"),common=q.starts_with("common:");
  const bool history=q.starts_with("history:"),candidate=q.starts_with("candidate:");
  if(solo||team||common||history||candidate){
@@ -196,7 +230,7 @@ inline bool music_matches(std::string_view filename,int index,std::string_view q
   }
   return false;
  }
- return q.empty()||music_lower(filename).find(q)!=std::string::npos||music_lower(music_label(index)).find(q)!=std::string::npos;
+ return q.empty()||music_lower(filename).find(q)!=std::string::npos||music_lower(music_label(index,revision)).find(q)!=std::string::npos;
 }
 }
 
