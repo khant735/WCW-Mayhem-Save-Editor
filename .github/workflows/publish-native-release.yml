@@ -5,14 +5,9 @@ on:
       run_id:
         description: Successful source Actions run ID
         required: true
-        default: '50280224880'
       tag:
         description: Release tag
         required: true
-        default: v0.1.0-alpha.20261218
-  push:
-    paths:
-      - '.github/workflows/publish-native-release.yml'
 permissions:
   actions: read
   contents: write
@@ -25,8 +20,8 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      RUN_ID: ${{ inputs.run_id || '50280224880' }}
-      TAG: ${{ inputs.tag || 'v0.1.0-alpha.20261218' }}
+      RUN_ID: ${{ inputs.run_id }}
+      TAG: ${{ inputs.tag }}
     steps:
       - name: Verify and publish exact build
         shell: bash
@@ -37,17 +32,31 @@ jobs:
           test "$(jq -r .conclusion <<< "$run")" = success
           sha=$(jq -r .head_sha <<< "$run")
           date=$(jq -r .created_at <<< "$run" | cut -c1-10)
-          artifact=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts" --jq '[.artifacts[] | select(.name == "WCW-Mayhem-Native-Windows" and .expired == false)] | if length == 1 then .[0] else error("Expected exactly one artifact") end')
-          id=$(jq -r .id <<< "$artifact")
-          zip=WCW-Mayhem-Native-Windows.zip
-          gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$zip"
-          unzip -t "$zip"
-          digest=$(jq -r '.digest // empty' <<< "$artifact")
-          if [[ "$digest" == sha256:* ]]; then
-            echo "${digest#sha256:}  $zip" | sha256sum -c -
-          fi
           if gh release view "$TAG" >/dev/null 2>&1; then
             echo "Release already exists; refusing to overwrite."
             exit 1
           fi
-          gh release create "$TAG" "$zip" --target "$sha" --prerelease --title "WCW Mayhem Save Editor – Native Windows Build ($date)" --notes "Development build from Actions run https://github.com/$GH_REPO/actions/runs/$RUN_ID. Source commit: $sha. Native Windows build; work in progress."
+          artifacts=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID/artifacts?per_page=100")
+          download_artifact() {
+            local name="$1" zip="$1.zip" artifact id digest
+            artifact=$(jq -e --arg name "$name" '[.artifacts[] | select(.name == $name and .expired == false)] | if length == 1 then .[0] else error("Expected exactly one non-expired artifact: " + $name) end' <<< "$artifacts")
+            id=$(jq -r .id <<< "$artifact")
+            gh api "repos/$GH_REPO/actions/artifacts/$id/zip" > "$zip"
+            unzip -t "$zip"
+            digest=$(jq -r '.digest // empty' <<< "$artifact")
+            if [[ "$digest" == sha256:* ]]; then
+              echo "${digest#sha256:}  $zip" | sha256sum -c -
+            fi
+          }
+          app=WCW-Mayhem-Asset-Browser-Windows
+          dev=WCW-Mayhem-Developer-Tools-Windows
+          download_artifact "$app"
+          download_artifact "$dev"
+          test "$(unzip -Z1 "$app.zip")" = WCWMayhemAssetBrowser.exe
+          dev_entries=$(unzip -Z1 "$dev.zip")
+          test -n "$dev_entries"
+          if grep -qEv '^Mayhem[^/]*\.exe$' <<< "$dev_entries"; then
+            echo "Unexpected contents in developer archive"
+            exit 1
+          fi
+          gh release create "$TAG" "$app.zip" "$dev.zip" --target "$sha" --prerelease --title "WCW Mayhem Save Editor – Native Windows Build ($date)" --notes "Development build from Actions run https://github.com/$GH_REPO/actions/runs/$RUN_ID. Source commit: $sha. Asset Browser and developer diagnostic/test tools are separate downloads. External vgmstream and FFmpeg tools are not bundled."

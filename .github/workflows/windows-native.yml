@@ -30,11 +30,52 @@ jobs:
         run: cmake --build build --config Release --parallel
       - name: Test
         run: ctest --test-dir build -C Release --output-on-failure
-      - uses: actions/upload-artifact@v4
+      - name: Stage separate Windows packages
+        shell: pwsh
+        run: |
+          $releaseDir = Join-Path $PWD 'build/Release'
+          $appDir = Join-Path $PWD 'dist/asset-browser'
+          $devDir = Join-Path $PWD 'dist/developer-tools'
+          $browser = 'WCWMayhemAssetBrowser.exe'
+          New-Item -ItemType Directory -Path $appDir, $devDir -Force | Out-Null
+          Copy-Item -LiteralPath (Join-Path $releaseDir $browser) -Destination $appDir
+          $tools = @(Get-ChildItem -LiteralPath $releaseDir -Filter '*.exe' -File |
+            Where-Object { $_.Name -ne $browser })
+          if ($tools.Count -eq 0) { throw 'No developer executables were built' }
+          $unexpected = @($tools | Where-Object { $_.Name -notlike 'Mayhem*.exe' })
+          if ($unexpected.Count -gt 0) {
+            throw "Unexpected executable(s); review packaging: $($unexpected.Name -join ', ')"
+          }
+          foreach ($tool in $tools) {
+            Copy-Item -LiteralPath $tool.FullName -Destination $devDir
+          }
+          Write-Host "Asset Browser: $browser"
+          Write-Host "Developer tools ($($tools.Count)): $($tools.Name -join ', ')"
+      - name: Smoke test standalone Asset Browser package
+        shell: pwsh
+        timeout-minutes: 2
+        run: |
+          $appDir = (Resolve-Path 'dist/asset-browser').Path
+          $files = @(Get-ChildItem -LiteralPath $appDir -Force)
+          if ($files.Count -ne 1 -or $files[0].Name -ne 'WCWMayhemAssetBrowser.exe') {
+            throw 'Asset Browser package must contain only the standalone application'
+          }
+          $exe = Join-Path $appDir 'WCWMayhemAssetBrowser.exe'
+          $process = Start-Process -FilePath $exe -ArgumentList '--external-gui-smoke' -WorkingDirectory $appDir -PassThru -Wait
+          if ($process.ExitCode -ne 0) {
+            throw "Standalone Asset Browser smoke test failed (exit $($process.ExitCode))"
+          }
+      - name: Upload Asset Browser package
+        uses: actions/upload-artifact@v4
         with:
-          name: WCW-Mayhem-Native-Windows
-          path: |
-            build/Release/*.exe
+          name: WCW-Mayhem-Asset-Browser-Windows
+          path: dist/asset-browser/WCWMayhemAssetBrowser.exe
+          if-no-files-found: error
+      - name: Upload developer tools package
+        uses: actions/upload-artifact@v4
+        with:
+          name: WCW-Mayhem-Developer-Tools-Windows
+          path: dist/developer-tools/*.exe
           if-no-files-found: error
   vulkan-shaders:
     runs-on: ubuntu-latest

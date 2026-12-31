@@ -1,3 +1,16 @@
+## 2026-12-31 — Separate Windows Asset Browser and developer downloads
+
+Every successful [Windows native build](https://github.com/khant735/WCW-Mayhem-Save-Editor/actions/workflows/windows-native.yml) now produces two separate Windows x64 ZIP downloads in the run's **Artifacts** section:
+
+- **WCW-Mayhem-Asset-Browser-Windows.zip** — `WCWMayhemAssetBrowser.exe` only. Use this for normal disc browsing, model/texture preview, PMC animation playback, external assets, CAW reconstruction, rendering and export.
+- **WCW-Mayhem-Developer-Tools-Windows.zip** — the separately compiled Mayhem audit, diagnostic and regression-test executables. These are optional for ordinary users; their source code and automated CTest coverage are retained. The main application is not duplicated in this package.
+
+Both downloads come from the same tested build. CI runs the existing complete regression suite and additionally runs the browser's synthetic GUI smoke test from the isolated application package, without the developer executables beside it. The `mayhem-spirv` artifact is an intermediate shader build input; users do not need to download it, because the shaders are embedded in the browser. Windows and supported graphics runtime/driver requirements remain unchanged.
+
+The separate external media tools are **not** compiled or bundled by CI: install vgmstream and FFmpeg as described in the audio export section below. ASF playback and WAV export need `vgmstream-cli.exe` and its accompanying DLLs; MP3 export additionally needs FFmpeg with its built-in libmp3lame encoder (no separate `lame.exe` is required). Video preview uses `ffplay.exe`, and MP4 conversion and animated PNG/GIF export use `ffmpeg.exe`; for those media functions, place the tools beside the browser or put their directory on PATH. Keep these optional tools when replacing the main application with a newer build.
+
+The [native release publishing workflow](https://github.com/khant735/WCW-Mayhem-Save-Editor/actions/workflows/publish-native-release.yml) can publish both verified ZIPs from a specified successful split-package Actions run under a new release tag. Previously published releases and build artifacts are not changed.
+
 ## 2026-12-31 — Full-track audio comparison and BPM in the Asset Viewer
 
 The USA retail and July prototype ZZMUSIC.BIG archive entries and all 26 tracks of **WCW Mayhem: The Music** have been analyzed end-to-end, using **vgmstream r2168 exclusively for ASF decoding**. The viewer now displays estimated BPM (including half/double-time alternatives) in the ASF tree and detailed research pane, with tempo-window variation, decoded duration, audio evidence and internal archive relationships. The independent CD catalogue displays the same tempo fields for every CD entry. Use `bpm: 110` in either search field. Select the archive root for the complete measured ASF overview and CD catalogue. The two short speech interludes have unreliable rhythmic estimates rather than established musical BPM.
