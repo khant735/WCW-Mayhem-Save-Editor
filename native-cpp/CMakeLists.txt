@@ -157,3 +157,8 @@ if(BUILD_TESTING)
   add_executable(MayhemP3OResolutionTest p3o_resolution_test.cpp)
   add_test(NAME p3o_resolution COMMAND MayhemP3OResolutionTest)
 endif()
+
+if(BUILD_TESTING)
+  add_executable(MayhemRingColoursTest ring_colours_test.cpp)
+  add_test(NAME ring_colours COMMAND MayhemRingColoursTest)
+endif()

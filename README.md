@@ -1,3 +1,13 @@
+## 2026-12-31 — Ring Colour Editor and historical presets
+
+Select **ring.p3o**, **ringhigh.p3o** or **ringpsx.p3o** in the Asset Browser, then open **Graphics / F9 > Ring Colour Editor**. Independently choose RGB colours for all **12 rope segments** (four sides × three heights) and **12 turnbuckle pads** (four corners × three heights). The modeless editor has colour swatches, bulk assignment, native-pad and original-model resets, and save/load of portable `.ringcolours` presets.
+
+Historical-inspired presets include NWA/JCP red/white/blue, 1989 blue/white/yellow, early WCW blue/black/yellow, mixed blue/yellow pads, mid-1990s black ropes with yellow pads and late-1990s black ropes with red pads. All-white and all-red rope combinations are custom options, not claimed as verified pre-1999 configurations. Exact shades and corner assignments are illustrative.
+
+The editor assembles the four original separate corner models for ring/ringhigh, retains the legacy ringpsx corners and adds independent procedural preview ropes between native pad anchors. Mat, apron, post, connecting hardware, original assets and native raw/OBJ exports are unchanged. PNG exports show the active preview. For the exact original externally imported ring/ringhigh, import all four matching tbuckle P3O/PTL pairs as well; arbitrary custom geometry is not automatically classified. Save a preset before changing assets to reuse the configuration.
+
+Read-only archive tests passed for all three ring models on both USA retail and July prototype, including independently editing each of the 24 components. See the [ring colour editor research and validation details](research/2026-12-31-ring-colour-editor.md).
+
 ## 2026-12-31 — P3O material-table and texture-slot correction
 
 The static P3O decoder now uses the material-name table offset stored in the model header instead of assuming it begins immediately after the polygon packets. This fixes the legacy `entrance.p3o` and `bg_psx.p3o` material names in both the USA retail and July prototype versions.

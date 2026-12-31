@@ -10,6 +10,7 @@
 #include <shlobj.h> // DROPFILES for native drag-and-drop smoke test
 #include "external_assets.hpp"
 #include "arena_lighting.hpp"
+#include "ring_colours.hpp"
 #include <pdh.h>
 #include <pdhmsg.h>
 #include <memory>
@@ -155,7 +156,16 @@ static int preview_height(HWND h){RECT r{};GetClientRect(h,&r);return previewFul
 static int preview_x(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(564);}
 static int preview_y(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(motion_controls_visible()?260:210);}
 static double modelPhase=0;
-static HWND arenaEditorWindow{};
+static HWND arenaEditorWindow{},ringEditorWindow{};
+static mayhem::RingColours ringSettings;
+static std::optional<mayhem::RingAssembly> ringAssembly;
+static std::optional<mayhem::ObjModel> ringPreviewModel;
+static std::vector<wcw::Image> ringOriginalTextures;
+static std::optional<mayhem::RingRgb> ringSmokeColour;
+static void clear_ring_preview(){
+ if(ringEditorWindow)DestroyWindow(ringEditorWindow);
+ ringAssembly.reset();ringPreviewModel.reset();ringOriginalTextures.clear();ringSettings={};
+}
 static mayhem::ArenaLightRig arenaRig;
 static mayhem::ArenaLightSettings arenaLighting;
 static double arenaClock=0;
@@ -359,7 +369,7 @@ static void update_asf_status(){
 static void info(const std::string& s){SetWindowTextA(status,s.c_str());}
 static void error(const std::exception& e){info(e.what());if(externalSmoke){externalSmokeError=e.what();return;}MessageBoxA(win,e.what(),"Asset browser",MB_OK|MB_ICONERROR);}
 static void redraw_preview(){RECT r{};GetClientRect(win,&r);if(!previewFullscreen){r.left=ui_px(564);r.top=ui_px(132);r.bottom=std::max(r.top,r.bottom-ui_px(36));}InvalidateRect(win,&r,FALSE);}
-static void clear_preview(){for(auto h:{musicResearchSearch,musicResearchText})if(h)ShowWindow(h,SW_HIDE);asfPlayer.close();if(win)KillTimer(win,8);show_asf_controls(false);KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
+static void clear_preview(){clear_ring_preview();for(auto h:{musicResearchSearch,musicResearchText})if(h)ShowWindow(h,SW_HIDE);asfPlayer.close();if(win)KillTimer(win,8);show_asf_controls(false);KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;hide_gpu();hide_diagnostics();KillTimer(win,2);reset_motion_selection();selected=nullptr;image={};bgra.clear();modelReport.clear();modelCamera={};modelTextureImages.clear();modelMipChains.clear();show_model_controls(false);palette_controls(false);redraw_preview();}
 static std::map<std::string,std::string> roster_names;
 static std::map<std::string,std::string> model_textures;
 static std::map<std::string,std::string> linked_identities;
@@ -2399,7 +2409,7 @@ static void record_render(PreviewClock::time_point started){
 static void preview(ResourceNode* n){
  if(!n||!is_model_name(n->name)){hide_gpu();hide_diagnostics();}
  bool changed=n!=selected;
- if(changed){asfPlayer.close();KillTimer(win,8);externalPreview={};KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;}
+ if(changed){clear_ring_preview();asfPlayer.close();KillTimer(win,8);externalPreview={};KillTimer(win,7);if(arenaEditorWindow)DestroyWindow(arenaEditorWindow);arenaLighting={};arenaRig={};arenaLightNote.clear();arenaLast=0;arenaClock=0;}
  if(changed){hide_diagnostics();reset_motion_selection();KillTimer(win,2);SendMessageA(modelEffect,CB_SETCURSEL,0,0);KillTimer(win,1);playing=false;frame=0;modelCamera={};SetWindowTextA(playSprite,"Play sprites");}frameCount=0;
  image={};bgra.clear();SetWindowTextA(frameLabel,"");selected=n;modelReport.clear();{RECT rc{};GetClientRect(win,&rc);const bool model=n&&is_model_name(n->name);uiMove(frameLabel,564,model?184:104,std::max(0,ui_logical(rc.right)-572),24,TRUE);}show_model_controls(n&&is_model_name(n->name));show_motion_controls(n&&is_model_name(n->name)&&motion_model_available());int pal=virtual_palette_index(n);palette_controls(pal>=0);show_asf_controls(selected_asf(n));if(music_active()&&n==root.get())ShowWindow(asfExportButton,SW_SHOW);show_music_research(music_active()&&n&&(n==root.get()||selected_asf(n)));if(!n){redraw_preview();return;}
  if(!playing){
@@ -2440,7 +2450,7 @@ static void preview(ResourceNode* n){
   }
   show_motion_controls(motion_model_available());
   if(motion_model_available()&&!previewFullscreen){RECT rc{};GetClientRect(win,&rc);uiMove(frameLabel,974,184,std::max(0,ui_logical(rc.right)-982),24,TRUE);}
-  auto model=current_motion_model(*n);
+  auto model=ringPreviewModel?*ringPreviewModel:current_motion_model(*n);
   if(changed&&external_active()&&!model.skeletalPose){
    auto key=selected_external_key();auto it=externalAssets.files.find(key);
    if(it!=externalAssets.files.end()){auto path=it->second.path;path.replace_extension(".lights");std::ifstream rig(path);
@@ -2480,6 +2490,7 @@ static void preview(ResourceNode* n){
    if(!motionStandalone)modelReport+="\nScene: "+std::to_string(1+sceneVisibleCount)+" / "+std::to_string(mayhem::pmcSceneCapacity)+" characters | "+std::to_string(sceneAutoCount)+" response tracks | "+std::to_string(sceneStaticCount)+" static/bind | "+std::to_string(sceneUniquePoses)+" distinct character poses | "+std::to_string(sceneTextureSlots.size())+" shared texture sets | "+std::to_string(motionDuration)+" scene ticks"+(sceneNote.empty()?"":" | "+sceneNote);
   }
   if(!arenaRig.fixtures.empty())modelReport+="\nArena lighting: "+std::to_string(arenaRig.fixtures.size())+" fixtures | "+(arenaLighting.enabled?"on":"off")+" | 30 fps timer target | per-fixture aim, ambient, stippled beams / face-centroid illumination.";
+  if(ringPreviewModel)modelReport+="\nRing Colour Editor: 12 rope segments / 12 individual pads; preview composition only. Raw and OBJ exports unchanged.";
   if(!arenaLightNote.empty())modelReport+="\nLight rig rejected: "+arenaLightNote;
   if(external_active())modelReport+="\nExternal read-only preview | "+std::string(externalAssets.baseline?"first import baseline":"current snapshot")+" | "+std::to_string(motionBaseTextureCount)+" material slots. No original disc write.";
   if(caw_composition_recipe(n->name))modelReport+="\nCAW composed textures verified against retail indexed replay. "+asset_identity(n->name)+(caw_is_reconstructed(n->name)?". Provisional native-selector combination; generic missing parts. Raw export disabled, local OBJ preview export available.":". Raw/OBJ export disabled for this virtual node.");
@@ -3087,6 +3098,7 @@ static void open_scene_editor(HWND h){
  if(resume)start_motion();
 }
 #include "arena_lighting_editor.hpp"
+#include "ring_colours_editor.hpp"
 static void graphics_menu(HWND h){
  if(!camera_active())return;
  HMENU menu=CreatePopupMenu(),res=CreatePopupMenu(),aspect=CreatePopupMenu(),ss=CreatePopupMenu(),ms=CreatePopupMenu(),osd=CreatePopupMenu(),backend=CreatePopupMenu();
@@ -3107,11 +3119,13 @@ static void graphics_menu(HWND h){
  item(menu,1090,"Export full render PNG (F12)");
  if(motion_model_available())item(menu,1101,"Animation Diagnostics (F8)...");
  if(!arenaRig.fixtures.empty())item(menu,1100,"Arena Lighting Editor...");
+ if(ring_selection_kind()>=0)item(menu,1102,"Ring Colour Editor...");
  POINT pt{};GetCursorPos(&pt);auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,pt.x,pt.y,0,h,nullptr);DestroyMenu(menu);
  if(!cmd)return;
  if(cmd==1090){save(true);return;}
  if(cmd==1100){openLightingEditor(h);return;}
  if(cmd==1101){open_animation_diagnostics(h);return;}
+ if(cmd==1102){openRingEditor(h);return;}
  if(cmd>=1070&&cmd<=1072){diagnosticMode=cmd-1070;refresh_diagnostics();return;}
  if(cmd==1000){renderPreset=0;renderCustom={0,0};}
  else if(cmd>=1001&&cmd<1001+mayhem::resolutionHeights.size()){renderPreset=mayhem::resolutionHeights[cmd-1001];renderCustom={0,0};}
@@ -3384,7 +3398,7 @@ static LRESULT CALLBACK proc(HWND h,UINT m,WPARAM w,LPARAM l){
  FrameRect(dc,&mark,reinterpret_cast<HBRUSH>(GetStockObject(WHITE_BRUSH)));
  }}}
  BitBlt(target,p.rcPaint.left,p.rcPaint.top,p.rcPaint.right-p.rcPaint.left,p.rcPaint.bottom-p.rcPaint.top,dc,p.rcPaint.left,p.rcPaint.top,SRCCOPY);SelectObject(dc,old);DeleteObject(bitmap);DeleteDC(dc);EndPaint(h,&p);return 0;}
- case WM_DESTROY:asfPlayer.close();KillTimer(h,8);KillTimer(h,7);KillTimer(h,1);KillTimer(h,2);KillTimer(h,5);KillTimer(h,6);reset_gpu();if(uiFont)DeleteObject(uiFont);
+ case WM_DESTROY:clear_ring_preview();asfPlayer.close();KillTimer(h,8);KillTimer(h,7);KillTimer(h,1);KillTimer(h,2);KillTimer(h,5);KillTimer(h,6);reset_gpu();if(uiFont)DeleteObject(uiFont);
  PostQuitMessage(0);return 0;
  }}catch(const std::exception& e){error(e);return 0;}return DefWindowProcA(h,m,w,l);
 }
@@ -3493,6 +3507,28 @@ static int external_gui_smoke(HWND h){
   SendDlgItemMessageA(editor,115,BM_SETCHECK,BST_CHECKED,0);SendMessageA(editor,WM_COMMAND,MAKEWPARAM(115,BN_CLICKED),0);
   check(arenaLighting.blackout&&IsWindowEnabled(h)&&IsWindowVisible(editor),"Blackout disabled UI");
   DestroyWindow(editor);arenaRig={};arenaLighting={};
+  // Modeless ring editor: synthetic 12-pad layout; no game data in CI.
+  clear_preview();ringAssembly.emplace();auto& synthetic=*ringAssembly;
+  for(size_t i=0;i<mayhem::ringParts;++i){
+   size_t c=i/3,l=i%3;int x=(c==0||c==3)?200:-200,z=c<2?200:-200,y=160-int(l)*40;
+   unsigned start=unsigned(synthetic.model.vertices.size());
+   synthetic.model.vertices.insert(synthetic.model.vertices.end(),{{int16_t(x-5),int16_t(y-5),int16_t(z)},{int16_t(x+5),int16_t(y-5),int16_t(z)},{int16_t(x+5),int16_t(y+5),int16_t(z)},{int16_t(x-5),int16_t(y+5),int16_t(z)}});
+   synthetic.model.groups.push_back({start,4});mayhem::ObjFace f;f.count=4;f.textured=false;f.group=unsigned(i);f.index={start,start+1,start+2,start+3};
+   synthetic.padFaces[i].push_back(synthetic.model.faces.size());synthetic.model.faces.push_back(f);synthetic.anchors[i]={double(x),double(y),double(z)};
+  }
+  openRingEditor(h);auto ringPanel=ringEditorWindow;
+  check(ringPanel&&IsWindowVisible(ringPanel)&&IsWindowEnabled(h),"Ring colour editor is not modeless");
+  SendDlgItemMessageA(ringPanel,100,CB_SETCURSEL,4,0);SendMessageA(ringPanel,WM_COMMAND,MAKEWPARAM(100,CBN_SELCHANGE),0);
+  check(ringPreviewModel&&ringSettings==mayhem::ringPresets()[4].settings,"Ring preset selection failed");
+  for(size_t i=0;i<mayhem::ringParts;++i){
+   auto before=ringSettings;ringSmokeColour=mayhem::RingRgb{uint8_t(i+1),123,231};
+   check(GetDlgItem(ringPanel,200+int(i))&&GetDlgItem(ringPanel,300+int(i)),"Ring individual swatch missing");
+   SendMessageA(GetDlgItem(ringPanel,200+int(i)),BM_CLICK,0,0);before.ropes[i]=*ringSmokeColour;check(ringSettings==before,"Ring rope control changed wrong part");
+   SendMessageA(GetDlgItem(ringPanel,300+int(i)),BM_CLICK,0,0);before.pads[i]=*ringSmokeColour;check(ringSettings==before,"Ring pad control changed wrong part");
+  }
+  ringSmokeColour.reset();SendMessageA(GetDlgItem(ringPanel,113),BM_CLICK,0,0);
+  check(!ringPreviewModel&&!ringSettings.enabled,"Original ring reset failed");
+  SendMessageA(ringPanel,WM_CLOSE,0,0);check(!ringEditorWindow,"Ring editor close failed");clear_ring_preview();
   // Synthetic archive: real preview selection and direct batch export, no game data.
   clear_preview();root=std::make_unique<ResourceNode>();root->name="ZZMUSIC.BIG";root->method="BIGF";
   const Bytes fixture{'S','C','H','l',12,0,0,0,0,0,0,0};
@@ -3532,7 +3568,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR args,int show){
  WNDCLASSA wc{};wc.style=CS_DBLCLKS;wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
  RECT work{};SystemParametersInfoA(SPI_GETWORKAREA,0,&work,0);int initialW=std::min(ui_px(1100),int(work.right-work.left)),initialH=std::min(ui_px(720),int(work.bottom-work.top));
  auto menu=external_window_menu();
- auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,menu,instance,nullptr);if(!h){if(menu)DestroyMenu(menu);return 1;}ShowWindow(h,externalSmoke?SW_SHOW:show);if(!externalSmoke)show_external();if(externalSmoke){SetActiveWindow(h);return external_gui_smoke(h);}MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(arenaEditorWindow&&(msg.hwnd==arenaEditorWindow||IsChild(arenaEditorWindow,msg.hwnd))){if(IsDialogMessageA(arenaEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F8||msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
+ auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,menu,instance,nullptr);if(!h){if(menu)DestroyMenu(menu);return 1;}ShowWindow(h,externalSmoke?SW_SHOW:show);if(!externalSmoke)show_external();if(externalSmoke){SetActiveWindow(h);return external_gui_smoke(h);}MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(ringEditorWindow&&(msg.hwnd==ringEditorWindow||IsChild(ringEditorWindow,msg.hwnd))){if(IsDialogMessageA(ringEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(arenaEditorWindow&&(msg.hwnd==arenaEditorWindow||IsChild(arenaEditorWindow,msg.hwnd))){if(IsDialogMessageA(arenaEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F8||msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
 
 
