@@ -70,6 +70,14 @@ int main(){try{
   need(x.obj.find("f 1/5 2/6 3/7")!=std::string::npos&&x.obj.find("vt 0.5 0.5")!=std::string::npos,"triangle UV");
   need(x.mtl.find("map_Kd mat.png")!=std::string::npos,"MTL candidate");
   auto y=makeObjBundle(m,"fixture",{});need(y.unmapped==2&&y.mtl.find("map_Kd")==std::string::npos,"unmapped");
+  need(y.mtl.find("texture unresolved")!=std::string::npos&&y.mtl.find("intentionally untextured")==std::string::npos,"missing PTL labelled accurately");
+  auto coverage=objTextureCoverage(m,{});need(coverage.missing==2&&coverage.mapped==0&&coverage.untextured==0,"missing texture coverage");
+  std::vector<wcw::Image> imagesForCoverage{im};coverage=objTextureCoverage(m,imagesForCoverage);
+  need(coverage.mapped==2&&coverage.missing==0&&coverage.untextured==0,"linked texture coverage");
+  auto mixed=m;mixed.faces[1].textured=false;mixed.faces[1].material=65536;
+  coverage=objTextureCoverage(mixed,{});need(coverage.missing==1&&coverage.untextured==1&&coverage.mapped==0,"mixed native/missing coverage");
+  auto mixedBundle=makeObjBundle(mixed,"fixture",{});need(mixedBundle.mtl.find("texture unresolved")!=std::string::npos&&mixedBundle.mtl.find("native untextured polygon material")!=std::string::npos,"mixed MTL diagnosis");
+
   auto z=makeObjBundle(m,"fixture",{{"mat.tim",im},{"MAT.tim",im}});need(z.mapped==2&&z.pngs.size()==2&&z.pngs[0].first=="mat.png"&&z.pngs[1].first=="MAT_2.png","case-insensitive duplicate names");
   // Reordered material directory: primary slot 1, alternate name 0.
   auto reordered=m;for(auto& f:reordered.faces){f.material=1;f.alternateMaterial=0;}

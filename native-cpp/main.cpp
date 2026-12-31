@@ -2481,8 +2481,9 @@ static void preview(ResourceNode* n){
    if(model.previewBloom>0)mayhem::previewBloom(image,model.previewBloom);
   }
 
-  size_t mapped=0;for(const auto& f:model.faces)if(f.textured&&f.material<modelTextureImages.size()&&modelTextureImages[f.material].width)++mapped;
-  modelReport=std::string(activeMotion?(motionStandalone?"PMO standalone rigid rotation":preview_root_motion()?"PMC experimental root travel":"PMC experimental in-place pose"):model.skeletalPose?"V6 wrestler identity pose (candidate)":"Static/local coordinates")+" | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.faces.size())+" faces | "+std::to_string(mapped)+" linked PTL faces.\nBind-pose OBJ export remains unchanged. Exact PS1 UV, CLUT and PMC transform behavior remain WIP.";
+  const auto coverage=mayhem::objTextureCoverage(model,modelTextureImages);
+  modelReport=std::string(activeMotion?(motionStandalone?"PMO standalone rigid rotation":preview_root_motion()?"PMC experimental root travel":"PMC experimental in-place pose"):model.skeletalPose?"V6 wrestler identity pose (candidate)":"Static/local coordinates")+" | "+std::to_string(model.vertices.size())+" vertices | "+std::to_string(model.faces.size())+" faces | "+std::to_string(coverage.mapped)+" linked PTL faces | "+std::to_string(coverage.missing)+" unresolved textured | "+std::to_string(coverage.untextured)+" native untextured.\nBind-pose OBJ export remains unchanged. Exact PS1 UV, CLUT and PMC transform behavior remain WIP.";
+  if(coverage.missing)modelReport+="\nTexture warning: textured polygons lack a resolved texture image. Missing/mismatched PTL or TIM data; not equivalent to native untextured polygons.";
   if(motion_model_available()){
    modelReport+="\nPMC profile: "+motionProfileNote;
    if(activeMotion){unsigned localTick=motionTick;const auto* sampled=primary_motion_sample(localTick);modelReport+="\n"+motion_caption()+" | frame "+std::to_string(localTick+1)+"/"+std::to_string(sampled->duration)+" | "+std::to_string(sampled->keys.size())+" keyframes | 30 ticks/s Q12 pose preview | "+(scenePairAlignedLast?"shared authored root coordinates":preview_root_motion()?"relative default-state Q12 root travel":"root displacement omitted");}

@@ -1,3 +1,7 @@
+## 2026-12-31 — Legacy Saturday Night / Starrcade texture diagnostics
+
+Both `sat.p3o` and `starrcade.p3o` have valid textured polygons (84 and 61, respectively), but neither has a corresponding texture library in the original retail or July prototype MOTEX.BIG archives. The same-name material scan found no credible full replacement. Their differently named H/L and intermediate stage models have distinct, fully mapped PTLs. The browser now distinguishes **unresolved textured** from **native untextured** faces in its preview and OBJ MTL comments; no speculative texture substitutions or changes to existing arena bindings are made. [Material slots, UVs, TIM findings and validation](research/2026-12-31-legacy-sat-starrcade-textures.md).
+
 ## 2026-12-31 — Ring Colour Editor and historical presets
 
 Select **ring.p3o**, **ringhigh.p3o** or **ringpsx.p3o** in the Asset Browser, then open **Graphics / F9 > Ring Colour Editor**. Independently choose RGB colours for all **12 rope segments** (four sides × three heights) and **12 turnbuckle pads** (four corners × three heights). The modeless editor has colour swatches, bulk assignment, native-pad and original-model resets, and save/load of portable `.ringcolours` presets.

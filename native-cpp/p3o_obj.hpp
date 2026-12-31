@@ -129,6 +129,18 @@ inline ObjModel decodeObjP3O(std::span<const uint8_t> b,bool reconstruct=true){
  if(wrestler&&reconstruct)applyWrestlerPose(m,b,s[4]);
  return m;
 }
+// Report texture availability separately from native polygon type. A textured
+// packet without a resolvable image is not an intentionally untextured face.
+struct ObjTextureCoverage {size_t mapped{},missing{},untextured{};};
+inline ObjTextureCoverage objTextureCoverage(const ObjModel& model,std::span<const wcw::Image> images){
+ ObjTextureCoverage c;
+ for(const auto& f:model.faces){
+  if(!f.textured)++c.untextured;
+  else if(f.material<images.size()&&images[f.material].width&&images[f.material].height&&!images[f.material].pixels.empty())++c.mapped;
+  else ++c.missing;
+ }
+ return c;
+}
 struct ObjTexture {std::string name;wcw::Image image;};
 inline std::string obj_lower(std::string s){for(char& c:s)if(c>='A'&&c<='Z')c=char(c-'A'+'a');return s;}
 inline std::vector<ObjTexture> objTextures(const wcw::ResourceNode& ptl){
@@ -216,7 +228,9 @@ inline ObjBundle makeObjBundle(const ObjModel& model,const std::string& prefix,c
    for(const auto& f:model.faces)if(f.material==id){++total;if(f.alternateMaterial<model.materials.size()&&obj_lower(model.materials[f.alternateMaterial])==obj_lower(stem))++corroborated;}
    mtl<<(model.namedPtlSlots?"# Native slot ":"# PTL slot ")<<id<<"; alternate name agrees on "<<corroborated<<"/"<<total<<" faces (candidate)\nmap_Kd "<<pngNames[size_t(match)]<<"\n";
   }
-  else mtl<<"# no available PTL slot; intentionally untextured\n";
+  else if(std::any_of(model.faces.begin(),model.faces.end(),[&](const auto& f){return f.material==id&&f.textured;}))
+   mtl<<"# textured polygon material; no available PTL slot (texture unresolved)\n";
+  else mtl<<"# native untextured polygon material\n";
  }
  size_t uvIndex=1;
  for(unsigned group=0;group<=model.groups.size();++group){
