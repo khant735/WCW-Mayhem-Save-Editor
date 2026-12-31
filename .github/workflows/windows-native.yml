@@ -28,61 +28,13 @@ jobs:
         run: cmake -S native-cpp -B build -A x64 -DBUILD_TESTING=ON -DMAYHEM_REQUIRE_VULKAN=ON -DMAYHEM_VULKAN_INCLUDE_DIR="$env:GITHUB_WORKSPACE/vulkan-headers/include" -DMAYHEM_SPIRV_DIR="$env:GITHUB_WORKSPACE/compiled-shaders"
       - name: Build
         run: cmake --build build --config Release --parallel
-      - name: Bundle pinned vgmstream Windows CLI for ASF previews
-        shell: pwsh
-        run: |
-          $url = "https://github.com/vgmstream/vgmstream/releases/download/r2168/vgmstream-win64.zip"
-          $zip = Join-Path $env:RUNNER_TEMP "vgmstream-win64.zip"
-          Invoke-WebRequest -Uri $url -OutFile $zip
-          $expected = "692d45070852a35c1fa42726aa3c9de528e44eec925d37d99b1074256b99a229"
-          $actual = (Get-FileHash -Algorithm SHA256 $zip).Hash.ToLowerInvariant()
-          if ($actual -ne $expected) { throw "vgmstream release checksum mismatch" }
-          $unpacked = Join-Path $env:RUNNER_TEMP "vgmstream-cli"
-          Expand-Archive -Path $zip -DestinationPath $unpacked
-          $cli = Get-ChildItem -Path $unpacked -Filter "vgmstream-cli.exe" -File -Recurse | Select-Object -First 1
-          if (-not $cli) { throw "vgmstream-cli.exe not found in release archive" }
-          $target = Join-Path $env:GITHUB_WORKSPACE "build/Release/vgmstream"
-          New-Item -ItemType Directory -Force -Path $target | Out-Null
-          Copy-Item -Path (Join-Path $cli.DirectoryName "*") -Destination $target -Recurse -Force
-          if (-not (Test-Path (Join-Path $target "vgmstream-cli.exe"))) { throw "vgmstream staging failed" }
-      - name: Bundle pinned FFmpeg for PCM to MP3 encoding
-        shell: pwsh
-        run: |
-          $url = "https://github.com/GyanD/codexffmpeg/releases/download/8.0.1/ffmpeg-8.0.1-essentials_build.7z"
-          $archive = Join-Path $env:RUNNER_TEMP "ffmpeg-8.0.1-essentials.7z"
-          Invoke-WebRequest -Uri $url -OutFile $archive
-          $expected = "a0c715acca3839bfd203e600a7775b83cfe3ff928a4eceb9ca54f2982365901c"
-          if ((Get-FileHash -Algorithm SHA256 $archive).Hash.ToLowerInvariant() -ne $expected) { throw "FFmpeg release checksum mismatch" }
-          $unpacked = Join-Path $env:RUNNER_TEMP "mayhem-ffmpeg"
-          & 7z x $archive "-o$unpacked" -y
-          if ($LASTEXITCODE -ne 0) { throw "FFmpeg extraction failed" }
-          $cli = Get-ChildItem -Path $unpacked -Filter "ffmpeg.exe" -File -Recurse | Select-Object -First 1
-          if (-not $cli) { throw "ffmpeg.exe not found in release archive" }
-          $target = Join-Path $env:GITHUB_WORKSPACE "build/Release/ffmpeg"
-          New-Item -ItemType Directory -Force -Path $target | Out-Null
-          Copy-Item -LiteralPath $cli.FullName -Destination $target
-          $root = $cli.Directory.Parent.FullName
-          Get-ChildItem -Path $root -File | Where-Object { $_.Name -match '^(LICENSE|COPYING|README)' } | Copy-Item -Destination $target
-          @"
-          External FFmpeg executable: GyanD 8.0.1 essentials build, SHA-256 $expected.
-          Distribution and build information: https://github.com/GyanD/codexffmpeg/releases/tag/8.0.1
-          Upstream source: https://ffmpeg.org/releases/ffmpeg-8.0.1.tar.xz
-          FFmpeg licensing and external library source references: https://ffmpeg.org/legal.html
-          Used as a separate process to encode vgmstream-decoded PCM; never to decode game ASF.
-          "@ | Set-Content -Path (Join-Path $target "UPSTREAM.txt")
-          $encoders = & (Join-Path $target "ffmpeg.exe") -hide_banner -encoders
-          if ($LASTEXITCODE -ne 0 -or -not ($encoders -match 'libmp3lame')) { throw "Bundled FFmpeg lacks libmp3lame" }
       - name: Test
-        env:
-          MAYHEM_REQUIRE_MP3_TEST: '1'
         run: ctest --test-dir build -C Release --output-on-failure
       - uses: actions/upload-artifact@v4
         with:
           name: WCW-Mayhem-Native-Windows
           path: |
             build/Release/*.exe
-            build/Release/vgmstream/**
-            build/Release/ffmpeg/**
           if-no-files-found: error
   vulkan-shaders:
     runs-on: ubuntu-latest
