@@ -138,6 +138,7 @@ inline std::vector<mayhem::ObjTexture> external_model_textures(const ExternalWor
  }else if(package){
   if(package->method!="PTL")throw std::runtime_error("Expected PTL association");
   for(auto& child:package->children)out.push_back({child.name,decode_tim(child.original)});
+  out=mayhem::objBindPtlTextures(model,std::move(out));
  }
  // Preserve actual slot numbers; gaps remain empty, not silently shifted.
  if(!ws.baseline)for(auto& [slot,ref]:s.overrides)if(!ref.indexedOverlay){

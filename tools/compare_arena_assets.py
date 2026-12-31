@@ -50,8 +50,9 @@ def decode_p3o(data):
         start+=count
     require(start==n,"group count mismatch")
     num_materials=data[header-1]
-    require(s[4]+16*num_materials<=len(data),"material table")
-    materials=[data[s[4]+16*i:s[4]+16*(i+1)].split(b"\0")[0].decode("ascii")
+    material_start=(u32(header-4)&0xffffff) or s[4]
+    require(s[4]<=material_start<=len(data) and material_start+16*num_materials<=len(data),"material table")
+    materials=[data[material_start+16*i:material_start+16*(i+1)].split(b"\0")[0].decode("ascii")
                for i in range(num_materials)]
     faces=[]
     idx,packet,other=s[0]+8*n,s[2],s[3]
@@ -303,3 +304,4 @@ def main():
 
 if __name__=="__main__":
     main()
+

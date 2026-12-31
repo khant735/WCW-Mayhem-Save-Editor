@@ -1,3 +1,13 @@
+## 2026-12-31 — P3O material-table and texture-slot correction
+
+The static P3O decoder now uses the material-name table offset stored in the model header instead of assuming it begins immediately after the polygon packets. This fixes the legacy `entrance.p3o` and `bg_psx.p3o` material names in both the USA retail and July prototype versions.
+
+- **entrance.p3o:** resolves all 151 textured faces to the eight named textures in its original PTL, including sparse material slots 30–37. Previously 66 faces selected the incorrect `DELETE.tim` slot and the remaining 85 had no mapped texture.
+- **bg_psx.p3o:** corrects the five material names; the existing numeric texture assignments for all 438 textured faces remain valid.
+- The correction is shared by mounted-disc and external asset previews, CPU and GPU draw inputs, and OBJ/MTL exports. Original geometry, UVs, raw material IDs and ordinary arena texture overrides are preserved.
+
+Read-only comparison of all 455 P3O entries across both original MOTEX archives found no decode failures or geometry/UV/raw-slot changes. Local C++ and Python regression tests passed. See the [material-table research and verification notes](research/2026-12-31-p3o-material-table-offset.md) for the exact offsets and mappings. This corrects the Asset Browser's interpretation, not the original game's assets or runtime renderer.
+
 ## 2026-12-31 — Separate Windows Asset Browser and developer downloads
 
 Every successful [Windows native build](https://github.com/khant735/WCW-Mayhem-Save-Editor/actions/workflows/windows-native.yml) now produces two separate Windows x64 ZIP downloads in the run's **Artifacts** section:

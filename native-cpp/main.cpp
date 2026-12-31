@@ -1629,6 +1629,7 @@ static std::vector<wcw::Image> read_model_preview_textures(const ResourceNode& m
  if(caw_composition_recipe(model.name))return scene_asset(model.name).textures;
  std::vector<wcw::Image> images;
  if(!root||lower_asset(root->name)!="motex.big")return images;
+ std::vector<mayhem::ObjTexture> namedTextures;
  const std::string modelKey=lower_asset(model.name);
  auto link=model_textures.find(modelKey);
  std::string textureKey=link!=model_textures.end()?lower_asset(link->second):
@@ -1640,11 +1641,13 @@ static std::vector<wcw::Image> read_model_preview_textures(const ResourceNode& m
     if(part.original.size()<4||tex_le(part.original,0,4)!=16)continue;
     auto decoded=decode_tim(part.original);
     if(!decoded.width||!decoded.height)throw std::runtime_error("Empty TIM");
-    images.push_back(std::move(decoded));
-   }catch(const std::exception&){images.push_back({});}
+    namedTextures.push_back({part.name,std::move(decoded)});
+   }catch(const std::exception&){namedTextures.push_back({part.name,{}});}
   }
   break;
  }
+ auto bound=mayhem::objBindPtlTextures(mayhem::decodeObjP3O(model.original,false),std::move(namedTextures));
+ for(auto& t:bound)images.push_back(std::move(t.image));
  return images;
 }
 static void load_model_preview_textures(const ResourceNode& model){modelTextureImages=read_model_preview_textures(model);modelMipChains.clear();motionBaseTextureCount=modelTextureImages.size();invalidate_scene();}
@@ -2595,7 +2598,7 @@ static void export_obj(){
     lower_asset(std::filesystem::path(selected->name).stem().string()+".ptl");
   for(const auto& resource:root->children)if(lower_asset(resource.name)==key){
    if(!resource.error.empty())throw std::runtime_error("Linked PTL: "+resource.error);
-   textures=mayhem::objTextures(resource);break;
+   textures=mayhem::objBindPtlTextures(model,mayhem::objTextures(resource));break;
   }
  }
  wchar_t path[32768]{};export_name(path,L".obj");

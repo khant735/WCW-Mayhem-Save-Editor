@@ -15,11 +15,11 @@ int main(int argc,char** argv){if(argc<2){std::cerr<<"Usage: MayhemP3OObjAudit <
  try{auto m=mayhem::decodeObjP3O(std::span<const uint8_t>(b).subspan(e.offset,e.size));
  auto key=mayhem::obj_lower(e.name);auto t=links.contains(key)?links[key]:mayhem::obj_lower(std::filesystem::path(e.name).stem().string()+".ptl");
  std::vector<mayhem::ObjTexture> textures;
- for(auto te:entries)if(mayhem::obj_lower(te.name)==t){wcw::TraversalBudget budget;auto node=wcw::resource_tree(te.name,std::span<const uint8_t>(b).subspan(te.offset,te.size),budget);if(!node.error.empty())throw std::runtime_error(node.error);textures=mayhem::objTextures(node);break;}
+ for(auto te:entries)if(mayhem::obj_lower(te.name)==t){wcw::TraversalBudget budget;auto node=wcw::resource_tree(te.name,std::span<const uint8_t>(b).subspan(te.offset,te.size),budget);if(!node.error.empty())throw std::runtime_error(node.error);textures=mayhem::objBindPtlTextures(m,mayhem::objTextures(node));break;}
  if(textures.empty())missing++;else linked++;
  auto bundle=mayhem::makeObjBundle(m,"asset",textures);models++;verts+=m.vertices.size();faces+=m.faces.size();for(auto f:m.faces){if(f.count==4)quads++;else tri++; if(!f.textured)untextured++;}
  pngs+=bundle.pngs.size();mapped+=bundle.mapped;unmapped+=bundle.unmapped;
- if(key=="ring.p3o"||key=="cage.p3o"||key=="mayhemh.p3o"||key=="aa_psx.p3o"||key=="bg_psx.p3o"||key=="ringpsx.p3o"){
+ if(key=="ring.p3o"||key=="cage.p3o"||key=="mayhemh.p3o"||key=="aa_psx.p3o"||key=="entrance.p3o"||key=="bg_psx.p3o"||key=="ringpsx.p3o"){
  
  std::cout<<key<<" vertices="<<m.vertices.size()<<" faces="<<m.faces.size()<<" groups="<<m.groups.size()<<" pngs="<<bundle.pngs.size()<<" candidate mapped="<<bundle.mapped<<"\n";
  }

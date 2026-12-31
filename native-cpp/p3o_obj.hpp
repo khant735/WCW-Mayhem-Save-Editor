@@ -27,6 +27,9 @@ struct ObjModel {
  bool previewDarkBackground=false;
  float previewBloom=0;
  std::vector<float> previewLightShade; // transient preview-only per-face lighting
+ // Static models with auxiliary records before the name directory can have
+ // sparse native primary IDs unrelated to the linked PTL directory order.
+ bool namedPtlSlots=false;
 };
 // V6 uses the two signed XYZ vectors of each 20-byte joint record.
 // The 19 geometry groups omit the non-geometry joint 11. Only apply to
@@ -87,7 +90,12 @@ inline ObjModel decodeObjP3O(std::span<const uint8_t> b,bool reconstruct=true){
  need(vertex==n,"OBJ: group coordinate count mismatch");
  const unsigned materials=b[header-1];
  const bool wrestler=header==36&&groups==19&&u32(28)==s[4]+404&&u32(s[4])==20;
- const size_t tail=wrestler?(u32(32)&0xffffffu):s[4];
+ // Both header layouts encode the material count in the high byte of the
+ // final word and the independent name-table offset in its low 24 bits.
+ // Zero is accepted for legacy synthetic/static exports without a pointer.
+ const size_t declaredTail=u32(header-4)&0xffffffu;
+ const size_t tail=(!wrestler&&!declaredTail)?s[4]:declaredTail;
+ m.namedPtlSlots=!wrestler&&materials&&tail>s[4];
  need(tail>=s[4]&&tail<=b.size(), "OBJ: material table outside file");
  need(size_t(materials)*16<=b.size()-tail,"OBJ: material table truncated");
  for(unsigned i=0;i<materials;++i){
@@ -129,6 +137,37 @@ inline std::vector<ObjTexture> objTextures(const wcw::ResourceNode& ptl){
   out.push_back({child.name,wcw::decode_tim(child.original)});
  return out;
 }
+// Keep the primary packet IDs intact: preview, scene rebasing, overrides and
+// OBJ use that common slot namespace. For auxiliary-tail static models bind
+// a unique alternate material name to its associated PTL image. Never
+// silently substitute a numeric slot if a required name cannot be resolved.
+inline std::vector<ObjTexture> objBindPtlTextures(const ObjModel& model,std::vector<ObjTexture> textures){
+ if(!model.namedPtlSlots||textures.empty())return textures;
+ constexpr unsigned maxSlots=1024; // same ceiling as external slot overrides
+ auto key=[](const std::string& name){return obj_lower(std::filesystem::path(name).stem().string());};
+ std::map<std::string,size_t> source;
+ std::set<std::string> duplicate;
+ for(size_t i=0;i<textures.size();++i){
+  auto name=key(textures[i].name);
+  if(!name.empty()&&!source.emplace(name,i).second)duplicate.insert(name);
+ }
+ std::map<unsigned,std::string> requests;
+ std::set<unsigned> conflicts;
+ size_t count=0;
+ for(const auto& f:model.faces)if(f.textured&&f.material<maxSlots){
+  count=std::max(count,size_t(f.material)+1);
+  auto name=f.alternateMaterial<model.materials.size()?key(model.materials[f.alternateMaterial]):std::string{};
+  auto [it,inserted]=requests.emplace(f.material,name);
+  if(!inserted&&it->second!=name)conflicts.insert(f.material);
+ }
+ std::vector<ObjTexture> bound(count);
+ for(const auto& [slot,name]:requests){
+  auto it=source.find(name);
+  if(!name.empty()&&!conflicts.contains(slot)&&!duplicate.contains(name)&&it!=source.end())
+   bound[slot]=textures[it->second];
+ }
+ return bound;
+}
 struct ObjBundle {std::string obj,mtl;std::vector<std::pair<std::string,wcw::Bytes>> pngs;size_t mapped{},unmapped{};};
 // Plain PTL texture stem, not a model/index prefix or an encoded ".tim".
 inline std::string objTextureStem(const std::string& name){
@@ -150,7 +189,7 @@ inline bool objSameFile(const std::filesystem::path& path,const wcw::Bytes& byte
 inline ObjBundle makeObjBundle(const ObjModel& model,const std::string& prefix,const std::vector<ObjTexture>& textures,const std::filesystem::path& dir={}){
  ObjBundle out;std::ostringstream obj,mtl;obj.imbue(std::locale::classic());mtl.imbue(std::locale::classic());
  obj<<std::setprecision(10)<<"# Mayhem P30/P3O research export; "<<(model.skeletalPose?"V6 candidate identity joint pose":"raw/static XYZ")<<".\n# UV orientation and material mapping are unverified.\nmtllib "<<prefix<<".mtl\no "<<prefix<<"\n";
- mtl<<"# Primary packet ID is a PTL slot candidate; alternate packet ID is a model material-name candidate.\n# PS1 page, CLUT and visual mapping remain unverified.\n";
+ mtl<<(model.namedPtlSlots?"# Primary packet slot bound by unique alternate material name.\n":"# Primary packet ID is a PTL slot candidate; alternate packet ID is a model material-name candidate.\n")<<"# PS1 page, CLUT and visual mapping remain unverified.\n";
  std::vector<std::string> pngNames;std::set<std::string> reserved;
  for(size_t i=0;i<textures.size();++i){
   if(textures[i].image.pixels.empty()){pngNames.emplace_back();continue;}
@@ -175,7 +214,7 @@ inline ObjBundle makeObjBundle(const ObjModel& model,const std::string& prefix,c
    auto stem=std::filesystem::path(textures[size_t(match)].name).stem().string();
    size_t corroborated=0,total=0;
    for(const auto& f:model.faces)if(f.material==id){++total;if(f.alternateMaterial<model.materials.size()&&obj_lower(model.materials[f.alternateMaterial])==obj_lower(stem))++corroborated;}
-   mtl<<"# PTL slot "<<id<<"; alternate name agrees on "<<corroborated<<"/"<<total<<" faces (candidate)\nmap_Kd "<<pngNames[size_t(match)]<<"\n";
+   mtl<<(model.namedPtlSlots?"# Native slot ":"# PTL slot ")<<id<<"; alternate name agrees on "<<corroborated<<"/"<<total<<" faces (candidate)\nmap_Kd "<<pngNames[size_t(match)]<<"\n";
   }
   else mtl<<"# no available PTL slot; intentionally untextured\n";
  }

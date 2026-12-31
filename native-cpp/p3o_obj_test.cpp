@@ -1,22 +1,23 @@
-#include "p3o_render.hpp"
+#include "p3o_gpu_scene.hpp"
 #include <iostream>
 using namespace mayhem;
 static void put(wcw::Bytes& b,size_t p,unsigned v,unsigned n=2){for(unsigned i=0;i<n;++i)b.at(p+i)=uint8_t(v>>(8*i));}
 static void need(bool b,const char* msg){if(!b)throw std::runtime_error(msg);}
 template<class F>static void fails(F f){try{f();}catch(const std::runtime_error&){return;}throw std::runtime_error("Invalid input accepted");}
-static wcw::Bytes sample(unsigned header){
+static wcw::Bytes sample(unsigned header,unsigned gap=0){
  const unsigned v=header+36,idx=v+32,packet=idx+16,second=packet+92,tail=second+92;
- wcw::Bytes b(tail+16,0);
+ wcw::Bytes b(tail+gap+16,0);
  put(b,0,0x163);put(b,2,1);put(b,4,2);put(b,6,4);
  for(unsigned i=0;i<5;++i)put(b,8+i*4,std::array<unsigned,5>{v,packet,packet,second,tail}[i],4);
- b[header-1]=1;
+ put(b,header-4,(tail+gap)|0x01000000u,4);
  put(b,header,4,4);put(b,header+4,v,4);put(b,header+8,packet,4);
  put(b,header+12,0);put(b,header+14,1);put(b,header+16,idx,4);
  put(b,header+24,1);put(b,header+26,1);put(b,header+28,idx+8,4);put(b,header+32,52,4);
  put(b,v,static_cast<unsigned>(-200));put(b,v+8,200);put(b,v+16+2,200);put(b,v+24,200);put(b,v+24+2,200);
  for(unsigned i=0;i<4;++i){put(b,idx+i*2,i*4);if(i<3)put(b,idx+8+i*2,i*4);}
  for(auto p:{packet,second}){b[p+7]=0x3c;b[p+52+7]=0x34;for(unsigned i=0;i<4;++i){b[p+12+i*12]=uint8_t(i*8);b[p+13+i*12]=uint8_t(i*4);}}
- b[tail]='m';b[tail+1]='a';b[tail+2]='t';return b;
+ if(gap)std::fill(b.begin()+tail,b.begin()+tail+gap,0xCD);
+ b[tail+gap]='m';b[tail+gap+1]='a';b[tail+gap+2]='t';return b;
 }
 int main(){try{
  // V6: root zero; child offset combines parent primary and child secondary.
@@ -91,6 +92,41 @@ int main(){try{
   }catch(...){std::filesystem::remove_all(dir);throw;}
   std::filesystem::remove_all(dir);
   need(b==original,"original mutated");
+  need(!m.namedPtlSlots&&m.materials==std::vector<std::string>{"mat"},"ordinary named table");
+  auto oldStatic=b;put(oldStatic,header-4,0x01000000u,4);
+  need(decodeObjP3O(oldStatic).materials==m.materials,"legacy static zero pointer");
+  // A static auxiliary record precedes the name table. Its primary packet
+  // IDs can be sparse (37) or point at the wrong in-range source slot (0).
+  auto shifted=sample(header,header==32?36:20),shiftedOriginal=shifted;
+  const auto pk=header+36+48;
+  put(shifted,pk+8,37); // first face
+  auto extra=decodeObjP3O(shifted);
+  need(extra.namedPtlSlots&&extra.materials==m.materials&&!extra.skeletalPose,"shifted static material table");
+  need(extra.vertices==m.vertices&&extra.faces[0].uv==m.faces[0].uv&&extra.faces[0].index==m.faces[0].index,"shifted table preserves mesh and UV");
+  const wcw::Image unwanted{32,16,std::vector<wcw::Pixel>(512,{0,255,0,255})};
+  auto bound=objBindPtlTextures(extra,{{"DELETE.tim",unwanted},{"MAT.tim",im}});
+  need(bound.size()==38&&bound[37].name=="MAT.tim"&&bound[0].name=="MAT.tim"&&bound[1].image.pixels.empty(),"named sparse and in-range slots");
+  auto fixedBundle=makeObjBundle(extra,"fixture",bound);
+  need(fixedBundle.mapped==2&&fixedBundle.mtl.find("map_Kd MAT.png")!=std::string::npos&&fixedBundle.mtl.find("DELETE")==std::string::npos,"OBJ uses named sparse slots");
+  std::vector<wcw::Image> images;for(const auto& t:bound)images.push_back(t.image);
+  auto gpu=makeGpuP3OScene(extra,{0,0,1},ObjView::Textured,images);
+  need(gpu.materials.size()==38&&gpu.materials[37].width==32&&gpu.materials[0].width==32,"shared GPU scene uses mapped slots");
+  auto cpu=renderObjP3O(extra,{0,0,1},ObjView::Textured,images);
+  std::vector<wcw::Image> manual(38);manual[0]=im;manual[37]=im;
+  auto expectedCpu=renderObjP3O(extra,{0,0,1},ObjView::Textured,manual);
+  manual[0]=unwanted;manual[37]={};
+  auto oldCpu=renderObjP3O(extra,{0,0,1},ObjView::Textured,manual);
+  need(cpu.pixels==expectedCpu.pixels&&cpu.pixels!=oldCpu.pixels,"CPU uses mapped slots");
+  auto none=objBindPtlTextures(extra,{{"DELETE.tim",unwanted}});
+  need(none[0].image.pixels.empty()&&none[37].image.pixels.empty(),"missing name never falls back to DELETE");
+  auto duplicates=objBindPtlTextures(extra,{{"mat.tim",im},{"MAT.tim",unwanted}});
+  need(duplicates[0].image.pixels.empty()&&duplicates[37].image.pixels.empty(),"ambiguous PTL names rejected");
+  auto conflict=extra;conflict.faces[0].material=0;conflict.faces[0].alternateMaterial=99;
+  need(objBindPtlTextures(conflict,{{"mat.tim",im}})[0].image.pixels.empty(),"contradictory slot remains unbound");
+  need(objBindPtlTextures(m,{{"DELETE.tim",unwanted},{"mat.tim",im}})[0].name=="DELETE.tim","ordinary slots retain numeric ordering");
+  auto invalidTail=shifted;put(invalidTail,header-4,0x01000001u,4);fails([&]{decodeObjP3O(invalidTail);});
+  invalidTail=shifted;put(invalidTail,header-4,0x01000000u|unsigned(shifted.size()-8),4);fails([&]{decodeObjP3O(invalidTail);});
+  put(shifted,pk+8,0);need(shifted==shiftedOriginal,"no other asset bytes changed");
   auto bad=b;put(bad,header+36+32,3);fails([&]{decodeObjP3O(bad);});
   bad=b;bad.resize(40);fails([&]{decodeObjP3O(bad);});
   bad=b;bad[header+36+48+7]=0x20;fails([&]{decodeObjP3O(bad);});
