@@ -11,6 +11,7 @@
 #include "external_assets.hpp"
 #include "arena_lighting.hpp"
 #include "ring_colours.hpp"
+#include "ring_size.hpp"
 #include <pdh.h>
 #include <pdhmsg.h>
 #include <memory>
@@ -156,7 +157,8 @@ static int preview_height(HWND h){RECT r{};GetClientRect(h,&r);return previewFul
 static int preview_x(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(564);}
 static int preview_y(HWND h){RECT r{};GetClientRect(h,&r);return previewFullscreen?0:ui_px(motion_controls_visible()?260:210);}
 static double modelPhase=0;
-static HWND arenaEditorWindow{},ringEditorWindow{};
+static HWND arenaEditorWindow{},ringEditorWindow{},ringSizeWindow{};
+static mayhem::RingSize ringSize;
 static mayhem::RingColours ringSettings;
 static std::optional<mayhem::RingAssembly> ringAssembly;
 static std::optional<mayhem::ObjModel> ringPreviewModel;
@@ -164,6 +166,8 @@ static std::vector<wcw::Image> ringOriginalTextures;
 static std::optional<mayhem::RingRgb> ringSmokeColour;
 static void clear_ring_preview(){
  if(ringEditorWindow)DestroyWindow(ringEditorWindow);
+ if(ringSizeWindow)DestroyWindow(ringSizeWindow);
+ ringSize={};
  ringAssembly.reset();ringPreviewModel.reset();ringOriginalTextures.clear();ringSettings={};
 }
 static mayhem::ArenaLightRig arenaRig;
@@ -2451,6 +2455,7 @@ static void preview(ResourceNode* n){
   show_motion_controls(motion_model_available());
   if(motion_model_available()&&!previewFullscreen){RECT rc{};GetClientRect(win,&rc);uiMove(frameLabel,974,184,std::max(0,ui_logical(rc.right)-982),24,TRUE);}
   auto model=ringPreviewModel?*ringPreviewModel:current_motion_model(*n);
+  if(ringSize!=mayhem::RingSize{})model=mayhem::scaleRingPreview(std::move(model),ringSize);
   if(changed&&external_active()&&!model.skeletalPose){
    auto key=selected_external_key();auto it=externalAssets.files.find(key);
    if(it!=externalAssets.files.end()){auto path=it->second.path;path.replace_extension(".lights");std::ifstream rig(path);
@@ -2491,6 +2496,7 @@ static void preview(ResourceNode* n){
    if(!motionStandalone)modelReport+="\nScene: "+std::to_string(1+sceneVisibleCount)+" / "+std::to_string(mayhem::pmcSceneCapacity)+" characters | "+std::to_string(sceneAutoCount)+" response tracks | "+std::to_string(sceneStaticCount)+" static/bind | "+std::to_string(sceneUniquePoses)+" distinct character poses | "+std::to_string(sceneTextureSlots.size())+" shared texture sets | "+std::to_string(motionDuration)+" scene ticks"+(sceneNote.empty()?"":" | "+sceneNote);
   }
   if(!arenaRig.fixtures.empty())modelReport+="\nArena lighting: "+std::to_string(arenaRig.fixtures.size())+" fixtures | "+(arenaLighting.enabled?"on":"off")+" | 30 fps timer target | per-fixture aim, ambient, stippled beams / face-centroid illumination.";
+  if(ringSize!=mayhem::RingSize{})modelReport+="\nRing Size Scaler: width "+std::to_string(ringSize.width)+"% | length "+std::to_string(ringSize.length)+"% | Y unchanged; preview only.";
   if(ringPreviewModel)modelReport+="\nRing Colour Editor: 12 rope segments / 12 individual pads; preview composition only. Raw and OBJ exports unchanged.";
   if(!arenaLightNote.empty())modelReport+="\nLight rig rejected: "+arenaLightNote;
   if(external_active())modelReport+="\nExternal read-only preview | "+std::string(externalAssets.baseline?"first import baseline":"current snapshot")+" | "+std::to_string(motionBaseTextureCount)+" material slots. No original disc write.";
@@ -3100,6 +3106,7 @@ static void open_scene_editor(HWND h){
 }
 #include "arena_lighting_editor.hpp"
 #include "ring_colours_editor.hpp"
+#include "ring_size_editor.hpp"
 static void graphics_menu(HWND h){
  if(!camera_active())return;
  HMENU menu=CreatePopupMenu(),res=CreatePopupMenu(),aspect=CreatePopupMenu(),ss=CreatePopupMenu(),ms=CreatePopupMenu(),osd=CreatePopupMenu(),backend=CreatePopupMenu();
@@ -3121,12 +3128,14 @@ static void graphics_menu(HWND h){
  if(motion_model_available())item(menu,1101,"Animation Diagnostics (F8)...");
  if(!arenaRig.fixtures.empty())item(menu,1100,"Arena Lighting Editor...");
  if(ring_selection_kind()>=0)item(menu,1102,"Ring Colour Editor...");
+ if(ring_size_available())item(menu,1103,"Ring Size Scaler...",ringSize!=mayhem::RingSize{});
  POINT pt{};GetCursorPos(&pt);auto cmd=TrackPopupMenu(menu,TPM_RETURNCMD|TPM_NONOTIFY|TPM_RIGHTBUTTON,pt.x,pt.y,0,h,nullptr);DestroyMenu(menu);
  if(!cmd)return;
  if(cmd==1090){save(true);return;}
  if(cmd==1100){openLightingEditor(h);return;}
  if(cmd==1101){open_animation_diagnostics(h);return;}
  if(cmd==1102){openRingEditor(h);return;}
+ if(cmd==1103){openRingSizeEditor(h);return;}
  if(cmd>=1070&&cmd<=1072){diagnosticMode=cmd-1070;refresh_diagnostics();return;}
  if(cmd==1000){renderPreset=0;renderCustom={0,0};}
  else if(cmd>=1001&&cmd<1001+mayhem::resolutionHeights.size()){renderPreset=mayhem::resolutionHeights[cmd-1001];renderCustom={0,0};}
@@ -3529,7 +3538,25 @@ static int external_gui_smoke(HWND h){
   }
   ringSmokeColour.reset();SendMessageA(GetDlgItem(ringPanel,113),BM_CLICK,0,0);
   check(!ringPreviewModel&&!ringSettings.enabled,"Original ring reset failed");
-  SendMessageA(ringPanel,WM_CLOSE,0,0);check(!ringEditorWindow,"Ring editor close failed");clear_ring_preview();
+  // Use the same synthetic ring for size control and rendered-model regression.
+  ResourceNode ringFixture;ringFixture.name="ring.p3o";selected=&ringFixture;
+  bindModel=synthetic.model;modelTextureImages=synthetic.textures;motionBaseTextureCount=modelTextureImages.size();
+  SendMessageA(modelBackend,CB_SETCURSEL,softwareBackend,0);
+  openRingSizeEditor(h);auto sizePanel=ringSizeWindow;
+  check(sizePanel&&IsWindowVisible(sizePanel)&&IsWindowEnabled(h),"Ring size editor is not modeless");
+  auto slide=[&](int id,int value){SendDlgItemMessageA(sizePanel,id,TBM_SETPOS,TRUE,value);SendMessageA(sizePanel,WM_HSCROLL,TB_THUMBTRACK,reinterpret_cast<LPARAM>(GetDlgItem(sizePanel,id)));};
+  slide(100,200);slide(101,50);
+  check(ringSize==mayhem::RingSize{200,50}&&displayModel&&displayModel->vertices==mayhem::scaleRingPreview(*bindModel,ringSize).vertices,"Ring size sliders did not resize the live model");
+  SendDlgItemMessageA(ringPanel,100,CB_SETCURSEL,4,0);SendMessageA(ringPanel,WM_COMMAND,MAKEWPARAM(100,CBN_SELCHANGE),0);
+  check(ringPreviewModel&&displayModel&&displayModel->vertices==mayhem::scaleRingPreview(*ringPreviewModel,ringSize).vertices,"Ring size lost on colour preset");
+  slide(100,0);slide(101,400);
+  check(ringSize==mayhem::RingSize{0,400}&&displayModel&&displayModel->vertices==mayhem::scaleRingPreview(*ringPreviewModel,ringSize).vertices,"Ring size endpoint failed");
+  SendMessageA(GetDlgItem(sizePanel,120),BM_CLICK,0,0);
+  check(ringSize==mayhem::RingSize{}&&displayModel&&displayModel->vertices==ringPreviewModel->vertices,"Ring size reset failed");
+  slide(100,150);SendMessageA(sizePanel,WM_CLOSE,0,0);
+  check(!ringSizeWindow&&ringSize.width==150,"Closing scaler did not retain live preview");
+  SendMessageA(ringPanel,WM_CLOSE,0,0);check(!ringEditorWindow,"Ring editor close failed");clear_preview();
+  check(ringSize==mayhem::RingSize{},"Ring scale leaked to another selection");
   // Synthetic archive: real preview selection and direct batch export, no game data.
   clear_preview();root=std::make_unique<ResourceNode>();root->name="ZZMUSIC.BIG";root->method="BIGF";
   const Bytes fixture{'S','C','H','l',12,0,0,0,0,0,0,0};
@@ -3569,7 +3596,7 @@ int WINAPI WinMain(HINSTANCE instance,HINSTANCE,LPSTR args,int show){
  WNDCLASSA wc{};wc.style=CS_DBLCLKS;wc.lpfnWndProc=proc;wc.hInstance=instance;wc.lpszClassName="MayhemAssets";wc.hCursor=LoadCursor(nullptr,IDC_ARROW);wc.hbrBackground=(HBRUSH)(COLOR_WINDOW+1);if(!RegisterClassA(&wc))return 1;
  RECT work{};SystemParametersInfoA(SPI_GETWORKAREA,0,&work,0);int initialW=std::min(ui_px(1100),int(work.right-work.left)),initialH=std::min(ui_px(720),int(work.bottom-work.top));
  auto menu=external_window_menu();
- auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,menu,instance,nullptr);if(!h){if(menu)DestroyMenu(menu);return 1;}ShowWindow(h,externalSmoke?SW_SHOW:show);if(!externalSmoke)show_external();if(externalSmoke){SetActiveWindow(h);return external_gui_smoke(h);}MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(ringEditorWindow&&(msg.hwnd==ringEditorWindow||IsChild(ringEditorWindow,msg.hwnd))){if(IsDialogMessageA(ringEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(arenaEditorWindow&&(msg.hwnd==arenaEditorWindow||IsChild(arenaEditorWindow,msg.hwnd))){if(IsDialogMessageA(arenaEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F8||msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
+ auto h=CreateWindowA(wc.lpszClassName,"WCW Mayhem - Asset Browser (preview)",WS_OVERLAPPEDWINDOW|WS_CLIPCHILDREN,CW_USEDEFAULT,CW_USEDEFAULT,std::max(400,initialW),std::max(300,initialH),nullptr,menu,instance,nullptr);if(!h){if(menu)DestroyMenu(menu);return 1;}ShowWindow(h,externalSmoke?SW_SHOW:show);if(!externalSmoke)show_external();if(externalSmoke){SetActiveWindow(h);return external_gui_smoke(h);}MSG msg;while(GetMessageA(&msg,nullptr,0,0)>0){if(ringSizeWindow&&(msg.hwnd==ringSizeWindow||IsChild(ringSizeWindow,msg.hwnd))){if(IsDialogMessageA(ringSizeWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(ringEditorWindow&&(msg.hwnd==ringEditorWindow||IsChild(ringEditorWindow,msg.hwnd))){if(IsDialogMessageA(ringEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(arenaEditorWindow&&(msg.hwnd==arenaEditorWindow||IsChild(arenaEditorWindow,msg.hwnd))){if(IsDialogMessageA(arenaEditorWindow,&msg))continue;TranslateMessage(&msg);DispatchMessageA(&msg);continue;}if(msg.message==WM_KEYDOWN&&camera_active()&&(msg.wParam==VK_F8||msg.wParam==VK_F12||msg.wParam==VK_F9||msg.wParam==VK_F10||msg.wParam==VK_F11||(previewFullscreen&&msg.wParam==VK_ESCAPE))){SendMessageA(h,msg.message,msg.wParam,msg.lParam);continue;}TranslateMessage(&msg);DispatchMessageA(&msg);}return 0;
 }
 
 

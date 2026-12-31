@@ -1,3 +1,10 @@
+## 2026-12-31 — Ring Size Scaler
+
+Select **ring.p3o**, **ringhigh.p3o** or **ringpsx.p3o**, then choose **Graphics (F9) > Ring Size Scaler**. The modeless panel has independent width (X) and length (Z) sliders from **0%–400%**, in 1% increments, with live percentage readouts and a reset to 100% on both axes. External static P3O models with ring-prefixed filenames are supported too.
+
+Scaling is calculated from the unscaled preview mesh about its horizontal centre, with no cumulative distortion or change to height (Y), UVs, texture slots or other arena models. The Ring Colour Editor remains independent: when its ring assembly is enabled, the composed corner models, pads and ropes resize together. The camera keeps its unscaled fit so the change in physical ring size is visible; zoom out to inspect large rings. Closing the panel retains the current size until another asset is selected or reloaded. A zero percentage deliberately collapses that axis; custom meshes that exceed the signed 16-bit preview coordinate range are rejected.
+
+This is a preview-only geometry transform shared by the software, Vulkan, OpenGL and DirectX rendering paths. Full-render PNG export uses the resized preview; raw P3O and bind-pose OBJ exports remain original. It does not change the PS1 game's collision, ring dimensions or source files.
 ## 2026-12-31 — Legacy Saturday Night / Starrcade texture diagnostics
 
 Both `sat.p3o` and `starrcade.p3o` have valid textured polygons (84 and 61, respectively), but neither has a corresponding texture library in the original retail or July prototype MOTEX.BIG archives. The same-name material scan found no credible full replacement. Their differently named H/L and intermediate stage models have distinct, fully mapped PTLs. The browser now distinguishes **unresolved textured** from **native untextured** faces in its preview and OBJ MTL comments; no speculative texture substitutions or changes to existing arena bindings are made. [Material slots, UVs, TIM findings and validation](research/2026-12-31-legacy-sat-starrcade-textures.md).

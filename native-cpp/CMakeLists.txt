@@ -162,3 +162,8 @@ if(BUILD_TESTING)
   add_executable(MayhemRingColoursTest ring_colours_test.cpp)
   add_test(NAME ring_colours COMMAND MayhemRingColoursTest)
 endif()
+
+if(BUILD_TESTING)
+  add_executable(MayhemRingSizeTest ring_size_test.cpp)
+  add_test(NAME ring_size COMMAND MayhemRingSizeTest)
+endif()
