@@ -58,3 +58,22 @@ Build 191 first uses a registered nonzero-texture-count PTL link from FILESYS.BI
 ## Verified viewer correction
 
 Previously the preview showed only linked-face counts and OBJ MTL comments labelled every missing image as intentionally untextured. They now distinguish linked faces, unresolved textured faces, and native untextured faces. No decoder, PTL binding, texture slot, UV, preview raster, or raw asset is altered; MTL changes are comments only. Coverage tests cover fully missing, fully mapped, and mixed cases. Read-only same-basename audit of all 455 P3O entries (228 retail, 227 prototype) matched Build 191's mapped-face count for every model; native registry overrides were not audited. No synthetic replacement textures or game assets are bundled.
+
+## Follow-up: original USA retail registry supplied
+
+The user supplied the 6,550-byte original `linkinfo.pln`, SHA-256 `ff0af581e0bfb67b2fa562b7a54a8dd7140d5306d3757ca46000154a0048f492`; this exactly matches the known USA retail registry hash in [inspect_arena_links.py](../tools/inspect_arena_links.py). All 192 12-byte records and their bounded string pointers were inspected. The earlier absence of the registry is now resolved for USA retail only.
+
+| Model ID | Registered model | Texture count | Registered PTL |
+|---:|---|---:|---|
+| 101 | saturdab.p3o | 0 | none |
+| 104 | starcadb.p3o | 0 | none |
+| 127 | starcadl.p3o | 1 | starcadl.ptl |
+| 128 | starcadh.p3o | 1 | starcadh.ptl |
+| 131 | saturdal.p3o | 1 | saturdal.ptl |
+| 132 | saturdah.p3o | 1 | saturdah.ptl |
+| 147 | starcafx.p3o | 1 | starcafx.ptl |
+| 149 | saturdfx.p3o | 1 | saturdfx.ptl |
+
+Neither sat.p3o nor starrcade.p3o occurs anywhere in the registry, including its string table. Neither do saturday.p3o, starcade.p3o, haloween.p3o, entrance.p3o, ringpsx.p3o or bg_psx.p3o, despite their presence in MOTEX. Their associated texture packages, where present, therefore do not establish a native registration. This strengthens the interpretation that they are legacy or alternative assets outside the normal registered model loading path, but does not prove the absence of all possible direct-loading references. The prototype registry has not been supplied.
+
+All 17 arena B records 88–104 have zero texture count. Mayhem L and H registrations 133–134 both specify mayhemh.ptl, and ring records 176–177 both specify ring.ptl. These are registry defaults, not proof of runtime loading or overrides. No code/texture mapping change is necessary for the legacy models based on the new evidence. The original registry bytes are not included in the repository.
