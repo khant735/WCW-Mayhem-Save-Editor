@@ -8,6 +8,29 @@ Unlike the preview-only Ring Size Scaler in the Asset Browser, this is an in-gam
 
 > **Work in progress (WIP) — Ring Size Modifier:** This GameShark code/hack is an experimental RAM patch, not a finished gameplay fix. Although the ring, ropes and several identified collision boundaries are resized, the overall game-world boundaries and the rest of the rendered 3D arena do not yet fully match the new scale. Additional work is needed to align wrestler movement and collision limits, the ringside floor and surrounding geometry (including barricades, steps, entrances and other arena objects) with the enlarged ring. Camera framing and remaining gameplay transitions also need further investigation. The mismatch may cause clipping, overlapping geometry or incorrect movement, especially at 150% and 200%. The 125% preset is recommended for initial testing, but all three are still WIP.
 
+### 2027-01-01 — Boundary correction follow-up (WIP)
+
+The two screenshots below supplied by the project owner show Goldberg stopping short of the visible ropes in the enlarged ring. The rendered ring and the playable movement area do not yet match. The screenshots do not independently establish the selected scaling percentage or enabled cheat entries.
+
+![Goldberg stopped short of the ropes — right side](research/images/ring-boundary-goldberg-235724.webp)
+
+![Goldberg stopped short of the ropes — left side](research/images/ring-boundary-goldberg-235747.webp)
+
+A second retail GAME.OVR investigation identified an independent wrestler bounding-box clamp at `800CD79C` (called at `800C62A8`), previously left at ±772 on both horizontal axes. The new body-boundary supplement preserves the original 12-unit margin beyond the logical ring boundary and leaves ring height and wrestler scale unchanged. An additional apron correction addresses the separate region-3 movement clamp at `800B7B9C`.
+
+**Start with 125%:** enable the original Visual and Gameplay entries below and the matching Body Bounds supplement. Test it before adding Apron. Entry/Exit and Side Selection are separate experimental candidates, not verified gameplay fixes.
+
+| Size | Body bounds (offline tested) | Apron (offline tested) | Experimental entry/exit | Experimental side selection |
+| --- | --- | --- | --- | --- |
+| 125% | [Code](research/ring-boundary-v2/GS_125_01_Body_Bounds.txt) | [Code](research/ring-boundary-v2/GS_125_02_Apron.txt) | [Code](research/ring-boundary-v2/GS_125_03_Entry_Exit_Experimental.txt) | [Code](research/ring-boundary-v2/GS_125_04_Side_Selection_Experimental.txt) |
+| 150% | [Code](research/ring-boundary-v2/GS_150_01_Body_Bounds.txt) | [Code](research/ring-boundary-v2/GS_150_02_Apron.txt) | [Code](research/ring-boundary-v2/GS_150_03_Entry_Exit_Experimental.txt) | [Code](research/ring-boundary-v2/GS_150_04_Side_Selection_Experimental.txt) |
+| 200% | [Code](research/ring-boundary-v2/GS_200_01_Body_Bounds.txt) | [Code](research/ring-boundary-v2/GS_200_02_Apron.txt) | [Code](research/ring-boundary-v2/GS_200_03_Entry_Exit_Experimental.txt) | [Code](research/ring-boundary-v2/GS_200_04_Side_Selection_Experimental.txt) |
+| 100% restoration | [Code](research/ring-boundary-v2/GS_100_01_Body_Bounds.txt) | [Code](research/ring-boundary-v2/GS_100_02_Apron.txt) | [Code](research/ring-boundary-v2/GS_100_03_Entry_Exit_Experimental.txt) | [Code](research/ring-boundary-v2/GS_100_04_Side_Selection_Experimental.txt) |
+
+[Complete research, instructions and limitations](research/ring-boundary-v2/README.md) · [Exact address and original-value audit](research/ring-boundary-v2/Address_Audit.csv) · [Offline verification results](research/ring-boundary-v2/Verification.txt)
+
+The new writes were verified against the original retail binaries; 92 body-clamp and 44 apron instruction-execution cases passed offline. All 54 added halfword writes per preset restore exactly to stock and are guarded against the front-end overlay. **No full in-game verification of these supplements has yet been performed.** Rope rebound behavior, remaining turnbuckle and entry/exit animations, cage collision and camera clipping remain WIP. At 200%, the new apron boundary (±1904) exceeds the original ringside collision square (±1704), so 200% is not recommended for normal play. Disable all scaled entries before using the corresponding 100% restoration codes, including the original Visual and Gameplay restorations, then cold boot/reload the match.
+
 **Compatibility:** PlayStation USA retail (`SLUS-00963`) only. No PPF patch is required.
 
 | Ring size | Width | Length | Height | Relative canvas area | Logical ring boundary (X/Z) | Apron boundary (X/Z) |

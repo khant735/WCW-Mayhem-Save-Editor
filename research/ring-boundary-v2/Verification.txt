@@ -1,0 +1,6 @@
+{'01_Body_Bounds': 20, '02_Apron': 20, '03_Entry_Exit_Experimental': 10, '04_Side_Selection_Experimental': 4}
+125: 54 guarded writes, exact GAME restore, FLUFF unchanged
+150: 54 guarded writes, exact GAME restore, FLUFF unchanged
+200: 54 guarded writes, exact GAME restore, FLUFF unchanged
+Body clamp actual instruction execution: 92 cases passed (stock + three presets; paired/single; bypass; Y unchanged).
+Apron actual instruction execution: 44 cases passed (stock + three presets; outer/inner edges; Y unchanged).
