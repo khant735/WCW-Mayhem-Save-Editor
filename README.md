@@ -1,3 +1,16 @@
+## 2027-01-01 — World War 3/III Gameplay Travel V1 (experimental)
+
+The final user-confirmed V3 three-ring placement remains unchanged. The first gameplay supplement expands the outer ringside collision and running limits asymmetrically to follow the three-ring barricades, so wrestlers can potentially travel around the additional rings instead of stopping at the original single-ring boundary. Native instructions and restoration verified offline; gameplay is not yet confirmed. The additional rings still lack independent playable mat, rope, turnbuckle and entry/exit collision.
+
+| Ring size | Travel supplement | Complete matching V3 + travel | Restore from complete entry |
+|---|---|---|---|
+| 100% | [45 writes](research/world-war-iii-gameplay-v1/GS_100_WW3_Outer_Travel.txt) | [Complete](research/world-war-iii-gameplay-v1/GS_100_Complete_WW3_V3_Travel.txt) | [Stock](research/world-war-iii-gameplay-v1/GS_Restore_Stock_From_100_Complete.txt) |
+| 125% | [45 writes](research/world-war-iii-gameplay-v1/GS_125_WW3_Outer_Travel.txt) | [Complete](research/world-war-iii-gameplay-v1/GS_125_Complete_WW3_V3_Travel.txt) | [Stock](research/world-war-iii-gameplay-v1/GS_Restore_Stock_From_125_Complete.txt) |
+| 150% | [45 writes](research/world-war-iii-gameplay-v1/GS_150_WW3_Outer_Travel.txt) | [Complete](research/world-war-iii-gameplay-v1/GS_150_Complete_WW3_V3_Travel.txt) | [Stock](research/world-war-iii-gameplay-v1/GS_Restore_Stock_From_150_Complete.txt) |
+| 200% | [45 writes](research/world-war-iii-gameplay-v1/GS_200_WW3_Outer_Travel.txt) | [Complete](research/world-war-iii-gameplay-v1/GS_200_Complete_WW3_V3_Travel.txt) | [Stock](research/world-war-iii-gameplay-v1/GS_Restore_Stock_From_200_Complete.txt) |
+
+Start at 100% with V3 and the travel supplement; for larger sizes use the complete merged entry instead of existing separate single-ring and V3 groups, because 13 V5 addresses are intentionally overridden. 1,024 isolated native instruction checks passed. [Full research, matching travel-only restoration and test plan](research/world-war-iii-gameplay-v1/README.md) · [Exact audit](research/world-war-iii-gameplay-v1/Address_Audit.csv) · [Offline verification](research/world-war-iii-gameplay-v1/Verification.txt).
+
 ## 2027-01-01 — Wrestler Size Modifier V1 (GameShark, experimental)
 
 Independent horizontal X/Z wrestler scaling: broaden and deepen the entire posed body around its root, without directly modifying world Y height, ring dimensions, actor-root coordinates, movement-speed constants or animation timing. A native skeletal root matrix hook scales both joint placement and rendered body-part matrices; it is not a completed gameplay collision or grapple correction.

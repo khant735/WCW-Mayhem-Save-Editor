@@ -1,0 +1,19 @@
+WW3 Gameplay Travel V1 — 2027-01-01 — offline only
+Original files re-retrieved from private Drive, exact hashes:
+SLUS_009.63 967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a
+GAME.OVR 9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7
+FLUFF.OVR d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426
+
+PASS 100% (-3608,1704,-5512,1704), 45 travel writes
+PASS 125% (-4510,2130,-6890,2130), 45 travel writes
+PASS 150% (-5412,2556,-8268,2556), 45 travel writes
+PASS 200% (-7216,3408,-11024,3408), 45 travel writes
+PASS 1024 native isolated instruction checks (branch/load delay subset interpreter)
+PASS 13 shared addresses exclusively in existing V5 audit, no overlap with 404 WW3 V3 writes
+PASS each travel-only restoration recovers matching original/scaled GAME baseline byte-exact
+PASS 100% combined 449 unique writes, 494 lines, original EXE/GAME restoration
+PASS 125% combined 1122 unique writes, 1526 lines, original EXE/GAME restoration
+PASS 150% combined 1122 unique writes, 1526 lines, original EXE/GAME restoration
+PASS 200% combined 1122 unique writes, 1526 lines, original EXE/GAME restoration
+
+Original V3 visuals were owner-confirmed previously. No runtime gameplay confirmation for this travel supplement. Additional ring collision, mat support, entry/exit and ring-to-ring jumping are not implemented.

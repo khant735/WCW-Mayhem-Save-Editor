@@ -74,6 +74,10 @@ These are direct concatenations of the already offline-verified V3 groups, not n
 
 At 100%, start from the original stock single-ring scale. No earlier WW3 cheat is needed. At larger scales the matching underlying single-ring V1/V5/V6 visual scale groups are still required as explained above. Do not use the full entry simultaneously with the first-test entry or individual V3 groups. Disable all WW3 modifications before restoring, and cold boot. This is not a test of native cheat-device line capacity; if the cheat engine limits entry length, use the individual V3 groups.
 
+### Gameplay follow-up — 2027-01-01
+
+[Gameplay Travel V1](../world-war-iii-gameplay-v1/README.md) is a separate offline-verified experiment extending the outer ringside envelope and running-boundary limits; it preserves this final placement. It does not yet implement independent ring floors, ring-local entry, or ring-to-ring transfers.
+
 ### Future ring-to-ring gameplay
 
 Near-touching diagonal apron corners suggest a natural turnbuckle-to-turnbuckle transfer opportunity, as the owner observed from the 1995 photograph. This is an interpretation, not verified historical footage of such a jump. A future gameplay implementation must first track active ring ID, convert ring-local collision and turnbuckle coordinates, and independently handle destination selection, animation landing, height, collision, rope state and AI. The present V3 creates decorative rings only; no ring transfers are implemented or gameplay-tested.
