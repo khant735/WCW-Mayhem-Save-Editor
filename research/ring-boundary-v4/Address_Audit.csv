@@ -1,0 +1,7 @@
+Address,Original instruction,100%,125%,150%,200%,Disassembly,Prior group
+800BA364,240403D0,03D0,04BE,05AC,0788,"addiu a0,zero,976",V2 optional group 03 (entry subset)
+800BA374,240404A8,04A8,0596,0684,0860,"addiu a0,zero,1192",V2 optional group 03 (entry subset)
+800BA384,246202F7,02F7,03B5,0473,05EF,"addiu v0,v1,759",V2 optional group 03 (entry subset)
+800BA38C,2C4205EF,05EF,076B,08E7,0BDF,"sltiu v0,v0,1519",V2 optional group 03 (entry subset)
+800BA3F0,244202F7,02F7,03B5,0473,05EF,"addiu v0,v0,759",V2 optional group 03 (entry subset)
+800BA3F8,2C4205EF,05EF,076B,08E7,0BDF,"sltiu v0,v0,1519",V2 optional group 03 (entry subset)

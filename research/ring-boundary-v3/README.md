@@ -2,6 +2,8 @@
 
 USA retail SLUS-00963 only. User's V2 gameplay report: walking now reaches the ropes, running stops short, and climbing leaves the wrestler suspended in the air away from the enlarged turnbuckle. This confirms a walking improvement, not V2's entire collision system. The earlier Goldberg screenshots show the pre-correction gap; they are not V3 screenshots.
 
+**Subsequent user runtime report (2027-01-01):** V3 works and ring exit now works, but climbing or running back into the ring fails. See [V4 re-entry follow-up](../ring-boundary-v4/README.md) for isolated offline-verified entry gates and the V2 apron prerequisite. Exact enabled optional groups and percentage were not reported.
+
 ## Installation / independent tests
 
 Use the existing same-percentage Visual and Gameplay codes from the [main README](../../README.md) plus the working [V2 Body Bounds](../ring-boundary-v2/README.md) group. Preserve your tested V2 configuration. On a clean boot at 125%, add group 01 alone and test running on all four sides. Then add group 02 and test all four corners. Group 05 is a separate linked-running-travel candidate (possible Irish whip path). Groups 03 and 04 are optional experimental expansions; do not enable them initially. Never mix percentages. Restore a group with its matching GS_100 file after disabling the modified version; restart/reload the match. To return the entire game to 100%, also disable and restore the V1 and V2 groups separately and cold boot. No PPF.

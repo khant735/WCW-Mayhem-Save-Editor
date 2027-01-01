@@ -1,3 +1,22 @@
+## 2027-01-01 — Ring Size Modifier V4: ring re-entry (WIP)
+
+**User-confirmed V3 result:** the running/turnbuckle corrections work and it is now possible to exit the enlarged ring. However, climbing or running back into the ring fails. Exact enabled optional groups and scale were not reported.
+
+The USA retail entry gate uses separate floor and apron reach distances and a transverse strip. At 125%, the stock floor entry limit of 1192 extends only 2 units beyond the new apron (1190); the original clearance is 240 units. The stock apron movement clamp can also push the wrestler inside the enlarged ring. V4 isolates the six entry-only instructions from the previously optional V2 experimental Entry/Exit group and verifies the actual directional checks, manual/running input states and region transitions offline. It does **not** change the four exit-only instructions or any working V1–V3 values.
+
+Keep the working same-percentage V1–V3 codes. Add V4 entry-only first if the V2 full Entry/Exit group was not active; if it was already active these six writes are identical and will not provide a new correction. Verify that the V2 Apron supplement is also active; it is needed for consistent movement on the enlarged apron. Do not mix percentages or enable duplicate groups.
+
+| Size | Re-entry eligibility | V2 apron (if not already enabled) |
+| --- | --- | --- |
+| 125% | [Code](research/ring-boundary-v4/GS_125_01_Reentry_Eligibility.txt) | [Code](research/ring-boundary-v2/GS_125_02_Apron.txt) |
+| 150% | [Code](research/ring-boundary-v4/GS_150_01_Reentry_Eligibility.txt) | [Code](research/ring-boundary-v2/GS_150_02_Apron.txt) |
+| 200% | [Code](research/ring-boundary-v4/GS_200_01_Reentry_Eligibility.txt) | [Code](research/ring-boundary-v2/GS_200_02_Apron.txt) |
+| 100% restoration | [Restore](research/ring-boundary-v4/GS_100_01_Reentry_Eligibility.txt) | [Restore](research/ring-boundary-v2/GS_100_02_Apron.txt) |
+
+[Detailed V4 research](research/ring-boundary-v4/README.md) · [Exact original instructions and replacement values](research/ring-boundary-v4/Address_Audit.csv) · [Verification results](research/ring-boundary-v4/Verification.txt)
+
+2,844 isolated instruction-execution cases passed; all six writes per scale restore GAME exactly and reject FLUFF under the guard. Manual and running re-entry are **not yet runtime-confirmed**. Full animation-driven landing positions, all four sides in-game, 200% outside-world boundaries, cage and camera remain WIP. Disable modified entries before restoration and reload/cold boot; full 100% restoration also requires V1–V3 restoration.
+
 ## 2027-01-01 — Ring Size Modifier V3: running and turnbuckle anchors (WIP)
 
 **User-confirmed V2 result:** Goldberg can now walk all the way to the ropes. Running still stops short, and climbing a turnbuckle leaves the wrestler suspended in the air away from the enlarged turnbuckle pad. The earlier screenshots below document the previous boundary limitation, not successful V3 gameplay.

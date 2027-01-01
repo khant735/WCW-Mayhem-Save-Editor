@@ -1,0 +1,11 @@
+Actual BA1D8 and B6B40 eligibility:  2304 cases; scaled edge rejected by unmodified gate: 24
+Actual dispatcher BA52C and state writes (corner check stub): 144 cases
+V1 actual projected region classifier (unchanged): 96 cases
+Actual CF3F8 region/height setter (unchanged): 16 cases
+125 six guarded writes exact GAME round trip and FLUFF exclusion
+150 six guarded writes exact GAME round trip and FLUFF exclusion
+200 six guarded writes exact GAME round trip and FLUFF exclusion
+V1 near-apron movement rollback subsection (unchanged): 128 cases
+Actual state 46 completion, state 44 completion and animation 7 inward step: 64 cases
+Actual state 46 manual/run animation selection (unchanged): 12 cases
+V2 apron actual clamp (unchanged, required if absent): 80 cases; stock clamps enlarged apron inside ring
