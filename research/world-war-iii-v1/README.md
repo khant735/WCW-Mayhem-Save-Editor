@@ -1,5 +1,7 @@
 # World War III Three Ring Modifier V1 — visual experiment (WIP)
 
+**Historical update (2027-01-01):** the owner subsequently reported partial 100% V1 gameplay success, but the middle ring appeared on the wrong side. See [WW3 V2](../world-war-iii-v2/README.md) for corrected offsets, screenshot and current verification status. The text below preserves the original pre-test V1 record.
+
 2027-01-01 · WCW Mayhem PS1 USA retail SLUS-00963 · GameShark only
 
 This is a new, independent experimental RAM modification, not a replacement for Ring Size Modifier V1–V7. The previous 125% weapon-placement result remains user-confirmed; **none of the three-ring groups has been tested in a running game**. Native instruction wrappers and their layout calculations were executed offline with stubbed allocator/asset-loader/rope setup; neither GPU rendering nor native allocation, texture residency, match reload, nor gameplay was validated.

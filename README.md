@@ -1,4 +1,26 @@
+## 2027-01-01 — World War III Three Ring Modifier V2 (middle-ring alignment; WIP)
+
+**User-confirmed V1 at 100%:** the owner reported that the visual prototype partially works, but the middle ring is offset to the left rather than the intended right relative to the entrance. V2 reverses the lateral translation of the middle mat, turnbuckles and static ropes, and mirrors the crowd, floor and barricade side extension. Rings 1 and 3 remain X=0, the longitudinal apron gaps remain 384 units, and the entrance ramp/TitanTron stay at the original entrance end with the existing same-scale V6 world geometry.
+
+![WW3 V1 100% user gameplay screenshot showing partial rendering](research/world-war-iii-v2/evidence/ww3-v1-100-percent.webp)
+
+*V1 partial gameplay evidence (supplied 2027-01-01), not a V2 test. Two ring mats/post/rope sets are visible; independent collision and a complete three-ring view are not established.*
+
+| Size | Ring instances | World extension | Static ropes (experimental) | Edit existing WW3 V1 |
+|---|---|---|---|---|
+| 100% | [Ring](research/world-war-iii-v2/GS_100_Ring_Instances_Experimental.txt) | [World](research/world-war-iii-v2/GS_100_World_Extension_Experimental.txt) | [Ropes](research/world-war-iii-v2/GS_100_Static_Ropes_Experimental.txt) | [Five-write upgrade](research/world-war-iii-v2/GS_100_Upgrade_From_V1.txt) |
+| 125% | [Ring](research/world-war-iii-v2/GS_125_Ring_Instances_Experimental.txt) | [World](research/world-war-iii-v2/GS_125_World_Extension_Experimental.txt) | [Ropes](research/world-war-iii-v2/GS_125_Static_Ropes_Experimental.txt) | [Five-write upgrade](research/world-war-iii-v2/GS_125_Upgrade_From_V1.txt) |
+| 150% | [Ring](research/world-war-iii-v2/GS_150_Ring_Instances_Experimental.txt) | [World](research/world-war-iii-v2/GS_150_World_Extension_Experimental.txt) | [Ropes](research/world-war-iii-v2/GS_150_Static_Ropes_Experimental.txt) | [Five-write upgrade](research/world-war-iii-v2/GS_150_Upgrade_From_V1.txt) |
+| 200% | [Ring](research/world-war-iii-v2/GS_200_Ring_Instances_Experimental.txt) | [World](research/world-war-iii-v2/GS_200_World_Extension_Experimental.txt) | [Ropes](research/world-war-iii-v2/GS_200_Static_Ropes_Experimental.txt) | [Five-write upgrade](research/world-war-iii-v2/GS_200_Upgrade_From_V1.txt) |
+| Restore retail | [Restore](research/world-war-iii-v2/GS_Restore_Ring_Instances.txt) | [Restore](research/world-war-iii-v2/GS_Restore_World_Extension.txt) | [Restore](research/world-war-iii-v2/GS_Restore_Static_Ropes.txt) | — |
+
+Replace the V1 WW3 groups, not the underlying Ring Size Modifier V1–V7. Use matching percentages, enable before a fresh WW3 match, test ring/world first and ropes separately. At 100% use stock ring scaling. V2 changes only five halfwords per preset and preserves the original restoration groups. **Offline-tested only; V2 awaits gameplay confirmation.** Additional rings remain decorative, single-ring collision/AI and camera remain unmodified. No PPF.
+
+[Native trace, exact codes, restoration/reversal and limitations](research/world-war-iii-v2/README.md) · [Address audit](research/world-war-iii-v2/Address_Audit.csv) · [Geometry audit](research/world-war-iii-v2/Geometry_Audit.csv) · [Verification](research/world-war-iii-v2/Verification.txt)
+
 ## 2027-01-01 — World War III Three Ring Modifier V1 (visual experiment; WIP)
+
+**Historical update:** see the V2 section above for the subsequent user-confirmed partial 100% V1 result and correction. The original pre-gameplay-test V1 section is preserved below.
 
 Following the user-confirmed 125% Ring Size Modifier V7, this separate experimental mod investigates three longitudinal rings in the World War III arena. Rings 1 and 3 align on X=0; Ring 2 is shifted positively by half the apron width, with 384-unit longitudinal apron gaps. Ring 1 stays at the original origin near the entrance. The candidate code separately allocates mats/posts, extends floor/crowd/barricade geometry behind the original ring and offers independent static rope instances. The entrance ramp and TitanTron stay at the entrance end, retaining V6's same-scale geometry. Wrestler size, ring height and movement/animation speed are unchanged.
 

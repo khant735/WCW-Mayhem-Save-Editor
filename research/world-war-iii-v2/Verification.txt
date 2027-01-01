@@ -1,0 +1,11 @@
+WW3 V2 offline verification — 2027-01-01
+
+Prior V2 analysis before retry: original private Drive retail SLUS/GAME/FLUFF/DATA.BIG hashes matched; original MOTEX.BIG matched prior research. Isolated instruction tests passed: 8 ring position blocks, 96 rope coordinate blocks with synthetic points, 16 real crowd/floor/fence model blocks, 72 edge cases. No live emulator/GPU or gameplay V2 execution. Native allocator/renderer behavior was not tested.
+
+Retry reproducibility checks against GitHub V1 commit 0c542fd024ae0ba24e2e0bfac49fa375b1d32fd4:
+PASS 4 × 404 = 1616 halfwords cross-checked against per-preset V1 audit and retail restoration files; exactly five changed per preset, no new addresses. Restoration groups byte-for-byte identical to V1.
+PASS signed immediate decoding for all four scales and MIPS SLT operand reversal 014E782A. 108 mirrored coordinate edge cases, with 384 logical apron gaps at each scale. Geometry bounds derived exactly from original scaled extrema and mirrored branch (not live rendering).
+PASS no new writes compared to V1, therefore no new V1–V7 address conflicts; inherited reclaimed-code uncertainty remains.
+PASS supplied screenshot SHA-256 98d2b9fc23f7aecc9bc416f738ced4a42195f20e993b216103de5fef85698033.
+
+User-confirmed V1 at 100% partially renders, middle ring appears on wrong side. Screenshot shows two visible ring mats/posts/ropes, not all three in one frame. V2 gameplay, all larger presets, native memory headroom, full visual projection, collision/AI, reload, rope dynamics, camera, stage effects and cage remain unverified.
