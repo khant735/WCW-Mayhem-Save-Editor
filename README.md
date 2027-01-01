@@ -1,3 +1,17 @@
+## 2027-01-01 — World War 3/III Gameplay V16 (shared ring and turnbuckle geometry, experimental)
+
+V16 extends V15 shared rope geometry to the mats/aprons and turnbuckles. The earlier RAM capture verifies identical immutable model prefixes within all five triples and shared VRAM texture references. Each extra mat/post retains an independent scene object and two writable GPU packet banks, while sharing only its corresponding original geometry. Native cleanup releases each packet allocation and frees the shared source model once, rather than duplicating the entire model. The measured model-allocation payload saving is **11,602 bytes** beyond V15 (excluding metadata/alignment). All visible ropes, ring placement, V13 gameplay, V14 allocator diagnostics and no CAM HUD are retained.
+
+| 100% GameShark preset | Estimated payload saving vs V13 | Code |
+|---|---:|---|
+| V16 Full Capacity (ten rope slots per bank) | 34,450 bytes | [Complete](research/world-war-iii-gameplay-v16/GS_100_Complete_WW3_V16_Full_Capacity.txt) |
+| V16 Tight Capacity (eight rope slots) | 39,634 bytes | [Complete](research/world-war-iii-gameplay-v16/GS_100_Complete_WW3_V16_Tight_Capacity.txt) |
+| Rollback to V15 Full | — | [Rollback](research/world-war-iii-gameplay-v16/GS_Rollback_WW3_V16_to_V15_Full.txt) |
+| Rollback to V15 Tight | — | [Rollback](research/world-war-iii-gameplay-v16/GS_Rollback_WW3_V16_to_V15_Tight.txt) |
+| Stock | — | [Restore](research/world-war-iii-gameplay-v16/GS_Restore_Stock_WW3_V16.txt) |
+
+**Offline validated, not gameplay-confirmed.** Compared to the owner-confirmed V14 Reduced, V16 Full is estimated to add 3,278 payload bytes and Tight to save 1,906 bytes while retaining the extra ropes. Start with Full, then Tight if necessary, one Complete per cold boot; retest the same four distinct wrestlers. Actual allocator headroom, full GPU rendering and multiplayer entrances remain unverified. [Detailed research, tests and limitations](research/world-war-iii-gameplay-v16/README.md).
+
 ## 2027-01-01 — World War 3/III Gameplay V15 (compact shared rope renderer, experimental)
 
 **Owner-confirmed V14 Reduced Memory:** the four-different-wrestler test loads with the 24 extra static rope objects omitted. The earlier RAM capture confirms the three corresponding mats and four turnbuckle sets reference identical VRAM texture-page/CLUT values in both GPU packet banks. Their separate model allocations consume system RAM instead. V15 restores all 36 visual ropes by rendering the 12 original rope objects at additional ring offsets with static geometry snapshots and independent persistent double-buffered packet ranges. The 352-byte unused rope packet prefix is removed; no duplicate persistent rope entities or per-clone allocations. Original colours, eight active segments, horizontal positions, rope heights and V13 gameplay are preserved.
