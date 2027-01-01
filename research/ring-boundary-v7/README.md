@@ -1,11 +1,23 @@
-# Ring Size Modifier V7 — weapon placement (WIP)
+# Ring Size Modifier V7 — weapon placement (125% user-confirmed; WIP)
 2027-01-01 · PlayStation USA retail SLUS-00963 · GameShark RAM codes only
 
 ## User-confirmed baseline
 The project owner reported after the recommended 125% V6 visual test: "Works. The only thing I can possibly see wrong now is weapon placement." This confirms the reported V6 setup at the contextual 125% test size, not every arena, match type, percentage or optional group. No change is made to any V1–V6 code. No PPF.
 
+## V7 gameplay confirmation — 2027-01-01
+
+After the recommended 125% Ringside Weapon Spawn test, the project owner reported: **"Works."** This records successful weapon placement in the tested 125% gameplay configuration with the prior ring-size changes. The exact arena, enabled optional entries and individual pickup/drop/throw scenarios were not specified in the confirmation. Treat 125% as the recommended playable preset, not an exhaustive compatibility certification.
+
+| Code group / preset | Verification status |
+|---|---|
+| 125% Ringside Weapon Spawn | User-confirmed working in gameplay; also offline verified |
+| 125% Weapon Drop Boundaries | Offline tested; no separate gameplay confirmation |
+| 125% alternate on-mat spawn and ramp | Experimental; offline tested; gameplay unconfirmed |
+| 150% and 200% (all V7 groups) | Offline verified; gameplay unconfirmed |
+| 100% restoration | Byte-exact original overlay restoration verified offline; live restoration not independently confirmed |
+
 ## Install / restore
-Use matching V1–V6 codes and the following new independent supplements. Begin with **Ringside Weapon Spawn at 125% alone**, before starting a fresh normal singles match. Once spawn placement is confirmed, optionally add Weapon Drop Boundaries if dropped weapons still move or land at the old boundaries. The alternate on-mat spawn and ramp code are experimental and independent; only test if needed. Use a CPU interpreter if possible; do not switch sizes in a running match. Disable modified entries before applying their own restoration entries, then cold boot/reload. Full stock reset also requires restoring/disabling V1–V6. Existing spawned objects will not retroactively move solely by changing the spawn routine.
+Use matching V1–V6 codes and the following new independent supplements. Begin with the confirmed **Ringside Weapon Spawn at 125% alone**, before starting a fresh normal singles match. Once spawn placement is confirmed, optionally add Weapon Drop Boundaries if dropped weapons still move or land at the old boundaries. The alternate on-mat spawn and ramp code are experimental and independent; only test if needed. Use a CPU interpreter if possible; do not switch sizes in a running match. Disable modified entries before applying their own restoration entries, then cold boot/reload. Full stock reset also requires restoring/disabling V1–V6. Existing spawned objects will not retroactively move solely by changing the spawn routine.
 
 | Width & length | Ringside Weapon Spawn | Weapon Drop Boundaries | Alternate on-mat spawn (experimental) | Ramp (experimental) |
 |---|---|---|---|---|
@@ -58,4 +70,4 @@ Previous user-supplied 6550-byte LINKINFO.PLN workspace copy SHA-256 ff0af581e0b
 ## Verification
 [Exact original and replacement halfwords and disassembly](Address_Audit.csv) · [Offline test log](Verification.txt)
 
-The isolated MIPS interpreter executes the retail and patched instruction paths with branch/load delay handling; only RNG is stubbed for the spawn test. 10,608 ordinary spawn tests, 2,652 alternate spawn tests, 5,616 boundary-nudge cases, 840 height selection cases, 980 ring-drop nudge cases, 400 pickup query cases passed across stock and all three scales. 122 distinct changed halfwords; no overlap with earlier audited V1–V6, exact overlay restoration, guard rejects FLUFF, all 16 code files match audit. Tests execute individual routines, not a full PS1 game. The code does not resize weapons or alter damage, actor dimensions, ring height, native movement/animation timings, held-object transforms or pickup reach. In-game throw trajectory, weapon-camera behaviour, AI pursuit, all match modes and 150/200% remain unverified.
+The isolated MIPS interpreter executes the retail and patched instruction paths with branch/load delay handling; only RNG is stubbed for the spawn test. 10,608 ordinary spawn tests, 2,652 alternate spawn tests, 5,616 boundary-nudge cases, 840 height selection cases, 980 ring-drop nudge cases, 400 pickup query cases passed across stock and all three scales. 122 distinct changed halfwords; no overlap with earlier audited V1–V6, exact overlay restoration, guard rejects FLUFF, all 16 code files match audit. Tests execute individual routines, not a full PS1 game. The code does not resize weapons or alter damage, actor dimensions, ring height, native movement/animation timings, held-object transforms or pickup reach. The above counts are offline tests, separate from the reported successful 125% weapon placement gameplay test. In-game pickup edge cases, individual drop/ramp/on-mat tests, throw trajectory, weapon-camera behaviour, AI pursuit, all match modes and 150/200% remain unverified.
