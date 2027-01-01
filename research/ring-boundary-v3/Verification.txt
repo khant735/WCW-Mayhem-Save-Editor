@@ -1,0 +1,9 @@
+{'01_Running_Rope_Transition': 8, '02_Turnbuckle_Climb_Anchor': 2, '03_Corner_Interactions_Experimental': 16, '04_Paired_Movement_Experimental': 24, '05_Linked_Running_Travel': 2}
+Running trigger (actual B7A70 + V1 B7524, transition callee stub): 112 cases passed
+Rope transition setup (actual B7570, state setter stub; actor count 0): 112 cases passed
+Turnbuckle/interaction anchors (actual callsites and BD994; all 4 quadrants, fixed 16-unit motion): 320 cases passed
+Alternate state 50 anchor (actual jump delay slot): 16 cases passed
+125: 52 halfwords, exact GAME round-trip, FLUFF guard rejection, no overlap with V1/V2
+150: 52 halfwords, exact GAME round-trip, FLUFF guard rejection, no overlap with V1/V2
+200: 52 halfwords, exact GAME round-trip, FLUFF guard rejection, no overlap with V1/V2
+Linked running travel (actual action 32 distance branches, both axes/signs and null linked actor): 68 cases passed

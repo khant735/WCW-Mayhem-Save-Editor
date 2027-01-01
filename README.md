@@ -1,3 +1,22 @@
+## 2027-01-01 — Ring Size Modifier V3: running and turnbuckle anchors (WIP)
+
+**User-confirmed V2 result:** Goldberg can now walk all the way to the ropes. Running still stops short, and climbing a turnbuckle leaves the wrestler suspended in the air away from the enlarged turnbuckle pad. The earlier screenshots below document the previous boundary limitation, not successful V3 gameplay.
+
+V3 traces different GAME.OVR routines for running/rope transitions and signed corner anchors. At 125%, the running trigger moves from 481 to 671 world units; the climb anchors move from 696/728 to 888/920 on all four corners. The original movement velocities, animation speed, wrestler size and ring height are not modified. A separate linked-wrestler travel limit is a possible Irish-whip correction. **These are offline-verified code candidates, not yet confirmed gameplay fixes.**
+
+Start with matching V1 Visual and Gameplay and your working V2 codes. Add 125% Running / Rope Transition first, then test Turnbuckle Climb Anchor separately. Do not initially enable the experimental groups. Disable the modified group before restoring its original values; reload or cold boot after restoration. Full 100% restoration also requires the original V1 and V2 restoration entries below.
+
+| Size | Running / rope transition | Turnbuckle climb anchor | Linked running / possible Irish whip | Experimental corners | Experimental paired movement |
+| --- | --- | --- | --- | --- | --- |
+| 125% | [Code](research/ring-boundary-v3/GS_125_01_Running_Rope_Transition.txt) | [Code](research/ring-boundary-v3/GS_125_02_Turnbuckle_Climb_Anchor.txt) | [Code](research/ring-boundary-v3/GS_125_05_Linked_Running_Travel.txt) | [Code](research/ring-boundary-v3/GS_125_03_Corner_Interactions_Experimental.txt) | [Code](research/ring-boundary-v3/GS_125_04_Paired_Movement_Experimental.txt) |
+| 150% | [Code](research/ring-boundary-v3/GS_150_01_Running_Rope_Transition.txt) | [Code](research/ring-boundary-v3/GS_150_02_Turnbuckle_Climb_Anchor.txt) | [Code](research/ring-boundary-v3/GS_150_05_Linked_Running_Travel.txt) | [Code](research/ring-boundary-v3/GS_150_03_Corner_Interactions_Experimental.txt) | [Code](research/ring-boundary-v3/GS_150_04_Paired_Movement_Experimental.txt) |
+| 200% | [Code](research/ring-boundary-v3/GS_200_01_Running_Rope_Transition.txt) | [Code](research/ring-boundary-v3/GS_200_02_Turnbuckle_Climb_Anchor.txt) | [Code](research/ring-boundary-v3/GS_200_05_Linked_Running_Travel.txt) | [Code](research/ring-boundary-v3/GS_200_03_Corner_Interactions_Experimental.txt) | [Code](research/ring-boundary-v3/GS_200_04_Paired_Movement_Experimental.txt) |
+| 100% restoration | [Code](research/ring-boundary-v3/GS_100_01_Running_Rope_Transition.txt) | [Code](research/ring-boundary-v3/GS_100_02_Turnbuckle_Climb_Anchor.txt) | [Code](research/ring-boundary-v3/GS_100_05_Linked_Running_Travel.txt) | [Code](research/ring-boundary-v3/GS_100_03_Corner_Interactions_Experimental.txt) | [Code](research/ring-boundary-v3/GS_100_04_Paired_Movement_Experimental.txt) |
+
+[Detailed V3 trace and test instructions](research/ring-boundary-v3/README.md) · [Exact addresses and original instructions](research/ring-boundary-v3/Address_Audit.csv) · [Offline verification](research/ring-boundary-v3/Verification.txt)
+
+628 isolated instruction-execution cases passed, including running thresholds, rebound setup, all four corner quadrants and the linked-running distance limit. All 52 added halfword writes per preset restore the original GAME.OVR exactly, do not overlap V1/V2, and reject the supplied FLUFF.OVR under the overlay guard. Full PS1 gameplay, rope contact and rebound animations, Irish whips, climbing/standing/diving/dismount, cage, ringside alignment and camera remain WIP. 200% is a diagnostic preset and can conflict with stock outer geometry.
+
 ## 2026-12-31 — 125% Width & Length Ring Size (GameShark)
 
 The original WCW Mayhem ring feels slightly too small during gameplay. When an opponent is lying on the canvas, there is sometimes not enough room between **you, the grounded opponent and the ring ropes** to move past them comfortably. This can cause your wrestler to trip over the grounded opponent when you are trying to walk or run around them.

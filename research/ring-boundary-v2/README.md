@@ -4,6 +4,8 @@ USA retail SLUS-00963 only. Add these **supplements** to the existing same-perce
 
 ## Evidence and use
 
+**Subsequent user runtime report (2027-01-01):** walking now reaches the ropes; running still stops short and turnbuckle climbing leaves the wrestler suspended away from the enlarged pad. This confirms the walking improvement only. See [V3 running and turnbuckle follow-up](../ring-boundary-v3/README.md) for separate offline-tested candidates.
+
 The owner's two Goldberg screenshots show a visible gap between the wrestler and the scaled ropes when movement stops. The screenshots do not establish which cheat groups were active or their exact scale. The original game has a separate bounding-box clamp omitted from the 2026-12-31 recipe.
 
 Start on a clean boot at 125%; enable original Visual + Gameplay plus `GS_125_01_Body_Bounds.txt` before match load. The apron supplement is optional for the next stage of tests: `GS_125_02_Apron.txt`. Groups 03 and 04 are separately isolated experimental candidates. Do not enable them until baseline movement has been tested. Do not use 200% for normal matches: the stock outer area conflicts with its apron. Original height and wrestler dimensions are not modified by any of these writes.
