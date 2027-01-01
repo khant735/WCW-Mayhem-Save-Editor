@@ -1,0 +1,64 @@
+sw a1,16(a0)
+ lui t0,0x800a
+ lbu t0,-15237(t0)
+ addiu t1,zero,13
+ bne t0,t1,done
+ nop
+ beq a1,zero,done
+ nop
+ lhu t0,0(a1)
+ addiu t1,zero,0x163
+ bne t0,t1,done
+ nop
+ lhu t0,2(a1)
+ addiu t1,zero,1
+ bne t0,t1,done
+ nop
+ lhu t0,6(a1)
+ lhu t1,8(a1)
+ addiu t2,zero,84
+ beq t0,t2,known
+ addiu t2,zero,180
+ beq t0,t2,known
+ addiu t2,zero,186
+ beq t0,t2,known
+ addiu t2,zero,342
+ bne t0,t2,done
+ nop
+ known:
+ beq t0,zero,done
+ sltiu t2,t0,1025
+ beq t2,zero,done
+ sltiu t2,t1,60
+ bne t2,zero,done
+ sltiu t2,t1,4097
+ beq t2,zero,done
+ sll t2,t0,3
+ lhu t3,12(a1)
+ addu t2,t2,t1
+ sltu t3,t3,t2
+ bne t3,zero,done
+ addu t1,t1,a1
+ addiu t4,zero,952
+ addiu t5,zero,-4576
+ addiu t6,zero,600
+ vloop:
+ lh t2,0(t1)
+ lh t3,4(t1)
+ slt t7,t6,t2
+ beq t7,zero,ztest
+ nop
+ addu t2,t2,t4
+ sh t2,0(t1)
+ ztest:
+ bgez t3,next
+ nop
+ addu t3,t3,t5
+ sh t3,4(t1)
+ next:
+ addiu t0,t0,-1
+ bne t0,zero,vloop
+ addiu t1,t1,8
+ done:
+ jr ra
+ nop

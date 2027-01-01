@@ -1,0 +1,11 @@
+WW3 V1 offline verification, 2027-01-01
+PASS original retail SLUS/GAME/FLUFF SHA256, original MOTEX.BIG and linkinfo.pln hash.
+PASS native asset registry IDs and relevant headers, counts and coordinate bounds.
+PASS 72 mat/post isolated MIPS wrapper executions (4 scales × 6 model IDs × 3 event values), including non-WW3 no-op.
+PASS 56 world wrapper executions (4 scales × 7 original asset models × 2 event values). Exact entire-byte comparison after horizontal scaling and extension; Y and all non-coordinate bytes unchanged. Stage/cage/non-target assets not transformed (stage and ring tested; cage rejected by known vertex-count gate, not directly executed).
+PASS 96 static rope wrapper executions (4 scales × 12 rope indices × 2 event values), source unchanged, separate packet-pointer stubs and signed X/Z placement, Y/padding unchanged.
+Instruction interpreter models branch delay and load delay, uses stubs for native alloc, model load, ribbon builder, memcpy and rope packet initializer. It does NOT execute the native loader/allocator/renderer or emulate GTE/GPU. No native runtime or gameplay validation.
+PASS 12 byte-exact patch/restoration round trips against original resident EXE (each group/preset).
+PASS 404 unique halfword addresses across groups; no overlap against local V1 bundle and GitHub V2–V7 audits (V2 54, V3 52, V4 6, V5 162, V6 93, V7 122 address entries).
+PASS static external branch, aligned pointer and nearby LUI+ADDIU/ORI scan of EXE/GAME/FLUFF across all three complete candidate functions. No matches; computed/indirect targets cannot be excluded.
+UNTESTED: emulator boot, visually projected full scene, actual allocation failure/headroom, texture cache, GPU packet ordering and reload cleanup, clipping, independent gameplay/collision/AI, 150% and 200% existing baseline gameplay.

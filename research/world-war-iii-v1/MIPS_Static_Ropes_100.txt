@@ -1,0 +1,76 @@
+addiu sp,sp,-48
+ sw ra,44(sp)
+ sw s0,40(sp)
+ sw s1,36(sp)
+ sw s2,32(sp)
+ sw s3,28(sp)
+ addu s0,a0,zero
+ jal 0x8001ee14
+ addu s1,a1,zero
+ lui t0,0x800a
+ lbu t0,-15237(t0)
+ addiu t1,zero,13
+ bne t0,t1,exit
+ nop
+ addiu s2,zero,2
+ rloop:
+ jal 0x800440f8
+ addiu a0,zero,500
+ addu s3,v0,zero
+ addu a0,s3,zero
+ addu a1,s0,zero
+ jal 0x80057440
+ addiu a2,zero,488
+ addu a0,s3,zero
+ jal 0x8004f9e0
+ addu a1,s1,zero
+ lw t0,496(s0)
+ addiu t1,zero,952
+ sw t0,496(s3)
+ addiu t2,zero,-2288
+ addiu s2,s2,-1
+ bne s2,zero,coords
+ nop
+ addu t1,zero,zero
+ sll t2,t2,1
+ coords:
+ lh t4,0(s3)
+ lh t5,4(s3)
+ addu t4,t4,t1
+ addu t5,t5,t2
+ sh t4,0(s3)
+ sh t5,4(s3)
+ addiu t3,s3,180
+ addiu t0,zero,9
+ centers:
+ lh t4,0(t3)
+ lh t5,4(t3)
+ addu t4,t4,t1
+ addu t5,t5,t2
+ sh t4,0(t3)
+ sh t5,4(t3)
+ addiu t0,t0,-1
+ bne t0,zero,centers
+ addiu t3,t3,8
+ addiu t3,s3,308
+ addiu t0,zero,18
+ vertices:
+ lh t4,0(t3)
+ lh t5,4(t3)
+ addu t4,t4,t1
+ addu t5,t5,t2
+ sh t4,0(t3)
+ sh t5,4(t3)
+ addiu t0,t0,-1
+ bne t0,zero,vertices
+ addiu t3,t3,8
+ bne s2,zero,rloop
+ nop
+ exit:
+ lw ra,44(sp)
+ lw s0,40(sp)
+ lw s1,36(sp)
+ lw s2,32(sp)
+ lw s3,28(sp)
+ jr ra
+ addiu sp,sp,48
