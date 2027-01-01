@@ -61,3 +61,7 @@ See [exact addresses and original values](Address_Audit.csv), [generator](genera
 For reproduction use private SLUS_009.63, GAME.OVR, FLUFF.OVR, d.py and cpu5.py, and eight prior audit CSVs as ring.csv, ww3.csv, travel.csv, v2.csv through v6.csv in the same directory. Run python generate.py, python test.py and python caves.py.
 
 The same diagnostic is scale-independent by design, but only 100% is recommended for initial gameplay testing. Ring 2 diving, ring 3 camera and cross-ring camera remain unresolved pending gameplay observations.
+
+## Owner gameplay follow-up and address correction
+
+The V7 live HUD is confirmed working in the three-ring setup at 100%. Captures reported P2/S73 00C0 in the broken crowd view versus P2/S7 and P2/S56 01C1 in correctly framed move views. Native retail signed LUI/ADDIU trace establishes that the actor-table pointer used by V7 was 64 KiB too high. The old P1/P2 coordinate fields must not be treated as genuine world coordinates. See [V8 corrected HUD and camera](../world-war-iii-gameplay-v8/README.md).

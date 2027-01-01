@@ -1,6 +1,17 @@
+## 2027-01-01 — World War 3/III Gameplay V8 (correct actor-table address and ordinary camera; experimental)
+
+V7's live camera HUD is owner-confirmed working. The ring 3 crowd-view capture shows P2/S73 mode 00C0, while correctly framed grapple/Gorilla Press views show P2/S7 or P2/S56 mode 01C1. Native trace found a concrete 64 KiB actor-table address error in V5/V6 camera eligibility and V7 HUD: signed ADDIU resolves the true table at **800F99A8**, not 801099A8. The corrected HUD displays both physical roots and native per-wrestler camera targets. The experimental camera restores the intended native focus-relative policy for ordinary P2/P42 only, preserving cinematic modes. **9,571 isolated checks passed; V8 gameplay not yet tested.**
+
+| Complete 100% code (one at a time) | GameShark code | Stock restoration |
+|---|---|---|
+| V8 Camera + corrected HUD (2141 writes) | [Complete](research/world-war-iii-gameplay-v8/GS_100_Complete_WW3_V8_Camera.txt) | [Restore](research/world-war-iii-gameplay-v8/GS_Restore_Stock_From_100_Complete_WW3_V8_Camera.txt) |
+| V8 corrected HUD only (1875 writes) | [Complete](research/world-war-iii-gameplay-v8/GS_100_Complete_WW3_V8_HUD_Only.txt) | [Restore](research/world-war-iii-gameplay-v8/GS_Restore_Stock_From_100_Complete_WW3_V8_HUD_Only.txt) |
+
+Both replace the complete V7 entry; use clean retail and cold boot with only one complete code. They preserve visual V3 and Gameplay V1–V4 Complete, and exclude V5, V6, V7 preset lock and DBGMNU. The optional separate [V8 Camera supplement](research/world-war-iii-gameplay-v8/GS_WW3_V8_Camera.txt) / [restore](research/world-war-iii-gameplay-v8/GS_Restore_WW3_V8_Camera.txt) is for the corrected HUD-only stack. Do not use the old V7 HUD simultaneously. [Full research, captures transcribed and testing instructions](research/world-war-iii-gameplay-v8/README.md) · [Address audit](research/world-war-iii-gameplay-v8/Address_Audit.csv) · [Verification](research/world-war-iii-gameplay-v8/Verification.txt).
+
 ## 2027-01-01 — World War 3/III Gameplay V7 (standalone camera diagnostics; experimental)
 
-V6 remained unstable in ring 3 at 100%; Gorilla Press and Powerbomb temporarily returned the view to normal. DBGMNU R4 is user-confirmed incompatible (extra rings disappear). V7 is a separate GameShark-only live camera HUD and optional manual preset lock, with no PPF or additional heap allocation. **3,129 isolated assertions/halfword comparisons passed; gameplay untested.**
+V6 remained unstable in ring 3 at 100%; Gorilla Press and Powerbomb temporarily returned the view to normal. DBGMNU R4 is user-confirmed incompatible (extra rings disappear). V7 is a separate GameShark-only live camera HUD and optional manual preset lock, with no PPF or additional heap allocation. **3,129 isolated assertions/halfword comparisons passed; the HUD is now owner-confirmed to render alongside the three rings.** Subsequent V8 retail trace identified an incorrect V7 actor-table address; see V8 above. The V7 camera remains unstable.
 
 **Single complete 100% diagnostic entry:** [GameShark (1783 writes, 197 conditional guards)](research/world-war-iii-gameplay-v7/GS_100_Complete_WW3_V7_Diagnostic.txt) · [Restore stock](research/world-war-iii-gameplay-v7/GS_Restore_Stock_From_100_Complete_WW3_V7_Diagnostic.txt) · [Consolidation and exact audit](research/world-war-iii-gameplay-v7/Complete_100_Diagnostic.md). Includes final placement V3, Gameplay V1–V4 Complete (including V4 optional ropes), and V7 HUD; replaces all separate WW3 codes. Excludes V5, V6, optional V5 landing and the V7 preset lock. Static restoration and guard checks passed; combined gameplay remains untested.
 

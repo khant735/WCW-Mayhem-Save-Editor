@@ -45,3 +45,7 @@ If still unstable, useful DuckStation RAM watches are 80099DF2 (ordinary preset 
 ## Owner follow-up
 
 **Subsequent 100% gameplay test:** V6 remained unstable in ring 3. Powerbomb, like Gorilla Press, temporarily restored the view. DBGMNU R4 was separately confirmed incompatible (extra rings disappeared). See [V7 camera diagnostics](../world-war-iii-gameplay-v7/README.md); V6 is not a confirmed fix.
+
+## V8 native address correction
+
+The previous V6 actor table constant used unsigned ORI incorrectly: signed native LUI/ADDIU resolves 800F99A8, not 801099A8. V6's eligibility could read unrelated memory; its unsuccessful gameplay test cannot by itself disprove the intended relative framing strategy. See [V8 corrected camera and HUD](../world-war-iii-gameplay-v8/README.md).

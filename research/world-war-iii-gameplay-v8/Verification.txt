@@ -1,0 +1,8 @@
+967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a  SLUS_009.63
+9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7  GAME.OVR
+d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426  FLUFF.OVR
+HUD 324 Camera 266 new target row 92 V7 changes [('0x8005c084', '0x8010'), ('0x8005c0b4', '0x66f0'), ('0x8005c0b6', '0x801')]
+9571 offline checks passed
+GS_100_Complete_WW3_V8_HUD_Only.txt 1875 writes 197 guards 2072 lines; restoration verified against retail
+GS_100_Complete_WW3_V8_Camera.txt 2141 writes 197 guards 2338 lines; restoration verified against retail
+80059BC0 80059C98  54 addiu sp,sp,-40
