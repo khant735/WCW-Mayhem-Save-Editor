@@ -2,6 +2,8 @@
 
 USA retail SLUS-00963. User runtime report after V3: "That works and I now exit the ring too, however I can't climb/re-enter the ring or run back into the ring." This confirms the reported V3 improvement and ring exit, not every optional V3 group or all sizes. The precise enabled cheat groups were not reported.
 
+**2027-01-01 follow-up:** The project owner reported "That works." after V4, confirming successful re-entry in their configuration. The selected percentage and individual optional groups were not reported; this is user runtime evidence, not a live test of all scales or all four sides. See [V5 ringside research](../ring-boundary-v5/README.md).
+
 ## Install and test
 
 Keep the already-working same-percentage V1 Visual and Gameplay, V2 Body Bounds, and V3 configuration. **First add V4 group 01** (six guarded writes), if V2's optional group 03 was not already active. It is the re-entry-only subset of the previously static-only V2 entry/exit candidate, now executed against the actual instructions. It does not touch the four exit-only comparisons, nor any V1, V2 body/apron, or V3 addresses. If V2 group 03 is already enabled, it already contains all six writes; do not enable duplicate entries. In that case V4 group 01 alone cannot resolve a further issue.

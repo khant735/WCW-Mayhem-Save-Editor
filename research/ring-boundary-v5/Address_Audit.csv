@@ -1,0 +1,163 @@
+Group,Address,100%,125%,150%,200%,Stock
+Ringside_Collision,800CC9A0,06A9,0853,09FD,0D51,"slti v0,v0,1705"
+Ringside_Collision,800CC9B0,F9EE,F844,F69A,F346,"addiu v0,zero,-1554"
+Ringside_Collision,800CC9B4,0612,07BC,0966,0CBA,"addiu v0,zero,1554"
+Ringside_Collision,800CC9D0,06A9,0853,09FD,0D51,"slti v0,v0,1705"
+Ringside_Collision,800CC9E0,F9EE,F844,F69A,F346,"addiu v0,zero,-1554"
+Ringside_Collision,800CC9E4,0612,07BC,0966,0CBA,"addiu v0,zero,1554"
+Ringside_Collision,800D78B2,F958,F7AE,F604,F2B0,signed table halfword
+Ringside_Collision,800D78B4,06A8,0852,09FC,0D50,signed table halfword
+Ringside_Collision,800D78B6,F958,F7AE,F604,F2B0,signed table halfword
+Ringside_Collision,800D78B8,06A8,0852,09FC,0D50,signed table halfword
+Ringside_Collision,800D78C0,FE70,FE0C,FDA8,FCE0,signed table halfword
+Ringside_Collision,800D78C2,0190,01F4,0258,0320,signed table halfword
+Ringside_Collision,800D78C4,06A9,0853,09FD,0D51,signed table halfword
+Ringside_Collision,800D78C6,0B22,0DEA,10B3,1644,signed table halfword
+Ringside_Collision,800D78CE,FDDA,FD51,FCC7,FBB4,signed table halfword
+Ringside_Collision,800D78D0,0226,02AF,0339,044C,signed table halfword
+Ringside_Collision,800D78D2,0B23,0DEB,10B4,1645,signed table halfword
+Ringside_Collision,800D78D4,0FA0,1388,1770,1F40,signed table halfword
+Ringside_Collision,800D78DC,FDDA,FD51,FCC7,FBB4,signed table halfword
+Ringside_Collision,800D78DE,0226,02AF,0339,044C,signed table halfword
+Ringside_Collision,800D78E0,0FA1,1389,1771,1F41,signed table halfword
+Ringside_Collision,800D78E2,1B58,222E,2904,36B0,signed table halfword
+Ringside_Collision,800D78EA,F958,F7AE,F604,F2B0,signed table halfword
+Ringside_Collision,800D78EC,FC48,FB5A,FA6C,F890,signed table halfword
+Ringside_Collision,800D78EE,F958,F7AE,F604,F2B0,signed table halfword
+Ringside_Collision,800D78F0,06A8,0852,09FC,0D50,signed table halfword
+Ringside_Collision,800D78F2,FA78,F8CE,F724,F3D0,signed table halfword
+Ringside_Collision,800D78F4,0588,0732,08DC,0C30,signed table halfword
+Ringside_Collision,800D78F8,03B8,04A6,0594,0770,signed table halfword
+Ringside_Collision,800D78FA,06A8,0852,09FC,0D50,signed table halfword
+Ringside_Collision,800D78FC,F958,F7AE,F604,F2B0,signed table halfword
+Ringside_Collision,800D78FE,06A8,0852,09FC,0D50,signed table halfword
+Ringside_Collision,800D7900,FA78,F8CE,F724,F3D0,signed table halfword
+Ringside_Collision,800D7902,0588,0732,08DC,0C30,signed table halfword
+Ringside_Collision,800D7906,FC48,FB5A,FA6C,F890,signed table halfword
+Ringside_Collision,800D7908,03B8,04A6,0594,0770,signed table halfword
+Ringside_Collision,800D790A,F958,F7AE,F604,F2B0,signed table halfword
+Ringside_Collision,800D790C,FC48,FB5A,FA6C,F890,signed table halfword
+Ringside_Collision,800D790E,FD68,FC7A,FB8C,F9B0,signed table halfword
+Ringside_Collision,800D7910,0298,0386,0474,0650,signed table halfword
+Ringside_Collision,800D7914,FC48,FB5A,FA6C,F890,signed table halfword
+Ringside_Collision,800D7916,03B8,04A6,0594,0770,signed table halfword
+Ringside_Collision,800D7918,03B8,04A6,0594,0770,signed table halfword
+Ringside_Collision,800D791A,06A8,0852,09FC,0D50,signed table halfword
+Ringside_Collision,800D791C,FD68,FC7A,FB8C,F9B0,signed table halfword
+Ringside_Collision,800D791E,0298,0386,0474,0650,signed table halfword
+Ringside_Collision,800D7922,FE70,FE0C,FDA8,FCE0,signed table halfword
+Ringside_Collision,800D7924,0190,01F4,0258,0320,signed table halfword
+Ringside_Collision,800D7926,06A9,0853,09FD,0D51,signed table halfword
+Ringside_Collision,800D7928,0B22,0DEA,10B3,1644,signed table halfword
+Ringside_Collision,800D792A,0298,0386,0474,0650,signed table halfword
+Ringside_Collision,800D792C,0FA0,1388,1770,1F40,signed table halfword
+Ringside_Collision,800D7930,FE70,FE0C,FDA8,FCE0,signed table halfword
+Ringside_Collision,800D7932,0190,01F4,0258,0320,signed table halfword
+Ringside_Collision,800D7934,0E80,1268,1650,1E20,signed table halfword
+Ringside_Collision,800D7936,0FA0,1388,1770,1F40,signed table halfword
+Ringside_Collision,800D7938,FEFA,FE71,FDE7,FCD4,signed table halfword
+Ringside_Collision,800D793A,0106,018F,0219,032C,signed table halfword
+Ringside_Collision,800D793E,FE70,FE0C,FDA8,FCE0,signed table halfword
+Ringside_Collision,800D7940,0190,01F4,0258,0320,signed table halfword
+Ringside_Collision,800D7942,0B23,0DEB,10B4,1645,signed table halfword
+Ringside_Collision,800D7944,0C43,0F0B,11D4,1765,signed table halfword
+Ringside_Collision,800D7946,FEFA,FE71,FDE7,FCD4,signed table halfword
+Ringside_Collision,800D7948,0106,018F,0219,032C,signed table halfword
+Ringside_Collision,800D794C,FDDA,FD51,FCC7,FBB4,signed table halfword
+Ringside_Collision,800D7950,0B23,0DEB,10B4,1645,signed table halfword
+Ringside_Collision,800D7952,0FA0,1388,1770,1F40,signed table halfword
+Ringside_Collision,800D7954,0C43,0F0B,11D4,1765,signed table halfword
+Ringside_Collision,800D7956,0E80,1268,1650,1E20,signed table halfword
+Ringside_Collision,800D795C,0226,02AF,0339,044C,signed table halfword
+Ringside_Collision,800D795E,0B23,0DEB,10B4,1645,signed table halfword
+Ringside_Collision,800D7960,0FA0,1388,1770,1F40,signed table halfword
+Ringside_Collision,800D7962,0C43,0F0B,11D4,1765,signed table halfword
+Ringside_Collision,800D7964,0E80,1268,1650,1E20,signed table halfword
+Ringside_Collision,800D7968,FD08,FC4A,FB8C,FA10,signed table halfword
+Ringside_Collision,800D796A,FE28,FD6A,FCAC,FB30,signed table halfword
+Ringside_Collision,800D796C,FD08,FC4A,FB8C,FA10,signed table halfword
+Ringside_Collision,800D796E,02F8,03B6,0474,05F0,signed table halfword
+Ringside_Collision,800D7970,FE28,FD6A,FCAC,FB30,signed table halfword
+Ringside_Collision,800D7972,01D8,0296,0354,04D0,signed table halfword
+Ringside_Collision,800D7976,01D8,0296,0354,04D0,signed table halfword
+Ringside_Collision,800D7978,02F8,03B6,0474,05F0,signed table halfword
+Ringside_Collision,800D797A,FD08,FC4A,FB8C,FA10,signed table halfword
+Ringside_Collision,800D797C,02F8,03B6,0474,05F0,signed table halfword
+Ringside_Collision,800D797E,FE28,FD6A,FCAC,FB30,signed table halfword
+Ringside_Collision,800D7980,01D8,0296,0354,04D0,signed table halfword
+Ringside_Collision,800D7984,FD08,FC4A,FB8C,FA10,signed table halfword
+Ringside_Collision,800D7986,02F8,03B6,0474,05F0,signed table halfword
+Ringside_Collision,800D7988,01D8,0296,0354,04D0,signed table halfword
+Ringside_Collision,800D798A,02F8,03B6,0474,05F0,signed table halfword
+Ringside_Collision,800D798C,FE28,FD6A,FCAC,FB30,signed table halfword
+Ringside_Collision,800D798E,01D8,0296,0354,04D0,signed table halfword
+Ringside_Collision,800D7992,FD08,FC4A,FB8C,FA10,signed table halfword
+Ringside_Collision,800D7994,02F8,03B6,0474,05F0,signed table halfword
+Ringside_Collision,800D7996,FD08,FC4A,FB8C,FA10,signed table halfword
+Ringside_Collision,800D7998,FE28,FD6A,FCAC,FB30,signed table halfword
+Ringside_Collision,800D799A,FE28,FD6A,FCAC,FB30,signed table halfword
+Ringside_Collision,800D799C,01D8,0296,0354,04D0,signed table halfword
+Fence_Visual,8001D980,2F70,23C3,23C3,23C3,jal 8004BDC0
+Fence_Visual,8001D982,0C01,0C01,0C01,0C01,jal 8004BDC0
+Fence_Visual,8001E6E4,2F70,23C3,23C3,23C3,jal 8004BDC0
+Fence_Visual,8001E6E6,0C01,0C01,0C01,0C01,jal 8004BDC0
+Fence_Visual,80048F0C,0004,FFD8,FFD8,FFD8,"sh v1,0x4(s5)"
+Fence_Visual,80048F0E,A6A3,27BD,27BD,27BD,"sh v1,0x4(s5)"
+Fence_Visual,80048F10,0008,0038,0038,0038,"lhu v0,0x8(v0)"
+Fence_Visual,80048F12,9442,8FA8,8FA8,8FA8,"lhu v0,0x8(v0)"
+Fence_Visual,80048F14,2021,0024,0024,0024,"addu a0,zero,zero"
+Fence_Visual,80048F16,0000,AFBF,AFBF,AFBF,"addu a0,zero,zero"
+Fence_Visual,80048F18,6527,0010,0010,0010,jal 8005949C
+Fence_Visual,80048F1A,0C01,AFA8,AFA8,AFA8,jal 8005949C
+Fence_Visual,80048F1C,0006,0020,0020,0020,"sh v0,0x6(s5)"
+Fence_Visual,80048F1E,A6A2,AFA5,AFA5,AFA5,"sh v0,0x6(s5)"
+Fence_Visual,80048F20,2021,2F70,2F70,2F70,"addu a0,s5,zero"
+Fence_Visual,80048F22,02A0,0C01,0C01,0C01,"addu a0,s5,zero"
+Fence_Visual,80048F24,65D2,0000,0000,0000,jal 80059748
+Fence_Visual,80048F26,0C01,0000,0000,0000,jal 80059748
+Fence_Visual,80048F28,2821,0020,0020,0020,"addu a1,s2,zero"
+Fence_Visual,80048F2A,0240,8FA8,8FA8,8FA8,"addu a1,s2,zero"
+Fence_Visual,80048F2C,6527,0000,0000,0000,jal 8005949C
+Fence_Visual,80048F2E,0C01,0000,0000,0000,jal 8005949C
+Fence_Visual,80048F30,2021,FFF2,FFF2,FFF2,"addu a0,zero,zero"
+Fence_Visual,80048F32,0000,1040,1040,1040,"addu a0,zero,zero"
+Fence_Visual,80048F34,0002,FF75,FF75,FF75,"addiu v1,zero,2"
+Fence_Visual,80048F36,2403,2509,2509,2509,"addiu v1,zero,2"
+Fence_Visual,80048F38,0000,0002,0002,0002,"lw a0,0x0(s7)"
+Fence_Visual,80048F3A,8EE4,2D2C,2D2C,2D2C,"lw a0,0x0(s7)"
+Fence_Visual,80048F3C,0004,FFB3,FFB3,FFB3,"lh v0,0x4(s5)"
+Fence_Visual,80048F3E,86A2,1180,1180,1180,"lh v0,0x4(s5)"
+Fence_Visual,80048F40,1823,0000,0000,0000,"subu v1,v1,a0"
+Fence_Visual,80048F42,0064,0000,0000,0000,"subu v1,v1,a0"
+Fence_Visual,80048F44,1004,0000,0000,0000,"sllv v0,v0,v1"
+Fence_Visual,80048F46,0062,944A,944A,944A,"sllv v0,v0,v1"
+Fence_Visual,80048F48,0004,0163,0163,0163,"sh v0,0x4(s5)"
+Fence_Visual,80048F4A,A6A2,240B,240B,240B,"sh v0,0x4(s5)"
+Fence_Visual,80048F4C,C852,FFEB,FFEB,FFEB,jal 80072148
+Fence_Visual,80048F4E,0C01,154B,154B,154B,jal 80072148
+Fence_Visual,80048F50,2021,0000,0000,0000,"addu a0,s6,zero"
+Fence_Visual,80048F52,02C0,0000,0000,0000,"addu a0,s6,zero"
+Fence_Visual,80048F54,102B,0002,0002,0002,"sltu v0,zero,s2"
+Fence_Visual,80048F56,0012,944A,944A,944A,"sltu v0,zero,s2"
+Fence_Visual,80048F58,0030,0001,0001,0001,"lw ra,0x30(sp)"
+Fence_Visual,80048F5A,8FBF,240B,240B,240B,"lw ra,0x30(sp)"
+Fence_Visual,80048F5C,002C,FFE7,FFE7,FFE7,"lw s7,0x2c(sp)"
+Fence_Visual,80048F5E,8FB7,154B,154B,154B,"lw s7,0x2c(sp)"
+Fence_Visual,80048F60,0028,0000,0000,0000,"lw s6,0x28(sp)"
+Fence_Visual,80048F62,8FB6,0000,0000,0000,"lw s6,0x28(sp)"
+Fence_Visual,80048F64,0024,0006,0006,0006,"lw s5,0x24(sp)"
+Fence_Visual,80048F66,8FB5,944A,944A,944A,"lw s5,0x24(sp)"
+Fence_Visual,80048F68,0020,0008,0008,0008,"lw s4,0x20(sp)"
+Fence_Visual,80048F6A,8FB4,8C4B,8C4B,8C4B,"lw s4,0x20(sp)"
+Fence_Visual,80048F6C,001C,00BA,00BA,00BA,"lw s3,0x1c(sp)"
+Fence_Visual,80048F6E,8FB3,240D,240D,240D,"lw s3,0x1c(sp)"
+Fence_Visual,80048F70,0018,FFC5,FFC5,FFC5,"lw s2,0x18(sp)"
+Fence_Visual,80048F72,8FB2,114D,114D,114D,"lw s2,0x18(sp)"
+Fence_Visual,80048F74,0014,003C,003C,003C,"lw s1,0x14(sp)"
+Fence_Visual,80048F76,8FB1,240E,240E,240E,"lw s1,0x14(sp)"
+Fence_Visual,80048F78,0010,0156,0156,0156,"lw s0,0x10(sp)"
+Fence_Visual,80048F7A,8FB0,240D,240D,240D,"lw s0,0x10(sp)"
+Fence_Visual,80048F7C,0008,23A2,23A2,23A2,jr ra
+Fence_Visual,80048F7E,03E0,0801,0801,0801,jr ra
+Fence_Visual,80048F80,0038,0000,0000,0000,"addiu sp,sp,56"
+Fence_Visual,80048F82,27BD,0000,0000,0000,"addiu sp,sp,56"

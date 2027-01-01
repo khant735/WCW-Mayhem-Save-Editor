@@ -1,3 +1,29 @@
+## 2027-01-01 — Ring Size Modifier V5: ringside collision and barricades (WIP)
+
+**User-confirmed V4 result:** climbing/running back into the enlarged ring now works ("That works"). The precise scale and optional code groups enabled were not stated. Keep the working V1–V4 configuration intact.
+
+V5 identifies two independent native rectangle tables, plus a separate outer-boundary clamp at ±1704 world units. The new ringside collision entry scales these limits and preserves the original wrestler clearance, movement/animation speeds and ring height. A separate visual entry extends the existing V1 horizontal scaler to the original low- and high-detail barricade meshes. Both V5 entries are required for the intended ringside test; the visual entry depends on the same-percentage V1 Visual code already being active.
+
+| Width/length | Ringside collision | Barricade visual |
+| --- | --- | --- |
+| 125% | [Code](research/ring-boundary-v5/GS_125_Ringside_Collision.txt) | [Code](research/ring-boundary-v5/GS_125_Fence_Visual.txt) |
+| 150% | [Code](research/ring-boundary-v5/GS_150_Ringside_Collision.txt) | [Code](research/ring-boundary-v5/GS_150_Fence_Visual.txt) |
+| 200% | [Code](research/ring-boundary-v5/GS_200_Ringside_Collision.txt) | [Code](research/ring-boundary-v5/GS_200_Fence_Visual.txt) |
+| 100% restoration | [Restore](research/ring-boundary-v5/GS_100_Ringside_Collision.txt) | [Restore](research/ring-boundary-v5/GS_100_Fence_Visual.txt) |
+
+| Size | Logical apron | Outer floor limit |
+| --- | ---: | ---: |
+| 100% | ±952 | ±1704 |
+| 125% | ±1190 | ±2130 |
+| 150% | ±1428 | ±2556 |
+| 200% | ±1904 | ±3408 |
+
+[Detailed V5 research and installation](research/ring-boundary-v5/README.md) · [Exact original and replacement values](research/ring-boundary-v5/Address_Audit.csv) · [Offline verification](research/ring-boundary-v5/Verification.txt)
+
+**Start with 125% in a fresh normal singles match.** V5 passed 9,996 original MIPS rectangle-selector executions, 252 hard-clamp tests, 196 four-corner occupancy tests and 12 fence/cage wrapper tests with original asset bytes and a stub loader. All V5 halfword writes restore to their original retail values. These are offline tests only, not in-game confirmation. Do not enable the optional V1 Cage Visual entry concurrently with V5 Fence Visual (same two loader hooks). V5 does not change earlier working V1–V4 collision values.
+
+**Still work in progress:** the remainder of the rendered 3D world (floor, arena/stage, steps, entrance placement), entrance-route limits, camera clipping, cage physics, Irish whips, rebounds and diving attacks require further testing or additional fixes. At 200% the resized playable floor can exceed the stock rendered floor, so 150% and 200% are diagnostic presets. The enlarged barricade and collision limits do not establish full arena compatibility. Disable the V5 entries before applying their restoration code and restart; restoring the entire game to 100% also requires restoring V1–V4. No PPF.
+
 ## 2027-01-01 — Ring Size Modifier V4: ring re-entry (WIP)
 
 **User-confirmed V3 result:** the running/turnbuckle corrections work and it is now possible to exit the enlarged ring. However, climbing or running back into the ring fails. Exact enabled optional groups and scale were not reported.
@@ -15,7 +41,7 @@ Keep the working same-percentage V1–V3 codes. Add V4 entry-only first if the V
 
 [Detailed V4 research](research/ring-boundary-v4/README.md) · [Exact original instructions and replacement values](research/ring-boundary-v4/Address_Audit.csv) · [Verification results](research/ring-boundary-v4/Verification.txt)
 
-2,844 isolated instruction-execution cases passed; all six writes per scale restore GAME exactly and reject FLUFF under the guard. Manual and running re-entry are **not yet runtime-confirmed**. Full animation-driven landing positions, all four sides in-game, 200% outside-world boundaries, cage and camera remain WIP. Disable modified entries before restoration and reload/cold boot; full 100% restoration also requires V1–V3 restoration.
+2,844 isolated instruction-execution cases passed; all six writes per scale restore GAME exactly and reject FLUFF under the guard. **Subsequent user confirmation (2027-01-01):** re-entry now works after V4. Exact enabled groups and percentage were not reported; individual directions and all percentages are not independently runtime-verified. Full animation-driven landing positions, all four sides in-game, 200% outside-world boundaries, cage and camera remain WIP. Disable modified entries before restoration and reload/cold boot; full 100% restoration also requires V1–V3 restoration.
 
 ## 2027-01-01 — Ring Size Modifier V3: running and turnbuckle anchors (WIP)
 
