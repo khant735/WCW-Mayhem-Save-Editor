@@ -6,6 +6,8 @@
 
 V3 is a separate additive experiment for manual entry, exit/climb orientation, projected and actual region classification, native height dispatch and destination-facing calculations. It also localizes the running apron-contact gate; automatic running entry and complete animation trajectories remain unverified. It does not implement a new match type, independent ropes/turnbuckles, AI navigation or multiple simultaneous wrestling matches.
 
+**2027-01-01 owner gameplay follow-up:** manual apron climbing and running entry into rings 2 and 3 now work; the camera tracks the human player between all three rings. Opponent exit from ring 1 can disrupt camera tracking, and exiting rings 2/3 and turnbuckle interaction are buggy. The tested scale was not stated. The original offline findings below are retained for historical context. See [Gameplay V4 experiments](../world-war-iii-gameplay-v4/README.md).
+
 ## Installation
 
 Keep the matching final visual V3, Gameplay Travel V1 and Gameplay V2 apron-collision codes. Add only ONE matching V3 entry from the table. Start with 100% in World War III (event 0D), ordinary singles, fresh boot, preferably CPU interpreter. No unrelated or optional cheats. Each code contains 522 halfword writes, plus the GAME.OVR condition lines; use an emulator with adequate capacity. When splitting, keep every D00B08E0 0006 condition with its following write. The common restoration entry restores only V3-owned retail values for all four scales. Disable V3 and reboot rather than rewriting active code mid-match. No existing V1–V2 address needs replacement.

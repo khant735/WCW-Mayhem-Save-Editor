@@ -1,6 +1,19 @@
-## 2027-01-01 — World War 3/III Gameplay V3 (independent ring entry, experimental)
+## 2027-01-01 — World War 3/III Gameplay V4 (ring-local exit, turnbuckles, camera and optional rebounds; experimental)
 
-V2 apron collision is now owner-confirmed for rings 2 and 3. V3 adds per-wrestler geometric ring selection, local manual entry/exit gates and animation-facing destinations, projected/actual region classification, native apron/canvas height and running contact. **1,040 isolated MIPS tests passed; gameplay is unconfirmed.** Complete entry/exit animation playback, automatic running entry, AI, ropes and turnbuckles remain unverified or outstanding. Preserve the working visual V3 and Gameplay V1–V2 codes.
+Gameplay V3 is now user-confirmed for manual climbing and running entry into rings 2/3 and human-player camera tracking. V4 addresses an additional origin-centred landing test, corner input/anchors, saved positions, and the camera branch that drops a ringside opponent. Includes a separate experimental rebound module; special paired rope interactions in extra rings are intentionally excluded pending a safe two-actor implementation. **2,036 isolated offline assertions passed; V4 remains gameplay-untested.** The final visual V3 and Gameplay V1–V3 are preserved.
+
+| Size | Exit/corners (356 writes) | Camera (24 writes) | Optional ropes (42 writes) | Complete V4 supplement (422 writes) |
+|---|---|---|---|---|
+| 100% | [Add](research/world-war-iii-gameplay-v4/GS_100_WW3_V4_Exit_Corners.txt) | [Add](research/world-war-iii-gameplay-v4/GS_100_WW3_V4_Camera.txt) | [Add](research/world-war-iii-gameplay-v4/GS_100_WW3_V4_Ropes.txt) | [All three](research/world-war-iii-gameplay-v4/GS_100_WW3_V4_Complete.txt) |
+| 125% | [Add](research/world-war-iii-gameplay-v4/GS_125_WW3_V4_Exit_Corners.txt) | [Add](research/world-war-iii-gameplay-v4/GS_125_WW3_V4_Camera.txt) | [Add](research/world-war-iii-gameplay-v4/GS_125_WW3_V4_Ropes.txt) | [All three](research/world-war-iii-gameplay-v4/GS_125_WW3_V4_Complete.txt) |
+| 150% | [Add](research/world-war-iii-gameplay-v4/GS_150_WW3_V4_Exit_Corners.txt) | [Add](research/world-war-iii-gameplay-v4/GS_150_WW3_V4_Camera.txt) | [Add](research/world-war-iii-gameplay-v4/GS_150_WW3_V4_Ropes.txt) | [All three](research/world-war-iii-gameplay-v4/GS_150_WW3_V4_Complete.txt) |
+| 200% | [Add](research/world-war-iii-gameplay-v4/GS_200_WW3_V4_Exit_Corners.txt) | [Add](research/world-war-iii-gameplay-v4/GS_200_WW3_V4_Camera.txt) | [Add](research/world-war-iii-gameplay-v4/GS_200_WW3_V4_Ropes.txt) | [All three](research/world-war-iii-gameplay-v4/GS_200_WW3_V4_Complete.txt) |
+
+[Restore V4 only](research/world-war-iii-gameplay-v4/GS_Restore_WW3_V4_Complete.txt) · [Research, individual restorations and test plan](research/world-war-iii-gameplay-v4/README.md) · [Exact address audit](research/world-war-iii-gameplay-v4/Address_Audit.csv) · [Offline verification](research/world-war-iii-gameplay-v4/Verification.txt). Start at 100% and add one module at a time to the existing matching stack; do not add the complete V4 supplement as well as separate modules. No PPF patches.
+
+## 2027-01-01 — World War 3/III Gameplay V3 (independent ring entry, partially user-confirmed)
+
+V2 apron collision is owner-confirmed for rings 2 and 3. V3 adds per-wrestler geometric ring selection, local manual entry/exit gates and animation-facing destinations, projected/actual region classification, native apron/canvas height and running contact. **User-confirmed: manual apron climbing and running entry into rings 2 and 3 work; the camera follows the human player between the three rings.** Opponent exit from ring 1 can cause camera tracking trouble; exit from rings 2/3 and turnbuckle interactions remain buggy. The original 1,040 isolated MIPS tests passed; the owner did not explicitly identify the tested scale. Preserve the working visual V3 and Gameplay V1–V3 codes.
 
 | Ring size | Additional V3 code (522 writes) |
 |---|---|

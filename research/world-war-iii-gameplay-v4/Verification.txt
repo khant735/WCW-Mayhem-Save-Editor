@@ -1,0 +1,37 @@
+Original private USA Retail binaries SHA256:
+967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a  SLUS_009.63
+9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7  GAME.OVR
+d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426  FLUFF.OVR
+
+100 Exit_Corners 356
+100 Camera 24
+100 Ropes 42
+100 Complete 422
+125 Exit_Corners 356
+125 Camera 24
+125 Ropes 42
+125 Complete 422
+150 Exit_Corners 356
+150 Camera 24
+150 Ropes 42
+150 Complete 422
+200 Exit_Corners 356
+200 Camera 24
+200 Ropes 42
+200 Complete 422
+100 cumulative checks 509
+125 cumulative checks 1018
+150 cumulative checks 1527
+200 cumulative checks 2036
+PASS 2036
+100 all groups, guard pairing, exact restoration and merged address set PASS
+125 all groups, guard pairing, exact restoration and merged address set PASS
+150 all groups, guard pairing, exact restoration and merged address set PASS
+200 all groups, guard pairing, exact restoration and merged address set PASS
+No binary content distributed.
+
+Reference scan: candidate ranges (end exclusive) with zero external direct or literal / nearby LUI references:
+80020F88 8002111C 101 addu t2,a0,zero
+80061494 8006161C  98 addiu sp,sp,-64
+8005BE9C 8005BFE0  81 addiu sp,sp,-32
+80029658 80029790  78 addiu sp,sp,-32
