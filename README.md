@@ -1,3 +1,16 @@
+## 2027-01-01 — World War 3/III Gameplay V15 (compact shared rope renderer, experimental)
+
+**Owner-confirmed V14 Reduced Memory:** the four-different-wrestler test loads with the 24 extra static rope objects omitted. The earlier RAM capture confirms the three corresponding mats and four turnbuckle sets reference identical VRAM texture-page/CLUT values in both GPU packet banks. Their separate model allocations consume system RAM instead. V15 restores all 36 visual ropes by rendering the 12 original rope objects at additional ring offsets with static geometry snapshots and independent persistent double-buffered packet ranges. The 352-byte unused rope packet prefix is removed; no duplicate persistent rope entities or per-clone allocations. Original colours, eight active segments, horizontal positions, rope heights and V13 gameplay are preserved.
+
+| 100% preset | Rope payload bytes | Code |
+|---|---:|---|
+| V15 Full Capacity (ten packet slots per bank) | 33,744 | [Complete](research/world-war-iii-gameplay-v15/GS_100_Complete_WW3_V15_Full_Capacity.txt) |
+| V15 Tight Capacity (eight slots; experimental) | 28,560 | [Complete](research/world-war-iii-gameplay-v15/GS_100_Complete_WW3_V15_Tight_Capacity.txt) |
+| Restore V14 Reduced | — | [Rollback](research/world-war-iii-gameplay-v15/GS_Rollback_WW3_V15_to_V14_Reduced.txt) |
+| Stock | — | [Restore](research/world-war-iii-gameplay-v15/GS_Restore_Stock_WW3_V15.txt) |
+
+V13 rope payload was 56,592 bytes; V14 Reduced 18,864. V15 saves 40–50% versus V13, but still adds memory compared with the working reduced variant. Both retain V14 allocator diagnostics, no CAM HUD. **77,764 native packet byte/offset comparisons passed**, plus draw argument and geometry tests; full GPU rendering and multiplayer gameplay remain unverified. Use Full first, then Tight if needed, one complete cheat per cold boot. [Research and evidence](research/world-war-iii-gameplay-v15/README.md).
+
 ## 2027-01-01 — World War 3/III Gameplay V14 (multiplayer allocator diagnostic, experimental)
 
 **Owner-confirmed V13 No CAM HUD:** singles and Ring 3 rope exits work. Practice difficulty intentionally suppresses CPU attacks; Easy, Medium and Hard do not. Handicap, Triangle, Four Way Dance, Battle Royal and Tag Team crash before entrances with distinct wrestlers. Four duplicated Goldbergs and Bam Bam Bigelows load, whereas four distinct wrestlers sharing native entrance theme #22 (Eddy Guerrero, Juventud Guerrera, La Parka, Psychosis) crash. This points toward asset memory pressure, not uniquely entrance music; allocation failure is not yet confirmed.
