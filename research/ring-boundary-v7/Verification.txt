@@ -1,0 +1,4 @@
+PASS: Original SHA-256 for SLUS_009.63, GAME.OVR, FLUFF.OVR, DATA.BIG matches V6.
+PASS: 10,608 original/patched ringside spawn executions (four RNG selectors, three distinct stock edges), 2,652 alternate spawn executions, 5,616 boundary-nudge cases, 840 landing-height gate cases, 980 ring-drop nudge cases, 400 pickup query cases. Branch/load delays simulated; random subroutine stubbed, no full game session.
+PASS: 122 distinct modified halfwords (47 ringside spawn, 38 alternate spawn, 20 drop bounds, 17 ramp); zero address overlap with V1-V6 audited writes. Stock halfwords compare directly with GAME.OVR. Applying each preset then all corresponding restore codes yields byte-exact original overlay. Each write is guarded by D00B08E0 0006; FLUFF starts 0005 and rejects. All 16 GameShark files parsed and matched to audit exactly.
+Runtime verification pending; 125% V6 user confirmed, not V7.

@@ -1,7 +1,9 @@
 # Ring Size Modifier V6 — world alignment (WIP)
 2027-01-01 · USA retail SLUS-00963 · GameShark only
 
-V4 ring re-entry was user-confirmed. The supplied V5 Souled Out screenshots compare 125% and stock 100%. The project owner identified the enlarged case by the guardrails overlapping the entrance ramp. The crowd/fence overlap is visible too: Goldberg can reach a point where the stock spectator mesh intersects the displaced guardrail. This is evidence of a remaining V5 world-alignment problem, not confirmation of V6.
+V4 ring re-entry was user-confirmed. The supplied V5 Souled Out screenshots compare 125% and stock 100%. The project owner identified the enlarged case by the guardrails overlapping the entrance ramp. The crowd/fence overlap is visible too: Goldberg can reach a point where the stock spectator mesh intersects the displaced guardrail. This was evidence of the V5 world-alignment problem, before V6.
+
+**Subsequent user confirmation (2027-01-01):** after the recommended 125% V6 visual test, the owner reported: "Works. The only thing I can possibly see wrong now is weapon placement." This confirms the reported setup, not every optional group or all arena/match combinations. [V7 weapon placement research](../ring-boundary-v7/README.md) addresses the remaining issue.
 
 ## Installation and restoration
 Keep the working same-scale V1–V5 codes active. Begin with **Arena World Visual 125% only**, in a fresh normal singles match, with CPU interpreter if possible. Enable before arena construction. Never change sizes mid-match or load a previously constructed arena from a running-match save state. This code relies on the original V1 visual wrapper and its scale-specific epilogue; use matching percentages. V5 Fence Visual and the optional V1 Cage Visual share hooks and cannot coexist.

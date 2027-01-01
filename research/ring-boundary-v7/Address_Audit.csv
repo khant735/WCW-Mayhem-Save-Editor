@@ -1,0 +1,123 @@
+Group,Address,100%,125%,150%,200%,Stock word,Stock instruction,125% instruction,150% instruction,200% instruction
+Ringside_Weapon_Spawn,800D3AFC,FA90,F934,F7D8,F520,2402FA90,"addiu v0,zero,-1392","addiu v0,zero,-1740","addiu v0,zero,-2088","addiu v0,zero,-2784"
+Ringside_Weapon_Spawn,800D3B04,0570,06CC,0828,0AE0,24020570,"addiu v0,zero,1392","addiu v0,zero,1740","addiu v0,zero,2088","addiu v0,zero,2784"
+Ringside_Weapon_Spawn,800D3B08,FA90,F934,F7D8,F520,2402FA90,"addiu v0,zero,-1392","addiu v0,zero,-1740","addiu v0,zero,-2088","addiu v0,zero,-2784"
+Ringside_Weapon_Spawn,800D3B14,CF64,0C58,0ED0,13C0,3C03CF64,"lui v1,zero,0xcf64","addiu v1,zero,3160","addiu v1,zero,3792","addiu v1,zero,5056"
+Ringside_Weapon_Spawn,800D3B16,3C03,2403,2403,2403,3C03CF64,"lui v1,zero,0xcf64","addiu v1,zero,3160","addiu v1,zero,3792","addiu v1,zero,5056"
+Ringside_Weapon_Spawn,800D3B18,74A9,001B,001B,001B,346374A9,"ori v1,v1,0x74a9","divu v0,v1","divu v0,v1","divu v0,v1"
+Ringside_Weapon_Spawn,800D3B1A,3463,0043,0043,0043,346374A9,"ori v1,v1,0x74a9","divu v0,v1","divu v0,v1","divu v0,v1"
+Ringside_Weapon_Spawn,800D3B1C,0019,0000,0000,0000,00430019,"multu v0,v1",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B1E,0043,0000,0000,0000,00430019,"multu v0,v1",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B20,2810,0000,0000,0000,00002810,mfhi a1,nop,nop,nop
+Ringside_Weapon_Spawn,800D3B24,22C2,0000,0000,0000,000522C2,"srl a0,a1,11",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B26,0005,0000,0000,0000,000522C2,"srl a0,a1,11",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B28,1880,0000,0000,0000,00041880,"sll v1,a0,2",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B2A,0004,0000,0000,0000,00041880,"sll v1,a0,2",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B2C,1821,0000,0000,0000,00641821,"addu v1,v1,a0",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B2E,0064,0000,0000,0000,00641821,"addu v1,v1,a0",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B30,1900,0000,0000,0000,00031900,"sll v1,v1,4",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B32,0003,0000,0000,0000,00031900,"sll v1,v1,4",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B34,1823,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B36,0064,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B38,1940,0000,0000,0000,00031940,"sll v1,v1,5",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B3A,0003,0000,0000,0000,00031940,"sll v1,v1,5",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B3C,1023,1010,1010,1010,00431023,"subu v0,v0,v1",mfhi v0,mfhi v0,mfhi v0
+Ringside_Weapon_Spawn,800D3B3E,0043,0000,0000,0000,00431023,"subu v0,v0,v1",mfhi v0,mfhi v0,mfhi v0
+Ringside_Weapon_Spawn,800D3B40,FB10,F9D4,F898,F620,2442FB10,"addiu v0,v0,-1264","addiu v0,v0,-1580","addiu v0,v0,-1896","addiu v0,v0,-2528"
+Ringside_Weapon_Spawn,800D3B54,CF64,0C58,0ED0,13C0,3C03CF64,"lui v1,zero,0xcf64","addiu v1,zero,3160","addiu v1,zero,3792","addiu v1,zero,5056"
+Ringside_Weapon_Spawn,800D3B56,3C03,2403,2403,2403,3C03CF64,"lui v1,zero,0xcf64","addiu v1,zero,3160","addiu v1,zero,3792","addiu v1,zero,5056"
+Ringside_Weapon_Spawn,800D3B58,74A9,001B,001B,001B,346374A9,"ori v1,v1,0x74a9","divu v0,v1","divu v0,v1","divu v0,v1"
+Ringside_Weapon_Spawn,800D3B5A,3463,0043,0043,0043,346374A9,"ori v1,v1,0x74a9","divu v0,v1","divu v0,v1","divu v0,v1"
+Ringside_Weapon_Spawn,800D3B5C,0019,0000,0000,0000,00430019,"multu v0,v1",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B5E,0043,0000,0000,0000,00430019,"multu v0,v1",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B60,2810,0000,0000,0000,00002810,mfhi a1,nop,nop,nop
+Ringside_Weapon_Spawn,800D3B64,22C2,0000,0000,0000,000522C2,"srl a0,a1,11",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B66,0005,0000,0000,0000,000522C2,"srl a0,a1,11",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B68,1880,0000,0000,0000,00041880,"sll v1,a0,2",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B6A,0004,0000,0000,0000,00041880,"sll v1,a0,2",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B6C,1821,0000,0000,0000,00641821,"addu v1,v1,a0",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B6E,0064,0000,0000,0000,00641821,"addu v1,v1,a0",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B70,1900,0000,0000,0000,00031900,"sll v1,v1,4",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B72,0003,0000,0000,0000,00031900,"sll v1,v1,4",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B74,1823,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B76,0064,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B78,1940,0000,0000,0000,00031940,"sll v1,v1,5",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B7A,0003,0000,0000,0000,00031940,"sll v1,v1,5",nop,nop,nop
+Ringside_Weapon_Spawn,800D3B7C,1023,1010,1010,1010,00431023,"subu v0,v0,v1",mfhi v0,mfhi v0,mfhi v0
+Ringside_Weapon_Spawn,800D3B7E,0043,0000,0000,0000,00431023,"subu v0,v0,v1",mfhi v0,mfhi v0,mfhi v0
+Ringside_Weapon_Spawn,800D3B80,FB10,F9D4,F898,F620,2442FB10,"addiu v0,v0,-1264","addiu v0,v0,-1580","addiu v0,v0,-1896","addiu v0,v0,-2528"
+In_Ring_Weapon_Spawn_Experimental,800D3BB8,22B6,049C,0588,0760,3C1222B6,"lui s2,zero,0x22b6","addiu s2,zero,1180","addiu s2,zero,1416","addiu s2,zero,1888"
+In_Ring_Weapon_Spawn_Experimental,800D3BBA,3C12,2412,2412,2412,3C1222B6,"lui s2,zero,0x22b6","addiu s2,zero,1180","addiu s2,zero,1416","addiu s2,zero,1888"
+In_Ring_Weapon_Spawn_Experimental,800D3BBC,3CBF,001B,001B,001B,36523CBF,"ori s2,s2,0x3cbf","divu v0,s2","divu v0,s2","divu v0,s2"
+In_Ring_Weapon_Spawn_Experimental,800D3BBE,3652,0052,0052,0052,36523CBF,"ori s2,s2,0x3cbf","divu v0,s2","divu v0,s2","divu v0,s2"
+In_Ring_Weapon_Spawn_Experimental,800D3BC0,0019,0000,0000,0000,00520019,"multu v0,s2",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BC2,0052,0000,0000,0000,00520019,"multu v0,s2",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BC4,FE28,FDB2,FD3C,FC50,3411FE28,"ori s1,zero,0xfe28","ori s1,zero,0xfdb2","ori s1,zero,0xfd3c","ori s1,zero,0xfc50"
+In_Ring_Weapon_Spawn_Experimental,800D3BC8,2810,0000,0000,0000,00002810,mfhi a1,nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BCC,21C2,0000,0000,0000,000521C2,"srl a0,a1,7",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BCE,0005,0000,0000,0000,000521C2,"srl a0,a1,7",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BD0,1900,0000,0000,0000,00041900,"sll v1,a0,4",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BD2,0004,0000,0000,0000,00041900,"sll v1,a0,4",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BD4,1823,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BD6,0064,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BD8,1880,0000,0000,0000,00031880,"sll v1,v1,2",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BDA,0003,0000,0000,0000,00031880,"sll v1,v1,2",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BDC,1823,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BDE,0064,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BE0,1900,0000,0000,0000,00031900,"sll v1,v1,4",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BE2,0003,0000,0000,0000,00031900,"sll v1,v1,4",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3BE4,1023,1010,1010,1010,00431023,"subu v0,v0,v1",mfhi v0,mfhi v0,mfhi v0
+In_Ring_Weapon_Spawn_Experimental,800D3BE6,0043,0000,0000,0000,00431023,"subu v0,v0,v1",mfhi v0,mfhi v0,mfhi v0
+In_Ring_Weapon_Spawn_Experimental,800D3BF4,0019,001B,001B,001B,00520019,"multu v0,s2","divu v0,s2","divu v0,s2","divu v0,s2"
+In_Ring_Weapon_Spawn_Experimental,800D3C00,2810,0000,0000,0000,00002810,mfhi a1,nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C04,21C2,0000,0000,0000,000521C2,"srl a0,a1,7",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C06,0005,0000,0000,0000,000521C2,"srl a0,a1,7",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C08,1900,0000,0000,0000,00041900,"sll v1,a0,4",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C0A,0004,0000,0000,0000,00041900,"sll v1,a0,4",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C0C,1823,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C0E,0064,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C10,1880,0000,0000,0000,00031880,"sll v1,v1,2",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C12,0003,0000,0000,0000,00031880,"sll v1,v1,2",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C14,1823,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C16,0064,0000,0000,0000,00641823,"subu v1,v1,a0",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C18,1900,0000,0000,0000,00031900,"sll v1,v1,4",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C1A,0003,0000,0000,0000,00031900,"sll v1,v1,4",nop,nop,nop
+In_Ring_Weapon_Spawn_Experimental,800D3C1C,1023,1010,1010,1010,00431023,"subu v0,v0,v1",mfhi v0,mfhi v0,mfhi v0
+In_Ring_Weapon_Spawn_Experimental,800D3C1E,0043,0000,0000,0000,00431023,"subu v0,v0,v1",mfhi v0,mfhi v0,mfhi v0
+Weapon_Drop_Boundaries,800D3844,FD3D,FC7F,FBC1,FA45,2842FD3D,"slti v0,v0,-707","slti v0,v0,-897","slti v0,v0,-1087","slti v0,v0,-1467"
+Weapon_Drop_Boundaries,800D385C,02C4,0382,0440,05BC,284202C4,"slti v0,v0,708","slti v0,v0,898","slti v0,v0,1088","slti v0,v0,1468"
+Weapon_Drop_Boundaries,800D3878,FD3D,FC7F,FBC1,FA45,2842FD3D,"slti v0,v0,-707","slti v0,v0,-897","slti v0,v0,-1087","slti v0,v0,-1467"
+Weapon_Drop_Boundaries,800D3894,02C4,0382,0440,05BC,284202C4,"slti v0,v0,708","slti v0,v0,898","slti v0,v0,1088","slti v0,v0,1468"
+Weapon_Drop_Boundaries,800D395C,F999,F7EF,F645,F2F1,2842F999,"slti v0,v0,-1639","slti v0,v0,-2065","slti v0,v0,-2491","slti v0,v0,-3343"
+Weapon_Drop_Boundaries,800D3974,0668,0812,09BC,0D10,28420668,"slti v0,v0,1640","slti v0,v0,2066","slti v0,v0,2492","slti v0,v0,3344"
+Weapon_Drop_Boundaries,800D3990,F999,F7EF,F645,F2F1,2842F999,"slti v0,v0,-1639","slti v0,v0,-2065","slti v0,v0,-2491","slti v0,v0,-3343"
+Weapon_Drop_Boundaries,800D39AC,0668,0812,09BC,0D10,28420668,"slti v0,v0,1640","slti v0,v0,2066","slti v0,v0,2492","slti v0,v0,3344"
+Weapon_Drop_Boundaries,800D39C4,0438,0526,0614,07F0,24C20438,"addiu v0,a2,1080","addiu v0,a2,1318","addiu v0,a2,1556","addiu v0,a2,2032"
+Weapon_Drop_Boundaries,800D39CC,0871,0A4D,0C29,0FE1,2C420871,"sltiu v0,v0,2161","sltiu v0,v0,2637","sltiu v0,v0,3113","sltiu v0,v0,4065"
+Weapon_Drop_Boundaries,800D39E4,FBC8,FADA,F9EC,F810,2862FBC8,"slti v0,v1,-1080","slti v0,v1,-1318","slti v0,v1,-1556","slti v0,v1,-2032"
+Weapon_Drop_Boundaries,800D39EC,0439,0527,0615,07F1,28620439,"slti v0,v1,1081","slti v0,v1,1319","slti v0,v1,1557","slti v0,v1,2033"
+Weapon_Drop_Boundaries,800D465C,03B7,04A5,0593,076F,244203B7,"addiu v0,v0,951","addiu v0,v0,1189","addiu v0,v0,1427","addiu v0,v0,1903"
+Weapon_Drop_Boundaries,800D4664,076F,094B,0B27,0EDF,2C42076F,"sltiu v0,v0,1903","sltiu v0,v0,2379","sltiu v0,v0,2855","sltiu v0,v0,3807"
+Weapon_Drop_Boundaries,800D4678,FC49,FB5B,FA6D,F891,2862FC49,"slti v0,v1,-951","slti v0,v1,-1189","slti v0,v1,-1427","slti v0,v1,-1903"
+Weapon_Drop_Boundaries,800D4680,03B8,04A6,0594,0770,286203B8,"slti v0,v1,952","slti v0,v1,1190","slti v0,v1,1428","slti v0,v1,1904"
+Weapon_Drop_Boundaries,800D4840,02C9,0387,0445,05C1,284202C9,"slti v0,v0,713","slti v0,v0,903","slti v0,v0,1093","slti v0,v0,1473"
+Weapon_Drop_Boundaries,800D485C,FD38,FC7A,FBBC,FA40,2842FD38,"slti v0,v0,-712","slti v0,v0,-902","slti v0,v0,-1092","slti v0,v0,-1472"
+Weapon_Drop_Boundaries,800D489C,02C9,0387,0445,05C1,284202C9,"slti v0,v0,713","slti v0,v0,903","slti v0,v0,1093","slti v0,v0,1473"
+Weapon_Drop_Boundaries,800D48B4,FD38,FC7A,FBBC,FA40,2842FD38,"slti v0,v0,-712","slti v0,v0,-902","slti v0,v0,-1092","slti v0,v0,-1472"
+Weapon_Ramp_Experimental,800D38FC,FEF1,FE8D,FE29,FD61,2842FEF1,"slti v0,v0,-271","slti v0,v0,-371","slti v0,v0,-471","slti v0,v0,-671"
+Weapon_Ramp_Experimental,800D3914,0110,0174,01D8,02A0,28420110,"slti v0,v0,272","slti v0,v0,372","slti v0,v0,472","slti v0,v0,672"
+Weapon_Ramp_Experimental,800D3930,FE5B,FDD2,FD48,FC35,2842FE5B,"slti v0,v0,-421","slti v0,v0,-558","slti v0,v0,-696","slti v0,v0,-971"
+Weapon_Ramp_Experimental,800D3950,01A6,022F,02B9,03CC,284201A6,"slti v0,v0,422","slti v0,v0,559","slti v0,v0,697","slti v0,v0,972"
+Weapon_Ramp_Experimental,800D4728,0E4F,0597,06B6,08F3,3C030E4F,"lui v1,zero,0xe4f","addiu v1,zero,1431","addiu v1,zero,1718","addiu v1,zero,2291"
+Weapon_Ramp_Experimental,800D472A,3C03,2403,2403,2403,3C030E4F,"lui v1,zero,0xe4f","addiu v1,zero,1431","addiu v1,zero,1718","addiu v1,zero,2291"
+Weapon_Ramp_Experimental,800D4730,25C9,0000,0000,0000,346325C9,"ori v1,v1,0x25c9",nop,nop,nop
+Weapon_Ramp_Experimental,800D4732,3463,0000,0000,0000,346325C9,"ori v1,v1,0x25c9",nop,nop,nop
+Weapon_Ramp_Experimental,800D4734,FA83,F8D9,F72F,F3DB,2442FA83,"addiu v0,v0,-1405","addiu v0,v0,-1831","addiu v0,v0,-2257","addiu v0,v0,-3109"
+Weapon_Ramp_Experimental,800D473C,0018,001A,001A,001A,00430018,"mult v0,v1","div v0,v1","div v0,v1","div v0,v1"
+Weapon_Ramp_Experimental,800D4740,17C3,0000,0000,0000,000217C3,"sra v0,v0,31",nop,nop,nop
+Weapon_Ramp_Experimental,800D4742,0002,0000,0000,0000,000217C3,"sra v0,v0,31",nop,nop,nop
+Weapon_Ramp_Experimental,800D4744,3010,0000,0000,0000,00003010,mfhi a2,nop,nop,nop
+Weapon_Ramp_Experimental,800D4748,1983,0000,0000,0000,00061983,"sra v1,a2,6",nop,nop,nop
+Weapon_Ramp_Experimental,800D474A,0006,0000,0000,0000,00061983,"sra v1,a2,6",nop,nop,nop
+Weapon_Ramp_Experimental,800D474C,1823,1812,1812,1812,00621823,"subu v1,v1,v0",mflo v1,mflo v1,mflo v1
+Weapon_Ramp_Experimental,800D474E,0062,0000,0000,0000,00621823,"subu v1,v1,v0",mflo v1,mflo v1,mflo v1

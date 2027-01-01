@@ -1,4 +1,25 @@
+## 2027-01-01 — Ring Size Modifier V7: weapon placement (WIP)
+
+**V6 is now user-confirmed** in the recommended 125% test context. The remaining reported issue is weapon placement. V7 corrects a separate stock weapon spawn routine that uses fixed world coordinates independent of the enlarged ring, apron and barricades. The primary code moves the ringside anchor from ±1392 to ±1740 at 125%, and scales the randomized transverse placement range while preserving Y=0. The original three distinct spawn edges and four RNG selector outcomes are preserved.
+
+The pickup routine already tests the weapon's actual position with a fixed ±160-unit reach. No changes to weapon models, pickup reach, held-object animation, impact detection, damage, ring height, wrestler size or movement/animation speed are included. All V1–V6 codes remain unchanged.
+
+| Width/length | Ringside Weapon Spawn (first test) | Weapon Drop Boundaries (optional) | Alternate on-mat spawn (experimental) | Ramp (experimental) |
+|---|---|---|---|---|
+| 125% | [Code](research/ring-boundary-v7/GS_125_Ringside_Weapon_Spawn.txt) | [Code](research/ring-boundary-v7/GS_125_Weapon_Drop_Boundaries.txt) | [Code](research/ring-boundary-v7/GS_125_In_Ring_Weapon_Spawn_Experimental.txt) | [Code](research/ring-boundary-v7/GS_125_Weapon_Ramp_Experimental.txt) |
+| 150% | [Code](research/ring-boundary-v7/GS_150_Ringside_Weapon_Spawn.txt) | [Code](research/ring-boundary-v7/GS_150_Weapon_Drop_Boundaries.txt) | [Code](research/ring-boundary-v7/GS_150_In_Ring_Weapon_Spawn_Experimental.txt) | [Code](research/ring-boundary-v7/GS_150_Weapon_Ramp_Experimental.txt) |
+| 200% | [Code](research/ring-boundary-v7/GS_200_Ringside_Weapon_Spawn.txt) | [Code](research/ring-boundary-v7/GS_200_Weapon_Drop_Boundaries.txt) | [Code](research/ring-boundary-v7/GS_200_In_Ring_Weapon_Spawn_Experimental.txt) | [Code](research/ring-boundary-v7/GS_200_Weapon_Ramp_Experimental.txt) |
+| 100% restoration | [Restore](research/ring-boundary-v7/GS_100_Ringside_Weapon_Spawn.txt) | [Restore](research/ring-boundary-v7/GS_100_Weapon_Drop_Boundaries.txt) | [Restore](research/ring-boundary-v7/GS_100_In_Ring_Weapon_Spawn_Experimental.txt) | [Restore](research/ring-boundary-v7/GS_100_Weapon_Ramp_Experimental.txt) |
+
+**First test:** retain matching V1–V6 at 125%, add Ringside Weapon Spawn alone, and cold boot into a new Souled Out singles match. Test pickup and placement, then try the independent Drop Boundaries entry only if required. On-mat and ramp entries are experimental; backstage placement is deliberately unchanged. No PPF.
+
+[Detailed native trace and installation](research/ring-boundary-v7/README.md) · [Exact addresses, original/replacement values and instructions](research/ring-boundary-v7/Address_Audit.csv) · [Offline verification](research/ring-boundary-v7/Verification.txt)
+
+**Offline verification only for V7:** 10,608 ordinary spawn executions, 2,652 alternate spawn executions, 5,616 boundary-nudge cases, 840 landing-height selection cases, 980 ring-drop checks and 400 pickup checks passed. All 122 distinct halfword writes are guarded, restore byte-exactly and do not overlap earlier code addresses. Full gameplay including weapon throws, all match modes, weapon contact and 150/200% remain unverified. Disable changed entries before applying restoration; cold boot after restoring. Full 100% requires restoring V1–V6 too.
+
 ## 2027-01-01 — Ring Size Modifier V6: arena, crowd and entrance alignment (WIP)
+
+**User-confirmed V6 result (2027-01-01):** following the recommended 125% visual test, the project owner reported: "Works. The only thing I can possibly see wrong now is weapon placement." The remaining weapon-placement issue is addressed by [V7](research/ring-boundary-v7/README.md); this is not confirmation of every arena, optional code or percentage.
 
 The Souled Out screenshots supplied by the project owner compare 100% and 125%. The 125% cases are identified by the guardrails overlapping the entrance ramp. The widened ringside boundary also lets Goldberg intersect the stock crowd geometry. The ring and barricades were enlarged in V1–V5; the other models remained at their original scale.
 
@@ -21,7 +42,7 @@ V6 is an additional horizontal scaler for the main crowd mesh, entrance stage/ra
 
 [All four comparison screenshots and detailed research](research/ring-boundary-v6/README.md) · [Original and replacement halfwords](research/ring-boundary-v6/Address_Audit.csv) · [Model bounds](research/ring-boundary-v6/Geometry_Audit.csv) · [Verification](research/ring-boundary-v6/Verification.txt)
 
-**Offline verification only:** 222 wrapper executions across 74 original models, 48 rejection tests, 228 isolated entrance instruction tests, 93 distinct V6 halfword addresses and byte-exact restoration. The real match, camera clipping, ring steps, far crowd meshes, stage effects, entrance transitions, cage, Irish whips and diving attacks remain unverified. Disable modified codes before restoring; restore optional FX before its shared V6 visual wrapper. Restore V1–V5 as well and cold boot for full 100% stock.
+**Earlier offline verification:** 222 wrapper executions across 74 original models, 48 rejection tests, 228 isolated entrance instruction tests, 93 distinct V6 halfword addresses and byte-exact restoration. The individual camera clipping, ring steps, far crowd meshes, stage effects, entrance transitions, cage, Irish whips and diving attacks still lack independent runtime verification. Disable modified codes before restoring; restore optional FX before its shared V6 visual wrapper. Restore V1–V5 as well and cold boot for full 100% stock.
 
 ## 2027-01-01 — Ring Size Modifier V5: ringside collision and barricades (WIP)
 
