@@ -1,0 +1,10 @@
+V6 offline verification 2027-01-01
+Original SHA256 (private Drive USA retail, compared to V5):
+967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a  SLUS_009.63
+9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7  GAME.OVR
+d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426  FLUFF.OVR
+18,160 isolated assertions passed (test.py), four scale configurations, 76 native records, ring combinations, event/count/active/destination guards, eligible flag changes, native focus equivalence, actual native 80016DCC player coordinates, native 80017E38 axis helper.
+266 GameShark halfwords + 266 exact native restoration halfwords verified (verify.py).
+Only V5 camera hook 80018A18/1A overlaps deliberately; no other previous audit overlaps.
+No external static refs found to selected candidate resident regions by caves.py; indirect references cannot be ruled out.
+No complete PS1 match or GTE/camera renderer run. Screen behaviour, Gorilla Press preset, transition smoothness and full gameplay are unverified.

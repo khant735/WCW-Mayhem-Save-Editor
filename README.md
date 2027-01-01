@@ -1,6 +1,18 @@
+## 2027-01-01 — World War 3/III Gameplay V6 (ordinary camera framing; experimental)
+
+Owner-confirmed V5 gameplay failure at 100%: ring 3 camera zooms above the wrestlers' heads, temporarily normal during Gorilla Press or when somebody exits; split-ring tracking appears to prioritise the opponent. V6 focuses the ordinary camera relative to the active ring's live target and prioritises Player 1 when the wrestlers are in different rings. Move-camera buffers remain native. **18,160 isolated offline assertions passed; gameplay not yet verified.**
+
+| Ring size | V6 Camera | Restoration |
+|---|---|---|
+| 100% | [266 additional writes](research/world-war-iii-gameplay-v6/GS_100_WW3_V6_Camera.txt) | [Restore V6 only](research/world-war-iii-gameplay-v6/GS_Restore_WW3_V6_Camera.txt) |
+
+**Disable V5 Camera and V5 Complete, then reboot before adding V6.** V5 Dive/Corners may be retained separately. Leave optional V5 Landing disabled initially. Keep the matching visual V3 and Gameplay V1–V4 stack. V6 is not the full WW3 stack and intentionally replaces V5's camera hook. No collision changes and no PPF.
+
+[Research and testing](research/world-war-iii-gameplay-v6/README.md) · [Exact addresses](research/world-war-iii-gameplay-v6/Address_Audit.csv) · [Offline verification](research/world-war-iii-gameplay-v6/Verification.txt).
+
 ## 2027-01-01 — World War 3/III Gameplay V5 (camera and turnbuckle/diving; experimental)
 
-V4 owner feedback: gameplay improved, but all ring 2 turnbuckle moves remain buggy (diving worst), and the ring 3 camera becomes extremely unstable when both wrestlers are inside. V5 recentres five fixed gameplay camera presets for two wrestlers in the same extra ring, localises remaining corner-angle/input and rope-distance helpers, and includes a separate optional apron/landing experiment. **10,316 isolated offline assertions passed; V5 is not gameplay-confirmed.** Visual V3 and Gameplay V1–V4 are preserved.
+V4 owner feedback: gameplay improved, but all ring 2 turnbuckle moves remain buggy (diving worst), and the ring 3 camera becomes extremely unstable when both wrestlers are inside. V5 recentres five fixed gameplay camera presets for two wrestlers in the same extra ring, localises remaining corner-angle/input and rope-distance helpers, and includes a separate optional apron/landing experiment. **10,316 isolated offline assertions passed; subsequent 100% gameplay test did not resolve the ring 3 camera or optional landing issues (see V6).** Visual V3 and Gameplay V1–V4 are preserved.
 
 | Ring size | Camera (154 writes) | Dive/corners (74 writes) | Complete V5 (228 writes) | Optional landing (26 writes) |
 |---|---|---|---|---|

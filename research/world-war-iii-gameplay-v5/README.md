@@ -4,6 +4,8 @@
 
 **Owner report on V4:** Overall better, but ring 2 still has problems with all turnbuckle moves, especially diving; ring 3 camera becomes extremely unstable when both wrestlers are inside. The exact tested size and V4 optional module selection were not explicitly stated. This is not a confirmation that all V4 fixes work. Preserve the already confirmed visual V3 placement, V1 travel, V2 apron boundaries and V3 entry.
 
+**Subsequent owner gameplay test (100%, 2027-01-01):** V5 camera did not improve ring 3, and Optional Landing did not resolve the remaining problems. With both wrestlers inside ring 3, the camera zooms up above their heads; Gorilla Press temporarily restores normal framing, as does a wrestler exiting ring 3. When P1 is in ring 3 and CPU elsewhere, camera appears to follow CPU. See [V6 camera experiment](../world-war-iii-gameplay-v6/README.md).
+
 ## Codes
 
 Keep the matching visual V3, Gameplay V1–V3 and V4 camera + exit/corners enabled. Retain V4 optional ropes only if already tested working. These are supplements, not a full WW3 stack. Start at 100% on a fresh boot. Do not enable Complete and individual Camera/Dive modules together. Optional Landing is separate and not included in Complete.
