@@ -1,3 +1,17 @@
+## 2027-01-01 — World War 3/III Gameplay V13 (100% — ring 3 rope exit and CPU floor routing, experimental)
+
+**Owner V12 test:** long-distance CPU pursuit still loops, sometimes walking instead of running and following inefficient routes. CPU still fails to resume normal attacks. Ring 3 left/right rope exits can incorrectly trigger turnbuckle climbing. The optional V12 diagnostic was not enabled. V13 extends the V11 corner correction to ring 3, fixes target-relative CPU apron/canvas approach and adds a coarse route table covering all three apron obstacles. It preserves native movement speeds and camera. Global attack idle remains under investigation; no forced attack or aggression change.
+
+| GameShark preset | Writes | Code |
+|---|---:|---|
+| Complete V13 | 3,639 | [Code](research/world-war-iii-gameplay-v13/GS_100_Complete_WW3_V13.txt) |
+| Complete V13 Corner Only (isolation) | 3,115 | [Code](research/world-war-iii-gameplay-v13/GS_100_Complete_WW3_V13_Corner_Only.txt) |
+| Complete V13 Diagnostic (includes V12 RAM trace) | 3,849 | [Code](research/world-war-iii-gameplay-v13/GS_100_Complete_WW3_V13_Diagnostic.txt) |
+| Stock restoration | 3,919 | [Restore](research/world-war-iii-gameplay-v13/GS_Restore_Stock_WW3_V13.txt) |
+| V13 rollback to V12 | 526 | [Restore](research/world-war-iii-gameplay-v13/GS_Rollback_WW3_V13_to_V12.txt) |
+
+Use only one complete preset, fresh boot, USA retail 100%, World War III singles. The two V11/V12 corner halfwords are intentional replacements, not additive duplicates. **17,097 isolated MIPS assertions passed** including reproduction of false climb (state 43) and corrected rope exit (state 45), translated target approach and all 400 floor-cell pair routing decisions. Prior suites rerun; full gameplay remains untested. If idle persists, use Diagnostic and capture RAM 80048F00–80048F77. [Research, independent codes, diagnostic instructions](research/world-war-iii-gameplay-v13/README.md) · [Exact address audit](research/world-war-iii-gameplay-v13/Address_Audit.csv).
+
 ## 2027-01-01 — World War 3/III Gameplay V12 (100% — CPU apron routing and attack-idle diagnostics, experimental)
 
 **Gameplay confirmed:** V11 fixes ring 2's rope-midpoint exit. The owner reports the CPU occasionally loops entering/exiting ring 2 until the human approaches, and sometimes stops attacking after following the human in **all three rings**. V12 localizes CPU apron-side eligibility and facing, distinguishes two wrestlers in different rings for pursuit, and routes additional native transition-facing calls through the existing ring-local helpers. It preserves the exact V11 Complete stack, including V8 camera and V9 exits. The all-ring attack-idle cause remains unproven; the separate diagnostic captures native attack decisions and input dispatch without changing aggression.
@@ -11,6 +25,8 @@
 | Optional AI memory diagnostics (210 writes, NOT in Complete) | [Code](research/world-war-iii-gameplay-v12/GS_100_WW3_V12_AI_Diagnostic.txt) | [Undo](research/world-war-iii-gameplay-v12/GS_Restore_WW3_V12_AI_Diagnostic.txt) |
 
 **20,441 isolated MIPS assertions passed**, plus prior V11 (42,707) and V10 (10,005). No full match or CPU behavior has been gameplay-tested with V12. Start with only V12 Complete on a cold boot, at 100% in World War III singles. If CPU idle persists, use the separate diagnostic and inspect RAM 80048F00–80048F77. [Native trace, test instructions, and diagnostic field map](research/world-war-iii-gameplay-v12/README.md) · [Exact halfword audit](research/world-war-iii-gameplay-v12/Address_Audit.csv).
+
+**Subsequent owner V12 test:** long-distance pursuit looping and attack-idle persist; ring 3 left/right rope exits can falsely trigger climbs. See V13 above.
 
 ## 2027-01-01 — World War 3/III Gameplay V11 (100% — ring 2 rope-exit correction, experimental)
 

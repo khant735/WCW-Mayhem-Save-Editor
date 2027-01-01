@@ -4,6 +4,8 @@
 ## Confirmed prior gameplay
 The owner reports V11 corrects the ring-2 rope-midpoint exit warp. V8 camera and V9 ring-3 exits previously confirmed. The CPU sometimes enters/exits ring 2 repeatedly until the human wrestler approaches and it retargets. The CPU can also follow then stop attacking and stand still in **all three rings**. These are two separate symptoms; not evidence that the same fault causes both.
 
+**Subsequent owner gameplay test (2027-01-01):** V12 Complete still exhibits long-distance CPU pursuit loops and inefficient walking routes. It also fails to resume normal attacks across all rings. Ring 3's left/right rope exits can incorrectly select turnbuckle climbs. Optional AI diagnostics were not enabled. See [V13](../world-war-iii-gameplay-v13/README.md) for the offline-reproduced ring 3 corner defect and experimental pursuit routing corrections.
+
 ## Codes
 Start from a cold boot, stock USA retail SLUS_009.63, World War III event 0D, ordinary singles, 100%. Use only one Complete entry, or retain Complete V11 and add Additional. No PPF, DBGMNU, other WW3 Complete codes or optional landing. V11's complete text is an exact prefix of V12.
 
