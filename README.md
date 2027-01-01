@@ -1,6 +1,19 @@
-## 2027-01-01 — World War 3/III Gameplay Travel V1 (experimental)
+## 2027-01-01 — World War 3/III Gameplay V2 (extra-ring apron collision, experimental)
 
-The final user-confirmed V3 three-ring placement remains unchanged. The first gameplay supplement expands the outer ringside collision and running limits asymmetrically to follow the three-ring barricades, so wrestlers can potentially travel around the additional rings instead of stopping at the original single-ring boundary. Native instructions and restoration verified offline; gameplay is not yet confirmed. The additional rings still lack independent playable mat, rope, turnbuckle and entry/exit collision.
+This independent supplement uses the original ringside apron collision logic in the local coordinate space of rings 2 and 3, per wrestler. It retains the owner-confirmed V3 placement and V1 perimeter travel. **Offline-tested only:** 1,536 isolated MIPS tests across all four sizes; no emulator gameplay confirmation. Full independent ring entry, exit, canvas/apron height, ropes, turnbuckles and rebounds are not implemented by this supplement.
+
+| Ring size | Additional V2 code (158 writes) |
+|---|---|
+| 100% | [GameShark](research/world-war-iii-gameplay-v2/GS_100_WW3_Apron_Collision.txt) |
+| 125% | [GameShark](research/world-war-iii-gameplay-v2/GS_125_WW3_Apron_Collision.txt) |
+| 150% | [GameShark](research/world-war-iii-gameplay-v2/GS_150_WW3_Apron_Collision.txt) |
+| 200% | [GameShark](research/world-war-iii-gameplay-v2/GS_200_WW3_Apron_Collision.txt) |
+
+[Restore V2 only](research/world-war-iii-gameplay-v2/GS_Restore_WW3_Apron_Collision.txt) · [Research, test procedure and unresolved transitions](research/world-war-iii-gameplay-v2/README.md) · [Exact address audit](research/world-war-iii-gameplay-v2/Address_Audit.csv). Start at 100%, keep existing matching V3 + Travel codes enabled, and add only the matching supplement. Restart rather than changing code during play.
+
+## 2027-01-01 — World War 3/III Gameplay Travel V1 (perimeter travel user-confirmed)
+
+The final user-confirmed V3 three-ring placement remains unchanged. The first gameplay supplement expands the outer ringside collision and running limits asymmetrically to follow the three-ring barricades. **User-confirmed:** wrestlers can walk around all three rings up to the guardrails. However, they pass through rings 2 and 3 and cannot climb into them. Native instructions and restoration were also verified offline. Other movement modes and larger presets remain unconfirmed.
 
 | Ring size | Travel supplement | Complete matching V3 + travel | Restore from complete entry |
 |---|---|---|---|

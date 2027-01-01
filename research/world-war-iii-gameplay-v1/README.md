@@ -2,7 +2,9 @@
 
 2027-01-01 · WCW Mayhem PS1 USA retail SLUS-00963 · GameShark only
 
-The owner-confirmed [V3 placement](../world-war-iii-v3/README.md) is unchanged. This first independent gameplay experiment expands the **ringside travel envelope** to match the three-ring layout. It does not yet make rings 2 and 3 playable surfaces. No emulator gameplay test was performed; the exact native snippets and restore bytes were checked offline.
+The owner-confirmed [V3 placement](../world-war-iii-v3/README.md) is unchanged. This first independent gameplay experiment expands the **ringside travel envelope** to match the three-ring layout. It does not yet make rings 2 and 3 playable surfaces. No independent emulator gameplay test was performed; the exact native snippets and restore bytes were checked offline.
+
+**Owner gameplay confirmation (2027-01-01):** perimeter walking now reaches the guardrail fences around all three rings. Rings 2 and 3 still have no physical apron boundary, can be walked through, and cannot be climbed into. [Gameplay V2](../world-war-iii-gameplay-v2/README.md) is the separate, offline-tested apron collision experiment. Other movement modes and larger presets remain unconfirmed.
 
 ## Installation
 
