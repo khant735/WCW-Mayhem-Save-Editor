@@ -1,6 +1,23 @@
+## 2027-01-01 — World War 3/III Gameplay V10 (100% — turnbuckle and paired animation corrections, experimental)
+
+**Gameplay confirmed by the owner:** V8 camera works and V9 now allows proper ring 3 exits. Turnbuckle moves still have problems in rings 2 and 3. V10 preserves the working V9 code verbatim and adds six independent ring-local corrections to paired anchors/facing, skeletal proximity, corner-approach direction, predicted landing, paired motion and paired landing classification. No new camera or exit changes. **10,005 isolated MIPS assertions passed; V10 full gameplay remains untested.** USA retail SLUS_009.63, 100% only.
+
+| GameShark preset | Code | Restoration |
+|---|---|---|
+| Complete V10 (2,775 writes; use alone) | [Complete](research/world-war-iii-gameplay-v10/GS_100_Complete_WW3_V10.txt) | [Stock](research/world-war-iii-gameplay-v10/GS_Restore_Stock_WW3_V10.txt) |
+| Additional only (504 writes; add to V9 Complete instead) | [Additional](research/world-war-iii-gameplay-v10/GS_100_WW3_V10_Additional.txt) | [Rollback to V9](research/world-war-iii-gameplay-v10/GS_Rollback_WW3_V10_to_V9.txt) |
+| Paired anchor (78) | [Code](research/world-war-iii-gameplay-v10/GS_100_WW3_V10_Paired_Anchor.txt) | [Undo](research/world-war-iii-gameplay-v10/GS_Restore_WW3_V10_Paired_Anchor.txt) |
+| Bone proximity (42) | [Code](research/world-war-iii-gameplay-v10/GS_100_WW3_V10_Bone_Proximity.txt) | [Undo](research/world-war-iii-gameplay-v10/GS_Restore_WW3_V10_Bone_Proximity.txt) |
+| Approach gate (100) | [Code](research/world-war-iii-gameplay-v10/GS_100_WW3_V10_Approach_Gate.txt) | [Undo](research/world-war-iii-gameplay-v10/GS_Restore_WW3_V10_Approach_Gate.txt) |
+| Predicted landing (42) | [Code](research/world-war-iii-gameplay-v10/GS_100_WW3_V10_Predicted_Landing.txt) | [Undo](research/world-war-iii-gameplay-v10/GS_Restore_WW3_V10_Predicted_Landing.txt) |
+| Paired motion (168) | [Code](research/world-war-iii-gameplay-v10/GS_100_WW3_V10_Paired_Motion.txt) | [Undo](research/world-war-iii-gameplay-v10/GS_Restore_WW3_V10_Paired_Motion.txt) |
+| Paired landing (74) | [Code](research/world-war-iii-gameplay-v10/GS_100_WW3_V10_Paired_Landing.txt) | [Undo](research/world-war-iii-gameplay-v10/GS_Restore_WW3_V10_Paired_Landing.txt) |
+
+Use a fresh boot, disable other WW3 codes including optional landing, and use only one complete preset. See [V10 research and test instructions](research/world-war-iii-gameplay-v10/README.md) and [exact retail/V10 halfword audit](research/world-war-iii-gameplay-v10/Address_Audit.csv). Actual climbing, corner grapples, diving/landing trajectories, CPU behavior and camera/exit regression still require runtime testing.
+
 ## 2027-01-01 — World War 3/III Gameplay V9 (100% — apron exit and corner/dive corrections, experimental)
 
-**Owner confirmed V8 camera works.** Remaining gameplay problems include turnbuckle moves in rings 2/3 and exiting ring 3, including standing on the apron edge. V9 retains the exact V8 complete code, and corrects native apron outward checks to compare ring-local coordinates rather than world coordinates. It additionally localizes previously omitted corner nudges, facing, rope distance and indirect input paths. No new camera writes. **5,882 isolated MIPS assertions passed; V9 gameplay not yet tested.**
+**Owner confirmed V8 camera works.** Remaining gameplay problems include turnbuckle moves in rings 2/3 and exiting ring 3, including standing on the apron edge. V9 retains the exact V8 complete code, and corrects native apron outward checks to compare ring-local coordinates rather than world coordinates. It additionally localizes previously omitted corner nudges, facing, rope distance and indirect input paths. No new camera writes. **5,882 isolated MIPS assertions passed. Subsequent owner gameplay test: ring 3 exit now works properly; turnbuckle moves in rings 2 and 3 remain problematic.**
 
 | 100% GameShark code | Code | Restoration |
 |---|---|---|

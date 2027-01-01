@@ -1,12 +1,12 @@
 # World War III Gameplay V9 — 100% — SLUS-00963 USA retail
 2027-01-01. Experimental gameplay correction; no disc patch.
 
-Owner-confirmed baseline: V8 camera works. Remaining reports: turnbuckle moves in rings 2 and 3, ring 3 exit (including standing on the apron edge). V9 retains the exact V8 complete stream (visual V3 + Gameplay V1–V4 + V8 camera/corrected HUD); no V5/V6 camera, V7 lock or earlier optional landing added. V8 was confirmed by the owner, V9 has **not** been gameplay tested.
+Owner-confirmed baseline: V8 camera works. Remaining reports: turnbuckle moves in rings 2 and 3, ring 3 exit (including standing on the apron edge). V9 retains the exact V8 complete stream (visual V3 + Gameplay V1–V4 + V8 camera/corrected HUD); no V5/V6 camera, V7 lock or earlier optional landing added. V8 was confirmed by the owner. **Subsequent gameplay test (2027-01-01): V9 now allows proper ring 3 exit; turnbuckle moves in rings 2 and 3 still have problems.** See [V10 research](../world-war-iii-gameplay-v10/README.md). Other V9 subsystems remain unconfirmed.
 
 ## Codes
 Use **one** complete code with a fresh boot, 100%, World War III (event 0D), ordinary singles; DuckStation interpreter recommended. Disable other WW3 codes including V8 complete before using V9 complete. Alternatively retain the working V8 complete and enable Additional only; do not combine both approaches. All overlay halfwords have independent D00B08E0 0006 guards (suppress writes when GAME.OVR is not loaded).
 * [Complete V9](GS_100_Complete_WW3_V9.txt) — 2,271 halfword writes; unchanged 2,141 V8 writes plus 130 V9.
-* [V9 additional](GS_100_WW3_V9_Additional.txt) — 134 writes; exact union of Apron Exit + Corner Dive.
+* [V9 additional](GS_100_WW3_V9_Additional.txt) — 130 writes; exact union of Apron Exit + Corner Dive.
 * [Apron Exit](GS_100_WW3_V9_Apron_Exit.txt) / [undo](GS_Restore_WW3_V9_Apron_Exit.txt) — standalone supplement to V8, 34 writes.
 * [Corner Dive](GS_100_WW3_V9_Corner_Dive.txt) / [undo](GS_Restore_WW3_V9_Corner_Dive.txt) — standalone supplement to V8, 96 writes. Includes selected previously investigated V5 angle/input hooks, but not its camera; also two new nudges and a facing call.
 * [Optional landing clamp](GS_100_WW3_V9_Optional_Landing.txt) / [undo](GS_Restore_WW3_V9_Optional_Landing.txt) — 10 writes; excluded from Complete/Additional. Independently exercises native apron exclusion. Earlier V5 optional landing as a whole did not resolve previous gameplay problems; do not enable by default.
