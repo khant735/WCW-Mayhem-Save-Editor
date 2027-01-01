@@ -1,3 +1,18 @@
+## 2027-01-01 — Wrestler Size Modifier V1 (GameShark, experimental)
+
+Independent horizontal X/Z wrestler scaling: broaden and deepen the entire posed body around its root, without directly modifying world Y height, ring dimensions, actor-root coordinates, movement-speed constants or animation timing. A native skeletal root matrix hook scales both joint placement and rendered body-part matrices; it is not a completed gameplay collision or grapple correction.
+
+| Wrestler width and depth | Complete GameShark entry | Status |
+|---|---|---|
+| 125% | [125% code](research/wrestler-size-v1/GS_125_Wrestler_XZ.txt) | Offline tested; recommended first gameplay test |
+| 150% | [150% code](research/wrestler-size-v1/GS_150_Wrestler_XZ.txt) | Offline tested; gameplay unconfirmed |
+| 200% | [200% code](research/wrestler-size-v1/GS_200_Wrestler_XZ.txt) | Offline tested; diagnostic |
+| 100% original | [Restoration](research/wrestler-size-v1/GS_Restore_100_Wrestler_XZ.txt) | Byte-exact offline restoration |
+
+38 halfword writes per entry; use only one wrestler preset, start a fresh match and disable scaled entries before restoration. Zero overlapping writes with the consolidated V1–V7 single-ring presets; the owner independently confirmed the consolidated 125% ring preset works, but combined wrestler/ring gameplay is not yet tested. CPU and CAW coverage, fixed collision/strike reach, paired grapples, weapons and turnbuckle/rope interactions require gameplay checks. The borrowed resident helper is statically unreferenced in the inspected retail modules, not proven unused in every overlay. No PPF.
+
+[Native research and test plan](research/wrestler-size-v1/README.md) · [Exact address audit](research/wrestler-size-v1/Address_Audit.csv) · [Offline verification](research/wrestler-size-v1/Verification.txt)
+
 ## 2027-01-01 — World War 3/III: Final Three-Ring Placement GameShark Codes (V3)
 
 **Final placement confirmed by the project owner (2027-01-01):** “Great now the layout is correct :-)”. Five supplied gameplay screenshots document the final full-width diagonal three-ring placement. The exact active percentage was not stated; this confirms the visual arrangement in the reported match, not all four scale presets or every gameplay interaction. V3 is the final **placement** version, not a completed World War 3/III match mode.
@@ -88,11 +103,11 @@ Following the user-confirmed 125% Ring Size Modifier V7, this separate experimen
 
 ## 2027-01-01 — Complete Single-Ring Size Modifier V1–V7 (GameShark)
 
-The recommended core single-ring modifications are consolidated into **one complete GameShark entry per percentage**. Separate V1–V7 entries are no longer required. The 125% preset is based on the user-confirmed arena/weapon placement setup; exact historical optional groups were not stated, and the bundled entry itself has not yet been tested in-game. The 150% and 200% presets remain offline-tested only.
+The recommended core single-ring modifications are consolidated into **one complete GameShark entry per percentage**. Separate V1–V7 entries are no longer required. The project owner subsequently confirmed the complete consolidated 125% preset works in gameplay (“That worked.”, 2027-01-01). Earlier arena/weapon tests also support this preset; exact historical optional groups were not stated. The 150% and 200% presets remain offline-tested only.
 
 | Width and length | Complete GameShark code | Status |
 |---|---|---|
-| 125% | [Complete V1–V7](research/single-ring-complete/GS_125_Complete_Single_Ring.txt) | Recommended; underlying 125% gameplay confirmed |
+| 125% | [Complete V1–V7](research/single-ring-complete/GS_125_Complete_Single_Ring.txt) | Recommended; consolidated 125% gameplay confirmed |
 | 150% | [Complete V1–V7](research/single-ring-complete/GS_150_Complete_Single_Ring.txt) | Offline verified |
 | 200% | [Complete V1–V7](research/single-ring-complete/GS_200_Complete_Single_Ring.txt) | Offline verified; diagnostic |
 | 100% original | [Restore default stack](research/single-ring-complete/GS_Restore_Complete_Single_Ring.txt) | Byte-exact offline restoration |

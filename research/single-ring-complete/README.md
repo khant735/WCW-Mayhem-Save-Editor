@@ -1,12 +1,12 @@
 # Complete single-ring Ring Size Modifier V1–V7 — 2027-01-01
 
-WCW Mayhem PS1 USA retail (SLUS-00963). GameShark RAM writes only; no PPF. This is a consolidation of the existing recommended core groups, not a new movement or geometry patch. The 125% V6/V7 gameplay setup was accepted by the project owner, including weapon placement. Earlier V2/V3/V4 confirmations establish walking, running/turnbuckle, exit and re-entry improvements in the reported configurations. Exact earlier optional groups and percentages were not always reported, and the combined file itself has not yet been runtime-tested. 150% and 200% remain offline-verified diagnostic presets.
+WCW Mayhem PS1 USA retail (SLUS-00963). GameShark RAM writes only; no PPF. This is a consolidation of the existing recommended core groups, not a new movement or geometry patch. The 125% V6/V7 gameplay setup was accepted by the project owner, including weapon placement. Earlier V2/V3/V4 confirmations establish walking, running/turnbuckle, exit and re-entry improvements in the reported configurations. Exact earlier optional groups and percentages were not always reported, and the project owner subsequently confirmed the complete consolidated 125% entry works (“That worked.”, 2027-01-01). 150% and 200% remain offline-verified diagnostic presets.
 
 ## Complete presets
 
 | Width and length | Complete code | Runtime status |
 |---|---|---|
-| 125% | [GS_125_Complete_Single_Ring.txt](GS_125_Complete_Single_Ring.txt) | Recommended, based on user-confirmed 125% configuration; consolidated file awaits live test |
+| 125% | [GS_125_Complete_Single_Ring.txt](GS_125_Complete_Single_Ring.txt) | Recommended; consolidated 125% entry user-confirmed in gameplay |
 | 150% | [GS_150_Complete_Single_Ring.txt](GS_150_Complete_Single_Ring.txt) | Offline only |
 | 200% | [GS_200_Complete_Single_Ring.txt](GS_200_Complete_Single_Ring.txt) | Offline only; diagnostic, arena/camera limits may remain |
 | Original 100% | [GS_Restore_Complete_Single_Ring.txt](GS_Restore_Complete_Single_Ring.txt) | Byte-exact offline restoration of default stack |
@@ -43,6 +43,6 @@ Source revision: `a2079d0b0c05698f753de9a291aa65fd1dfba035`. V1's eight main REA
 
 All 3,352 per-preset source halfword entries (including optional groups, excluding separate V1 cage probe) match their original audits and original restoration values. The 686 default addresses are unique, original values checked directly against the resident EXE and GAME.OVR. Each complete preset applied to an in-memory retail copy and restored byte-for-byte. Overlay condition passes stock GAME.OVR (0006), rejects stock FLUFF.OVR (0005). Comprehensive optional restore checks all 832 stock halfwords and synthetic changed-byte round trip. No copyrighted retail files included. Run `python verify.py /path/to/private/retail/files` to repeat the consolidated file checks. [Verification.txt](Verification.txt).
 
-No emulator/gameplay run of the consolidated entry was performed in this turn. This does not establish all match types, cage, weapon drops, Irish whips, camera clipping, code-cache behaviour, cheat engine limits, or gameplay at 150/200%. Prior research remains authoritative for the original behavioural tests.
+No independent emulator/gameplay run was performed by the researcher; subsequent owner gameplay confirmation applies to the consolidated 125% entry. This does not establish all match types, cage, weapon drops, Irish whips, camera clipping, code-cache behaviour, cheat engine limits, or gameplay at 150/200%. Prior research remains authoritative for the original behavioural tests.
 
 Original research: [V1 main README](../../README.md#2026-12-31--125-width--length-ring-size-gameshark) · [V2](../ring-boundary-v2/README.md) · [V3](../ring-boundary-v3/README.md) · [V4](../ring-boundary-v4/README.md) · [V5](../ring-boundary-v5/README.md) · [V6](../ring-boundary-v6/README.md) · [V7](../ring-boundary-v7/README.md).

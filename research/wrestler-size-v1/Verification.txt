@@ -1,0 +1,12 @@
+Wrestler Size Modifier V1, 2027-01-01 — offline only
+Original retail binaries retrieved from private Drive:
+SLUS_009.63 974848 bytes SHA-256 967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a
+GAME.OVR 314244 bytes SHA-256 9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7
+FLUFF.OVR 314916 bytes SHA-256 d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426
+Original hook word 0C015D10, delay 24060020 verified against SLUS.
+PASS 3006 executions of exact wrapper instructions in a subset interpreter with branch/load-delay model (1002 matrices per preset; identity, quarter-turn and 1000 deterministic signed random matrices).
+PASS six X/Z halfwords scale as signed Q12, three Y halfwords unchanged; trailing padding and translation bytes unchanged; a0, a1, a2 and ra preserved; tail transfer to original copy.
+PASS 38 unique halfword addresses per preset; full resident executable byte-for-byte restoration after each preset.
+PASS zero shared halfword addresses against the existing 686-write single-ring default Address_Audit.csv.
+PASS static checks: no direct branch/jump or literal address from outside original helper into 80047EBC–80047F5B across SLUS/GAME/FLUFF. LUI plus nearby addiu/ori pointer scan also produced no entry; not proof against indirect or other overlay references.
+No PS1 GTE/emulator/gameplay execution, no hardware GameShark test, no independent collision or CAW proof. Fixed point matrix composition traced statically. Original 125% single-ring consolidated entry independently confirmed by user ("That worked.").

@@ -21,4 +21,4 @@ PASS 150%: 686 unique writes, 372 guarded, byte-exact default restore, FLUFF unt
 PASS 200%: 686 unique writes, 372 guarded, byte-exact default restore, FLUFF untouched
 PASS all-known optional restoration: 832 unique writes, byte-exact synthetic round trip
 
-No full emulator or gameplay test of consolidated cheat. Existing 125% reported V6/V7 success is historical and exact optional configuration not known; 150/200% gameplay unverified. No binaries distributed.
+No independent full emulator run was performed by the researcher. Subsequent owner gameplay test: consolidated 125% entry works (2027-01-01, “That worked.”). Existing 125% reported V6/V7 success is historical and exact optional configuration not known; 150/200% gameplay unverified. No binaries distributed.
