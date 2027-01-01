@@ -1,0 +1,9 @@
+Scale,Model,X span,Z span,Nominal X and Z spacing,X clearance,Z clearance
+100,ring.p3o,1899,1897,1904,5,7
+100,ringhigh.p3o,1899,1897,1904,5,7
+125,ring.p3o,2374,2372,2380,6,8
+125,ringhigh.p3o,2374,2372,2380,6,8
+150,ring.p3o,2848,2846,2856,8,10
+150,ringhigh.p3o,2848,2846,2856,8,10
+200,ring.p3o,3798,3794,3808,10,14
+200,ringhigh.p3o,3798,3794,3808,10,14

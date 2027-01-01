@@ -1,5 +1,7 @@
 # World War III Three Ring Modifier V2 — mirrored middle ring (WIP)
 
+**Historical update:** the project owner subsequently corrected the historical layout to a full-width offset and zero nominal apron gaps. See [V3](../world-war-iii-v3/README.md); the original V2 experiment is retained below.
+
 2027-01-01 · WCW Mayhem PS1 USA retail SLUS-00963 · GameShark only
 
 ## Gameplay evidence and correction

@@ -1,4 +1,24 @@
+## 2027-01-01 — World War III Three Ring Modifier V3 (full-width diagonal layout; WIP)
+
+The project owner corrected the earlier half-width arrangement after reviewing a photograph of the 1995 World War III setup. Rings 1 and 3 align longitudinally; ring 2 is offset by a **full apron width** to the entrance-relative right. The adjacent apron corners almost meet diagonally, replacing the former 384-unit gaps. V3 uses zero nominal gap; original ring.p3o and ringhigh.p3o extents leave only 5 lateral / 7 longitudinal units of actual clearance at 100%.
+
+V3 updates the mat/post and static rope translations, doubles the lateral arena floor/crowd/barricade extension and reduces the longitudinal extension by 768 units, preserving ring height, original ring position, wrestler size, motion/animation speeds and entrance-side ramp/TitanTron geometry. All four presets retain compatibility with matching Ring Size Modifier V1–V7 groups.
+
+| Size | Ring instances | World extension | Static ropes (experimental) | Edit existing WW3 V2 |
+|---|---|---|---|---|
+| 100% | [Ring](research/world-war-iii-v3/GS_100_Ring_Instances_Experimental.txt) | [World](research/world-war-iii-v3/GS_100_World_Extension_Experimental.txt) | [Ropes](research/world-war-iii-v3/GS_100_Static_Ropes_Experimental.txt) | [Upgrade](research/world-war-iii-v3/GS_100_Upgrade_From_V2.txt) |
+| 125% | [Ring](research/world-war-iii-v3/GS_125_Ring_Instances_Experimental.txt) | [World](research/world-war-iii-v3/GS_125_World_Extension_Experimental.txt) | [Ropes](research/world-war-iii-v3/GS_125_Static_Ropes_Experimental.txt) | [Upgrade](research/world-war-iii-v3/GS_125_Upgrade_From_V2.txt) |
+| 150% | [Ring](research/world-war-iii-v3/GS_150_Ring_Instances_Experimental.txt) | [World](research/world-war-iii-v3/GS_150_World_Extension_Experimental.txt) | [Ropes](research/world-war-iii-v3/GS_150_Static_Ropes_Experimental.txt) | [Upgrade](research/world-war-iii-v3/GS_150_Upgrade_From_V2.txt) |
+| 200% | [Ring](research/world-war-iii-v3/GS_200_Ring_Instances_Experimental.txt) | [World](research/world-war-iii-v3/GS_200_World_Extension_Experimental.txt) | [Ropes](research/world-war-iii-v3/GS_200_Static_Ropes_Experimental.txt) | [Upgrade](research/world-war-iii-v3/GS_200_Upgrade_From_V2.txt) |
+| Restore retail | [Restore](research/world-war-iii-v3/GS_Restore_Ring_Instances.txt) | [Restore](research/world-war-iii-v3/GS_Restore_World_Extension.txt) | [Restore](research/world-war-iii-v3/GS_Restore_Static_Ropes.txt) | — |
+
+Use matching groups and start a fresh WW3 match; do not enable V2 and V3 together. Six halfwords change per preset; original restoration groups are unchanged. **Offline instruction-tested only**: 8 mat/post coordinate blocks, 96 rope blocks, 16 original model world-loop executions, 108 signed edge cases. No V3 gameplay confirmation; extra rings remain decorative, with independent collision/AI, camera and full scene stability unverified. V1's earlier partial 100% gameplay result is preserved below. No PPF.
+
+[Full V3 research and exact code values](research/world-war-iii-v3/README.md) · [Original/native apron clearance](research/world-war-iii-v3/Apron_Clearance.csv) · [Address audit](research/world-war-iii-v3/Address_Audit.csv) · [Geometry audit](research/world-war-iii-v3/Geometry_Audit.csv) · [Verification](research/world-war-iii-v3/Verification.txt)
+
 ## 2027-01-01 — World War III Three Ring Modifier V2 (middle-ring alignment; WIP)
+
+**Historical update:** the later V3 full-width layout supersedes this half-width geometry; see the V3 section above. The original V2 research is retained below.
 
 **User-confirmed V1 at 100%:** the owner reported that the visual prototype partially works, but the middle ring is offset to the left rather than the intended right relative to the entrance. V2 reverses the lateral translation of the middle mat, turnbuckles and static ropes, and mirrors the crowd, floor and barricade side extension. Rings 1 and 3 remain X=0, the longitudinal apron gaps remain 384 units, and the entrance ramp/TitanTron stay at the original entrance end with the existing same-scale V6 world geometry.
 

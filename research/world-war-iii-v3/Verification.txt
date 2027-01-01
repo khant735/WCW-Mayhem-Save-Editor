@@ -1,0 +1,13 @@
+WW3 V3 offline verification — 2027-01-01
+
+Source: GitHub V2 commit d5f64b10e6e891b2023236858c50b004212b52f8; original retail MOTEX.BIG local authorized scratch copy SHA-256 64d7896c54cb6b1ef127b4620d503965644a65ec164986d43a9671c80af4c047, matching V1 research. Original executable/overlay provenance and original halfwords inherited from V1/V2, not freshly re-extracted in this turn.
+
+PASS 1616 halfword comparisons (404 addresses × 4 presets) against V2 audit and original retail restoration groups. Exactly six halfwords changed per preset; no added addresses or hooks. Restore files unchanged.
+PASS 8 ring/post coordinate instruction-block executions (2 clones × 4 presets).
+PASS 96 static rope translation instruction-block executions (12 synthetic original ropes × 2 clones × 4 presets), comparing complete touched buffer, including centreline and ribbon X/Z, Y, padding and source index.
+PASS 16 world-loop executions on original retail native arena/floor/low- and high-detail barricade vertices (3168 vertex executions); complete byte comparison to signed piecewise transform after existing fixed-point horizontal scaling.
+PASS 108 signed world-loop edge cases at threshold and Z=0, Y untouched.
+PASS original low/high mat native X/Z extrema and actual apron clearance calculations at four scales; no overlap of nominal apron rectangles. Turnbuckle model native bounds inspected.
+Instruction-block interpreter models signed halfwords, branch delay and load delay, not full native allocator or renderer. World tests start at 8005E348 after native validation and scaling; rope translation tests start at 80068C3C after allocation/packet setup; ring tests start at 8004E7B4 after model setup. No full wrapper, emulator, GPU or gameplay run. Stage meshes are unchanged by V3; stage bounds derived from originals and V6 scaling.
+
+UNTESTED: V3 in-game appearance, all three rendered together, world seams, collision, native memory/VRAM headroom, reload/cleanup, camera, rope reactions, independent rings, cage, and WW3 at larger percentages. Historical photograph is qualitative, not measured.
