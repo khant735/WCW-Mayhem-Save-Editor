@@ -1,3 +1,18 @@
+## 2027-01-01 — World War 3/III Gameplay V17 (optional weapons and backstage allocation removal)
+
+**Owner-confirmed V16:** Triangle matches load and all three ring canvases/aprons, ropes and turnbuckles render correctly. Four wrestlers still crash before entrances; precise capacity preset(s) tested were not unambiguously specified. V17 uses the original native no-weapon path and an existing absent-backstage constructor path, plus an entry gate to prevent accessing the unloaded room. The earlier RAM capture proves that a hidden backstage room already consumes 22,229 requested payload bytes; four weapon objects use 7,204 bytes. Combined estimated additional saving is **29,433 system RAM bytes** (room/prop dependent). No change to three-ring layout, ramp/stage, wrestler textures, music, animations, or movement speeds.
+
+| 100% GameShark preset | Code | Restore |
+|---|---|---|
+| A — No Weapons (add to V16) | [Code](research/world-war-iii-gameplay-v17/GS_V17_A_No_Weapons.txt) | [Restore](research/world-war-iii-gameplay-v17/GS_Restore_V17_A_No_Weapons.txt) |
+| B — No Backstage (add to V16) | [Code](research/world-war-iii-gameplay-v17/GS_V17_B_No_Backstage.txt) | [Restore](research/world-war-iii-gameplay-v17/GS_Restore_V17_B_No_Backstage.txt) |
+| C — Both (add to V16) | [Code](research/world-war-iii-gameplay-v17/GS_V17_C_No_Weapons_or_Backstage.txt) | [Restore](research/world-war-iii-gameplay-v17/GS_Restore_V17_C_No_Weapons_or_Backstage.txt) |
+| V17 Full Capacity Complete (includes C) | [Complete](research/world-war-iii-gameplay-v17/GS_100_Complete_WW3_V17_Full_Capacity.txt) | [Rollback to V16](research/world-war-iii-gameplay-v17/GS_Rollback_WW3_V17_to_V16.txt) |
+| V17 Tight Capacity Complete (includes C) | [Complete](research/world-war-iii-gameplay-v17/GS_100_Complete_WW3_V17_Tight_Capacity.txt) | [Rollback to V16](research/world-war-iii-gameplay-v17/GS_Rollback_WW3_V17_to_V16.txt) |
+| Stock | — | [Restore](research/world-war-iii-gameplay-v17/GS_Restore_Stock_WW3_V17.txt) |
+
+**Offline validated, gameplay untested.** Full/Tight combined estimated savings vs V13: 63,883 / 69,067 bytes respectively; vs working V14 Reduced: 26,155 / 31,339 bytes. Only use one Complete per cold boot; or V16 Complete plus one A/B/C isolation entry. Weapon use and backstage access are intentionally unavailable when their respective code is enabled. Entrance ramp remains native. Start with Full and four distinct wrestlers, then Tight if needed. [Detailed research, exact addresses, tests and limitations](research/world-war-iii-gameplay-v17/README.md).
+
 ## 2027-01-01 — World War 3/III Gameplay V16 (shared ring and turnbuckle geometry, experimental)
 
 V16 extends V15 shared rope geometry to the mats/aprons and turnbuckles. The earlier RAM capture verifies identical immutable model prefixes within all five triples and shared VRAM texture references. Each extra mat/post retains an independent scene object and two writable GPU packet banks, while sharing only its corresponding original geometry. Native cleanup releases each packet allocation and frees the shared source model once, rather than duplicating the entire model. The measured model-allocation payload saving is **11,602 bytes** beyond V15 (excluding metadata/alignment). All visible ropes, ring placement, V13 gameplay, V14 allocator diagnostics and no CAM HUD are retained.

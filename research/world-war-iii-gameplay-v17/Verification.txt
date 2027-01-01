@@ -1,0 +1,11 @@
+Full writes 3640 guards 325
+Tight writes 3660 guards 325
+A/B/C/stock writes 4 5 9 4080
+weapon initialize/loader/zero active count paths 72
+256 backstage constructor paths; 256 gate paths; projected/current region 7 fallbacks passed
+weapon 0 type 0 [176, 1789, 16]
+weapon 1 type 0 [176, 1789, 16]
+weapon 2 type 10 [176, 2029, 24]
+weapon 3 type 3 [176, 821, 16]
+backstage model slot 162 bytes 22229 weapons 7204 total 29433
+restore/guard audit passed
