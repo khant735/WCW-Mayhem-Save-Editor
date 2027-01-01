@@ -1,0 +1,23 @@
+Version,125% source,Halfword writes,Default,Reason
+1,V1 README GS_125_Visual.txt,166,yes,Recommended core stack; exact historical optional configuration not known
+1,V1 README GS_125_Gameplay.txt,183,yes,Recommended core stack; exact historical optional configuration not known
+2,research/ring-boundary-v2/GS_125_01_Body_Bounds.txt,20,yes,Recommended core stack; exact historical optional configuration not known
+2,research/ring-boundary-v2/GS_125_02_Apron.txt,20,yes,Recommended core stack; exact historical optional configuration not known
+2,research/ring-boundary-v2/GS_125_03_Entry_Exit_Experimental.txt,10,no,Six entry writes duplicated by V4; four exit-only writes unconfirmed
+2,research/ring-boundary-v2/GS_125_04_Side_Selection_Experimental.txt,4,no,Optional or experimental; not independently gameplay confirmed
+3,research/ring-boundary-v3/GS_125_01_Running_Rope_Transition.txt,8,yes,Recommended core stack; exact historical optional configuration not known
+3,research/ring-boundary-v3/GS_125_02_Turnbuckle_Climb_Anchor.txt,2,yes,Recommended core stack; exact historical optional configuration not known
+3,research/ring-boundary-v3/GS_125_03_Corner_Interactions_Experimental.txt,16,no,Optional or experimental; not independently gameplay confirmed
+3,research/ring-boundary-v3/GS_125_04_Paired_Movement_Experimental.txt,24,no,Optional or experimental; not independently gameplay confirmed
+3,research/ring-boundary-v3/GS_125_05_Linked_Running_Travel.txt,2,no,Possible Irish whip only; gameplay mapping unconfirmed
+4,research/ring-boundary-v4/GS_125_01_Reentry_Eligibility.txt,6,yes,Recommended core stack; exact historical optional configuration not known
+5,research/ring-boundary-v5/GS_125_Fence_Visual.txt,64,yes,Recommended core stack; exact historical optional configuration not known
+5,research/ring-boundary-v5/GS_125_Ringside_Collision.txt,98,yes,Recommended core stack; exact historical optional configuration not known
+6,research/ring-boundary-v6/GS_125_Arena_World_Visual.txt,72,yes,Recommended core stack; exact historical optional configuration not known
+6,research/ring-boundary-v6/GS_125_Entrance_Route_Experimental.txt,19,no,Optional or experimental; not independently gameplay confirmed
+6,research/ring-boundary-v6/GS_125_Stage_FX_Experimental.txt,2,no,Optional or experimental; not independently gameplay confirmed
+7,research/ring-boundary-v7/GS_125_In_Ring_Weapon_Spawn_Experimental.txt,38,no,Optional or experimental; not independently gameplay confirmed
+7,research/ring-boundary-v7/GS_125_Ringside_Weapon_Spawn.txt,47,yes,Recommended core stack; exact historical optional configuration not known
+7,research/ring-boundary-v7/GS_125_Weapon_Drop_Boundaries.txt,20,no,Optional or experimental; not independently gameplay confirmed
+7,research/ring-boundary-v7/GS_125_Weapon_Ramp_Experimental.txt,17,no,Optional or experimental; not independently gameplay confirmed
+1,V1 optional Cage Visual (original ZIP),4,no,Conflicting loader hooks with V5 Fence Visual

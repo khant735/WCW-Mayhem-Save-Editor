@@ -1,0 +1,11 @@
+Address,Source A,Source B,Stock,125% A,125% B,150% A,150% B,200% A,200% B,Resolution
+800BA364,V2 experimental Entry/Exit,V4 Re-entry,03D0,04BE,04BE,05AC,05AC,0788,0788,Identical; retain V4 in default
+800BA374,V2 experimental Entry/Exit,V4 Re-entry,04A8,0596,0596,0684,0684,0860,0860,Identical; retain V4 in default
+800BA384,V2 experimental Entry/Exit,V4 Re-entry,02F7,03B5,03B5,0473,0473,05EF,05EF,Identical; retain V4 in default
+800BA38C,V2 experimental Entry/Exit,V4 Re-entry,05EF,076B,076B,08E7,08E7,0BDF,0BDF,Identical; retain V4 in default
+800BA3F0,V2 experimental Entry/Exit,V4 Re-entry,02F7,03B5,03B5,0473,0473,05EF,05EF,Identical; retain V4 in default
+800BA3F8,V2 experimental Entry/Exit,V4 Re-entry,05EF,076B,076B,08E7,08E7,0BDF,0BDF,Identical; retain V4 in default
+8001D980,V1 optional Cage Visual,V5 Fence Visual,2F70,2378,23C3,2378,23C3,2378,23C3,Exclude Cage; V5 retained
+8001D982,V1 optional Cage Visual,V5 Fence Visual,0C01,0C01,0C01,0C01,0C01,0C01,0C01,Exclude Cage; V5 retained
+8001E6E4,V1 optional Cage Visual,V5 Fence Visual,2F70,2378,23C3,2378,23C3,2378,23C3,Exclude Cage; V5 retained
+8001E6E6,V1 optional Cage Visual,V5 Fence Visual,0C01,0C01,0C01,0C01,0C01,0C01,0C01,Exclude Cage; V5 retained

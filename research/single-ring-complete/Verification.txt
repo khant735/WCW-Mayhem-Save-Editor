@@ -1,0 +1,24 @@
+Complete single-ring V1–V7 consolidation — 2027-01-01
+Source GitHub commit a2079d0b0c05698f753de9a291aa65fd1dfba035
+
+Original private Drive retail files freshly retrieved:
+SLUS_009.63 974848 bytes SHA-256 967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a
+GAME.OVR 314244 bytes SHA-256 9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7
+FLUFF.OVR 314916 bytes SHA-256 d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426
+Resident payload 80010000 after 0x800 header; GAME overlay base 800B08E0.
+Stock GAME guard halfword 0006, FLUFF 0005.
+
+PASS V1 eight GitHub README blocks match local original V1 ZIP text (normalized trailing whitespace).
+PASS all 3,352 source halfword entries across four scales (including optional V2–V7) match historical audits and actual retail originals; separate V1 cage shares four V5 halfwords and stock values.
+PASS no default address collisions; 686 unique addresses, 372 overlay guarded, 314 resident. Six V2 full Entry/Exit duplicate V4 writes excluded with experimental group. Optional cage hooks conflict with V5; excluded.
+PASS all three default presets: exact resident EXE and GAME byte restoration after simulated complete patch, FLUFF unchanged under guarded writes.
+PASS 832 unique original values in all-known optional restoration, synthetic dirty-byte restoration byte-exact.
+PASS V5 corrected 200% guard values inherited from current GitHub source.
+PASS zero address overlap with 404 WW3 V3 125% writes.
+PASS verify.py run against original private binaries; output:
+PASS 125%: 686 unique writes, 372 guarded, byte-exact default restore, FLUFF untouched
+PASS 150%: 686 unique writes, 372 guarded, byte-exact default restore, FLUFF untouched
+PASS 200%: 686 unique writes, 372 guarded, byte-exact default restore, FLUFF untouched
+PASS all-known optional restoration: 832 unique writes, byte-exact synthetic round trip
+
+No full emulator or gameplay test of consolidated cheat. Existing 125% reported V6/V7 success is historical and exact optional configuration not known; 150/200% gameplay unverified. No binaries distributed.

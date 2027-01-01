@@ -86,6 +86,24 @@ Following the user-confirmed 125% Ring Size Modifier V7, this separate experimen
 
 [Full native trace, installation and limitations](research/world-war-iii-v1/README.md) · [Exact original/replacement halfwords](research/world-war-iii-v1/Address_Audit.csv) · [Geometry audit](research/world-war-iii-v1/Geometry_Audit.csv) · [Offline verification](research/world-war-iii-v1/Verification.txt)
 
+## 2027-01-01 — Complete Single-Ring Size Modifier V1–V7 (GameShark)
+
+The recommended core single-ring modifications are consolidated into **one complete GameShark entry per percentage**. Separate V1–V7 entries are no longer required. The 125% preset is based on the user-confirmed arena/weapon placement setup; exact historical optional groups were not stated, and the bundled entry itself has not yet been tested in-game. The 150% and 200% presets remain offline-tested only.
+
+| Width and length | Complete GameShark code | Status |
+|---|---|---|
+| 125% | [Complete V1–V7](research/single-ring-complete/GS_125_Complete_Single_Ring.txt) | Recommended; underlying 125% gameplay confirmed |
+| 150% | [Complete V1–V7](research/single-ring-complete/GS_150_Complete_Single_Ring.txt) | Offline verified |
+| 200% | [Complete V1–V7](research/single-ring-complete/GS_200_Complete_Single_Ring.txt) | Offline verified; diagnostic |
+| 100% original | [Restore default stack](research/single-ring-complete/GS_Restore_Complete_Single_Ring.txt) | Byte-exact offline restoration |
+| 100% original including optional experiments | [Restore all known V1–V7 entries](research/single-ring-complete/GS_Restore_All_V1_V7_Including_Optional.txt) | Byte-exact offline restoration |
+
+Includes the V1 visual/gameplay, V2 body/apron, V3 running/turnbuckle, V4 re-entry, V5 ringside/fences, V6 arena visual and V7 ringside weapon spawn groups. Preserves ring height, wrestler size, running and animation speeds. Experimental cage, extra entry/exit/side-selection, corner/paired/linked running, stage/route and optional weapon groups remain separate. The corrected 200% V5 fence wrapper is retained. No PPF.
+
+Each default contains 686 unique halfword writes and 372 overlay guards (1,058 lines); original retail executable and both overlays were freshly retrieved from private Drive, hashed, and checked directly. All three default patch/restoration round trips passed; FLUFF remained unchanged. No default address overlaps. The comprehensive optional restore contains 832 stock writes. Enable only one matching percentage before a fresh match; disable all existing component cheats before enabling the consolidated entry, and cold boot before/after restoration. If a cheat device has line limits use original groups or split only between complete guard/write pairs.
+
+[Full consolidated research](research/single-ring-complete/README.md) · [Exact address audit](research/single-ring-complete/Address_Audit.csv) · [Overlap audit](research/single-ring-complete/Overlap_Audit.csv) · [Group manifest](research/single-ring-complete/Group_Manifest.csv) · [Verification](research/single-ring-complete/Verification.txt)
+
 ## 2027-01-01 — Ring Size Modifier V7: weapon placement (125% user-confirmed; WIP)
 
 **User-confirmed V7 result (2027-01-01):** following the recommended 125% Ringside Weapon Spawn test, the project owner reported: "Works." Weapon placement is confirmed working in the reported gameplay setup. V6 was previously user-confirmed at 125%, with weapon placement the remaining reported issue. The exact optional entries enabled and individual gameplay scenarios were not stated. V7 corrects a separate stock weapon spawn routine that uses fixed world coordinates independent of the enlarged ring, apron and barricades. The primary code moves the ringside anchor from ±1392 to ±1740 at 125%, and scales the randomized transverse placement range while preserving Y=0. The original three distinct spawn edges and four RNG selector outcomes are preserved.
