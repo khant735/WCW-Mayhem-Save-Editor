@@ -1,3 +1,17 @@
+## 2027-01-01 — World War 3/III Gameplay V12 (100% — CPU apron routing and attack-idle diagnostics, experimental)
+
+**Gameplay confirmed:** V11 fixes ring 2's rope-midpoint exit. The owner reports the CPU occasionally loops entering/exiting ring 2 until the human approaches, and sometimes stops attacking after following the human in **all three rings**. V12 localizes CPU apron-side eligibility and facing, distinguishes two wrestlers in different rings for pursuit, and routes additional native transition-facing calls through the existing ring-local helpers. It preserves the exact V11 Complete stack, including V8 camera and V9 exits. The all-ring attack-idle cause remains unproven; the separate diagnostic captures native attack decisions and input dispatch without changing aggression.
+
+| 100% GameShark preset | Code | Restoration |
+|---|---|---|
+| Complete V12 (3,115 writes; use alone) | [Complete](research/world-war-iii-gameplay-v12/GS_100_Complete_WW3_V12.txt) | [Stock](research/world-war-iii-gameplay-v12/GS_Restore_Stock_WW3_V12.txt) |
+| Additional only (230 writes; add to V11 Complete instead) | [Additional](research/world-war-iii-gameplay-v12/GS_100_WW3_V12_Additional.txt) | [Rollback V11](research/world-war-iii-gameplay-v12/GS_Rollback_WW3_V12_to_V11.txt) |
+| Apron Routing (220 writes) | [Code](research/world-war-iii-gameplay-v12/GS_100_WW3_V12_Apron_Routing.txt) | [Undo](research/world-war-iii-gameplay-v12/GS_Restore_WW3_V12_Apron_Routing.txt) |
+| Transition Facing (10 writes) | [Code](research/world-war-iii-gameplay-v12/GS_100_WW3_V12_Transition_Facing.txt) | [Undo](research/world-war-iii-gameplay-v12/GS_Restore_WW3_V12_Transition_Facing.txt) |
+| Optional AI memory diagnostics (210 writes, NOT in Complete) | [Code](research/world-war-iii-gameplay-v12/GS_100_WW3_V12_AI_Diagnostic.txt) | [Undo](research/world-war-iii-gameplay-v12/GS_Restore_WW3_V12_AI_Diagnostic.txt) |
+
+**20,441 isolated MIPS assertions passed**, plus prior V11 (42,707) and V10 (10,005). No full match or CPU behavior has been gameplay-tested with V12. Start with only V12 Complete on a cold boot, at 100% in World War III singles. If CPU idle persists, use the separate diagnostic and inspect RAM 80048F00–80048F77. [Native trace, test instructions, and diagnostic field map](research/world-war-iii-gameplay-v12/README.md) · [Exact halfword audit](research/world-war-iii-gameplay-v12/Address_Audit.csv).
+
 ## 2027-01-01 — World War 3/III Gameplay V11 (100% — ring 2 rope-exit correction, experimental)
 
 The owner reported that trying to leave ring 2 from the middle of the ropes instead warped the wrestler into a turnbuckle climb. This symptom was confirmed for **ring 2 only**. Native investigation reproduced state 43 (turnbuckle climb) instead of state 45 (normal rope exit): the corner flag was being set from world instead of ring-local coordinates, and the corner gate takes priority over the rope exit. V11 corrects the ring 2 flag producer and rejects stale corner flags at dispatch. V10 Complete is retained verbatim; no camera or other ring exit changes.
@@ -9,7 +23,7 @@ The owner reported that trying to leave ring 2 from the middle of the ropes inst
 | Corner Flag (36 writes) | [Code](research/world-war-iii-gameplay-v11/GS_100_WW3_V11_Corner_Flag.txt) | [Undo](research/world-war-iii-gameplay-v11/GS_Restore_WW3_V11_Corner_Flag.txt) |
 | Corner Dispatch (74 writes) | [Code](research/world-war-iii-gameplay-v11/GS_100_WW3_V11_Corner_Dispatch.txt) | [Undo](research/world-war-iii-gameplay-v11/GS_Restore_WW3_V11_Corner_Dispatch.txt) |
 
-**42,707 new isolated MIPS assertions passed**; prior V10 suite (10,005) rerun. All four sampled rope midpoints now select state 45, genuine corners remain state 43. V11 actual gameplay, diving and landing sequences remain untested. Use fresh boot and only one Complete preset. See [V11 research](research/world-war-iii-gameplay-v11/README.md) and [address audit](research/world-war-iii-gameplay-v11/Address_Audit.csv).
+**42,707 new isolated MIPS assertions passed**; prior V10 suite (10,005) rerun. All four sampled rope midpoints now select state 45, genuine corners remain state 43. Subsequent owner test confirms the ring 2 rope-midpoint exit now works. Diving and landing sequences remain untested. Use fresh boot and only one Complete preset. See [V11 research](research/world-war-iii-gameplay-v11/README.md) and [address audit](research/world-war-iii-gameplay-v11/Address_Audit.csv).
 
 ## 2027-01-01 — World War 3/III Gameplay V10 (100% — turnbuckle and paired animation corrections, experimental)
 

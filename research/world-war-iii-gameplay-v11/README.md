@@ -1,6 +1,8 @@
 # World War III Gameplay V11 — ring 2 rope-exit correction (100%, USA retail)
 2027-01-01. GameShark only. Experimental: user reported that at 100% V10, attempting to leave ring 2 from the middle of the ropes warped the wrestler into a turnbuckle climb. User confirmed this symptom is exclusive to ring 2. V8 camera and V9 ring exits previously confirmed. No new report confirming V10 turnbuckle/diving improvements.
 
+**Subsequent gameplay confirmation (2027-01-01):** the owner reports V11 works for the ring 2 rope-midpoint exit. The CPU sometimes loops entering/exiting ring 2 until the human approaches and retargeting occurs; the CPU can also follow then stand idle instead of attacking in all rings. See [V12 AI routing and diagnostics](../world-war-iii-gameplay-v12/README.md). V10 turnbuckle/diving improvements are not independently confirmed.
+
 ## Codes
 Use one Complete code on a fresh boot, World War III event 0D, ordinary singles, 100%. Disable other WW3 codes including optional landing and DBGMNU. Alternatively keep V10 Complete and add Additional only. All overlay writes guarded independently.
 
