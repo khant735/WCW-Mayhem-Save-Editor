@@ -41,3 +41,7 @@ Reproduce using private original retail files, d.py, cpu3.py and V3/V4/V5 genera
 **18,160 isolated assertions passed**, including actual native camera decompression and focus code, native axis getter, guard and record-byte checks over all 76 presets and four scale configurations. 266 emitted halfwords and 266 original restoration halfwords verified. This does not run a full camera rendering frame; only 100% is offered for the initial gameplay test.
 
 If still unstable, useful DuckStation RAM watches are 80099DF2 (ordinary preset byte), 80099DF3 (secondary preset byte), 80099E9C/80099EB4/80099ECC (output X/Y/Z dwords, each divided by 512), and 80099F14 (output lens channel dword). The output buffer may also be inspected before/during/after Gorilla Press. Do not freeze these values blindly.
+
+## Owner follow-up
+
+**Subsequent 100% gameplay test:** V6 remained unstable in ring 3. Powerbomb, like Gorilla Press, temporarily restored the view. DBGMNU R4 was separately confirmed incompatible (extra rings disappeared). See [V7 camera diagnostics](../world-war-iii-gameplay-v7/README.md); V6 is not a confirmed fix.

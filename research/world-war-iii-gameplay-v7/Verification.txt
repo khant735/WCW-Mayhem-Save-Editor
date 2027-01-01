@@ -1,0 +1,8 @@
+967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a  SLUS_009.63
+9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7  GAME.OVR
+d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426  FLUFF.OVR
+HUD 232 Lock 38 selector 0x8005bce8 zero overlaps
+3129 offline assertions/halfword comparisons passed
+8005BFE0 8005C0DC  63 lui v0,0x8009
+80078FDC 800790CC  60 addiu sp,sp,-48
+8005BCC4 8005BDB0  59 addiu sp,sp,-32

@@ -1,6 +1,19 @@
+## 2027-01-01 — World War 3/III Gameplay V7 (standalone camera diagnostics; experimental)
+
+V6 remained unstable in ring 3 at 100%; Gorilla Press and Powerbomb temporarily returned the view to normal. DBGMNU R4 is user-confirmed incompatible (extra rings disappear). V7 is a separate GameShark-only live camera HUD and optional manual preset lock, with no PPF or additional heap allocation. **3,129 isolated assertions/halfword comparisons passed; gameplay untested.**
+
+| Module | Additional code | Original restoration |
+|---|---|---|
+| Read-only live HUD (232 writes) | [V7 HUD](research/world-war-iii-gameplay-v7/GS_WW3_V7_HUD.txt) | [Undo HUD](research/world-war-iii-gameplay-v7/GS_Restore_WW3_V7_HUD.txt) |
+| Optional preset lock (38 writes) | [Lock P02](research/world-war-iii-gameplay-v7/GS_WW3_V7_Lock_P02.txt) | [Undo lock](research/world-war-iii-gameplay-v7/GS_Restore_WW3_V7_Lock_P02.txt) |
+
+Use clean retail at 100% with final visual V3 + Gameplay V1–V4. Disable V5/V6 experimental camera/landing codes and cold boot. Add HUD first; note native preset IDs, XYZ, rotation/lens and P1/P2 root coordinates in ring 1 and during the unstable ring 3 view, including Gorilla Press/Powerbomb if practical. Only then optionally enable the lock; manually edit the selector line for P00–P75 (FFFF = Auto). Do not add a second overlapping selector cheat. No new collision fix is claimed.
+
+[Detailed instructions and research](research/world-war-iii-gameplay-v7/README.md) · [All preset values](research/world-war-iii-gameplay-v7/Preset_Selector.csv) · [Exact addresses](research/world-war-iii-gameplay-v7/Address_Audit.csv) · [Offline verification](research/world-war-iii-gameplay-v7/Verification.txt).
+
 ## 2027-01-01 — World War 3/III Gameplay V6 (ordinary camera framing; experimental)
 
-Owner-confirmed V5 gameplay failure at 100%: ring 3 camera zooms above the wrestlers' heads, temporarily normal during Gorilla Press or when somebody exits; split-ring tracking appears to prioritise the opponent. V6 focuses the ordinary camera relative to the active ring's live target and prioritises Player 1 when the wrestlers are in different rings. Move-camera buffers remain native. **18,160 isolated offline assertions passed; gameplay not yet verified.**
+Owner-confirmed V5 gameplay failure at 100%: ring 3 camera zooms above the wrestlers' heads, temporarily normal during Gorilla Press or when somebody exits; split-ring tracking appears to prioritise the opponent. V6 focuses the ordinary camera relative to the active ring's live target and prioritises Player 1 when the wrestlers are in different rings. Move-camera buffers remain native. **18,160 isolated offline assertions passed; the subsequent 100% gameplay test remained unstable.** Powerbomb likewise temporarily restored the camera. See V7 diagnostics above.
 
 | Ring size | V6 Camera | Restoration |
 |---|---|---|

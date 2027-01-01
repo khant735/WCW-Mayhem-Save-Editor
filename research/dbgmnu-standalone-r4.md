@@ -60,3 +60,7 @@ EDC/ECC after composing the final changes. Its separate undo includes the
 original integrity bytes. Never use the data-only undo on the ECC patch.
 
 See [R4 controls and technical research](camera-resident-r4.md) for details.
+
+## World War III compatibility (2027-01-01)
+
+The owner confirmed the standalone DBGMNU camera patch is incompatible with the World War III three-ring GameShark stack: the additional rings disappear. An extracted-file comparison of the 1702 changed bytes against the existing WW3 and single-ring address audits found no direct overlap; the cause is unverified (heap reservation or cheat application interaction are hypotheses only). Do not combine these for the initial test. Use the separate [V7 GameShark-only diagnostic](world-war-iii-gameplay-v7/README.md) on clean retail instead.
