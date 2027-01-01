@@ -1,6 +1,19 @@
-## 2027-01-01 — World War 3/III Gameplay V2 (extra-ring apron collision, experimental)
+## 2027-01-01 — World War 3/III Gameplay V3 (independent ring entry, experimental)
 
-This independent supplement uses the original ringside apron collision logic in the local coordinate space of rings 2 and 3, per wrestler. It retains the owner-confirmed V3 placement and V1 perimeter travel. **Offline-tested only:** 1,536 isolated MIPS tests across all four sizes; no emulator gameplay confirmation. Full independent ring entry, exit, canvas/apron height, ropes, turnbuckles and rebounds are not implemented by this supplement.
+V2 apron collision is now owner-confirmed for rings 2 and 3. V3 adds per-wrestler geometric ring selection, local manual entry/exit gates and animation-facing destinations, projected/actual region classification, native apron/canvas height and running contact. **1,040 isolated MIPS tests passed; gameplay is unconfirmed.** Complete entry/exit animation playback, automatic running entry, AI, ropes and turnbuckles remain unverified or outstanding. Preserve the working visual V3 and Gameplay V1–V2 codes.
+
+| Ring size | Additional V3 code (522 writes) |
+|---|---|
+| 100% | [GameShark](research/world-war-iii-gameplay-v3/GS_100_WW3_Ring_Entry.txt) |
+| 125% | [GameShark](research/world-war-iii-gameplay-v3/GS_125_WW3_Ring_Entry.txt) |
+| 150% | [GameShark](research/world-war-iii-gameplay-v3/GS_150_WW3_Ring_Entry.txt) |
+| 200% | [GameShark](research/world-war-iii-gameplay-v3/GS_200_WW3_Ring_Entry.txt) |
+
+[Restore V3 only](research/world-war-iii-gameplay-v3/GS_Restore_WW3_Ring_Entry.txt) · [Research and gameplay test procedure](research/world-war-iii-gameplay-v3/README.md) · [Exact address audit](research/world-war-iii-gameplay-v3/Address_Audit.csv). Start at 100% on fresh boot and add only the matching supplement.
+
+## 2027-01-01 — World War 3/III Gameplay V2 (extra-ring apron collision, user-confirmed)
+
+This independent supplement uses the original ringside apron collision logic in the local coordinate space of rings 2 and 3, per wrestler. It retains the owner-confirmed V3 placement and V1 perimeter travel. **User-confirmed:** rings 2 and 3 now have an outside apron boundary, but neither manual climbing nor running entry works yet. In addition, 1,536 isolated MIPS tests across all four sizes passed; the scale of the owner's V2 test was not explicitly specified. Full independent ring entry, exit, canvas/apron height, ropes, turnbuckles and rebounds are not implemented by this supplement.
 
 | Ring size | Additional V2 code (158 writes) |
 |---|---|

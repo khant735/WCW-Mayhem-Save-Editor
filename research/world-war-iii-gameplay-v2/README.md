@@ -1,8 +1,10 @@
-# World War III — Gameplay V2: extra-ring apron collision (experimental)
+# World War III — Gameplay V2: extra-ring apron collision (user-confirmed)
 
 2027-01-01 · USA retail SLUS-00963 · GameShark only
 
 **User-confirmed V1 travel:** wrestlers can walk around all three rings up to the guardrail fences. Rings 2 and 3 have no physical boundary like ring 1: wrestlers can pass through them and cannot climb into them from ringside. This is the gameplay result reported by the owner; no independent emulator gameplay was performed.
+
+**Owner gameplay confirmation (2027-01-01):** V2 adds an outside boundary edge to rings 2 and 3; the wrestler still cannot enter either by climbing onto the apron or running into the ring. Test scale not explicitly specified. [Gameplay V3](../world-war-iii-gameplay-v3/README.md) is the separate offline-tested entry experiment.
 
 V2 is the first **additional apron collision** experiment. It is not a completed three-playable-ring match. The layout and outer travel remain unchanged.
 

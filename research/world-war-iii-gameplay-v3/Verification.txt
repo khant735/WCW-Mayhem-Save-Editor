@@ -1,0 +1,10 @@
+967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a  SLUS_009.63
+9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7  GAME.OVR
+d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426  FLUFF.OVR
+100 261 522 0x8001839c 0x800589dc
+125 261 522 0x8001839c 0x800589dc
+150 261 522 0x8001839c 0x800589dc
+200 261 522 0x8001839c 0x800589dc
+Counter({'entry native': 192, 'native region and height': 144, 'projected classifier': 144, 'native height dispatch': 144, 'native clamp equivalence': 144, 'running native extra contact': 64, 'entry corner gate': 48, 'orientation': 48, 'native root nudge': 48, 'native facing destination': 48, 'independent actors': 8, 'non-WW3': 4, 'outer veto': 4}) 1040
+80058780 80058A38 174 lui v1,0x8009
+8001825C 8001848C 140 addiu sp,sp,-56
