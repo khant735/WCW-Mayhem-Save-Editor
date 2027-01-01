@@ -47,3 +47,6 @@ Reproduce with private retail binaries in working directory; copy [V9 Complete](
 3. Corner grapple and diving attacks on standing/grounded opponents; note whether problem is initiation, pose/paired placement, travel, overshoot, or recovery height. Record move name, ring and corner. Test opponent in same and other ring separately.
 4. Test ring re-entry, apron standing/exits, Irish whip/rebound regression. Report any camera change.
 5. If regression, reboot into V9 or isolate modules using their undo files. Shared state/animation trajectories, cross-ring travel near touching apron corners, CPU decisions and ring identity remain experimental; a complete turnbuckle fix is not established until gameplay tests pass.
+
+## Subsequent owner gameplay report (2027-01-01)
+At 100% V10, attempting to exit from the middle of the ropes in ring 2 warped the wrestler to a turnbuckle climb. Owner confirmed this occurred only in ring 2. V10 turnbuckle/dive improvements remain unconfirmed. See [V11 focused correction and offline reproduction](../world-war-iii-gameplay-v11/README.md).

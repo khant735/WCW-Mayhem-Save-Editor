@@ -1,3 +1,16 @@
+## 2027-01-01 — World War 3/III Gameplay V11 (100% — ring 2 rope-exit correction, experimental)
+
+The owner reported that trying to leave ring 2 from the middle of the ropes instead warped the wrestler into a turnbuckle climb. This symptom was confirmed for **ring 2 only**. Native investigation reproduced state 43 (turnbuckle climb) instead of state 45 (normal rope exit): the corner flag was being set from world instead of ring-local coordinates, and the corner gate takes priority over the rope exit. V11 corrects the ring 2 flag producer and rejects stale corner flags at dispatch. V10 Complete is retained verbatim; no camera or other ring exit changes.
+
+| 100% GameShark preset | Code | Restoration |
+|---|---|---|
+| Complete V11 (2,885 writes; use alone) | [Complete](research/world-war-iii-gameplay-v11/GS_100_Complete_WW3_V11.txt) | [Stock](research/world-war-iii-gameplay-v11/GS_Restore_Stock_WW3_V11.txt) |
+| Additional only (110 writes; add to V10 Complete instead) | [Additional](research/world-war-iii-gameplay-v11/GS_100_WW3_V11_Additional.txt) | [Rollback to V10](research/world-war-iii-gameplay-v11/GS_Rollback_WW3_V11_to_V10.txt) |
+| Corner Flag (36 writes) | [Code](research/world-war-iii-gameplay-v11/GS_100_WW3_V11_Corner_Flag.txt) | [Undo](research/world-war-iii-gameplay-v11/GS_Restore_WW3_V11_Corner_Flag.txt) |
+| Corner Dispatch (74 writes) | [Code](research/world-war-iii-gameplay-v11/GS_100_WW3_V11_Corner_Dispatch.txt) | [Undo](research/world-war-iii-gameplay-v11/GS_Restore_WW3_V11_Corner_Dispatch.txt) |
+
+**42,707 new isolated MIPS assertions passed**; prior V10 suite (10,005) rerun. All four sampled rope midpoints now select state 45, genuine corners remain state 43. V11 actual gameplay, diving and landing sequences remain untested. Use fresh boot and only one Complete preset. See [V11 research](research/world-war-iii-gameplay-v11/README.md) and [address audit](research/world-war-iii-gameplay-v11/Address_Audit.csv).
+
 ## 2027-01-01 — World War 3/III Gameplay V10 (100% — turnbuckle and paired animation corrections, experimental)
 
 **Gameplay confirmed by the owner:** V8 camera works and V9 now allows proper ring 3 exits. Turnbuckle moves still have problems in rings 2 and 3. V10 preserves the working V9 code verbatim and adds six independent ring-local corrections to paired anchors/facing, skeletal proximity, corner-approach direction, predicted landing, paired motion and paired landing classification. No new camera or exit changes. **10,005 isolated MIPS assertions passed; V10 full gameplay remains untested.** USA retail SLUS_009.63, 100% only.
