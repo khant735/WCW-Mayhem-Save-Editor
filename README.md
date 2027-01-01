@@ -1,3 +1,17 @@
+## 2027-01-01 — World War 3/III Gameplay V9 (100% — apron exit and corner/dive corrections, experimental)
+
+**Owner confirmed V8 camera works.** Remaining gameplay problems include turnbuckle moves in rings 2/3 and exiting ring 3, including standing on the apron edge. V9 retains the exact V8 complete code, and corrects native apron outward checks to compare ring-local coordinates rather than world coordinates. It additionally localizes previously omitted corner nudges, facing, rope distance and indirect input paths. No new camera writes. **5,882 isolated MIPS assertions passed; V9 gameplay not yet tested.**
+
+| 100% GameShark code | Code | Restoration |
+|---|---|---|
+| Complete V9 (2,271 halfword writes; use alone) | [Complete](research/world-war-iii-gameplay-v9/GS_100_Complete_WW3_V9.txt) | [Stock](research/world-war-iii-gameplay-v9/GS_Restore_Stock_WW3_V9.txt) |
+| Additional only (130 writes; add to V8 complete instead) | [Additional](research/world-war-iii-gameplay-v9/GS_100_WW3_V9_Additional.txt) | [Rollback to V8](research/world-war-iii-gameplay-v9/GS_Rollback_WW3_V9_to_V8.txt) |
+| Apron exit / indirect input (34 writes) | [Apron Exit](research/world-war-iii-gameplay-v9/GS_100_WW3_V9_Apron_Exit.txt) | [Undo](research/world-war-iii-gameplay-v9/GS_Restore_WW3_V9_Apron_Exit.txt) |
+| Corner / dive helpers (96 writes) | [Corner Dive](research/world-war-iii-gameplay-v9/GS_100_WW3_V9_Corner_Dive.txt) | [Undo](research/world-war-iii-gameplay-v9/GS_Restore_WW3_V9_Corner_Dive.txt) |
+| Optional landing clamp (10 writes; not in Complete) | [Optional](research/world-war-iii-gameplay-v9/GS_100_WW3_V9_Optional_Landing.txt) | [Undo](research/world-war-iii-gameplay-v9/GS_Restore_WW3_V9_Optional_Landing.txt) |
+
+Use 100%, fresh boot, ordinary World War III singles. No other WW3 code alongside Complete. Full animation trajectories, running/rope exits, paired corner grapples, rebounds, and all ring 2/3 gameplay remain unverified. See [V9 research, exact address audit and regression details](research/world-war-iii-gameplay-v9/README.md). No original binaries or PPF patches distributed.
+
 ## 2027-01-01 — World War 3/III Gameplay V8 (correct actor-table address and ordinary camera; experimental)
 
 V7's live camera HUD is owner-confirmed working. The ring 3 crowd-view capture shows P2/S73 mode 00C0, while correctly framed grapple/Gorilla Press views show P2/S7 or P2/S56 mode 01C1. Native trace found a concrete 64 KiB actor-table address error in V5/V6 camera eligibility and V7 HUD: signed ADDIU resolves the true table at **800F99A8**, not 801099A8. The corrected HUD displays both physical roots and native per-wrestler camera targets. The experimental camera restores the intended native focus-relative policy for ordinary P2/P42 only, preserving cinematic modes. **9,571 isolated checks passed; V8 gameplay not yet tested.**
