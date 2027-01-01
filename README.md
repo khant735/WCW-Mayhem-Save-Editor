@@ -1,6 +1,19 @@
+## 2027-01-01 — World War 3/III Gameplay V5 (camera and turnbuckle/diving; experimental)
+
+V4 owner feedback: gameplay improved, but all ring 2 turnbuckle moves remain buggy (diving worst), and the ring 3 camera becomes extremely unstable when both wrestlers are inside. V5 recentres five fixed gameplay camera presets for two wrestlers in the same extra ring, localises remaining corner-angle/input and rope-distance helpers, and includes a separate optional apron/landing experiment. **10,316 isolated offline assertions passed; V5 is not gameplay-confirmed.** Visual V3 and Gameplay V1–V4 are preserved.
+
+| Ring size | Camera (154 writes) | Dive/corners (74 writes) | Complete V5 (228 writes) | Optional landing (26 writes) |
+|---|---|---|---|---|
+| 100% | [Add](research/world-war-iii-gameplay-v5/GS_100_WW3_V5_Camera.txt) | [Add](research/world-war-iii-gameplay-v5/GS_100_WW3_V5_Dive_Corners.txt) | [Add](research/world-war-iii-gameplay-v5/GS_100_WW3_V5_Complete.txt) | [Add](research/world-war-iii-gameplay-v5/GS_100_WW3_V5_Landing.txt) |
+| 125% | [Add](research/world-war-iii-gameplay-v5/GS_125_WW3_V5_Camera.txt) | [Add](research/world-war-iii-gameplay-v5/GS_125_WW3_V5_Dive_Corners.txt) | [Add](research/world-war-iii-gameplay-v5/GS_125_WW3_V5_Complete.txt) | [Add](research/world-war-iii-gameplay-v5/GS_125_WW3_V5_Landing.txt) |
+| 150% | [Add](research/world-war-iii-gameplay-v5/GS_150_WW3_V5_Camera.txt) | [Add](research/world-war-iii-gameplay-v5/GS_150_WW3_V5_Dive_Corners.txt) | [Add](research/world-war-iii-gameplay-v5/GS_150_WW3_V5_Complete.txt) | [Add](research/world-war-iii-gameplay-v5/GS_150_WW3_V5_Landing.txt) |
+| 200% | [Add](research/world-war-iii-gameplay-v5/GS_200_WW3_V5_Camera.txt) | [Add](research/world-war-iii-gameplay-v5/GS_200_WW3_V5_Dive_Corners.txt) | [Add](research/world-war-iii-gameplay-v5/GS_200_WW3_V5_Complete.txt) | [Add](research/world-war-iii-gameplay-v5/GS_200_WW3_V5_Landing.txt) |
+
+[Restore camera](research/world-war-iii-gameplay-v5/GS_Restore_WW3_V5_Camera.txt) · [Restore dive/corners](research/world-war-iii-gameplay-v5/GS_Restore_WW3_V5_Dive_Corners.txt) · [Restore complete V5](research/world-war-iii-gameplay-v5/GS_Restore_WW3_V5_Complete.txt) · [Restore optional landing](research/world-war-iii-gameplay-v5/GS_Restore_WW3_V5_Landing.txt) · [Research and test procedure](research/world-war-iii-gameplay-v5/README.md) · [Exact address audit](research/world-war-iii-gameplay-v5/Address_Audit.csv). Start at 100% with the matching previous stack. Add Camera first, then Dive/Corners. Complete is their union, not the full WW3 stack; optional Landing is excluded and should initially be tested only at 100%. No PPF.
+
 ## 2027-01-01 — World War 3/III Gameplay V4 (ring-local exit, turnbuckles, camera and optional rebounds; experimental)
 
-Gameplay V3 is now user-confirmed for manual climbing and running entry into rings 2/3 and human-player camera tracking. V4 addresses an additional origin-centred landing test, corner input/anchors, saved positions, and the camera branch that drops a ringside opponent. Includes a separate experimental rebound module; special paired rope interactions in extra rings are intentionally excluded pending a safe two-actor implementation. **2,036 isolated offline assertions passed; V4 remains gameplay-untested.** The final visual V3 and Gameplay V1–V3 are preserved.
+Gameplay V3 is now user-confirmed for manual climbing and running entry into rings 2/3 and human-player camera tracking. V4 addresses an additional origin-centred landing test, corner input/anchors, saved positions, and the camera branch that drops a ringside opponent. Includes a separate experimental rebound module; special paired rope interactions in extra rings are intentionally excluded pending a safe two-actor implementation. **2,036 isolated offline assertions passed. Subsequent owner test reported improvement, but ring 2 corner/diving moves and ring 3 camera remain buggy (see V5).** The final visual V3 and Gameplay V1–V3 are preserved.
 
 | Size | Exit/corners (356 writes) | Camera (24 writes) | Optional ropes (42 writes) | Complete V4 supplement (422 writes) |
 |---|---|---|---|---|

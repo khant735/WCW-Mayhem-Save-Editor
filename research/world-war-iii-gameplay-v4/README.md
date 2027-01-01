@@ -6,6 +6,9 @@
 
 V4 is a modular additive experiment. Nothing in the earlier patches is replaced. The complete V4 supplement is exactly the union of the three independently selectable modules; it is not a complete WW3 stack. Start at 100%, on a fresh boot, in ordinary World War III singles with the existing visual V3 + Gameplay V1–V3 matching codes enabled. For larger sizes retain the matching consolidated WW3 travel baseline described in Gameplay V1; avoid duplicating overlapping single-ring scale groups. Do not mix sizes. Use the emulator CPU interpreter where available. No PPF.
 
+
+**Subsequent V4 gameplay report (2027-01-01):** overall better, but all ring 2 turnbuckle moves still buggy, particularly dives; ring 3 camera becomes extremely unstable when both wrestlers are inside. Size and optional module combination were not specified. See [V5 research](../world-war-iii-gameplay-v5/README.md) for the next isolated experiments.
+
 ## Codes
 
 | Size | Exit and corners (356 writes) | Camera (24 writes) | Optional ropes (42 writes) | Complete V4 (422 writes) |

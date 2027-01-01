@@ -1,0 +1,11 @@
+V5 offline verification (2027-01-01)
+Original SHA256:
+967b20ebba4f6ef1eda9a2c52ca4c449fbc28d579794e071d2099fcdb6c9092a  SLUS_009.63
+9be8928a8d7dbcd1eaf3dc8c068792fd9c410fba6be49c831fbb5ae804c803a7  GAME.OVR
+d62f63b1fca2f5e46a0a3f9d9864c709e423fd18b78da9449c2a318cd9e0a426  FLUFF.OVR
+
+10,316 isolated assertions passed (test.py).
+1928 guarded halfword/restoration checks passed
+Zero halfword overlaps, all four presets (generate.py).
+Cave reference scan: no external static references to selected regions (caves.py).
+Runtime gameplay not tested. Trig and angle calls stubbed in targeted tests; native camera decoder executed.
