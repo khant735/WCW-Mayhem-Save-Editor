@@ -34,6 +34,24 @@ Rechecked the original retail MOTEX.BIG (SHA-256 64d7896c54cb6b1ef127b4620d50396
 
 Replace the corresponding WW3 V2 groups with V3 rather than enabling both. The six-write upgrade is an edit to the full, matching WW3 V2 groups, not a complete independent cheat. The six-write rollback restores V2 settings only; retail restoration files are unchanged. At 100%, use the stock underlying ring scale; at 125%, 150%, and 200%, retain the matching older Ring Size Modifier V1–V7 groups, particularly V1 Visual, V5 Fence Visual, and V6 World Visual. Enable before new WW3 event 0D match construction. First test ring instances and world extension, then add static ropes on a fresh match. Disable cheats before restoring and cold boot; for full stock 100%, restore the original single-ring scale modifiers too. No PPF.
 
+## Complete copy-and-paste presets (no prior WW3 V1/V2 required)
+
+These are direct concatenations of the already offline-verified V3 groups, not new instruction patches. Use only one matching preset. A single complete code contains 404 halfword writes; the optional ring/world-only first test contains 260, excluding the experimental static ropes.
+
+| Scale | Complete V3 (ring, world, static ropes) | First test (ring + world only) |
+|---|---|---|
+| 100% | [Complete](GS_100_Complete_V3.txt) | [Ring + world](GS_100_Ring_World_V3.txt) |
+| 125% | [Complete](GS_125_Complete_V3.txt) | [Ring + world](GS_125_Ring_World_V3.txt) |
+| 150% | [Complete](GS_150_Complete_V3.txt) | [Ring + world](GS_150_Ring_World_V3.txt) |
+| 200% | [Complete](GS_200_Complete_V3.txt) | [Ring + world](GS_200_Ring_World_V3.txt) |
+| Retail restoration | [Restore all WW3 groups](GS_Restore_Complete_WW3.txt) | — |
+
+At 100%, start from the original stock single-ring scale. No earlier WW3 cheat is needed. At larger scales the matching underlying single-ring V1/V5/V6 visual scale groups are still required as explained above. Do not use the full entry simultaneously with the first-test entry or individual V3 groups. Disable all WW3 modifications before restoring, and cold boot. This is not a test of native cheat-device line capacity; if the cheat engine limits entry length, use the individual V3 groups.
+
+### Future ring-to-ring gameplay
+
+Near-touching diagonal apron corners suggest a natural turnbuckle-to-turnbuckle transfer opportunity, as the owner observed from the 1995 photograph. This is an interpretation, not verified historical footage of such a jump. A future gameplay implementation must first track active ring ID, convert ring-local collision and turnbuckle coordinates, and independently handle destination selection, animation landing, height, collision, rope state and AI. The present V3 creates decorative rings only; no ring transfers are implemented or gameplay-tested.
+
 ## Six native halfword changes per preset
 
 | Address | Function | Retail | WW3 V2 100% | WW3 V3 100% |

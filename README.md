@@ -1,5 +1,7 @@
 ## 2027-01-01 — World War III Three Ring Modifier V3 (full-width diagonal layout; WIP)
 
+**Complete standalone WW3 V3 entries (no previous WW3 V1/V2 needed):** [100%](research/world-war-iii-v3/GS_100_Complete_V3.txt) · [125%](research/world-war-iii-v3/GS_125_Complete_V3.txt) · [150%](research/world-war-iii-v3/GS_150_Complete_V3.txt) · [200%](research/world-war-iii-v3/GS_200_Complete_V3.txt) · [Restore all WW3 groups](research/world-war-iii-v3/GS_Restore_Complete_WW3.txt). For the initial visual-only test without experimental static ropes, see the [ring + world bundles](research/world-war-iii-v3/README.md). Larger presets still require matching underlying single-ring scale entries.
+
 The project owner corrected the earlier half-width arrangement after reviewing a photograph of the 1995 World War III setup. Rings 1 and 3 align longitudinally; ring 2 is offset by a **full apron width** to the entrance-relative right. The adjacent apron corners almost meet diagonally, replacing the former 384-unit gaps. V3 uses zero nominal gap; original ring.p3o and ringhigh.p3o extents leave only 5 lateral / 7 longitudinal units of actual clearance at 100%.
 
 V3 updates the mat/post and static rope translations, doubles the lateral arena floor/crowd/barricade extension and reduces the longitudinal extension by 768 units, preserving ring height, original ring position, wrestler size, motion/animation speeds and entrance-side ramp/TitanTron geometry. All four presets retain compatibility with matching Ring Size Modifier V1–V7 groups.
