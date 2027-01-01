@@ -1,3 +1,28 @@
+## 2027-01-01 — Ring Size Modifier V6: arena, crowd and entrance alignment (WIP)
+
+The Souled Out screenshots supplied by the project owner compare 100% and 125%. The 125% cases are identified by the guardrails overlapping the entrance ramp. The widened ringside boundary also lets Goldberg intersect the stock crowd geometry. The ring and barricades were enlarged in V1–V5; the other models remained at their original scale.
+
+V6 is an additional horizontal scaler for the main crowd mesh, entrance stage/ramp and arena floor, using seven original loader call sites. It does not change wrestler size, ring height, movement speed or animation speed. **Test the visual entry first at 125%, with matching V1–V5 active before arena construction.** The separate stage effects and entrance-route entries are experimental and should not be enabled in the first test.
+
+| Size | Arena World Visual | Optional Stage FX | Optional Entrance Route |
+|---|---|---|---|
+| 125% | [Code](research/ring-boundary-v6/GS_125_Arena_World_Visual.txt) | [Code](research/ring-boundary-v6/GS_125_Stage_FX_Experimental.txt) | [Code](research/ring-boundary-v6/GS_125_Entrance_Route_Experimental.txt) |
+| 150% | [Code](research/ring-boundary-v6/GS_150_Arena_World_Visual.txt) | [Code](research/ring-boundary-v6/GS_150_Stage_FX_Experimental.txt) | [Code](research/ring-boundary-v6/GS_150_Entrance_Route_Experimental.txt) |
+| 200% | [Code](research/ring-boundary-v6/GS_200_Arena_World_Visual.txt) | [Code](research/ring-boundary-v6/GS_200_Stage_FX_Experimental.txt) | [Code](research/ring-boundary-v6/GS_200_Entrance_Route_Experimental.txt) |
+| 100% restoration | [Restore](research/ring-boundary-v6/GS_100_Arena_World_Visual.txt) | [Restore](research/ring-boundary-v6/GS_100_Stage_FX_Experimental.txt) | [Restore](research/ring-boundary-v6/GS_100_Entrance_Route_Experimental.txt) |
+
+![Guardrail and ramp overlap before V6](research/ring-boundary-v6/evidence/souled-out-023850.webp)
+
+*125% mismatch before V6: guardrails extend across the original-size entrance ramp.*
+
+![Goldberg intersecting the spectator geometry before V6](research/ring-boundary-v6/evidence/souled-out-023538.webp)
+
+*Before V6: enlarged ringside extends into the original spectator mesh.*
+
+[All four comparison screenshots and detailed research](research/ring-boundary-v6/README.md) · [Original and replacement halfwords](research/ring-boundary-v6/Address_Audit.csv) · [Model bounds](research/ring-boundary-v6/Geometry_Audit.csv) · [Verification](research/ring-boundary-v6/Verification.txt)
+
+**Offline verification only:** 222 wrapper executions across 74 original models, 48 rejection tests, 228 isolated entrance instruction tests, 93 distinct V6 halfword addresses and byte-exact restoration. The real match, camera clipping, ring steps, far crowd meshes, stage effects, entrance transitions, cage, Irish whips and diving attacks remain unverified. Disable modified codes before restoring; restore optional FX before its shared V6 visual wrapper. Restore V1–V5 as well and cold boot for full 100% stock.
+
 ## 2027-01-01 — Ring Size Modifier V5: ringside collision and barricades (WIP)
 
 **User-confirmed V4 result:** climbing/running back into the enlarged ring now works ("That works"). The precise scale and optional code groups enabled were not stated. Keep the working V1–V4 configuration intact.
@@ -21,6 +46,8 @@ V5 identifies two independent native rectangle tables, plus a separate outer-bou
 [Detailed V5 research and installation](research/ring-boundary-v5/README.md) · [Exact original and replacement values](research/ring-boundary-v5/Address_Audit.csv) · [Offline verification](research/ring-boundary-v5/Verification.txt)
 
 **Start with 125% in a fresh normal singles match.** V5 passed 9,996 original MIPS rectangle-selector executions, 252 hard-clamp tests, 196 four-corner occupancy tests and 12 fence/cage wrapper tests with original asset bytes and a stub loader. All V5 halfword writes restore to their original retail values. These are offline tests only, not in-game confirmation. Do not enable the optional V1 Cage Visual entry concurrently with V5 Fence Visual (same two loader hooks). V5 does not change earlier working V1–V4 collision values.
+
+**V6 follow-up:** the 200% fence guard branches have been corrected offline; 125% and 150% are unchanged. See the V6 section above for the user-supplied world-alignment evidence.
 
 **Still work in progress:** the remainder of the rendered 3D world (floor, arena/stage, steps, entrance placement), entrance-route limits, camera clipping, cage physics, Irish whips, rebounds and diving attacks require further testing or additional fixes. At 200% the resized playable floor can exceed the stock rendered floor, so 150% and 200% are diagnostic presets. The enlarged barricade and collision limits do not establish full arena compatibility. Disable the V5 entries before applying their restoration code and restart; restoring the entire game to 100% also requires restoring V1–V4. No PPF.
 

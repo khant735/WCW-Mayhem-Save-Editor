@@ -1,7 +1,7 @@
 # Ring Size Modifier V5 — ringside collision and barricade scaling (WIP)
 2027-01-01 · PlayStation USA retail SLUS-00963 · GameShark only
 
-**Runtime report from project owner:** after V4, "That works." In context this confirms climbing/running re-entry now works. The exact size and optional groups enabled were not stated. V1–V4 remain unchanged. V5 is **offline verified, not gameplay confirmed**.
+**Runtime report from project owner:** after V4, "That works." In context this confirms climbing/running re-entry now works. The exact size and optional groups enabled were not stated. V1–V4 remain unchanged. V5 is **offline verified**; subsequent user screenshots at 125% versus 100% show remaining guardrail/ramp and crowd overlap, documented in [V6](../ring-boundary-v6/README.md).
 
 ## Installation
 
@@ -90,3 +90,6 @@ Original cage dimensions and height preserved through the shared V1 visual scale
 9,996 executions of the native region selector routines on stock and three scaled tables, 252 hard-clamp snippet checks, 196 four-corner occupancy checks, and 12 V1+V5 wrapper executions on genuine low/high fence and cage byte arrays with a stub loader (including unrelated ID rejection). Both forward/restore sequences recover complete corresponding retail file bytes at every scale. No PS1 emulator match or animation sequence was run; these are instruction-level and byte-level checks, not runtime evidence. The full 125/150/200 percentages are supplied but V4 user confirmation is not proof of all three.
 
 Recommended live order: normal singles match at 125%, walk around all four sides, inspect both fence LODs, test outer boundary facing each side, exit and re-enter, run at ropes, whip opponent across both axes, rebound both directions, climb and dive from all corners, inspect camera near fence. Do not enable 150% or 200% for routine play until stage/floor alignment is verified. Send screenshots and a 2 MiB RAM dump if invisible walls, floor gaps, camera clipping or failed interactions remain.
+
+## V6 follow-up: 200% fence guard correction
+Only three 200% fence wrapper branch immediates were corrected (80048F30 FFF0, 80048F4C FFE9, 80048F5C FFE5) to reach the 200% V1 epilogue 80048EF4. Nine offline fence/cage/null/malformed/other-ID tests passed. The 125%, 150% and original restoration entries are unchanged. This is not gameplay confirmation.

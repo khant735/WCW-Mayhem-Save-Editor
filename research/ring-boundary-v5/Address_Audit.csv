@@ -119,7 +119,7 @@ Fence_Visual,80048F28,2821,0020,0020,0020,"addu a1,s2,zero"
 Fence_Visual,80048F2A,0240,8FA8,8FA8,8FA8,"addu a1,s2,zero"
 Fence_Visual,80048F2C,6527,0000,0000,0000,jal 8005949C
 Fence_Visual,80048F2E,0C01,0000,0000,0000,jal 8005949C
-Fence_Visual,80048F30,2021,FFF2,FFF2,FFF2,"addu a0,zero,zero"
+Fence_Visual,80048F30,2021,FFF2,FFF2,FFF0,"addu a0,zero,zero"
 Fence_Visual,80048F32,0000,1040,1040,1040,"addu a0,zero,zero"
 Fence_Visual,80048F34,0002,FF75,FF75,FF75,"addiu v1,zero,2"
 Fence_Visual,80048F36,2403,2509,2509,2509,"addiu v1,zero,2"
@@ -133,7 +133,7 @@ Fence_Visual,80048F44,1004,0000,0000,0000,"sllv v0,v0,v1"
 Fence_Visual,80048F46,0062,944A,944A,944A,"sllv v0,v0,v1"
 Fence_Visual,80048F48,0004,0163,0163,0163,"sh v0,0x4(s5)"
 Fence_Visual,80048F4A,A6A2,240B,240B,240B,"sh v0,0x4(s5)"
-Fence_Visual,80048F4C,C852,FFEB,FFEB,FFEB,jal 80072148
+Fence_Visual,80048F4C,C852,FFEB,FFEB,FFE9,jal 80072148
 Fence_Visual,80048F4E,0C01,154B,154B,154B,jal 80072148
 Fence_Visual,80048F50,2021,0000,0000,0000,"addu a0,s6,zero"
 Fence_Visual,80048F52,02C0,0000,0000,0000,"addu a0,s6,zero"
@@ -141,7 +141,7 @@ Fence_Visual,80048F54,102B,0002,0002,0002,"sltu v0,zero,s2"
 Fence_Visual,80048F56,0012,944A,944A,944A,"sltu v0,zero,s2"
 Fence_Visual,80048F58,0030,0001,0001,0001,"lw ra,0x30(sp)"
 Fence_Visual,80048F5A,8FBF,240B,240B,240B,"lw ra,0x30(sp)"
-Fence_Visual,80048F5C,002C,FFE7,FFE7,FFE7,"lw s7,0x2c(sp)"
+Fence_Visual,80048F5C,002C,FFE7,FFE7,FFE5,"lw s7,0x2c(sp)"
 Fence_Visual,80048F5E,8FB7,154B,154B,154B,"lw s7,0x2c(sp)"
 Fence_Visual,80048F60,0028,0000,0000,0000,"lw s6,0x28(sp)"
 Fence_Visual,80048F62,8FB6,0000,0000,0000,"lw s6,0x28(sp)"

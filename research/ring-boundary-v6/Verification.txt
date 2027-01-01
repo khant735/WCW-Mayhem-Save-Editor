@@ -1,0 +1,3 @@
+PASS: 74 original retail world-model candidates, 222 native V1+V6 wrapper executions (three scales, stubbed loader); 48 rejected/null/header checks; 228 native entrance-immediate instruction checks (stock plus three scales). All forward/restore pairs byte-exact for full SLUS payload or GAME overlay. Y and non-coordinate bytes unchanged. No actual game/emulator session.
+PASS: zero V6 addresses overlap V1–V5 audited writes; all 93 V6 halfword addresses distinct. V5 200% only: corrected three guard branches to actual V1 200% epilogue at 80048EF4; nine wrapper tests (fence high/low, cage, null, four malformed layouts, unrelated ID) passed. V5 125% and 150% unchanged.
+PASS: all 12 generated GameShark text entries match their corresponding address-audit values exactly.
