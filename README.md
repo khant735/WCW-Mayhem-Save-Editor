@@ -1,3 +1,16 @@
+## 2027-01-01 — World War 3/III Gameplay V14 (multiplayer allocator diagnostic, experimental)
+
+**Owner-confirmed V13 No CAM HUD:** singles and Ring 3 rope exits work. Practice difficulty intentionally suppresses CPU attacks; Easy, Medium and Hard do not. Handicap, Triangle, Four Way Dance, Battle Royal and Tag Team crash before entrances with distinct wrestlers. Four duplicated Goldbergs and Bam Bam Bigelows load, whereas four distinct wrestlers sharing native entrance theme #22 (Eddy Guerrero, Juventud Guerrera, La Parka, Psychosis) crash. This points toward asset memory pressure, not uniquely entrance music; allocation failure is not yet confirmed.
+
+| 100% GameShark preset | Code |
+|---|---|
+| V13 Complete without CAM HUD (working singles) | [Code](research/world-war-iii-gameplay-v13/GS_100_Complete_WW3_V13_No_CAM_HUD.txt) |
+| V14 complete allocator diagnostic | [Code](research/world-war-iii-gameplay-v14/GS_100_Complete_WW3_V14_Allocator_Diagnostic.txt) |
+| V14 complete low-memory isolation (no extra static ropes) | [Code](research/world-war-iii-gameplay-v14/GS_100_Complete_WW3_V14_No_Extra_Ropes_Diagnostic.txt) |
+| Stock restoration | [Restore](research/world-war-iii-gameplay-v14/GS_Restore_Stock_WW3_V14.txt) |
+
+Use one complete preset at a time on a cold boot. Earlier successful two-person RAM dump: 65,800 free bytes, largest free block 42,112 bytes, 144/800 scene objects occupied. V14 logs the first failed WW3 allocator request at 80059C60–80059C87. The low-memory isolation preset omits the 24 extra static rope objects and packet buffers (37,728 requested payload bytes saved). **1,024 isolated branch/load cases passed; neither V14 preset is gameplay-confirmed.** [Research, field map and rollback](research/world-war-iii-gameplay-v14/README.md).
+
 ## 2027-01-01 — World War 3/III Gameplay V13 (100% — ring 3 rope exit and CPU floor routing, experimental)
 
 **Owner V12 test:** long-distance CPU pursuit still loops, sometimes walking instead of running and following inefficient routes. CPU still fails to resume normal attacks. Ring 3 left/right rope exits can incorrectly trigger turnbuckle climbing. The optional V12 diagnostic was not enabled. V13 extends the V11 corner correction to ring 3, fixes target-relative CPU apron/canvas approach and adds a coarse route table covering all three apron obstacles. It preserves native movement speeds and camera. Global attack idle remains under investigation; no forced attack or aggression change.
