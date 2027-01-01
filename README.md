@@ -1,4 +1,6 @@
-## 2027-01-01 — World War III Three Ring Modifier V3 (full-width diagonal layout; WIP)
+## 2027-01-01 — World War 3/III: Final Three-Ring Placement GameShark Codes (V3)
+
+**Final placement confirmed by the project owner (2027-01-01):** “Great now the layout is correct :-)”. Five supplied gameplay screenshots document the final full-width diagonal three-ring placement. The exact active percentage was not stated; this confirms the visual arrangement in the reported match, not all four scale presets or every gameplay interaction. V3 is the final **placement** version, not a completed World War 3/III match mode.
 
 **Complete standalone WW3 V3 entries (no previous WW3 V1/V2 needed):** [100%](research/world-war-iii-v3/GS_100_Complete_V3.txt) · [125%](research/world-war-iii-v3/GS_125_Complete_V3.txt) · [150%](research/world-war-iii-v3/GS_150_Complete_V3.txt) · [200%](research/world-war-iii-v3/GS_200_Complete_V3.txt) · [Restore all WW3 groups](research/world-war-iii-v3/GS_Restore_Complete_WW3.txt). For the initial visual-only test without experimental static ropes, see the [ring + world bundles](research/world-war-iii-v3/README.md). Larger presets still require matching underlying single-ring scale entries.
 
@@ -14,7 +16,33 @@ V3 updates the mat/post and static rope translations, doubles the lateral arena 
 | 200% | [Ring](research/world-war-iii-v3/GS_200_Ring_Instances_Experimental.txt) | [World](research/world-war-iii-v3/GS_200_World_Extension_Experimental.txt) | [Ropes](research/world-war-iii-v3/GS_200_Static_Ropes_Experimental.txt) | [Upgrade](research/world-war-iii-v3/GS_200_Upgrade_From_V2.txt) |
 | Restore retail | [Restore](research/world-war-iii-v3/GS_Restore_Ring_Instances.txt) | [Restore](research/world-war-iii-v3/GS_Restore_World_Extension.txt) | [Restore](research/world-war-iii-v3/GS_Restore_Static_Ropes.txt) | — |
 
-Use matching groups and start a fresh WW3 match; do not enable V2 and V3 together. Six halfwords change per preset; original restoration groups are unchanged. **Offline instruction-tested only**: 8 mat/post coordinate blocks, 96 rope blocks, 16 original model world-loop executions, 108 signed edge cases. No V3 gameplay confirmation; extra rings remain decorative, with independent collision/AI, camera and full scene stability unverified. V1's earlier partial 100% gameplay result is preserved below. No PPF.
+Use matching groups and start a fresh WW3 match; do not enable V2 and V3 together. Six halfwords change per preset; original restoration groups are unchanged. **Offline instruction verification:** 8 mat/post coordinate blocks, 96 rope blocks, 16 original model world-loop executions, 108 signed edge cases. V1's earlier partial 100% gameplay result is preserved below. No PPF.
+
+### Final V3 gameplay screenshots (user-supplied, 2027-01-01)
+
+![WW3 V3 gameplay 070845: Wide elevated gameplay view of the three-ring arrangement, the entrance stage/TitanTron, surrounding crowd and barricades; the third ring is partly outside the frame.](research/world-war-iii-v3/evidence/Screenshot%202027-01-01%20070845.webp)
+
+*Wide elevated gameplay view of the three-ring arrangement, the entrance stage/TitanTron, surrounding crowd and barricades; the third ring is partly outside the frame.*
+
+![WW3 V3 gameplay 070804: Entrance-level view looking from the ramp toward the rings and extended ringside enclosure.](research/world-war-iii-v3/evidence/Screenshot%202027-01-01%20070804.webp)
+
+*Entrance-level view looking from the ramp toward the rings and extended ringside enclosure.*
+
+![WW3 V3 gameplay 070651: Second elevated view showing the longitudinal alignment of rings 1 and 3, the diagonally offset middle ring, and the entrance-stage geometry.](research/world-war-iii-v3/evidence/Screenshot%202027-01-01%20070651.webp)
+
+*Second elevated view showing the longitudinal alignment of rings 1 and 3, the diagonally offset middle ring, and the entrance-stage geometry.*
+
+![WW3 V3 gameplay 070559: Close angle of the adjacent apron corners and turnbuckle posts; Goldberg intersects an additional ring's mat, illustrating the remaining collision limitation.](research/world-war-iii-v3/evidence/Screenshot%202027-01-01%20070559.webp)
+
+*Close angle of the adjacent apron corners and turnbuckle posts; Goldberg intersects an additional ring's mat, illustrating the remaining collision limitation.*
+
+![WW3 V3 gameplay 070543: Overhead close-up of the nearly touching apron corners and ropes; the additional ring's canvas does not yet support normal wrestler collision.](research/world-war-iii-v3/evidence/Screenshot%202027-01-01%20070543.webp)
+
+*Overhead close-up of the nearly touching apron corners and ropes; the additional ring's canvas does not yet support normal wrestler collision.*
+
+### Remaining gameplay and collision limitations (WIP)
+
+The visual placement is final. Additional rings are still decorative model instances; the original gameplay collision remains centred on ring 1. The close-up screenshots show Goldberg intersecting the extra canvas, rather than reliably standing on it. Independent ring collision, rope rebounds, Irish whips, turnbuckle climbing, ring entry/exit, ring-to-ring jumps and diving attacks, AI and camera behaviour need separate research. Native memory/VRAM headroom, reload/cleanup, cage compatibility, and runtime behaviour at other percentages remain unverified. Do not interpret this visual success as a complete three-ring match implementation.
 
 [Full V3 research and exact code values](research/world-war-iii-v3/README.md) · [Original/native apron clearance](research/world-war-iii-v3/Apron_Clearance.csv) · [Address audit](research/world-war-iii-v3/Address_Audit.csv) · [Geometry audit](research/world-war-iii-v3/Geometry_Audit.csv) · [Verification](research/world-war-iii-v3/Verification.txt)
 

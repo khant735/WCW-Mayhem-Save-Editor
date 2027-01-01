@@ -11,3 +11,14 @@ PASS original low/high mat native X/Z extrema and actual apron clearance calcula
 Instruction-block interpreter models signed halfwords, branch delay and load delay, not full native allocator or renderer. World tests start at 8005E348 after native validation and scaling; rope translation tests start at 80068C3C after allocation/packet setup; ring tests start at 8004E7B4 after model setup. No full wrapper, emulator, GPU or gameplay run. Stage meshes are unchanged by V3; stage bounds derived from originals and V6 scaling.
 
 UNTESTED: V3 in-game appearance, all three rendered together, world seams, collision, native memory/VRAM headroom, reload/cleanup, camera, rope reactions, independent rings, cage, and WW3 at larger percentages. Historical photograph is qualitative, not measured.
+
+
+FOLLOW-UP: 2027-01-01 — final user-confirmed placement
+The preceding UNTESTED list records the original pre-gameplay-test state. The owner subsequently confirmed the V3 layout is correct and supplied five original gameplay screenshots. Visual placement and rendering of the three-ring arrangement are now confirmed in the reported session only; the exact scale was not stated. Screenshots show the additional canvas collision limitation, not independent ring gameplay. Other runtime limitations remain as documented. All prior offline checks are preserved, and no GameShark code bytes have been modified.
+
+Original screenshot integrity (filename | bytes | SHA-256 | Git blob SHA):
+Screenshot 2027-01-01 070845.webp | 136744 | 066e4000549b2b9dcb7a3e00d37b6090b497547df38f12f89af555a94f896286 | 36ae462b5bd5c49cb8b25d81474ee69f04c4f25b
+Screenshot 2027-01-01 070804.webp | 111478 | f741aaa5980ff58a7cbec286c97159a3934e1d40479f6a1d5591dd8a79e9e519 | e87a6aa2e255643f91fdae036db74c723a1f4be4
+Screenshot 2027-01-01 070651.webp | 136232 | 78f68994042093cc766e2fe7ba8c063d6ad2f7dd5c3fb554ecc025707a666f76 | ca4b4e0eba07e08befd7fd96243735b1dbe0ea48
+Screenshot 2027-01-01 070559.webp | 118118 | 5fe0b70768e161f489e0e07165ea9ae7b7a1224f4ba29f9fed40ab5c5075d445 | d0209c9d443e9799710dd3f11ef2537be44bb7f8
+Screenshot 2027-01-01 070543.webp | 104604 | b469e4e584d5a7fe6d7e1e1271a7f91fe2f14948dff6d2dccc9c53bfc17035ab | 37ff780aa2724e97ab002ae6e0a1accea61e7c3a

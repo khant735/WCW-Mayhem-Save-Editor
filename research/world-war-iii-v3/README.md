@@ -1,6 +1,8 @@
-# World War III Three Ring Modifier V3 — full-width diagonal layout (WIP)
+# World War 3/III Three Ring Modifier V3 — final user-confirmed placement
 
 2027-01-01 · WCW Mayhem PS1 USA retail SLUS-00963 · GameShark only
+
+**Final placement confirmed by the project owner (2027-01-01):** “Great now the layout is correct :-)”. Five supplied gameplay screenshots document the final full-width diagonal three-ring placement. The exact active percentage was not stated; this confirms the visual arrangement in the reported match, not all four scale presets or every gameplay interaction. V3 is the final **placement** version, not a completed World War 3/III match mode.
 
 The project owner supplied a photograph identified as the 1995 World War III setup and corrected the earlier interpretation: rings 1 and 3 align longitudinally, while ring 2 is a full ring width to the right relative to the entrance. Adjacent apron corners appear to meet diagonally. The former 384-unit gap and half-width lateral offset are superseded. The photo is qualitative evidence, not a calibrated measurement; V3 uses the owner-approved nominal layout.
 
@@ -17,6 +19,30 @@ The project owner supplied a photograph identified as the 1995 World War III set
 ```
 
 W = 1904 × scale. Ring 1 = (0,0), ring 2 = (−W,−W), ring 3 = (0,−2W). Negative X retains the entrance-relative orientation from V2. This makes the nominal apron gap zero between adjacent rings; it does not mean rings 1 and 3 touch. Their longitudinal gap is one nominal apron width.
+
+## Gameplay evidence — final V3 placement
+
+![WW3 V3 gameplay 070845: Wide elevated gameplay view of the three-ring arrangement, the entrance stage/TitanTron, surrounding crowd and barricades; the third ring is partly outside the frame.](evidence/Screenshot%202027-01-01%20070845.webp)
+
+*Wide elevated gameplay view of the three-ring arrangement, the entrance stage/TitanTron, surrounding crowd and barricades; the third ring is partly outside the frame.*
+
+![WW3 V3 gameplay 070804: Entrance-level view looking from the ramp toward the rings and extended ringside enclosure.](evidence/Screenshot%202027-01-01%20070804.webp)
+
+*Entrance-level view looking from the ramp toward the rings and extended ringside enclosure.*
+
+![WW3 V3 gameplay 070651: Second elevated view showing the longitudinal alignment of rings 1 and 3, the diagonally offset middle ring, and the entrance-stage geometry.](evidence/Screenshot%202027-01-01%20070651.webp)
+
+*Second elevated view showing the longitudinal alignment of rings 1 and 3, the diagonally offset middle ring, and the entrance-stage geometry.*
+
+![WW3 V3 gameplay 070559: Close angle of the adjacent apron corners and turnbuckle posts; Goldberg intersects an additional ring's mat, illustrating the remaining collision limitation.](evidence/Screenshot%202027-01-01%20070559.webp)
+
+*Close angle of the adjacent apron corners and turnbuckle posts; Goldberg intersects an additional ring's mat, illustrating the remaining collision limitation.*
+
+![WW3 V3 gameplay 070543: Overhead close-up of the nearly touching apron corners and ropes; the additional ring's canvas does not yet support normal wrestler collision.](evidence/Screenshot%202027-01-01%20070543.webp)
+
+*Overhead close-up of the nearly touching apron corners and ropes; the additional ring's canvas does not yet support normal wrestler collision.*
+
+All five original WebP files are stored unchanged in `evidence/`; their SHA-256 and Git blob identities are listed in [Verification.txt](Verification.txt).
 
 ## Original apron geometry
 
@@ -71,4 +97,8 @@ See [exact original/replacement halfwords](Address_Audit.csv), [model bounds](Ge
 
 ## Verification and limitations
 
-V3 is offline instruction-tested. The only earlier WW3 gameplay evidence is the user's partial 100% V1 test; V2 and V3 have no reported gameplay confirmation. No extra code-cave addresses or hooks are introduced, and the original code/restoration audit is retained. The native allocator, GPU/VRAM, reload/cleanup, actual ropes and corner projection, arena seams, camera clipping, independent collision/AI, weapon placement in extra rings, rebounds, climbing, transitions, cage and 60-wrestler play remain unverified. Extra rings are decorative: the underlying collision remains for ring 1 only.
+V3 has passed the offline instruction checks documented above and is now user-confirmed for three-ring visual placement. The earlier partial 100% V1 test remains historical evidence; V2 was not separately gameplay-confirmed. This new evidence does not establish the exact percentage used or prove runtime correctness for all four presets. No extra code-cave addresses or hooks are introduced, and the original code/restoration audit is retained.
+
+### Remaining collision and gameplay limitations
+
+The extra rings are decorative model instances for now. The original collision system remains centred on ring 1; the screenshots show Goldberg intersecting an additional mat/canvas. Wrestlers cannot yet reliably use the additional ring floors, ropes or turnbuckles. Independent boundaries, rope rebounds, Irish whips, climbs, transfers and landing anchors, diving attacks, AI, weapon placement in extra rings, camera clipping, cage compatibility and 60-wrestler play require further research. Native allocator, GPU/VRAM headroom, reload/cleanup and seams remain unverified beyond the observed visual gameplay session. The full-width position and near-touching layout are final; gameplay work is separate.
