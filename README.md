@@ -2,6 +2,8 @@
 
 V6 remained unstable in ring 3 at 100%; Gorilla Press and Powerbomb temporarily returned the view to normal. DBGMNU R4 is user-confirmed incompatible (extra rings disappear). V7 is a separate GameShark-only live camera HUD and optional manual preset lock, with no PPF or additional heap allocation. **3,129 isolated assertions/halfword comparisons passed; gameplay untested.**
 
+**Single complete 100% diagnostic entry:** [GameShark (1783 writes, 197 conditional guards)](research/world-war-iii-gameplay-v7/GS_100_Complete_WW3_V7_Diagnostic.txt) · [Restore stock](research/world-war-iii-gameplay-v7/GS_Restore_Stock_From_100_Complete_WW3_V7_Diagnostic.txt) · [Consolidation and exact audit](research/world-war-iii-gameplay-v7/Complete_100_Diagnostic.md). Includes final placement V3, Gameplay V1–V4 Complete (including V4 optional ropes), and V7 HUD; replaces all separate WW3 codes. Excludes V5, V6, optional V5 landing and the V7 preset lock. Static restoration and guard checks passed; combined gameplay remains untested.
+
 | Module | Additional code | Original restoration |
 |---|---|---|
 | Read-only live HUD (232 writes) | [V7 HUD](research/world-war-iii-gameplay-v7/GS_WW3_V7_HUD.txt) | [Undo HUD](research/world-war-iii-gameplay-v7/GS_Restore_WW3_V7_HUD.txt) |
