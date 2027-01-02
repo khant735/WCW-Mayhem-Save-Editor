@@ -1,3 +1,18 @@
+## 2027-01-02 — World War 3/III Gameplay V20 (memory and immediate match-exit diagnostic)
+
+**Owner-confirmed V19 result:** Ernest Miller, Juventud Guerrera, Lex Luger and Sgt. Buddy Lee Parker render with the three rings, then return instantly to the main menu before movement or timer countdown. This differs from the previous pre-entrance crashes. They rank highest in the offline model + shared-animation memory estimate; the actual runtime failure remains unconfirmed.
+
+V20 retains V19 Tight Complete, all existing gameplay fixes and intentional memory-saving exclusions. It does not disable further features or force a match to continue. It records main-heap free bytes, largest contiguous block, native termination reason and exit flag at pre-gameplay, first failed allocation and pre-cleanup. No CAM HUD. The retail code contains a native exit path if task 22 is missing; this is a candidate, not an established cause.
+
+| Code | Link |
+|---|---|
+| V20 Complete (recommended diagnostic) | [Complete](research/world-war-iii-gameplay-v20/GS_100_Complete_WW3_V20_Memory_Diagnostic.txt) |
+| V20 additional only (with V19 Tight Complete) | [Additional](research/world-war-iii-gameplay-v20/GS_V20_Memory_Diagnostic.txt) |
+| Rollback to V19 | [Rollback](research/world-war-iii-gameplay-v20/GS_Rollback_WW3_V20_to_V19.txt) |
+| Restore stock | [Restore](research/world-war-iii-gameplay-v20/GS_Restore_Stock_WW3_V20.txt) |
+
+Cold boot and test the same lineup, one Complete only. On immediate menu return or crash, export raw DuckStation RAM before starting another match. New records: 8006365C–800636BB; previous failure log: 80059C60–80059C87. 612 isolated hook/event/heap fixtures plus 12 corruption/latch/success fixtures and two private RAM heap replays passed; gameplay not yet tested. [Native trace, field map and verification](research/world-war-iii-gameplay-v20/README.md).
+
 ## 2027-01-02 — World War 3/III Gameplay V19 (partial four-wrestler loading; lineup-dependent)
 
 **Owner correction (latest gameplay test):** V19 Tight Complete works with some four-wrestler combinations at 100%, but still crashes with others. The earlier successful test is valid for that lineup only, not a general four-wrestler fix. Different wrestler models, costumes, texture allocations and associated asset residency are plausible contributors; they have not yet been traced or measured by lineup. A simpler visible costume does not necessarily use less memory (texture dimensions, bit depth, palettes and native allocation layout matter). Capture failed and successful lineup details, RAM dumps and CPU PC/EPC to identify the next failure.
