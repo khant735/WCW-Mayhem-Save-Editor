@@ -1,6 +1,6 @@
 # World War III Gameplay V19 — crash-dump-guided speech allocation bypass
 
-2027-01-02 · USA retail SLUS_009.63 · 100% size · experimental GameShark.
+2027-01-02 · USA retail SLUS_009.63 · 100% size · GameShark; four-wrestler loading user-confirmed, broader regression testing pending.
 
 The owner confirmed V18 no entrance music and skip entrances work, but four different wrestlers still crash. New private raw RAM capture after crash identifies the first native allocation failure for the first time. Do not publish the capture or original binaries.
 
@@ -50,4 +50,7 @@ Cold boot USA retail, one Complete only, World War III, same four distinct wrest
 
 ## Verification
 
-Runtime evidence confirms first native allocator failure, not gameplay success of V19. Offline [v19.py](v19.py) validates original instruction words and no overlap with V18 C or restoration; preserves existing guard ordering. Replays 160 native initializer/cleanup/no-speech fixtures over 0–4 entrants, all 16 roster masks and previous common pointer absent/present; native table initialization, four name slots per table, no new loader calls and preserved previous allocation release. Positive stale-name cleanup path replayed twice. Audio playback and the full match not executed. [Verification output](Verification.txt). [Crash dump parser](../world-war-iii-gameplay-v18/inspect_ram.py) reproduces the runtime allocation report. Original retail binaries hash-match private archive manifest.
+Runtime crash evidence confirms the first native allocator failure. The subsequent owner test confirms V19 Tight Complete works with four wrestlers; the offline tests below are separate. Offline [v19.py](v19.py) validates original instruction words and no overlap with V18 C or restoration; preserves existing guard ordering. Replays 160 native initializer/cleanup/no-speech fixtures over 0–4 entrants, all 16 roster masks and previous common pointer absent/present; native table initialization, four name slots per table, no new loader calls and preserved previous allocation release. Positive stale-name cleanup path replayed twice. Audio playback and the full match not executed. [Verification output](Verification.txt). [Crash dump parser](../world-war-iii-gameplay-v18/inspect_ram.py) reproduces the runtime allocation report. Original retail binaries hash-match private archive manifest.
+
+## Owner gameplay follow-up — 2027-01-02
+The owner reports: **V19 Tight Complete worked with four.** This confirms the four-wrestler loading fix with the complete 100% three-ring preset. V19 is the first confirmed complete visual preset to load four wrestlers; V14 Reduced previously loaded four with the extra ropes omitted. The exact lineup, match type, all ring visuals and interactions, general audio, match end, repeated loads, and 125%/150%/200% are not separately confirmed by this report. The intentional no-preloaded-speech, no-weapons, no-backstage and skip-entrances restrictions remain. Restoring voices via an earlier contiguous allocation is future work, not a confirmed fix.
