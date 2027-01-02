@@ -1,0 +1,10 @@
+Entrance callsite and native stop/no-playback tests: 162
+Native skip entry/cleanup branch pairs: 512
+Native stop state tests: 4 (low-level audio stop intercepted)
+New unique 16-bit writes: A 18 B 4 combined 22
+No V17 overlap; all restorations from original executable; original guards unchanged.
+Log: 00000000 0040F809 00003821 2664000E 02202821 0C017578 25203154 64252064 20325420 25206425
+No captured allocator failure; does not exclude other failures.
+Current free-list: 7 blocks, total=65800, largest=42112
+Audio context ID=00000000; shared buffer=80105388; active stream=FFFFFFFF; state=00000000
+Shared audio allocation requested bytes=59776

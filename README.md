@@ -1,3 +1,17 @@
+## 2027-01-02 — World War 3/III Gameplay V18 (entrance music and sequence diagnostics)
+
+**Owner test:** V17 Tight with weapons and backstage disabled still crashes with four different wrestlers. Native playback stops the previous stream before loading the next; entrance themes and speech use the same persistent stream workspace. The earlier two-wrestler capture identifies 59,776 requested bytes for that workspace, retained even when no song is active. V18 does not free it, since speech uses it too.
+
+| 100% GameShark test | Additional with V17 Tight | Complete (includes V17 Tight) |
+|---|---|---|
+| A — Disable entrance music | [Code](research/world-war-iii-gameplay-v18/GS_V18_A_No_Entrance_Music.txt) | [Complete](research/world-war-iii-gameplay-v18/GS_100_Complete_WW3_V18_Tight_A_No_Entrance_Music.txt) |
+| B — Skip entrances via native bypass | [Code](research/world-war-iii-gameplay-v18/GS_V18_B_Skip_Entrances.txt) | [Complete](research/world-war-iii-gameplay-v18/GS_100_Complete_WW3_V18_Tight_B_Skip_Entrances.txt) |
+| C — Both | [Code](research/world-war-iii-gameplay-v18/GS_V18_C_Both.txt) | [Complete](research/world-war-iii-gameplay-v18/GS_100_Complete_WW3_V18_Tight_C_Both.txt) |
+
+[Rollback V17](research/world-war-iii-gameplay-v18/GS_Rollback_WW3_V18_to_V17.txt) · [Stock restoration](research/world-war-iii-gameplay-v18/GS_Restore_Stock_WW3_V18.txt) · [Technical research, individual restores and RAM diagnostic](research/world-war-iii-gameplay-v18/README.md).
+
+Offline validated (162 music callsite tests, 512 native skip branch pairs and four stop-state tests), not gameplay-confirmed. Test A and B separately on cold boot with the same four wrestlers; if failure persists, capture raw RAM and CPU PC/EPC. No actual RAM savings or successful four-wrestler match claimed. Both keep the V14 allocator diagnostic. The native setup precedes the skip gate, so a pre-entrance failure can occur before either correction takes effect.
+
 ## 2027-01-01 — World War 3/III Gameplay V17 (optional weapons and backstage allocation removal)
 
 **Owner-confirmed V16:** Triangle matches load and all three ring canvases/aprons, ropes and turnbuckles render correctly. Four wrestlers still crash before entrances; precise capacity preset(s) tested were not unambiguously specified. V17 uses the original native no-weapon path and an existing absent-backstage constructor path, plus an entry gate to prevent accessing the unloaded room. The earlier RAM capture proves that a hidden backstage room already consumes 22,229 requested payload bytes; four weapon objects use 7,204 bytes. Combined estimated additional saving is **29,433 system RAM bytes** (room/prop dependent). No change to three-ring layout, ramp/stage, wrestler textures, music, animations, or movement speeds.
