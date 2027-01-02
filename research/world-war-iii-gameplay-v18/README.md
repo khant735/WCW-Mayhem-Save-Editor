@@ -36,3 +36,6 @@ The existing V14 diagnostic remains in every Complete. Immediately after crash d
 ## Validation boundary
 
 [v18.py](v18.py) checks original words, enumerates all nine direct calls within entrance function, verifies no overlapping halfwords and exact original restoration, and retains V17 guard ordering. V7 delayed-load/branch interpreter executes 162 native stop/no-playback callsite combinations, 512 entry/exit flag branch pairs, four native stop-state cases with low-level audio calls intercepted. [Results](Verification.txt). No gameplay/emulator test in this pass, no actual RAM savings claimed. No proprietary executable or audio data distributed.
+
+## Owner gameplay follow-up — 2027-01-02
+Both entrance-music suppression and skip entrances work. Four distinct wrestlers still crash. The new crash dump records first allocation failure `speech` (10,744 bytes) at 80034FA8 before either entrance test takes effect, with 17,432 free bytes total and largest 4,216. See [V19 crash-dump-guided bypass](../world-war-iii-gameplay-v19/README.md).

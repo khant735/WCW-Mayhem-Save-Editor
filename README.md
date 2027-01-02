@@ -1,3 +1,18 @@
+## 2027-01-02 — World War 3/III Gameplay V19 (confirmed speech allocation failure)
+
+**Runtime crash-dump evidence:** V18 music suppression and entrance skipping work, but four distinct wrestlers still crash. The native diagnostic captured a 10,744-byte main-heap allocation named `speech` at 80034FA8. The dump has eight valid free blocks totalling 17,432 bytes, largest 4,216 bytes. This confirms the contiguous allocation cannot fit despite sufficient total free memory; a specific CPU exception PC is not available. The speech initializer executes before the previous entrance-skip gate.
+
+V19 bypasses the failed bulk speech allocation and subsequent per-wrestler name loads, keeping the native cleanup, existing V18 Tight C setup, the shared audio workspace, event.dat and all three rings. Voice playback relying on the omitted speech banks is intentionally unavailable. General sound and actual four-wrestler gameplay remain to be tested.
+
+| GameShark 100% | Code |
+|---|---|
+| V19 Tight Complete | [Complete](research/world-war-iii-gameplay-v19/GS_100_Complete_WW3_V19_Tight_No_Preloaded_Speech.txt) |
+| V19 additional only (with V18 Tight C) | [Additional](research/world-war-iii-gameplay-v19/GS_V19_No_Preloaded_Speech.txt) |
+| Rollback to V18 | [Rollback](research/world-war-iii-gameplay-v19/GS_Rollback_WW3_V19_to_V18.txt) |
+| Restore original retail | [Restore](research/world-war-iii-gameplay-v19/GS_Restore_Stock_WW3_V19.txt) |
+
+160 native initializer/no-load fixtures and two stale-name cleanup cases passed offline. Prior guards and addresses retained. [Detailed runtime evidence, native trace and verification](research/world-war-iii-gameplay-v19/README.md). Use only one Complete on a cold boot; if failure persists, capture the next RAM dump.
+
 ## 2027-01-02 — World War 3/III Gameplay V18 (entrance music and sequence diagnostics)
 
 **Owner test:** V17 Tight with weapons and backstage disabled still crashes with four different wrestlers. Native playback stops the previous stream before loading the next; entrance themes and speech use the same persistent stream workspace. The earlier two-wrestler capture identifies 59,776 requested bytes for that workspace, retained even when no song is active. V18 does not free it, since speech uses it too.

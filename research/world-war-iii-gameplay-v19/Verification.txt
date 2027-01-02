@@ -1,0 +1,10 @@
+Verified native initialization, four-slot cleanup/no-load and no-speech callback fixtures: 160
+Positive stale-name cleanup cases: 2
+New halfword writes: 12 ; no overlap; original words verified; V18 guards unchanged.
+Log: 00005741 000029F8 000029F8 00000000 800FDB18 800118A0 80034FB0 801E7208 801E9BB0 801FE698
+First failure: requested=10744 aligned=10744 flags=00000000 heap=800FDB18 name='speech' callsite=80034FA8 sp=801E7208
+Captured first/last free pointers: 801E9BB0 801FE698
+Current free-list: 8 blocks, total=17432, largest=4216
+Snapshot consistent with fragmentation; may differ from failure instant.
+Audio context ID=00000000; shared buffer=80105388; active stream=FFFFFFFF; state=00000000
+Shared audio allocation requested bytes=59776
